@@ -1,0 +1,63 @@
+.cabecalho {
+  border-bottom: gray;
+  border-bottom-style: solid;
+}
+
+.cabecalho .titulo {
+  flex: 1;
+  text-align: center;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.cabecalho .linhaCab .esquerda {
+  text-align: left;
+}
+
+.cabecalho .linhaCab .direita {
+  text-align: right;
+}
+
+.transp {
+  border-bottom: gray;
+  border-bottom-style: solid;
+  border-bottom-width: 0.5;
+}
+
+p {
+  padding: 0px;
+  margin: 0px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+span {
+  font-size: 13px;
+  margin: 0px;
+}
+
+table {
+  width: 100%;
+}
+
+.tabelaNotas {
+  font-size: 11px;
+}
+
+.tabelaNotas tr th {
+  border-width: 0.5 !important;
+  border-bottom: gray;
+  border-bottom-style: solid;
+}
+
+.divider {
+  height: 1px;
+  border-bottom-color: gray;
+  border-bottom-width: 1px;
+  border-bottom-style: dotted;
+}
+
+.tabelaCliente {
+  background-color: #e6e6e6;
+}
+

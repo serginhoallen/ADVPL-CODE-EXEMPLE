@@ -1,0 +1,141 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 3 "e:\protheus12\rdmake\ti\ras011_ap5.prw"
+Function U_ras011()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SetPrvt("_CARQSQL,_CARQDBF,_cPath,_cPrefixo,_cTPath,_cTPrefixo,")
+
+_cTPath:=Space(50)
+_cTPrefixo:=Space(03)
+_bCopiaZerado:= .F. 
+
+oDlg := MSDialog():New(200, 1, 410, 450, OemToAnsi("Microsiga - SQL to DBF"),,,,,,,,, .t. ,,,)
+ TGroup():New(3,10,90,215,OemToAnsi(),, , , .t. )
+ IW_Say(14,14,"Path Destino.....:               ",,,,, )
+ IW_Edit(14,70,"_cTPath","@!",,,,,,,,{|x| iif(PCount()>0,_cTPath := x,_cTPath) })
+ IW_Say(28,14,"Prefixo..........:               ",,,,, )
+ IW_Edit(28,70,"_cTPrefixo","@!",,,,,"SX2",,,{|x| iif(PCount()>0,_cTPrefixo := x,_cTPrefixo) })
+ IW_CheckBox(42,14,"Copiar arquivos sem registros","_bCopiaZerado")
+ IW_Say(55,14,"Use prefixo para selecionar arquivos.    ",,,,, )
+ IW_Say(65,14,"Ex: SI  - Arquivos da contabilidade.       ",,,,, )
+ IW_Say(75,14,"     SI1 - Somente plano de contas.         ",,,,, )
+ SButton():New(90, 90, 01,{|| Confirma()},,)
+ SButton():New(90, 120, 02,{|| oDlg:End()},,)
+oDlg:Activate(,,,.T.,, ,)
+
+Return(nil)
+
+Static Function Confirma()
+
+dbSelectArea("SX2")
+dbClearFilter()
+dbSetOrder(1)
+dbGoTop()
+
+_cPath:=AllTrim(_cTPath)
+_cPrefixo:=AllTrim(_cTPrefixo)
+
+Processa( {|| RunProc() } )
+
+Return
+
+
+Static Function RunProc()
+
+ProcRegua(Reccount())
+
+If SubStr(_cPath,Len(Alltrim(_cPath)),1)# "\"
+	_cPath=alltrim(_cPath)+"\"
+Endif
+
+if msgyesno("COM CONFIRMACAO INDIVIDUAL ?")
+   confirmacao := .T. 
+else
+   confirmacao := .F. 
+endif
+
+While !Eof()
+
+	IncProc()
+
+	If Len(Alltrim(_cPrefixo)) > 0
+		If Substr(SX2->X2_CHAVE,1,Len(Alltrim(_cPrefixo))) # Alltrim(_cPrefixo)
+			dbSelectArea("SX2")
+			Dbskip()
+			Loop
+		Endif
+	Endif
+
+        if confirmacao
+           if msgyesno("Processa Arquivo: "+Alltrim(SX2->X2_ARQUIVO)+" ?")
+		_cArqSql := Alltrim(SX2->X2_ARQUIVO)
+		_cArqDbf := AllTrim(_cPath) + _cArqSql
+		If TCCANOPEN(_cArqSql)
+			dbUseArea(.T., "TOPCONN",(_cArqSql) ,"SQL" , if(.T. .or. .F., !.F., NIL),.F. )
+			dbSelectArea("SQL")
+			dbGotop()
+			If Reccount()==0 .AND.  _bCopiaZerado== .F. 
+				dbSelectArea("SQL")
+				dbCloseArea()
+				dbSelectArea("SX2")
+				Dbskip()
+				Loop
+	  		Endif
+	   		__dbCopy((_cArqDbf) , { },,,,,.F., )
+			dbSelectArea("SQL")
+			dbCloseArea()
+		EndIf
+           endif
+        else
+		_cArqSql := Alltrim(SX2->X2_ARQUIVO)
+		_cArqDbf := AllTrim(_cPath) + _cArqSql
+		If TCCANOPEN(_cArqSql)
+			dbUseArea(.T., "TOPCONN",(_cArqSql) ,"SQL" , if(.T. .or. .F., !.F., NIL),.F. )
+			dbSelectArea("SQL")
+			dbGotop()
+			If Reccount()==0 .AND.  _bCopiaZerado== .F. 
+				dbSelectArea("SQL")
+				dbCloseArea()
+				dbSelectArea("SX2")
+				Dbskip()
+				Loop
+	  		Endif
+	   		__dbCopy((_cArqDbf) , { },,,,,.F., )
+			dbSelectArea("SQL")
+			dbCloseArea()
+		EndIf
+        endif
+
+	dbSelectArea("SX2")
+	dbSkip()
+
+EndDo
+
+Return

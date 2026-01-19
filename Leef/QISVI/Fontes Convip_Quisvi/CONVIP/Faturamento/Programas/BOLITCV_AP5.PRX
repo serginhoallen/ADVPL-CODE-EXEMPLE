@@ -1,0 +1,263 @@
+#include "rwmake.ch"        // incluido pelo assistente de conversao do AP5 IDE em 26/03/02
+#IFNDEF WINDOWS
+	#DEFINE PSAY SAY
+#ENDIF
+
+User Function BOLITCV()        // incluido pelo assistente de conversao do AP5 IDE em 26/03/02
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Declaracao de variaveis utilizadas no programa atraves da funcao    ³
+//³ SetPrvt, que criara somente as variaveis definidas pelo usuario,    ³
+//³ identificando as variaveis publicas do sistema utilizadas no codigo ³
+//³ Incluido pelo assistente de conversao do AP5 IDE                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+SetPrvt("CBTXT,CBCONT,NORDEM,TAMANHO,LIMITE,TITULO")
+SetPrvt("CDESC1,CDESC2,CDESC3,CNATUREZA,CSTRING,ARETURN")
+SetPrvt("NOMEPROG,CPERG,NLASTKEY,LCONTINUA,NLIN,WNREL")
+SetPrvt("NTAMNF,NLININI,XNUM_DUP,XSERIE,XEMISSAO,XTOT_FAT")
+SetPrvt("XCLIENTE,XLOJA,XPARCELA,XVENCREA,XVALJUR,XNOME_CLI")
+SetPrvt("XEND_CLI,XBAIRRO,XCEP,XMUN_CLI,XEST_CLI,XCGC_CLI")
+SetPrvt("XTEL,P_CNT,NOPC,CCOR,")
+
+#IFNDEF WINDOWS
+// Movido para o inicio do arquivo pelo assistente de conversao do AP5 IDE em 26/03/02 ==> 	#DEFINE PSAY SAY
+#ENDIF
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³  BOLETO  ³ Autor ³ Thiago Iurato - CTC   ³ Data ³ 16/08/96 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Boleto do ITAU                                    versao 1 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Uso       ³ Especifico SigaFat                                         ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Variaveis utilizadas para parametros                         ³
+//³ mv_par01             // Do Bordero                           ³
+//³ mv_par02             // Ate o Bordero                        ³
+//³ mv_par03             // Do Tipo                              ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+CbTxt:=""
+CbCont:=""
+nOrdem :=0
+tamanho:="G"
+limite:=220
+titulo :=PADC("Boleto ITAU",74)
+cDesc1 :=PADC("Este programa ira emitir o Boleto do Itau.",74)
+cDesc2 :=""
+cDesc3 :=""
+cNatureza:=""
+cString:="SE1"
+aReturn := { "Especial", 1,"Administracao", 1, 2, 1, "",1 }
+nomeprog:="BOL"
+cPerg:="BOLETO"
+nLastKey:= 0
+lContinua := .T.
+nLin:=0
+
+wnrel    := "BOL"
+
+nTamNf:=32
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Verifica as perguntas selecionadas, busca o padrao da TAGORE      ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+pergunte(cPerg,.F.)
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Envia controle para a funcao SETPRINT                        ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+wnrel:=SetPrint(cString,wnrel,cPerg,Titulo,cDesc1,cDesc2,cDesc3,.T.)
+
+If nLastKey == 27
+	Return
+Endif
+
+VerImp()
+
+#IFDEF WINDOWS
+	RptStatus({|| Boleto()})// Substituido pelo assistente de conversao do AP5 IDE em 26/03/02 ==> 	RptStatus({|| Execute(Boleto)})
+	Return
+// Substituido pelo assistente de conversao do AP5 IDE em 26/03/02 ==> 	Function Boleto
+Static Function Boleto()
+#ENDIF
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Guarda Empresa que esta sendo emitido nota fiscal            ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+dbSelectArea("SE1")                // * Cabecalho da Nota Fiscal
+dbSetOrder(1)
+dbSeek(xFilial() + mv_par03 + mv_par01,.T.)
+
+While !eof() .and. SE1->E1_FILIAL == xFILIAL();
+		.and. SE1->E1_NUM  <= mv_par02 ;
+		.and. SE1->E1_PREFIXO == mv_par03 ;
+		.and. lContinua      == .T.
+	
+	#IFNDEF WINDOWS
+		IF LastKey()==286
+			@ 00,01 PSAY "** CANCELADO PELO OPERADOR **"
+			lContinua := .F.
+			Exit
+		Endif
+	#ELSE
+		If lAbortPrint
+			@ 00,01 PSAY "** CANCELADO PELO OPERADOR **"
+			lContinua := .F.
+			Exit
+		Endif
+	#ENDIF
+
+	If SE1->E1_PREFIXO #mv_par03
+		dbSkip()
+		Loop
+	Endif
+
+	nLinIni:=nLin                      // Armazema Linha Inicial da Impressao
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Inicio de Levantamento dos Dados da Nota Fiscal              ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	
+	// * Cabecalho da Nota Fiscal
+	
+	xNUM_DUP    :=SE1->E1_NUM             // Numero
+	xSERIE      :=SE1->E1_PREFIXO         // Serie
+	xEMISSAO    :=SE1->E1_EMISSAO         // Data de Emissao
+	xTOT_FAT    :=SE1->E1_VALOR           // Valor Total da Duplicata
+	xCLIENTE    :=SE1->E1_CLIENTE         // Codigo do Cliente
+	xLOJA       :=SE1->E1_LOJA            // Loja do Cliente
+	xPARCELA    :=SE1->E1_PARCELA         // Parcela da Duplicata
+	xVENCREA    :=SE1->E1_VENCTO          // Vencto Real da Duplicata
+	xVALJUR     :=SE1->E1_VALJUR          // Valor da Taxa de Permanencia
+	
+	dbSelectArea("SA1")                // * Cadastro de Clientes
+	dbSetOrder(1)
+	dbSeek(xFilial("SA1")+xCLIENTE+xLOJA)
+	xNOME_CLI:=SA1->A1_NOME               // Nome
+        xEND_CLI :=SA1->A1_ENDCOB             // Endereco
+        xBAIRRO  :=SA1->A1_BAIRCOB            // Bairro
+        xCEP     :=SA1->A1_CEPCOB             // CEP
+        xMUN_CLI :=SA1->A1_MUNCOB             // Municipio
+        xEST_CLI :=SA1->A1_ESTCOB             // Estado
+	xCGC_CLI :=SA1->A1_CGC                // CGC
+	xTEL     :=SA1->A1_TEL                // Telefone
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³                         IMPRESSAO                            ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	
+	@ 01, 000 PSAY chr(27) + "0"   // Impressao em Oitavos
+
+	@ 04, 002  PSAY "PAGAVEL EM QUALQUER BANCO ATE O VENCIMENTO"
+	@ 04, 053  PSAY xVENCREA
+
+	@ 08, 002  PSAY xEMISSAO
+	@ 08, 019  PSAY xNUM_DUP+IIF(xPARCELA<>" ",'-'+xPARCELA,"")
+	@ 08, 032  PSAY "NF"
+	@ 08, 038  PSAY "N"
+
+	@ 10, 051  PSAY xTOT_FAT PICTURE "@e 999,999,999.99"
+        
+        @ 14, 002  PSAY "APOS VENCIMENTO, COBRAR R$"+STR(xVALJUR,7,2)+"POR DIA DE ATRASO"
+
+	@ 22, 006 PSAY ALLTRIM(xNOME_CLI) + " - " + TRANSFORM(xCGC_CLI,"@R 99.999.999/9999-99")
+
+	@ 23, 006  PSAY Alltrim(xEND_CLI) + " - " + xBAIRRO
+	@ 24, 006  PSAY ALLTRIM(xMUN_CLI) + " - " + ALLTRIM(xEST_CLI) + " - " +  TRANSFORM(xCEP,"@R 99999-999")
+	
+	@ 032, 00 PSAY ""
+	
+	SetPrc(0,0)
+	
+	nLin:=nLinIni+nTamNF    // Posiciona proximo formulario
+	p_cnt:=nTamNf           //
+	
+	dbSelectArea("SE1")
+	dbSkip()           
+End
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Fechamento do Programa da Nota Fiscal                        ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+dbCommitAll()
+SetPrc(0,0)
+
+dbSelectArea("SE1")
+dbSetOrder(1)
+Set Device To Screen
+
+If aReturn[5] == 1
+	Set Printer TO
+	dbcommitAll()
+	ourspool(wnrel)
+Endif
+
+MS_FLUSH()
+
+Return
+
+********************
+// Substituido pelo assistente de conversao do AP5 IDE em 26/03/02 ==> Function Verimp
+Static Function Verimp()
+********************
+
+nLin:= 0                // Contador de Linhas
+nLinIni:=0
+If aReturn[5]==2
+	
+	nOpc       := 1
+	#IFNDEF WINDOWS
+		cCor       := "B/BG"
+	#ENDIF
+	
+	While .T.
+		SetDefault(aReturn,cString)
+		
+		SetPrc(0,0)
+		dbCommitAll()
+		
+		@ nLin ,000 PSAY " "
+		@ nLin ,000 PSAY "*"
+		@ nLin ,000 PSAY "*"
+		
+		#IFNDEF WINDOWS
+			Set Device to Screen
+			DrawAdvWindow(" Formulario ",10,25,14,56)
+			SetColor(cCor)
+			@ 12,27 PSAY "Formulario esta posicionado?"
+			nOpc:=Menuh({"Sim","Nao","Cancela Impressao"},14,26,"b/w,w+/n,r/w","SNC","",1)
+		#ELSE
+			IF MsgYesNo("Fomulario esta posicionado ? ")
+				nOpc := 1
+			ElseIF MsgYesNo("Tenta Novamente ? ")
+				nOpc := 2
+			Else
+				nOpc := 3
+			Endif
+		#ENDIF		
+
+		Do Case
+			Case nOpc==1
+				lContinua:=.T.
+				Exit
+			Case nOpc==2
+				Loop
+			Case nOpc==3
+				lContinua:=.F.
+				Return
+		EndCase
+	End
+Endif
+
+SetDefault(aReturn,cString)
+
+Return(.T.)

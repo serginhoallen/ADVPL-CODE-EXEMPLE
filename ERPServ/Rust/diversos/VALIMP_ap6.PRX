@@ -1,0 +1,55 @@
+#include "rwmake.ch"        // incluido pelo assistente de conversao do AP6 IDE em 08/04/02
+
+User Function VALIMP()        // incluido pelo assistente de conversao do AP6 IDE em 08/04/02
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Declaracao de variaveis utilizadas no programa atraves da funcao    ³
+//³ SetPrvt, que criara somente as variaveis definidas pelo usuario,    ³
+//³ identificando as variaveis publicas do sistema utilizadas no codigo ³
+//³ Incluido pelo assistente de conversao do AP6 IDE                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+//
+// Composicao de funcionamento do sistema de codigos de barras no Sispag Itaú
+//
+// Entrada do Codigo de Barras por Leitora
+// ------------10---------20--------30--------40----
+// 123 4 5 6789 0123456789 0123456789012345678901234
+//
+// 341 9 6 1667 0000012345 1101234567880057123457000
+// +-- + + +--- +--------- +------------------------
+// |   | | |    |          +-- Campo Livre do Cedente
+// |   | | |    +------------- Valor do Titulo/
+// |   | | +------------------ Fator de Vencimento
+// |   | +-------------------- DV do codigo de barras
+// |   +---------------------- Codigo da Moeda
+// +-------------------------- Codigo do Banco Favorecido
+//
+// Entrada da linha digitavel do titulo
+//
+// -----------10---------20----------30------------40-------
+// 123 4 56789 0 1234567890 1 2345678901 2 3 4567 8901234567
+//
+// 341 9 11012 1 3456788005 8 7123457000 1 6 1667 0000012345
+// +-- + +---- + +--------- + +--------- + + +--- +---------
+// |   | |     | |          | |          | | |    +-- Valor do Titulo
+// |   | |     | |          | |          | | +------- Fator de Vencimento
+// |   | |     | |          | |          | +--------- DV do codigo de barras
+// |   | |     | |          | |          +----------- DV intermediário do campo 3
+// |   | |     | |          | +---------------------- Campo Livre - Segmento 3
+// |   | |     | |          +------------------------ DV intermediário do campo 2
+// |   | |     | +----------------------------------- Campo Livre - Segmento 2
+// |   | |     +------------------------------------- DV intermediário do campo 1
+// |   | +------------------------------------------- Campo Livre - Segmento 1
+// |   +--------------------------------------------- Codigo da Moeda
+// +------------------------------------------------- Codigo do Banco
+//
+SetPrvt("CCAMPO,")
+
+If Len(Alltrim(SE2->E2_CODBAR)) = 44
+	cCampo := Substr(SE2->E2_CODBAR,6,4) + Substr(SE2->E2_CODBAR,10,10)
+Else
+	cCampo := Substr(SE2->E2_CODBAR,34,4) + Substr(SE2->E2_CODBAR,38,10)
+EndIf	
+
+// Substituido pelo assistente de conversao do AP6 IDE em 08/04/02 ==> __Return(cCampo)
+Return(cCampo)        // incluido pelo assistente de conversao do AP6 IDE em 08/04/02

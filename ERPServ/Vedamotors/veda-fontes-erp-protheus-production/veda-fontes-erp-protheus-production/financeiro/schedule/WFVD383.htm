@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Vedamotors :: Provisórios :: </title>
+</head>
+<style>
+  body {
+    padding: 40px;
+  }
+</style>
+
+<body topmargin="0" leftmargin="0" link="#FF0000" vlink="#FF0000" alink="#FF0000">
+
+  <div align="center">
+    <center>
+
+      <table border="0" width="100%" cellpadding="0" cellspacing="0">
+        <tr>
+          <td width="100%">
+            <p align="center">
+              <img border="0" src="https://i.ibb.co/FKr3FFd/logo-veda.png" align="center">
+
+            </p>
+          </td>
+        </tr>
+        <tr>
+          <td width="100%">
+            <p align="center">
+              <b>
+                <font face="Arial" color="#162672" size="3">
+                  Recalculo de Provisórios - Novos provisórios gerados
+                </font>
+              </b>
+            </p>
+          </td>
+        </tr>
+      </table>
+    </center>
+  </div>
+
+  <hr noshade size="1">
+
+  <div>
+    <p>
+      Olá, <br /><br />
+
+      Segue a lista abaixo com os provisórios gerados, executado pelo usuário(a) %usuario%.
+      <br />
+      <br />
+      <b>Pâmetros:</b>
+      <br />
+      <br />
+      <B>Gera Pis:</B> %grpis% <br />
+      <B>Gera Cofins:</B> %grcofins% <br />
+      <B>Gera Ipi:</B> %gripi% <br />
+      <B>Gera Icms:</B> %gricms% <br />
+      <B>Gera Icms Difal:</B> %gricmdif% <br />
+      <B>Gera Icms Cont. :</B> %gricmcon%<br />
+      <B>Gera Csll:</B> %grcsll%<br />
+      <B>Gera IRPJ:</B> %grirpj%<br />
+      <B>Gera Comissão:</B> %grcomiss%<br />
+      <B>Gera Folha Pagamento:</B> %grflpag%<br />
+      <B>Gera FGTS:</B> %grfgts%<br />
+      <B>Gera INSS:</B> %grinss%<br />
+      <B>Gera IRRF:</B> %grirrf%<br />
+      <br />
+      <B>Ig. Pis Mês Atual:</B> %igmspis% <br />
+      <B>Ig. Cofins Mês Atual:</B> %igmscofins% <br />
+      <B>Ig. Ipi Mês Atual:</B> %igmsipi% <br />
+      <B>Ig. Icms Mês Atual:</B> %igmsicms% <br />
+      <B>Ig. Icms Difal Mês Atual:</B> %igmsicmdif% <br />
+      <B>Ig. Icms Cont. Mês Atual:</B> %igmsicmcon%<br />
+      <B>Ig. Csll Mês Atual:</B> %igmscsll%<br />
+      <B>Ig. IRPJ Mês Atual:</B> %igmsirpj%<br />
+      <B>Ig. Comissão Mês Atual:</B> %igmscomiss%<br />
+      <B>Ig. Fl. Pag. Mês Atual:</B> %igmsflpag%<br />
+      <B>Ig. FGTS Mês Atual:</B> %igmsfgts%<br />
+      <B>Ig. INSS Mês Atual:</B> %igmsinss%<br />
+      <B>Ig. IRRF Mês Atual:</B> %igmsirrf%<br />
+      <br/>
+      <!--<B>Excluí PIS:</B> %expis%<br />
+      <B>Excluí COFINS:</B> %excofins%<br />
+      <B>Excluí IPI:</B> %exipi%<br />-->
+
+      <br />
+    </p>
+    <p>
+      Atenciosamente <br />
+      Vedamotors Componentes Técnicos Ltda.
+    </p>
+    <p style="color:red; font-size: 12px">
+      Esta é uma mensagem automática. Favor não responder.
+    </p>
+  </div>
+
+  <hr noshade size="1">
+  <table border="0" width="100%">
+    <tr>
+      <td class="itemr" height="18" width="100%" align="center">
+        <font face="Arial" size="2"><b>Provisórios de Impostos Gerados</b></font>
+      </td>
+    </tr>
+  </table>
+  <table border="1" cellspacing="0" width="100%" id="it">
+    <tr>
+      <td style="padding: 20px;" width="10%" bgcolor="#000000" align="left">
+        <font face="Arial" size="2" color="#FFFFFF"><b>Periodo</b></font>
+      </td>
+      <td style="padding: 20px;" width="10%" bgcolor="#000000" align="left">
+        <font face="Arial" size="2" color="#FFFFFF"><b>Valor Base</b></font>
+      </td>
+      <td style="padding: 20px;" width="10%" bgcolor="#000000" align="left">
+        <font face="Arial" size="2" color="#FFFFFF"><b>Pis</b></font>
+      </td>
+      <td style="padding: 20px;" width="10%" bgcolor="#000000" align="left">
+        <font face="Arial" size="2" color="#FFFFFF"><b>Cofins</b></font>
+      </td>
+      <td style="padding: 20px;" width="10%" bgcolor="#000000" align="left">
+        <font face="Arial" size="2" color="#FFFFFF"><b>Ipi</b></font>
+      </td>
+      <td style="padding: 20px;" width="10%" bgcolor="#000000" align="left">
+        <font face="Arial" size="2" color="#FFFFFF"><b>Icms</b></font>
+      </td>
+      <td style="padding: 20px;" width="10%" bgcolor="#000000" align="left">
+        <font face="Arial" size="2" color="#FFFFFF"><b>Icms Difal</b></font>
+      </td>
+      <td style="padding: 20px;" width="10%" bgcolor="#000000" align="left">
+        <font face="Arial" size="2" color="#FFFFFF"><b>ICMS Cont.</b></font>
+      </td>
+      <td style="padding: 20px;" width="10%" bgcolor="#000000" align="left">
+        <font face="Arial" size="2" color="#FFFFFF"><b>Csll</b></font>
+      </td>
+      <td style="padding: 20px;" width="10%" bgcolor="#000000" align="left">
+        <font face="Arial" size="2" color="#FFFFFF"><b>IRPJ</b></font>
+      </td>
+      <td style="padding: 20px;" width="10%" bgcolor="#000000" align="left">
+        <font face="Arial" size="2" color="#FFFFFF"><b>Comissão</b></font>
+      </td>
+    </tr>
+    <tr>
+      <td width="10%" bgcolor="#162672" align="left">
+        <font face="Arial" size="1" color="#FFFF99">%it.periodo%</font>
+      </td>
+      <td width="10%" bgcolor="#162672" align="left">
+        <font face="Arial" size="1" color="#FFFF99">%it.base%</font>
+      </td>
+      <td width="10%" bgcolor="#162672" align="left"><b>
+          <font face="Arial" size="1" color="#FFFF99">%it.pis%</font>
+        </b></td>
+      <td width="10%" bgcolor="#162672" align="left"><b>
+          <font face="Arial" size="1" color="#FFFF99">%it.cofins%</font>
+        </b></td>
+      <td width="10%" bgcolor="#162672" align="left"><b>
+          <font face="Arial" size="1" color="#FFFF99">%it.ipi%</font>
+        </b></td>
+      <td width="10%" bgcolor="#162672" align="left"><b>
+          <font face="Arial" size="1" color="#FFFF99">%it.icms%</font>
+        </b></td>
+      <td width="10%" bgcolor="#162672" align="left"><b>
+          <font face="Arial" size="1" color="#FFFF99">%it.icmsdf%</font>
+        </b></td>
+      <td width="10%" bgcolor="#162672" align="left">
+        <font face="Arial" size="1" color="#FFFF99">%it.icmsctb%</font>
+      </td>
+      <td width="10%" bgcolor="#162672" align="left">
+        <font face="Arial" size="1" color="#FFFF99">%it.csll%</font>
+      </td>
+      <td width="10%" bgcolor="#162672" align="left">
+        <font face="Arial" size="1" color="#FFFF99">%it.irpj%</font>
+      </td>
+      <td width="10%" bgcolor="#162672" align="left">
+        <font face="Arial" size="1" color="#FFFF99">%it.comiss%</font>
+      </td>
+    </tr>
+
+  </table>
+
+  <hr noshade size="1">
+
+  <table border="0" width="100%">
+    <tr>
+      <td class="itemr" height="18" width="100%" align="center">
+        <font face="Arial" size="2"><b>Provisórios de Folha Gerados</b></font>
+      </td>
+    </tr>
+  </table>
+  <table border="1" cellspacing="0" width="100%" id="it">
+    <tr>
+      <td style="padding: 20px;" width="10%" bgcolor="#000000" align="left">
+        <font face="Arial" size="2" color="#FFFFFF"><b>Dt. Venc.</b></font>
+      </td>
+      <td style="padding: 20px;" width="10%" bgcolor="#000000" align="left">
+        <font face="Arial" size="2" color="#FFFFFF"><b>Tipo</b></font>
+      </td>
+      <td style="padding: 20px;" width="10%" bgcolor="#000000" align="left">
+        <font face="Arial" size="2" color="#FFFFFF"><b>Valor</b></font>
+      </td>
+    </tr>
+    <tr>
+      <td width="10%" bgcolor="#162672" align="left">
+        <font face="Arial" size="1" color="#FFFF99">%it2.dtfl%</font>
+      </td>
+      <td width="10%" bgcolor="#162672" align="left">
+        <font face="Arial" size="1" color="#FFFF99">%it2.tpfl%</font>
+      </td>
+      <td width="10%" bgcolor="#162672" align="left"><b>
+          <font face="Arial" size="1" color="#FFFF99">%it2.vlfl%</font>
+        </b></td>
+    </tr>
+
+  </table>
+
+  <hr noshade size="1">
+
+  <table border="0" width="100%">
+    <tr>
+      <td width="54%"></td>
+      <td width="46%">
+        <p align="right" style="margin-right: 10">
+          <font face="Arial" size="1" color="#162672">
+            <b>
+              Protheus SIGAFIN| %emissao%<br />
+            </b>
+          </font>
+        </p>
+      </td>
+    </tr>
+  </table>
+
+
+  <hr noshade size="1">
+
+</body>
+
+</html>

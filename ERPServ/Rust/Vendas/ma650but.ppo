@@ -1,0 +1,24 @@
+
+
+
+
+
+
+
+
+
+Function U_MA650But()
+
+Local aRotina := ParamIXB
+
+Begin Sequence
+
+   If SM0->M0_CODIGO <> "02" .and.  SM0->M0_CODIGO <> "04" .AND.  SM0->M0_CODIGO <> "05"
+      Break
+   EndIf
+
+   aAdd(aRotina, {"Batch card", "U_a650BatchCard", 0, 2})
+
+end
+
+Return(aRotina)

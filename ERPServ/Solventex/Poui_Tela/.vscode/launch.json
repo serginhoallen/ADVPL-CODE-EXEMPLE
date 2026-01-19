@@ -1,0 +1,28 @@
+{
+  // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+  "version": "0.2.0",
+  "configurations": [
+  {
+    "request": "launch",
+    "type": "chrome",
+    "name": "Debug PO UI no WebApp",
+    "url": "https://solventexindustria116210.protheus.cloudtotvs.com.br:4010/webapp/",
+    "webRoot": "${workspaceFolder}",
+    "sourceMaps": true
+  },
+    {
+      "name": "ng serve",
+      "type": "chrome",
+      "request": "launch",
+      "preLaunchTask": "npm: start",
+      "url": "http://localhost:4200/"
+    },
+    {
+      "name": "ng test",
+      "type": "chrome",
+      "request": "launch",
+      "preLaunchTask": "npm: test",
+      "url": "http://localhost:9876/debug.html"
+    }
+  ]
+}

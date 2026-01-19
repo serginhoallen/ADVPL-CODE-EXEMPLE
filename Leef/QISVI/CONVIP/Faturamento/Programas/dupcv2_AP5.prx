@@ -1,0 +1,175 @@
+#include "rwmake.ch"        // incluido pelo assistente de conversao do AP5 IDE em 26/03/02
+
+User Function dupcv2()        // incluido pelo assistente de conversao do AP5 IDE em 26/03/02
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Declaracao de variaveis utilizadas no programa atraves da funcao    ³
+//³ SetPrvt, que criara somente as variaveis definidas pelo usuario,    ³
+//³ identificando as variaveis publicas do sistema utilizadas no codigo ³
+//³ Incluido pelo assistente de conversao do AP5 IDE                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+SetPrvt("TITULO,CDESC1,CDESC2,CDESC3,CSTRING,ARETURN")
+SetPrvt("CPERG,NLASTKEY,LI,CSAVSCR1,CSAVCUR1,CSAVROW1")
+SetPrvt("CSAVCOL1,CSAVCOR1,WNREL,")
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ DUPLI    ³ Autor ³ MICROSIGA             ³ Data ³ 09.09.94 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³EMITE DUPLICATA PADRAO MICROSIGA                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe e ³ DUPLI  (void)                                              ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ Generico                                                   ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Define Variaveis                                             ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Define Variaveis.                                            ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+titulo  := "EMISSAO DE DUPLICATAS"
+cDesc1  := "Este programa ir  emitir as Duplicatas conforme"
+cDesc2  := "parametros especificados."
+cDesc3  := ""
+cString := "SE1"
+aReturn:= { "Zebrado", 1,"Administracao", 2, 2, 1, "",1 }
+cPerg  :="MTR750"
+nLastKey := 0
+li := 0
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Salva a Integridade dos dados de Entrada.                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Variaveis utilizadas para parametros        ³
+//³ mv_par01            // Duplicata de         ³
+//³ mv_par02            // Duplicata ate        ³
+//³ mv_par03            // Serie                ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Verifica as perguntas selecionadas                           ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+pergunte("MTR750",.F.)
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Envia controle para a funcao SETPRINT.                       ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+wnrel:="DUPCV2" 
+
+wnrel := SetPrint(cString,wnrel,cPerg,@titulo,cDesc1,cDesc2,cDesc3,.F.,,.F.,)
+
+If LastKey() == 27 .Or. nLastKey == 27
+   Return
+Endif
+
+SetDefault(aReturn,cString)
+
+If LastKey() == 27 .Or. nLastKey == 27
+   Return
+Endif
+
+RptStatus({|| ImpDupl()},titulo)// Substituido pelo assistente de conversao do AP5 IDE em 26/03/02 ==>      RptStatus({|| Execute(ImpDupl)},titulo)
+
+Return
+
+// Inicio da Impressao
+Static Function ImpDupl()
+
+dbSelectArea("SE1")
+dbSetOrder(1)
+dbSeek(xFilial("SE1")+mv_par03+mv_par01,.T.)
+	
+SetRegua(RecCount())
+Set Print On   
+Set Device to Print
+@ 0,0 PSAY CHR(27)+CHR(67)+CHR(36)   // define tamanho pagina de 36 linhas
+
+While .T.
+	If E1_FILIAL == xFilial("SE1")
+		If E1_NUM >= mv_par01 .and. E1_NUM <= mv_par02
+			If E1_PREFIXO == mv_par03
+				li:= 1
+				@ li, 000 PSAY CHR(18)
+				@ li, 038 PSAY "Endereco: " + SM0->M0_ENDCOB
+				li:=li+2
+				@ li, 037 PSAY "Cidade: " + SM0->M0_CIDCOB
+				li:=li+2
+				@ li, 037 PSAY "CGC:" + TRANSFORM(SM0->M0_CGC,"@R 99.999.999/9999-99")
+				@ li, 060 PSAY "Ins.Est:"+SM0->M0_INSC
+				li:=li+3
+				@ li,050 PSAY E1_EMISSAO
+				li:= li + 4
+				@ li,004 PSAY E1_VALOR PICTURE"@E 999,999.99"
+				@ li,017 PSAY E1_NUM
+				@ li,026 PSAY E1_VALOR PICTURE"@E 999,999.99"
+				@ li,039 PSAY E1_NUM+"-"+E1_PARCELA
+				@ li,053 PSAY E1_VENCTO
+				li:= li + 5
+				DbSelectArea("SA1")
+				DbSetOrder(1)
+				DbSeek(Xfilial()+SE1->E1_CLIENTE+SE1->E1_LOJA)
+				@ li,025 PSAY A1_NOME
+				li:= li + 1
+				@ li,025 PSAY A1_ENDCOB
+				li:= li +1
+				@ li,025 PSAY A1_MUNCOB
+				@ li,063 PSAY A1_ESTCOB
+				li := li + 1
+				//@ li,000 PSAY CHR(15)
+				//@ li,050 PSAY A1_ENDCOB
+				//@ li,100 PSAY CHR(18)
+				@ li,025 PSAY "O mesmo"
+				@ li,063 PSAY A1_CEPCOB
+				li := li + 1
+				@ li,025 PSAY TRANSFORM(A1_CGC,"@R 99.999.999/9999-99")
+				@ li,063 PSAY A1_INSCR
+				li := li + 2
+				DbSelectArea("SE1")
+				@ li,025 PSAY Subs(RTRIM(SUBS(EXTENSO(SE1->E1_VALOR),1,55)) + REPLICATE("*",54),1,54)
+				li:= li + 1
+				@ li,025 PSAY Subs(RTRIM(SUBS(EXTENSO(SE1->E1_VALOR),56,55)) + REPLICATE("*",54),1,54) 
+				li:= li + 1
+				@ li,025 PSAY Subs(RTRIM(SUBS(EXTENSO(SE1->E1_VALOR),112,55)) + REPLICATE("*",54),1,54)
+				li:= li + 1
+				@ li,025 PSAY Subs(RTRIM(SUBS(EXTENSO(SE1->E1_VALOR),168,55)) + REPLICATE("*",54),1,54)
+				li := 16
+			EndIf
+		Endif
+	EndIf
+	dbSelectArea("SE1")
+	dbskip()
+	IncRegua()
+	If Eof()
+		Exit
+	EndIf
+End
+
+@ 36, 000 PSAY chr(18)                   // Descompressao de Impressao
+@ 01,000 PSAY CHR(27)+CHR(67)+CHR(66)    // Redefine tamanho pagina para 66
+SetPrc(0,0)                              // (Zera o Formulario)
+
+Set Device to Screen
+DbSelectArea("SE1")
+DbSetOrder(1)
+DbSelectArea("SA1")
+DbSetOrder(1)
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Se impressao em Disco, chama Spool.                              ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+If aReturn[5] == 1
+     Set Printer To 
+     dbCommitAll()
+     ourspool(wnrel)
+Endif
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Libera relatorio para Spool da Rede.                             ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+MS_FLUSH()

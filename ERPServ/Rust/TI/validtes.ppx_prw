@@ -1,0 +1,38 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 2 "e:\protheus12\rdmake\utilidade\validtes.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\TOPCONN.CH"
+#line 23 "e:\protheus12\rdmake\utilidade\validtes.prw"
+Function U_VALIDTES()
+
+LOCAL aArea    := GetArea()
+LOCAL _cCli    := C5_CLIENTE
+LOCAL _cTipMov := C5_RR_TM
+LOCAL _cEst    := ""
+LOCAL _cTS     := ""
+LOCAL _cGrpTrib:= ""
+
+cVar := &(ReadVar())
+
+DBSELECTAREA("SA1")
+_cEst    := A1_EST
+_cGrpTrib:= A1_GRPTRIB
+
+DBSELECTAREA("SFM")
+IF dbSeek(xFilial()+ALLTRIM(_cTipMov)+cVar)
+   IF ALLTRIM(FM_EST) = ALLTRIM(_cEst) .AND.  ALLTRIM(FM_GRTRIB) = ALLTRIM(_cGrpTrib)
+       _cTS := FM_TS
+   ELSEIF ALLTRIM(FM_EST) = ALLTRIM(_cEst) .AND.  ALLTRIM(FM_GRTRIB) <> ALLTRIM(_cGrpTrib)
+       _cTS := FM_TS
+   ELSEIF ALLTRIM(FM_EST) <> ALLTRIM(_cEst) .AND.  ALLTRIM(FM_GRTRIB) = ALLTRIM(_cGrpTrib)
+       _cTS := FM_TS
+   ELSEIF ALLTRIM(FM_EST) <> ALLTRIM(_cEst) .AND.  ALLTRIM(FM_GRTRIB) <> ALLTRIM(_cGrpTrib)
+       _cTS := FM_TS
+   ENDIF
+ELSE
+   _cTS:= ""
+ENDIF
+
+RestArea(aArea)
+RETURN(_cTS)

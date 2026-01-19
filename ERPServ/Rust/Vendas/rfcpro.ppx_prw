@@ -1,0 +1,498 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 2 "e:\protheus12\rdmake\faturamento\rfcpro.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\TOPCONN.CH"
+#line 21 "e:\protheus12\rdmake\faturamento\rfcpro.prw"
+Function U_RFCPRO()
+
+Local   cDesc1      := "Este programa tem como objetivo imprimir o relatorio "
+Local   cDesc2      := "de Faturamento Cliente por Produto"
+Local   cDesc3      := ""
+Local   titulo      := ""
+Local   nLin        := 80
+
+Private Cabec1      := ""
+Private Cabec2      := ""
+Private nTipo       := 18
+Private aReturn     := {"Zebrado", 1, "Administracao", 2, 2, 1, "", 1}
+Private nomeprog    := "RFCPRO"
+Private cPerg       := "RFCPRO"
+Private wnrel       := "RFCPRO"
+Private cString     := "SD1"
+Private nLastKey    := 0
+Private cbTxt       := "registro(s) lido(s)"
+Private nCont       := 01
+Private m_pag       := 01
+private aOrd        := {}
+
+
+ValidPerg()
+Pergunte(cPerg, .F. )
+
+IF MV_PAR01 = 1
+	Private limite      := 220
+	Private tamanho     := "G"
+ELSE
+	Private limite      := 132
+	Private tamanho     := "M"
+ENDIF
+
+
+
+
+
+
+
+
+
+
+
+
+
+If mv_par01 = 1
+
+	Cabec1      := oemtoansi(" Cliente  Razão Social ")
+
+	Cabec2      := oemtoansi(" Cod.Produto  Descrição                                         Nota Fiscal  Tipo  Emissao             QTD  UN           QTDS   UNS         PR UNIT   TOTAL S/IPI       VALOR IPI      TOTAL C/IPI  ")
+
+	titulo      := "Faturamento Cliente x Produto - Analítico"
+Else
+
+	Cabec1      := oemtoansi(" Cliente  Razão Social ")
+
+	Cabec2 := oemtoansi(" Cod.Produto  Descrição                                         UN  Qtd 1.Unidade  UNS  Qtd 2.Unidade   TOTAL S/IPI     TOTAL C/IPI  ")
+
+	titulo      := "Faturamento Cliente x Produto - Sintético"
+Endif
+
+
+
+
+wnrel := SetPrint(cString,NomeProg,cperg,@titulo,cDesc1,cDesc2,cDesc3, .T. ,aOrd, .T. ,Tamanho,, .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+If nLastKey == 27
+	Return
+Endif
+
+SetDefault(aReturn,cString)
+
+
+
+
+nTipo := Iif(aReturn[4] == 1, 15, 18)
+
+
+
+
+If nLastKey == 27
+   Return
+Endif
+
+
+
+
+
+RptStatus({|lEnd| R10RunReport(Cabec1,Cabec2,Titulo,nLin,@lEnd) }, "Aguarde...", "Imprimindo os dados...", .T. )
+
+
+Return Nil
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function R10RunReport(Cabec1,Cabec2,Titulo,nLin)
+
+
+Local nOrdem    := 0
+
+Local _cQry      := ""
+local _cNomeView := "FATCLI" + cEmpAnt
+LOCAL _cFilial  := SM0->M0_CODFIL
+LOCAL _cCodCli  := " "
+LOCAL _cLoja    := " "
+LOCAL _cCliente := " "
+LOCAL _cProduto := " "
+LOCAL _cUnipri  := " "
+LOCAL _cUniseg  := " "
+LOCAL _nQtdpri  := _nTqtdp  :=0
+LOCAL _nQtdseg  := _nTqtds  :=0
+LOCAL _nVlUnit 	:= _nTvluni :=0
+LOCAL _nvltotsipi := _nTvlsipi:=0
+LOCAL _nVlipi     := 0
+LOCAL _nVltcipi   := _nTvlcipi:= _nVtlipi := 0
+local _nTVLSIPI  := _nTVLCIPI:= 0
+local _nTGVLSIPI  := _nTGVLCIPI:= 0
+local _lcont := .T. 
+
+
+
+
+
+IF MV_PAR01 =  2
+
+    _cQry += " IF EXISTS (SELECT TABLE_NAME FROM INFORMATION_SCHEMA.VIEWS WHERE TABLE_NAME = '" + _cNomeView + "')"
+    _cQuery += " DROP VIEW " + _cNomeView
+
+    If TcSQLExec(_cQuery) < 0
+	   return( .F. )
+    endif
+
+--	_cQry := "DROP VIEW FATCLI"
+--	TCSQLExec(_cQry)
+
+	_cQry := "CREATE VIEW " + _cNomeView + "(COD_CLI, LJ, CLIENTE, PROD, DESCPRO, QTD, UN, QTDS, TES, UNS, DOC, EMISSAO, ESTADO, TIPO, NFORI, "
+	_cQry += "VLUNI, VLTOTSIPI, VLIPI, VLTCIPI) AS "
+
+	_cQry += "SELECT SD1.D1_FORNECE COD_CLI, SD1.D1_LOJA LJ, SA.A1_NREDUZ CLIENTE, SD1.D1_COD PROD, SB1.B1_DESC DESCPRO, SD1.D1_QUANT QTD, "
+	_cQry += "SD1.D1_UM UN, SD1.D1_QTSEGUM QTDS, SD1.D1_TES TES, "
+
+ELSE
+	_cQry := "SELECT SD1.D1_FORNECE COD_CLI, SD1.D1_LOJA LJ, SA.A1_NREDUZ CLIENTE, SD1.D1_COD PROD, SB1.B1_DESC DESCPRO ,SD1.D1_QUANT QTD, "
+	_cQry += "SD1.D1_UM UN, SD1.D1_QTSEGUM QTDS, SD1.D1_TES TES, "
+
+ENDIF
+_cQry += "SD1.D1_SEGUM UNS, SD1.D1_DOC DOC, SD1.D1_EMISSAO EMISSAO,'' ESTADO, SD1.D1_TIPO TIPO,  SD1.D1_NFORI NFORI, -SD1.D1_VUNIT VLUNI,  "
+_cQry += "-SD1.D1_TOTAL VLTOTSIPI, -SD1.D1_VALIPI VLIPI, -(SD1.D1_TOTAL + SD1.D1_VALIPI) VLTCIPI  "
+_cQry += "FROM " + retsqlname("SD1") + " SD1 , " + retsqlname("SA1") + " SA, " + retsqlname("SB1") + " SB1 "
+
+_cQry += "WHERE SD1.D1_FILIAL BETWEEN '" +(MV_PAR09)+ "' AND '" +(MV_PAR10)+ "' AND SD1.D1_FORNECE = SA.A1_COD AND SD1.D1_LOJA = SA.A1_LOJA AND SB1.B1_COD = SD1.D1_COD AND"
+_cQry += " SD1.D1_FORNECE BETWEEN '" +(MV_PAR02)+ "' AND '" +(MV_PAR03)+ "' AND "
+_cQry += " SD1.D1_DTDIGIT BETWEEN '" + DTOS(MV_PAR04) + "' AND '" + DTOS(MV_PAR05) + "' AND "
+_cQry += " SD1.D1_COD BETWEEN '" +(MV_PAR06)+ "' AND '" +(MV_PAR07)+ "' AND "
+_cQry += " SD1.D1_TIPO = 'D' AND SD1.D_E_L_E_T_ <> '*' AND SA.D_E_L_E_T_ <> '*' AND SB1.D_E_L_E_T_ <> '*' "
+_cQry += "UNION "
+_cQry += "SELECT SD2.D2_CLIENTE COD_CLI, SD2.D2_LOJA LJ, SA.A1_NREDUZ CLIENTE, SD2.D2_COD PROD, SB1.B1_DESC DESCPRO, SD2.D2_QUANT QTD ,SD2.D2_UM UN, "
+_cQry += " SD2.D2_QTSEGUM QTDS, SD2.D2_TES TES, SD2.D2_SEGUM UNS, SD2.D2_DOC DOC, SD2.D2_EMISSAO EMISSAO, SD2.D2_EST ESTADO, SD2.D2_TIPO TIPO,'' NFORI, "
+_cQry += " SD2.D2_PRUNIT VLUNI, SD2.D2_TOTAL VLTOTSIPI, SD2.D2_VALIPI VLIPI,(SD2.D2_TOTAL + SD2.D2_VALIPI) VLTCIPI "
+_cQry += "FROM " + retsqlname("SD2") + " SD2 , " + retsqlname("SA1") + " SA, " + retsqlname("SB1") + " SB1 "
+_cQry += " WHERE SD2.D2_FILIAL BETWEEN '" +(MV_PAR09)+ "' AND '" +(MV_PAR10)+ "' AND SD2.D2_CLIENTE = SA.A1_COD AND SD2.D2_LOJA = SA.A1_LOJA AND SB1.B1_COD = SD2.D2_COD AND "
+_cQry += " SD2.D2_CLIENTE BETWEEN '" +(MV_PAR02)+ "' AND '"  +(MV_PAR03)+ "' AND "
+_cQry += " SD2.D2_EMISSAO BETWEEN '" + DTOS(MV_PAR04) + "' AND '" + DTOS(MV_PAR05) + "' AND "
+_cQry += " SD2.D2_COD BETWEEN '" +(MV_PAR06)+ "' AND '" +(MV_PAR07)+ "' AND "
+_cQry += " SD2.D2_TIPO <> 'B' AND SD2.D2_TIPO <> 'D' AND SD2.D_E_L_E_T_ <> '*' AND SA.D_E_L_E_T_ <> '*' AND SB1.D_E_L_E_T_ <> '*' "
+
+IF MV_PAR01 =  2
+	TCSQLExec(_cQry)
+	_cQry := "SELECT COD_CLI, LJ, CLIENTE, PROD, DESCPRO, UN, UNS, "
+	_cQry += " SUM(QTD) QTD, SUM(QTDS) QTDS, SUM(VLUNI) VLUNI, SUM(VLTOTSIPI) VLTOTSIPI, SUM(VLIPI) VLIPI, SUM(VLTCIPI) VLTCIPI "
+	IF MV_PAR08 = 1 .OR.   MV_PAR08 = 2
+	   _cQry += "FROM FATCLI, SF4010 F4 "
+	   _cQry += "WHERE TES = F4.F4_CODIGO AND F4.F4_FILIAL = '01' AND "
+	   IF MV_PAR08 = 1
+	      _cQry += "F4.F4_DUPLIC = 'S' "
+       ELSE
+          _cQry += "F4.F4_DUPLIC = 'N' "
+       ENDIF
+	ELSE
+	   _cQry += "FROM FATCLI "
+	ENDIF
+	_cQry += "GROUP BY  COD_CLI, LJ, CLIENTE, PROD, DESCPRO, UN, UNS "
+	_cQry += "ORDER BY COD_CLI, LJ, VLTOTSIPI DESC "
+    dbUseArea(.T., "TOPCONN", TCGENQRY(,,_cQry), "FXC" , .F. , .T. )
+ELSE
+	TCSQLExec(_cQry)
+	_cQry := "SELECT DISTINCT * "
+	IF MV_PAR08 = 1 .OR.   MV_PAR08 = 2
+	   _cQry += "FROM FATCLI, SF4010 F4 "
+	   _cQry += "WHERE TES = F4.F4_CODIGO AND F4.F4_FILIAL = '01' AND "
+	   IF MV_PAR08 = 1
+	      _cQry += "F4.F4_DUPLIC = 'S' "
+       ELSE
+          _cQry += "F4.F4_DUPLIC = 'N' "
+       ENDIF
+	ELSE
+	   _cQry += "FROM FATCLI "
+	ENDIF
+
+	_cQry += "ORDER BY COD_CLI, LJ, VLTOTSIPI DESC "
+    dbUseArea(.T., "TOPCONN", TCGENQRY(,,_cQry), "FXC" , .F. , .T. )
+
+
+
+
+
+ENDIF
+
+FXC->(dbGotop())
+
+If mv_par01 = 1
+	While !Eof()
+
+
+
+		If lEnd
+			PrintOut(nLin,00,"*** CANCELADO PELO OPERADOR ***",)
+			Exit
+		Endif
+
+
+
+		If nLin > 60
+			Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+		   	nLin := 9
+			PrintOut(nlin,000,replicate("_",220),)
+			nlin++
+		Endif
+
+		_cCodCli    := FXC->COD_CLI
+		_cLoja      := FXC->LJ
+		_cCliente   := FXC->CLIENTE
+		_cDOC       := FXC->DOC
+		_cTIPO      := FXC->TIPO
+		_dEMISSAO   := FXC->EMISSAO
+		_cProduto   := FXC->PROD
+		_cDescPro   := FXC->DescPro
+		_cUnipri    := FXC->UN
+		_cUniseg    := FXC->UNS
+		_nQtdpri    := FXC->QTD
+		_nQtdseg    := FXC->QTDS
+		_nVlUnit    := FXC->VLUNI
+		_nVltotsipi := FXC->VLTOTSIPI
+		_nVlipi     := FXC->VLIPI
+		_nVltcipi   := FXC->VLTCIPI
+
+
+
+
+
+
+	    IF _lCont = .T. 
+			PrintOut(nLin,001,_cCodCli+" - "+_cLoja+" - "+_cCliente,)
+			_lCont := .F. 
+			nLIN+=2
+		endif
+		PrintOut(nLin,001,_cProduto,"XXXXXXXXXXX")
+		PrintOut(nLin,014,_cDescPro,"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX")
+		PrintOut(NLIN,064,_cDOC,"999999999")
+		PrintOut(NLIN,077,_cTipo,"XX")
+		PrintOut(NLIN,083,SUBSTR(_dEMISSAO,7,2)+"/"+SUBSTR(_dEMISSAO,5,2)+"/"+SUBSTR(_dEMISSAO,3,2),)
+		PrintOut(nLin,093,_nQtdpri,"@E 99,999,999.99")
+		PrintOut(nLin,108,_cUnipri,"XX")
+		PrintOut(nLin,112,_nQtdseg,"@E 99,999,999.99")
+		PrintOut(nLin,128,_cUniseg,"XX")
+		PrintOut(nLin,133,_nVlUnit,"@E 99,999,999.99")
+		PrintOut(nLin,148,_nVltotsipi,"@E 99,999,999.99")
+		PrintOut(nLin,164,_nVlipi,"@E 99,999,999.99")
+		PrintOut(nLin,181,_nVltcipi,"@E 99,999,999.99")
+
+		nLin+=2
+
+		_nTqtdp  := _nTqtdp    + _nQtdpri
+		_nTqtds  := _nTqtds    + _nQtdseg
+
+		_nTvlsipi:= _nTvlsipi  + _nvlunit
+		_nTVLSIPI:= _nTVLSIPI + _nVltotsipi
+
+		_nTVLCIPI:= _nTVLCIPI + _nVltcipi
+
+		_nVtlipi:= 	_nVtlipi + _nVlipi
+
+		_nTGVLSIPI := _nTGVLSIPI + _nVltotsipi
+		_nTGVLCIPI := _nTGVLCIPI + _nVltcipi
+		dbskip()
+
+		IF _cCodcli <> FXC->COD_CLI
+			PrintOut(nlin,010,"Total Cliente  -->",)
+			PrintOut(nLin,093,_nTqtdp,"@E 99,999,999.99")
+			PrintOut(nLin,112,_nTqtds,"@E 99,999,999.99")
+		 	PrintOut(nLin,133,_nTvlsipi,"@E 99,999,999.99")
+			PrintOut(nLin,148,_nTVLSIPI,"@E 99,999,999.99")
+			PrintOut(nLin,164,_nVtlipi,"@E 99,999,999.99")
+			PrintOut(nLin,181,_nTVLCIPI,"@E 99,999,999.99")
+
+			_nTqtdp  := 0
+			_nTqtds  := 0
+
+			_nTvlsipi:= _nTVLSIPI := _nVtlipi := _nTVLCIPI :=0
+			_lCont := .T. 
+			nlin++
+			PrintOut(nlin,000,replicate("_",220),)
+			nlin++
+		Endif
+ 	ENDDO
+Elseif mv_par01 = 2
+	While !Eof()
+
+
+
+		If lEnd
+			PrintOut(nLin,00,"*** CANCELADO PELO OPERADOR ***",)
+			Exit
+		Endif
+
+
+
+		If nLin > 60
+			Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+			nLin := 9
+			PrintOut(nlin,000,replicate("_",132),)
+			nlin++
+		Endif
+		_cCodCli    := FXC->COD_CLI
+		_cLoja      := FXC->LJ
+		_cCliente  	:= FXC->CLIENTE
+		_cProduto   := FXC->PROD
+		_cDescPro   := FXC->DescPro
+		_cUnipri  	:= FXC->UN
+		_cUniseg  	:= FXC->UNS
+		_nQtdpri  	:= FXC->QTD
+		_nQtdseg   	:= FXC->QTDS
+		_nVltotsipi := FXC->VLTOTSIPI
+		_nVlipi     := FXC->VLIPI
+		_nVltcipi   := FXC->VLTCIPI
+
+
+
+
+
+
+		IF _lCont = .T. 
+			PrintOut(nLin,001,_cCodCli+" - "+_cLoja+" - "+_cCliente,)
+			_lCont := .F. 
+			nLIN+=2
+
+		endif
+
+		PrintOut(nLin,001,_cpRODUTO,"XXXXXXXXXXX")
+		PrintOut(nLin,014,_cDescPro,"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX")
+		PrintOut(nLin,064,_cUnipri,"XX")
+		PrintOut(nLin,068,_nQtdpri,"@E 99,999,999.99")
+		PrintOut(nLin,083,_cUniseg,"XX")
+		PrintOut(nLin,088,_nQtdseg,"@E 99,999,999.99")
+
+		PrintOut(nLin,103,_nVltotsipi,"@E 99,999,999.99")
+		PrintOut(nLin,119,_nVltcipi,"@E 99,999,999.99")
+		nLin+=2
+		_nTqtdp  := _nTqtdp    + _nQtdpri
+		_nTqtds  := _nTqtds    + _nQtdseg
+
+		_nTvlsipi:= _nTvlsipi + _nVltotsipi
+		_nTvlcipi:= _nTvlcipi + _nVltcipi
+
+		_nTGVLSIPI:= _nTGVLSIPI + _nVltotsipi
+		_nTGVLCIPI:= _nTGVLCIPI + _nVltcipi
+		dbskip()
+
+		IF _cCodcli <> FXC->COD_CLI
+
+			PrintOut(nlin,010,"Total Cliente  -->",)
+			PrintOut(nLin,068,_nTqtdp,"@E 99,999,999.99")
+			PrintOut(nLin,088,_nTqtds,"@E 99,999,999.99")
+			PrintOut(nLin,103,_nTvlsipi,"@E 99,999,999.99")
+			PrintOut(nLin,119,_nTvlcipi,"@E 99,999,999.99")
+
+			_nTqtdp  := 0
+			_nTqtds  := 0
+
+			_nTvlsipi:= 0
+			_nTvlcipi:= 0
+			_lCont := .T. 
+			nlin++
+			PrintOut(nlin,000,replicate("_",132),)
+			nlin++
+		Endif
+	ENDDO
+Endif
+
+If nLin+9 > 60
+	Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+ 	nLin := 9
+	if mv_par01 = 1
+		PrintOut(nlin,000,replicate("_",220),)
+	else
+		PrintOut(nlin,000,replicate("_",132),)
+	endif
+	nlin++
+Endif
+
+if mv_par01 = 2
+	PrintOut(nlin,015,"Total Geral   -->",)
+	PrintOut(nLin,103,_nTGVLSIPI,"@E 99,999,999.99")
+	PrintOut(nLin,119,_nTGVLCIPI,"@E 99,999,999.99")
+ELSE
+	PrintOut(nlin,015,"Total Geral   -->",)
+	PrintOut(nLin,148,_nTGVLSIPI,"@E 99,999,999.99")
+	PrintOut(nLin,181,_nTGVLCIPI,"@E 99,999,999.99")
+ENDIF
+
+
+
+Set( 20, "SCREEN" )
+
+
+
+If aReturn[5]==1
+	dbCommitAll()
+	Set( 24, "" )
+	OurSpool(wnrel)
+Endif
+
+MS_FLUSH()
+dbclosearea( "FXC" )
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+STATIC FUNCTION VALIDPERG()
+
+Local aArea := GetArea()
+PutSx1(cPerg,"01"	,"Tipo de Relatorio ?","Tipo de Relatorio ?","Tipo de Relatorio ?","mv_ch1"	,"N",01,00,01,"C","" ,"","","","mv_par01","Analitico","Analitico","Analitico"	,""			,"Sintetico","Sintetico","Sintetico"	,"","","","","","","","","","","","","")
+PutSx1(cPerg,"02"	,"Do Cliente  	    ?","Cliente de 		  ?","Cliente de 		?","mv_ch2"	,"C",06,00,00,"G","" ,"","","","mv_par02",""		  ,""		   ,""   		,"RU0042  "	," "		," "		," "			,"","","","","","","","","","","","","")
+PutSx1(cPerg,"03"	,"Ate o Cliente 	?","Cliente ate 	  ?","Cliente ate 		?","mv_ch3"	,"C",06,00,00,"G","" ,"","","","mv_par03",""		  ,""		   ,""   		,"RU0042  "	," "		,""			,""				,"","","","","","","","","","","","","")
+PutSx1(cPerg,"04"	,"Emissao de 		?","Emissao de 		  ?","Emissao de 		?","mv_ch4"	,"D",08,00,00,"G","" ,"","","","mv_par04",""		  ,""		   ,""   		,"20110101" ," "		,""			,""				,"","","","","","","","","","","","","")
+PutSx1(cPerg,"05"	,"Emissao ate 		?","Emissao ate 	  ?","Emissao ate 		?","mv_ch5"	,"D",08,00,00,"G","" ,"","","","mv_par05",""		  ,""		   ,""   		,"20110427" ," "		,""			,""				,"","","","","","","","","","","","","")
+PutSx1(cPerg,"06"	,"Produto de 		?","Produto de 		  ?","produto de 		?","mv_ch6"	,"C",15,00,00,"G","" ,"","","","mv_par06",""		  ,""		   ,""   		,"   	  "	," "		,""			,""				,"","","","","","","","","","","","","")
+PutSx1(cPerg,"07"	,"Produto ate 		?","Produto ate 	  ?","Produto ate 		?","mv_ch7"	,"C",15,00,00,"G","" ,"","","","mv_par07",""		  ,""		   ,""   		,"  	  " ," "		,""			,""				,"","","","","","","","","","","","","")
+PutSx1(cPerg,"08"	,"Gera Financeiro   ?","Gera Financeiro   ?","Gera Financeiro  	?","mv_ch8"	,"N",01,00,01,"C","" ,"","","","mv_par08","Sim"       ,"Sim"       ,"Sim"       ,""			,"Não"      ,"Não"      ,"Não"	        ,"Ambos","Ambos","Ambos","","","","","","","","","","")
+PutSx1(cPerg,"09"	,"Filial            ?"," 				   "," 					 ","mv_ch9" ,"C",02,00,00,"G","" ,"","","","mv_par09"," "	      ,""		   ,""			,""			," "		," "		," "			,"","","","","","","","","",{""},{""},{""})
+PutSx1(cPerg,"10"	,"Filial            ?"," 				   "," 					 ","mv_chA" ,"C",02,00,00,"G","" ,"","","","mv_par10"," "         ,""		   ,""			,""			," "		," "		," "			,"","","","","","","","","",{""},{""},{""})
+
+RestArea(aArea)
+RETURN

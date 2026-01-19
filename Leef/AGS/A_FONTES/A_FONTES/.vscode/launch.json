@@ -1,0 +1,90 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"name": "TOTVS Language Debug",
+			"program": "${command:AskForProgramName}",
+			"cwb": "${workspaceFolder}",
+			"smartclientBin": "C:/TOTVS/ERP/Protheus_PRODUCAO/Protheus/BIN/smartclient_12_producao/smartclient.exe",
+			"isMultiSession": true,
+			"enableTableSync": true,
+			"programArguments": "undefined",
+			"enableMultiThread": true,
+			"enableProfile": false,
+			"isAccessibilityMode": false,
+			"doNotShowSplash": false,
+			"language": "",
+			"ignoreFiles": true
+		}
+	],
+	"lastPrograms": [
+		{
+			"args": [],
+			"label": "SIGAMDI",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "SIGAMDI",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "APSDU",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "SIGACFG",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "SIGAFAT",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "SIGAADV",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "SIGAPCP",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "SIGAESP1",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "U_GERAOPBN",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "U_GERAPCBN",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "sigacom",
+			"description": ""
+		},
+		{
+			"label": "SIGApcp",
+			"description": "<nil>"
+		},
+		{
+			"args": [],
+			"label": "SIGAest",
+			"description": ""
+		}
+	],
+	"lastProgramExecuted": "SIGAest",
+	"lastProgramArgumens": []
+}

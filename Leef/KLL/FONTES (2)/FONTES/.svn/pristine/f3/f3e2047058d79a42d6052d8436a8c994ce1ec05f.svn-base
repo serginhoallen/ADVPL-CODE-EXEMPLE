@@ -1,0 +1,43 @@
+#include 'protheus.ch'
+#include 'parmtype.ch'
+
+/*/{Protheus.doc} MT410LIOK
+Faz o ajuste de campos WMS
+Faz ajuste do campo de Pedido e Item do cliente - vai pro XML 
+
+3 - Inclusão
+4 - Alteração
+5 - Exclusão
+6 - Cópia
+7 - Devolução de Compras
+
+@type function
+@author Rafael Scheibler
+@since 03/12/2020
+@version P12.1.25
+
+@return lRet
+/*/
+
+User Function M410STTS()
+
+Local _nOper := PARAMIXB[1]
+Local nPosServ := Ascan(aHeader,{|x| AllTrim(x[2]) == "C6_SERVIC" })
+Local i
+
+If _nOper == 3 .or. _nOper == 4 .or. _nOper == 6
+
+    For i:=1 to len(aCols)
+
+        if !EMPTY(aCols[i,nPosServ])
+            Reclock("SC5",.f.)
+                SC5->C5_GERAWMS := '1'
+            MsUnlock()
+            Exit
+        endif
+
+    Next i
+
+EndIf
+
+Return

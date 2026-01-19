@@ -1,0 +1,404 @@
+#INCLUDE "PROTHEUS.CH"
+#INCLUDE "AVPRINT.CH"
+#INCLUDE "FONT.CH"
+#INCLUDE "TOPCONN.CH"                   
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+ฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑ
+ฑฑษออออออออออหออออออออออหอออออออหออออออออออออออออออออหออออออหอออออออออออออปฑฑ
+ฑฑบPrograma  บQIER902   บAutor  บRogerio Aparecido   บ Data บ  13/01/12   บฑฑ
+ฑฑฬออออออออออุออออออออออสอออออออสออออออออออออออออออออสออออออสอออออออออออออนฑฑ
+ฑฑบDesc.     บRelatorio - Certificado de Analises                         บฑฑ
+ฑฑบ          บ                                                            บฑฑ
+ฑฑฬออออออออออุออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออนฑฑ
+ฑฑบUso       บ Especifico Resinar Materiais Compostos                     บฑฑ
+ฑฑฬออออออออออฯออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออนฑฑ 
+ฑฑบAltera็ใo บ George Silva Rodrigues                                     บฑฑ
+ฑฑศออออออออออสออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออผฑฑ
+ฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑ
+฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿
+*/
+USER FUNCTION TESTEP()
+
+Private oPrn		:= NIL
+Private oFont1		:= NIL
+Private oFont2		:= NIL
+Private oFont3		:= NIL
+Private oFont4		:= NIL
+Private nMrg		:= 0080
+Private nAltEns		:= 0570
+Private aArea		:= GetArea()
+Private cTitulo 	:= "Certificado de Anแlises"  
+Private nEnsaios	:= 0
+Private cPerg		:= "QER901"
+
+//Define tipo de fonte
+DEFINE FONT oFont1 NAME "Arial" BOLD SIZE 0,20 OF oPrn
+DEFINE FONT oFont2 NAME "Arial" BOLD SIZE 0,12 OF oPrn
+DEFINE FONT oFont3 NAME "Arial" SIZE 0,7 OF oPrn
+DEFINE FONT oFont4 NAME "Tahoma" SIZE 0,8 OF oPrn
+
+AjustaSX1()
+// VERIFICA SE O RELATORIO ESTA SENDO CHAMADO ATRAVES
+If Upper(AllTrim(FunName())) == "TESTEP" 	
+	oPrn := TMSPrinter():New(cTitulo)			// SERAO PASSADOS ATRAVES DO PONTO DE ENTRADA.
+	oPrn:SetPortrait()
+	U_TESTEP1()
+	//	oPrn:Preview()
+Else
+	oPrn := TMSPrinter():New(cTitulo)
+	oPrn:SetPortrait()
+	U_TESTEP1()
+	//	oPrn:Preview()
+EndIf
+
+Return .T.
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+ฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑ
+ฑฑษออออออออออัออออออออออหอออออออัออออออออออออออออออออหออออออัอออออออออออออปฑฑ
+ฑฑบPrograma  ณTESTEP1	บAutor  ณMarcio Dias         บ Data ณ  02/09/05   บฑฑ
+ฑฑฬออออออออออุออออออออออสอออออออฯออออออออออออออออออออสออออออฯอออออออออออออนฑฑ
+ฑฑบDesc.     ณPosiciona as tabelas e grava nas variaveis conforme parame- บฑฑ
+ฑฑบ          ณtros passados pelo usuario via Pergunte()                   บฑฑ
+ฑฑฬออออออออออุออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออนฑฑ
+ฑฑบUso       ณ Especifico Arinos                                          บฑฑ
+ฑฑศออออออออออฯออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออผฑฑ
+ฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑ
+฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿
+*/
+User Function TESTEP1()
+Local cTempZ2 		:= ""
+Private aEnsaios	:= {}
+Private cLie		:= ""
+Private cLse		:= ""
+Private aArea		:= GetArea()
+Private cLab        := ""
+Private cFabr 		:= ""
+Private _cObs 		:= ""
+PRIVATE aEstru      :={} 
+PRIVATE cNumProd    := ""
+
+Pergunte("QER901")
+
+// apontar o lote em Z2, apontar Z1 e alimentar o array de ensaios
+dbselectarea("SZ2")
+dbsetorder(2)
+if !(dbseek(xfilial("SZ2")+mv_par01))
+	msgalert("Lote Nao Encontrado "+mv_par01)
+	return
+endif 
+cTempZ2 := Z2_NUM     //+Z2_ITEM+Z2_PRODUTO
+cTemprod:= Z2_PRODUTO
+//
+// George -- Se o produto for Bi-Componente pego seus produtos filhos
+//
+IF SUBSTR(cTemprod, 1,2) = "91" 
+	dbselectarea("SC2")
+	dbsetorder(9)
+	dbseek(xfilial("SC2")+cTempZ2)              //SZ2->(Z2_NUM+Z2_ITEM+Z2_PRODUTO))    
+	cNumProd := C2_NUM
+	WHILE !EOF() .and. alltrim(cNumProd) == alltrim(C2_Num)
+   	    AADD(aEstru,{C2_SEQUEN+"|"+C2_PRODUTO+"|"+POSICIONE("SB1",1,XFILIAL("SB1")+C2_PRODUTO,"B1_ESPECIF")+"|"+U_MISTURA(C2_NUM,C2_ITEM,C2_SEQUEN,cTemprod)+"|"+C2_UM})     //STR(C2_QUANT,12,2)
+   		dbskip()
+    ENDDO
+ELSE
+        AADD(aEstru,{"NC"})      
+ENDIF
+
+dbselectarea("SZ2")
+dbsetorder(2)
+
+// informacoes da tabela SZ1 = valores validos por produto
+// informacoes da tabela SZ2 = valores obtidos por lote de produto
+
+resultadoparc := 0
+resultado := 3
+descricao := ""
+
+dbselectarea("SZ1")
+if dbseek(xfilial("SZ1")+sz2->z2_produto)
+	sb1->(dbseek(xfilial("SB1")+sz2->z2_produto))
+	descricao := sb1->b1_desc
+	while sz1->z1_codpro == sz2->z2_produto
+		CpoAtual := "Z2_"+ALLTRIM(Z1_CODMET)
+		dbselectarea("SZ2")
+		sx5->(dbseek(xfilial("SX5")+"ZM"+ALLTRIM(sz1->Z1_CODMET)))
+		if alltrim(sz1->Z1_CODMET) $ "MR007"
+			aAdd(aEnsaios,{sx5->x5_DESCri,"M",(&(CpoAtual)),,ALLTRIM(sz1->Z1_CODMET),sz1->z1_um,,sz1->z1_MI,sz1->z1_MF})
+		else
+			/*
+			// GEORGE 14/02/2011
+			Do case
+			case sz1->Z1_CODPRO = '90.04.952' .and. (sz1->Z1_CODMET = 'MR003' .OR. sz1->Z1_CODMET = 'MR004')
+			exit
+			case sz1->Z1_CODPRO = '90.04.960' .AND. (sz1->Z1_CODMET = 'MR003' .OR. sz1->Z1_CODMET = 'MR004')
+			exit
+			OTHERWISE
+			aAdd(aEnsaios,{sx5->x5_DESCri,"M",str(&(CpoAtual)),,ALLTRIM(sz1->Z1_CODMET),sz1->z1_um,,sz1->z1_MI,sz1->z1_MF})
+			Endcase
+			*/
+			aAdd(aEnsaios,{sx5->x5_DESCri,"M",str(&(CpoAtual)),,ALLTRIM(sz1->Z1_CODMET),sz1->z1_um,,sz1->z1_MI,sz1->z1_MF})
+		endif
+		dbselectarea("SZ1")
+		dbskip()
+	end
+endif
+
+//
+RestArea(aArea)
+Imprime1()
+
+Return
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+ฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑ
+ฑฑษออออออออออหออออออออออหอออออออหออออออออออออออออออออหออออออหอออออออออออออปฑฑ
+ฑฑบPrograma  บImprime1  บAutor  บMarcio Dias         บ Data บ  02/09/05   บฑฑ
+ฑฑฬออออออออออุออออออออออสอออออออสออออออออออออออออออออสออออออสอออออออออออออนฑฑ
+ฑฑบDesc.     บDesenha o relatorio e imprime o valor contido nas variaveis บฑฑ
+ฑฑบ          บe no array de ensaios / medicoes                            บฑฑ
+ฑฑฬออออออออออุออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออนฑฑ
+ฑฑบUso       บEspecifico Arinos                                           บฑฑ
+ฑฑศออออออออออฯออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออผฑฑ
+ฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑ
+฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿
+*/                                                                  
+
+Static Function Imprime1()
+
+oPrn:StartPage()
+
+// DESENHA A MOLDURA DA PAGINA
+oPrn:Line(nMrg,nMrg,nMrg,2300) // LINHA HORIZONTAL DE CIMA
+oPrn:Line(nMrg,nMrg,3090,nMrg) // LINHA VERTICAL DA ESQUERDA
+oPrn:Line(nMrg,2300,3090,2300) // LINHA VERTICAL DA DIREITA
+
+// DESENHA A MOLDURA DO CABECALHO 
+oPrn:SayBitmap(0100,0200,"resinar.bmp",0300,0200)
+oPrn:Say(0100,0850,"Certificado de Anแlises"	,oFont1)
+oPrn:Say(0100,1900,"Nบ "+substr(sz2->z2_lote,3,6) ,oFont1)
+oPrn:line(0320,80,0320,2300)  
+
+// DESENHA A MOLDURA DO PRODUTO
+oPrn:Say(0330,0100,"Produto: "+sz2->z2_produto+ " - "+ descricao ,oFont2)
+oPrn:Say(0330,1400,"Qtd.: "+ str(sc2->c2_quant,10,2) +" "+sb1->b1_um,oFont2)  
+//
+//VERIFICO SE O PRODUTO E BI-COMPONENTE
+//
+IF SUBSTR(SZ2->Z2_PRODUTO, 1,2) = "91"
+	oPrn:Say(0330,1800,"Lote A+B: "+ sz2->z2_lote,oFont2)
+ELSE
+	oPrn:Say(0330,1800,"Lote: "+ sz2->z2_lote,oFont2)
+ENDIF
+oPrn:Line(0390,nMrg,0390,2300)
+
+IF SUBSTR(SZ2->Z2_PRODUTO, 1,2) = "91"
+     FOR A=1 TO len(aestru)
+    	if substr(aEstru[A][1],1,3) = "002"
+           	oPrn:Say(0400,0100,"C๓digo.......: " + ALLTRIM(SUBSTR(aEstru[1][1],5,9)) + "  " + ALLTRIM(SUBSTR(aEstru[1][1],21,80)) ,oFont2)
+           	oPrn:Say(0400,1800,"Lote: " + ALLTRIM(SUBSTR(aEstru[1][1],102,13)),oFont2)
+        ELSEIF substr(aEstru[A][1],1,3) = "003"
+			oPrn:Say(0450,0355,ALLTRIM(SUBSTR(aEstru[2][1],5,9)) + "  " + ALLTRIM(SUBSTR(aEstru[2][1],21,80))  ,oFont2)
+			oPrn:Say(0450,1800,"Lote: " + ALLTRIM(SUBSTR(aEstru[2][1],102,13)) ,oFont2)
+		ENDIF
+	NEXT A		 
+ELSE 
+	oPrn:Say(0400,0100,"C๓digo.......: NC "	,oFont2)
+ENDIF
+
+oPrn:Line(0500,nMrg,0500,2300)
+
+montdata := substr(sz2->z2_lote,13,1)
+montdata += substr(sz2->z2_lote,12,1)
+montdata += "/"
+montdata += substr(sz2->z2_lote,11,1)
+montdata += substr(sz2->z2_lote,10,1)
+montdata += "/"
+montdata += substr(sz2->z2_lote,02,1)
+montdata += substr(sz2->z2_lote,01,1)
+
+oPrn:Say(0510,0100,"Data de Fabrica็ใo: "+montdata	,oFont2) // montar a data a partir do numero do lote
+oPrn:Say(0510,1500,"Prazo de Validade: " +Dtoc(Ctod(montdata)+SB1->B1_PRVALID) ,oFont2) // pegar do campo do z2 ou do cadastro do produto
+
+//   ALT  DIST ALT  DIST  LINHA DUPLA DO INICIO DO CABEC. DAS ANALISES
+oPrn:Line(0560,nMrg,0560,2300)
+oPrn:Line(0570,nMrg,0570,2300)
+
+// Caracteristicas do produto
+oPrn:Say(0580,900,"CARACTERอSTICAS DO PRODUTO",oFont2)
+oPrn:Line(0630,nMrg,0630,2300) 
+
+// IMPRESSAO DAS DESCRICOES DAS CAIXAS NO CABECALHO
+oPrn:Say(0640,0420,"Anแlises / Unidade"								,oFont2)
+oPrn:Say(0640,1165,"Resultados"										,oFont2)
+oPrn:Say(0640,1570,"Especifica็ใo"									,oFont2)
+oPrn:Say(0690,1530,"Mํn."											,oFont2)
+oPrn:Say(0690,1750,"Mแx."											,oFont2)
+oPrn:Say(0640,2040,"Norma"											,oFont2) 
+
+//  ALT  DIST ALT  DIST  LINHAS VERTICAIS DO CABEC. DAS ANALISES
+oPrn:Line(0630,1050,0740,1050) 
+oPrn:Line(0630,1450,0740,1450)
+oPrn:Line(0685,1675,0740,1675)
+oPrn:Line(0630,1900,0740,1900)
+
+// ALT  DIST ALT  DIST  LINHAS HORIZ. DO CABEC. "MIN. MAX. NOMINAL"
+oPrn:Line(0685,1450,0685,1900)
+oPrn:Line(0740,nMrg,0740,2300) 
+
+
+// IMPRESSAO DOS RESULTADOS DOS ENSAIOS
+nAltEns		:= 0740
+For nEnsaios = 1 to Len(aEnsaios)
+	oPrn:Line(nAltEns,1050,nAltEns+60,1050)						 		 // LINHAS VERTIC. ENSAIOS
+	oPrn:Line(nAltEns,1450,nAltEns+60,1450)
+	oPrn:Line(nAltEns,1675,nAltEns+60,1675)
+	
+	If aEnsaios[nEnsaios][2] == "M"
+		oPrn:Line(nAltEns,1900,nAltEns+60,1900)						 // LINHAS VERTIC. MIN MAX ESPEC.
+	EndIf
+	
+	oPrn:Say(nAltEns+15,0120,rtrim(aEnsaios[nEnsaios][1])+" / "+Posicione("SAH",1,xfilial("SAH")+aEnsaios[nEnsaios][6],"AH_DESCPO"),oFont4) // DESCR. ENSAIO + UN.MEDIDA
+	
+	oPrn:Say(nAltEns+15,1270,alltrim(aEnsaios[nEnsaios][3]) 	,oFont4) // RESULTADO
+	oPrn:Say(nAltEns+15,1535,aEnsaios[nEnsaios][8]				,oFont4) // LIM. INFERIOR
+	oPrn:Say(nAltEns+15,1765,aEnsaios[nEnsaios][9]				,oFont4) // LIM. SUPERIOR
+	oPrn:Say(nAltEns+15,2070,aEnsaios[nEnsaios][5]				,oFont4) // METODO
+	nAltEns	:=	nAltEns + 60
+	oPrn:Line(nAltEns,nMrg,nAltEns,2300)						 // LINHAS HORIZ. ENSAIOS
+Next
+
+// Impressao da Rela็ใo da Mistura Peso/Volume
+oPrn:Line(2270,nMrg,2270,2300)    
+IF SUBSTR(SZ2->Z2_PRODUTO, 1,2) = "91"
+     FOR A=1 TO len(aestru)
+	     if substr(aEstru[A][1],1,3) = "002"
+			oPrn:Say(2315,0520,SUBSTR(aEstru[A][1],21,80),oFont2)
+			oPrn:Say(2315,1800,SUBSTR(aEstru[A][1],117,7)+" Kg "+SUBSTR(aEstru[A][1],125,7)+" L",oFont2)
+		 ELSEIF substr(aEstru[A][1],1,3) = "003"	
+			oPrn:Say(2425,0520,SUBSTR(aEstru[A][1],21,80),oFont2)
+			oPrn:Say(2425,1800,SUBSTR(aEstru[A][1],117,7)+" Kg "+SUBSTR(aEstru[A][1],125,7)+" L",oFont2)
+        ENDIF
+    NEXT A
+ELSE
+	oPrn:Say(2315,0520,"NC",oFont2) 
+ 	oPrn:Say(2425,0520,"NC",oFont2)
+ENDIF        
+
+oPrn:Say(2350,0100,"Rela็ใo de Mistura",oFont2)
+oPrn:Line(2390,0500,2390,2300)
+oPrn:Say(2390,0100,"Peso / Volume",oFont2)
+oPrn:Line(2270,0500,2510,0500) 
+oPrn:Line(2510,nMrg,2510,2300)
+oPrn:Line(2520,nMrg,2520,2300)
+// Inicio do Rodap้
+oPrn:Say(2530,0100,"Certificado emitido eletronicamente sob responsabilidade do controle de qualidade, dispensa assinatura." ,oFont2)
+oPrn:Line(2590,nMrg,2590,2300)
+oPrn:Say(2600,0100,"Resinar Materiais Compostos Ltda." ,oFont2)
+oPrn:Say(2650,0100,"Tel.:+ 55 11 3140-1515 / Fax: + 55 11 3140-1525" ,oFont2)
+oPrn:Say(2700,0100,"e-mail: resinar@resinar.com.br",oFont2)
+oPrn:Say(2750,0100,"http://www.resinar.com.br",oFont2)
+oPrn:Say(2800,0100,"Rua Bahia, 92 Vila Oriental",oFont2)
+oPrn:Say(2850,0100,"CEP 09941-740 - Diadema - SP - Brasil",oFont2)
+
+// IMPRESSAO DAS DESCRICOES DAS CAIXAS DO RODAPE
+oPrn:Say(2910,0100,"Data de Emissใo: " + DTOC(dDataBase),oFont2)
+oPrn:Say(2910,1130,"Quํmico Responsแvel:",oFont2) // Assinatura
+oPrn:Say(2910,1700,"Edno Bocardo  " ,oFont2)
+oPrn:Say(2960,1700,"CRQ 01.103.757",oFont2)
+oPrn:Say(3010,1700,"I Regiใo",oFont2)
+
+// DESENHA O RODAPE DO RELATORIO
+//         ALT  DIST ALT  DIST  PRIMEIRA LINHA HORIZ. DO RODAPE
+oPrn:Line(2900,nMrg,2900,2300)
+//         ALT  DIST ALT  DIST  LINHA VERTICAL DIVISORIA DO RODAPE
+oPrn:Line(2900,1110,3090,1110)
+//         ALT  DIST ALT  DIST  ULTIM. LINHA HORIZ. DO RODAPE
+oPrn:Line(3090,nMrg,3090,2300)
+
+// Aviso
+oPrn:Say(3100,0100,"Este documento nao pode ser usado, copiado"+;
+" ou cedido sem pr้via autoriza็ใo da matriz"			,oFont3)
+
+// FALTA INCLUIR O CAMPO REVISAO!!! TRATAMENTO DE IMPRESSAO DO RELATORIO !!!!!!!
+oPrn:Say(3100,1600,"Rev: "+MesExtenso(Month(dDatabase))+" / "+AllTrim(Str(Year(dDatabase))),oFont3)
+
+SetPrc(0,0)          // (Zera o Formulario)
+oPrn:EndPage()
+oPrn:Preview() 
+
+Return
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+ฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑ
+ฑฑษออออออออออหออออออออออหอออออออหออออออออออออออออออออหออออออหอออออออออออออปฑฑ
+ฑฑบPrograma  บMISTURA   บAutor  บGeorge S Rodrigues  บ Data บ  26/01/2012 บฑฑ
+ฑฑฬออออออออออุออออออออออสอออออออสออออออออออออออออออออสออออออสอออออออออออออนฑฑ
+ฑฑบDesc.     บUsado para calcular o peso em kilo e o volume em litros     บฑฑ
+ฑฑบ          บde um determinado produto.                                  บฑฑ
+ฑฑฬออออออออออุออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออนฑฑ
+ฑฑบUso       บEspecifico Resinar/Rust/Ananse                              บฑฑ
+ฑฑศออออออออออฯออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออผฑฑ
+ฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑ
+฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿
+*/   
+USER FUNCTION MISTURA(MIS01,MIS02,MIS03,MIS04)//(C2_NUM,C2_ITEM,C2_SEQUEN,cprod1) 
+Local _aArea    := GetArea()
+LOCAL cOp   := MIS01
+LOCAL cItem := MIS02 
+LOCAL cSeq  := MIS03
+LOCAL cProd := MIS04
+LOCAL cKilo := ""
+Local cLitro:= ""
+local percentual := 100    
+local clote := ""
+
+cQuery := " SELECT Z2_LOTE FROM SZ2020 WHERE Z2_NUM = '" + cOp + "' AND Z2_SEQUEN = '" + cSeq + "' AND D_E_L_E_T_ <> '*'"
+cQuery := ChangeQuery(cQuery)
+dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQuery),'SQ1',.T.,.T.) 
+
+dbselectarea("SQ1")
+SQ1->(dbgotop())
+cLOTE := SQ1->Z2_LOTE
+DbCloseArea()
+
+cQuery1 := " SELECT Z9_TPEMB, SUM(Z9_CAPEMB) AS PESO, COUNT(*) AS TOTAL, Z9_NUMOP "
+cQuery1 += " FROM SZ9020 SZ9"
+cQuery1 += " WHERE Z9_NUMOP = '"+ cOp+cItem+cSeq +"'"
+cQuery1 += " AND SZ9.D_E_L_E_T_ <> '*' "
+CQUERY1 += " GROUP BY Z9_TPEMB, Z9_NUMOP "
+cQuery1 := ChangeQuery(cQuery1)
+dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQuery1),'SQ2',.T.,.T.) 
+
+dbselectarea("SQ2")
+SQ2->(dbgotop())
+
+SB1->(dbseek(xfilial("SB1")+cProd))
+ 
+do while !eof()
+   cKilo  := STR(SQ2->PESO /SQ2->TOTAL,8,3)
+   cLitro := STR(SQ2->PESO /SQ2->TOTAL * percentual/100/SB1->B1_XDENS,8,3)
+   dbskip()
+enddo   
+
+//DbSelectArea(cAliasTOP1)
+DbCloseArea()
+RestArea(_aArea)
+
+RETURN(cLote+"|"+cKilo+"|"+cLitro)
+
+//
+// PERGUNTE
+//
+Static Function AjustaSX1()
+
+Local aArea := GetArea()
+
+PutSx1(cPerg,"01","Lote Producao :"    ," "," ","mv_ch1","C",13,0,0,"G","","","","","mv_par01","","","","","","","","","","","","",""," ",	" "," ",{"Informe o Lote"},{""},{""})
+
+RestArea(aArea)
+Return

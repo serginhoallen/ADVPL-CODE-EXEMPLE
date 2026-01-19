@@ -1,0 +1,1258 @@
+//{HT} ================================================================================
+//{HT} 000017 = User Function HELFPG
+//{HT} 000112 = Static Function RunReport(Cabec1,Cabec2,Titulo,nLin)
+//{HT} 000905 = static function qrytotfat(pfil, pfor, pnum, ppfx, pv_d, ptit)
+//{HT} 000925 = static function qryjacmp(pfil, pfor, pnum, ppfx, ppar)
+//{HT} 000940 = static function prtlinha(pfor, pnom, pprf, pnum, ppar, plib, pven, pvlr, pobs)
+//{HT} 000967 = static function gera_tmp(pfil, pfor, pnum, ppfx,ploj)
+//{HT} 000992 = static function geracon(pfx, pvl)
+//{HT} 001009 = static function temret(pfil, pdoc, pser)
+//{HT} 001028 = static function agrupaCC(pcc, pval, pstr)
+//{HT} 001061 = static function grava(p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11)
+//{HT} 001086 = User Function IMPAGO
+//{HT} 001175 = Static Function RunImpago(Cabec1,Cabec2,Titulo,nLin)
+//{HT} ================================================================================
+#INCLUDE "PROTHEUS.CH"
+//*******************************************************************
+User Function HELFPG
+   //=====================================================//
+   //NOMEAR: RL_TITPAGO.PRW
+   //NOMEFU: HELFPG
+   //INICIO: 15/04/10
+   //APL001: RELATORIO DE CONTAS PAGAS..TRATA A EMISSAO DO BORDERO COMO PAGAMENTO EFETUADO, SEM ESPERAR A CONFIRMACAO DO BANCO.
+   //CHM001: Menu principal
+   //DEP001:
+   //PAR001:
+   //ALT001:
+   //=====================================================//
+   Local cDesc1         := "Imprime relatório de contas PAGAS, considerando a"
+   Local cDesc2         := "emissão do borderô como efetivação da liquidação,"
+   Local cDesc3         := "Sem esperar pela confirmação do banco."
+   Local cPict          := ""
+   Local imprime        := .T.
+   Local aOrd         := {}
+   Private nLin         := 80
+   Private titulo       := "Relatório de Pagamentos - versao: 160218"
+   Private Cabec1       := "   Titulos Pagos do Dia : "
+   //                                   1         2         3         4         5         6         7         8         9         0         1
+   //                         012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789
+   Private Cabec2       :=   " Codigo    Nome                                Valor          Prf  Numero     Parc  Liberador  Vencto   Forma Pag"
+   Private lEnd         := .F.
+   Private lAbortPrint  := .F.
+   Private CbTxt        := ""
+   Private limite       := 132
+   Private tamanho      := "M"
+   Private nomeprog     := "HELFPG"
+   Private nTipo        := 15
+   Private aReturn     := { "Zebrado", 1, "Administracao", 1, 2, 1, "", 1}
+   Private nLastKey     := 0
+   Private cPerg        := PADR("HELFPG",10," ")
+   Private cbtxt        := Space(10)
+   Private cbcont       := 00
+   Private CONTFL       := 01
+   Private m_pag        := 01
+   Private wnrel        := "HELFPG"
+   Private cString     := "SE2"
+   Private vMaxLin  := 58
+   Private aTmp   :={}
+   Private nTmp   :=1
+   Private ValdoItem  :=0
+   Private lTemRet  :=.f.
+   U_HTLOGUT()
+   dbSelectArea("SE2")
+   dbSetOrder(1)
+   aperg:={}  //1        2                  3     4  5  6      7       8           9
+   aadd(aperg,{"01","Pago de "        ,"MV_CH1","D",8 ,"G","MV_PAR01",""     ,"",""})
+   aadd(aperg,{"02","Pago Ate"        ,"MV_CH2","D",8 ,"G","MV_PAR02",""     ,"",""})
+   aadd(aperg,{"03","Mostra Composição" ,"MV_CH3","N",1 ,"C","MV_PAR03","Nao"  ,"Sim",""})
+   aadd(aperg,{"04","Emitido de"       ,"MV_CH4","D",8 ,"G","MV_PAR04",""     ,"",""})
+   aadd(aperg,{"05","Emitido Ate"      ,"MV_CH5","D",8 ,"G","MV_PAR05",""     ,"",""})
+   aadd(aperg,{"06","Agrupa Por"      ,"MV_CH6","N",1 ,"C","MV_PAR06","Tipo Pag","Natureza",""})
+   aadd(aperg,{"07","Listar Somente os Cs","MV_CH7","C",15,"G","MV_PAR07",""    ,"",""})
+   aadd(aperg,{"08","Fornecedor De"    ,"MV_CH8","C",6 ,"G","MV_PAR08",""    ,"","SA2"})
+   aadd(aperg,{"09","Fornecedor Ate"   ,"MV_CH9","C",6 ,"G","MV_PAR09",""    ,"","SA2"})
+   aadd(aperg,{"10","................ " ,"MV_CHA","N",1 ,"C","MV_PAR10","Nao"   ,"Sim",""})
+   aadd(aperg,{"11","Somente Cancelado" ,"MV_CHB","N",1 ,"C","MV_PAR11","Nao"   ,"Sim",""})
+   aadd(aperg,{"12","Detalhar C.C."   ,"MV_CHC","N",1 ,"C","MV_PAR12","Nao"   ,"Sim",""})
+   aadd(aperg,{"13","Banco/Conta"   ,"MV_CHD","C",3 ,"G","MV_PAR13",""   ,"","SA6"})
+   DBSELECTAREA("SX1")
+   dbSetOrder(1)
+   for i:=1 to LEN(aPerg)
+      DBSEEK(CPERG+aperg[i][1])
+      IF !FOUND()
+         RECLOCK("SX1",.T.)
+         SX1->X1_GRUPO  :=CPERG
+         SX1->X1_ORDEM  :=aperg[i][1]
+         SX1->X1_PERGUNT:=aperg[i][2]
+         SX1->X1_VARIAVL:=aperg[i][3]
+         SX1->X1_TIPO   :=aperg[i][4]
+         SX1->X1_TAMANHO:=aperg[i][5]
+         SX1->X1_GSC    :=aperg[i][6]
+         SX1->X1_VAR01  :=aperg[i][7]
+         SX1->X1_DEF01  :=aperg[i][8]
+         SX1->X1_DEF02  :=aperg[i][9]
+         SX1->X1_f3   :=aperg[i][10]
+         MSUNLOCK()
+      endif
+   next
+   pergunte(cPerg,.F.)
+   wnrel := SetPrint(cString,NomeProg,cPerg,@titulo,cDesc1,cDesc2,cDesc3,.T.,aOrd,.T.,Tamanho,,.T.)
+   Cabec1:=cabec1+dtoc(mv_par01)+" ate "+dtoc(mv_par02)
+   If nLastKey == 27
+      Return
+   Endif
+   SetDefault(aReturn,cString)
+   If nLastKey == 27
+      Return
+   Endif
+   nTipo := If(aReturn[4]==1,15,18)
+   RptStatus({|| RunReport(Cabec1,Cabec2,Titulo,nLin) },Titulo)
+Return
+//*************************************************************************
+Static Function RunReport(Cabec1,Cabec2,Titulo,nLin)
+   //=====================================================//
+   //NOMEAR: HELFPG.PRW
+   //NOMEFU: RUNREPORT(CABE
+   //INICIO: 00/00/00
+   //APL001: o que a funcao faz
+   //CHM001: de onde e chamada
+   //DEP001: quais funcoes chama
+   //PAR001: quais parametros usa
+   //ALT001: alteracoes feitas
+   //=====================================================//
+   Local nOrdem
+   Private aCC   :={{"Diversos.","Titulo Manual",0}, {"Juros    ","",0}}
+   Private dCC   :={} // detalhamento do CC
+   Private vcol   :=03
+   Private marca  :=""
+   Private mvpar01:=mv_par01
+   Private mvpar02:=mv_par02
+   Private Juros  :=0
+   Private vFrete :=0
+   Private htLin := 80
+   Private ratAcum:=0
+   do while mvpar02<=mv_par02
+      aCC  :={{"Diversos.","Titulo Manual",0}, {"Juros    ","",0}}
+      dCC  :={}
+      vFrete:=0
+      vcol  :=03
+      marca :=""
+      juros :=0
+      //=================================================================================
+      // coleta os borderôs "em transito", ou seja, aqueles que foram enviados a banco mas ainda nao estao confirmados.
+      // enquanto não forem confirmados, o E2_SALDO mantém o valor que foi enviado em borderô.
+      // se estiver zerado, é porque já foi confirmado, e neste caso ele passa a integrar o E5.
+      cQuery:="SELECT E2_FILIAL, E2_FATPREF, E2_FATURA, E2_FORNECE, E2_NOMFOR, E2_PREFIXO, E2_NUM, E2_PARCELA, E2_EMISSAO, E2_VENCREA,E2_LOJA, "
+      cQuery+=" E2_VALOR, E2_SALDO, E2_NUMBOR, E2_SALDO, E2_DECRESC, E2_ACRESC, E2_USUALIB, E2_CCD, E2_NATUREZ, E2_JUROS"
+      cQuery+=" FROM SE2010 E2"
+      cQuery+=" INNER JOIN SEA010 EA ON ("
+      cQuery+=" E2_FILIAL=EA_FILIAL AND"
+      cQuery+=" E2_PREFIXO=EA_PREFIXO AND"
+      cQuery+=" E2_NUM=EA_NUM AND"
+      cQuery+=" E2_FORNECE=EA_FORNECE AND"
+      cQuery+=" E2_NUMBOR=EA_NUMBOR AND"
+      cQuery+=" E2_PARCELA=EA_PARCELA AND"
+      cQuery+=" E2_TIPO=EA_TIPO)"
+      cQuery+=" WHERE E2_FILIAL='"+xFilial("SE2")+"'"
+      cQuery+=" AND E2.D_E_L_E_T_=' '"
+      IF !EMPTY(MV_PAR09)
+         cQuery+=" AND E2_FORNECE>='"+mv_par08+"' AND E2_FORNECE<='"+mv_par09+"'"
+      ENDIF
+      cQuery+=" AND E2_SALDO>0 AND E2_NUMBOR<>''"
+      cQuery+=" AND (E2_NATUREZ<>'20610' AND E2_NATUREZ<>'20607' AND E2_NATUREZ<>'20606')"
+      cQuery+=" AND EA.D_E_L_E_T_=' '"
+      cQuery+=" AND EA_CART='P'"
+      IF !EMPTY(MV_PAR13)
+         cQuery+=" AND EA_PORTADO='"+MV_PAR13+"'"
+      ENDIF
+      cQuery+=" AND EA_DATABOR>='"+dtos(mvpar01)+"'"
+      cQuery+=" AND EA_DATABOR<='"+dtos(mvpar02)+"'"
+      cQuery+=" AND E2_EMISSAO>='"+dtos(mv_par04)+"'"
+      cQuery+=" AND E2_EMISSAO<='"+dtos(mv_par05)+"'"
+      if mv_par11==2
+         // forca retorno em branco
+         cQuery+=" AND E2_FILIAL='XX'"
+      endif
+      cQuery+=" ORDER BY E2_NOMFOR, E2_NUM"
+      cQuery:= ChangeQuery(cQuery)
+      //MEMOWRITE('C:\temp\BRD.TXT', CQUERY)
+      dbUseArea( .T., 'TOPCONN', TCGENQRY(,,cQuery), "BRD", .F., .T.)
+      //=================================================================================
+      // captura PA pago
+      cQuery:="SELECT E2_FILIAL, E2_FATPREF, E2_FATURA, E2_FORNECE, E2_NOMFOR, E2_PREFIXO, E2_NUM, E2_PARCELA, E2_EMISSAO, E2_VENCREA, E2_USUALIB, E2_VALOR, E2_LOJA, "
+      cQuery+=" E2_JUROS, E2_NATUREZ, E2_DECRESC, E2_ACRESC, E5_VLMOED2, E5_VLJUROS, (E5_BANCO||'/'||E5_CONTA||'/'||E5_NUMCHEQ) AS DOCPAG"
+      cQuery+=" FROM SE2010 E2"
+      cQuery+=" INNER JOIN SE5010 E5 ON ("
+      cQuery+=" E2_FILIAL=E5_MSFIL"
+      cQuery+=" AND E2_PREFIXO=E5_PREFIXO"
+      cQuery+=" AND E2_NUM=E5_NUMERO"
+      cQuery+=" AND E2_PARCELA=E5_PARCELA"
+      cQuery+=" AND E2_FORNECE=E5_CLIFOR"
+      cQuery+=" AND E2_TIPO=E5_TIPO"
+      cQuery+=" ) WHERE E2_FILIAL='"+xFilial("SE2")+"'"
+      cQuery+=" AND E2.D_E_L_E_T_=' '"
+      cQuery+=" AND E2_NUMBOR=''"   // reimer - PA em bordero deve aparecer somente no grupo BRD (Machado 07/07/17)
+      IF !EMPTY(MV_PAR09)
+         cQuery+=" AND E2_FORNECE>='"+mv_par08+"' AND E2_FORNECE<='"+mv_par09+"'"
+      ENDIF
+      cQuery+=" AND (E2_NATUREZ<>'20610' AND E2_NATUREZ<>'20607' AND E2_NATUREZ<>'20606')"
+      cQuery+=" AND E5.D_E_L_E_T_=' '"
+      cQuery+=" AND E5_DTDIGIT>='"+DTOS(mvpar01)+"'"
+      cQuery+=" AND E5_DTDIGIT<='"+DTOS(mvpar02)+"'"
+      IF !EMPTY(MV_PAR13)
+         cQuery+=" AND E5_BANCO='"+MV_PAR13+"'"
+      ENDIF
+      cQuery+=" AND E2_EMISSAO>='"+dtos(mv_par04)+"'"
+      cQuery+=" AND E2_EMISSAO<='"+dtos(mv_par05)+"'"
+      cQuery+=" AND E5_TIPO='PA' AND E5_RECPAG='P'"
+      cQuery+=" AND E5_BANCO<>''"
+      if mv_par11==2
+         // forca retorno em branco
+         cQuery+=" AND E2_FILIAL='XX'"
+      endif
+      cQuery+=" ORDER BY E2_NOMFOR"
+      cQuery:= ChangeQuery(cQuery)
+      //MEMOWRITE('C:\temp\PAS.TXT', CQUERY)
+      dbUseArea( .T., 'TOPCONN', TCGENQRY(,,cQuery), "PAS", .F., .T.)
+      //=================================================================================
+      // captura CHEQUES CANCELADOS - 04/07/13
+      cQuery:="SELECT E5_FILIAL, E5_BENEF, E5_HISTOR,  E5_VALOR, E5_BANCO, E5_AGENCIA, E5_CONTA, E5_NUMCHEQ, E5_DATA "
+      cQuery+=" FROM SE5010"
+      cQuery+=" WHERE E5_FILIAL='"+xFilial("SE5")+"'"
+      cQuery+=" AND D_E_L_E_T_=' '"
+      cQuery+=" AND E5_DATA>='"+DTOS(mvpar01)+"'"
+      cQuery+=" AND E5_DATA<='"+DTOS(mvpar02)+"'"
+      cQuery+=" AND E5_NATUREZ='NTCHEST'"
+      if mv_par11<>2
+         // forca retorno em branco
+         cQuery+=" AND E5_NATUREZ='xxxx'"
+      endif
+      IF !EMPTY(MV_PAR13)
+         cQuery+=" AND E5_BANCO='"+MV_PAR13+"'"
+      ENDIF
+      cQuery+=" ORDER BY E5_NUMCHEQ"
+      cQuery:= ChangeQuery(cQuery)
+      //MEMOWRITE('C:\temp\CNC.TXT', CQUERY)
+      dbUseArea( .T., 'TOPCONN', TCGENQRY(,,cQuery), "CNC", .F., .T.)
+      //=================================================================================
+      // captura apenas os cheques.
+      cQuery:="SELECT E2_FILIAL, E2_FATPREF, E2_FATURA, E2_FORNECE, E2_NOMFOR, E2_PREFIXO, E2_NUM, E2_PARCELA, E2_EMISSAO, E2_VENCREA, E2_USUALIB, E2_VALOR,E2_LOJA,"
+      cQuery+=" E2_JUROS, E2_NATUREZ, E2_DECRESC, E2_ACRESC, E2_CCD, E5_VALOR AS E5_VLMOED2, E5_VLJUROS, (E5_BANCO||'/'||E5_CONTA||'/'||E5_NUMCHEQ) AS DOCPAG"
+      cQuery+=" FROM SE2010 E2"
+      cQuery+=" INNER JOIN SE5010 E5 ON ("
+      cQuery+=" E2_FILIAL=E5_MSFIL"
+      cQuery+=" AND E2_PREFIXO=E5_PREFIXO"
+      cQuery+=" AND E2_NUM=E5_NUMERO"
+      cQuery+=" AND E2_PARCELA=E5_PARCELA"
+      //cQuery+=" AND E2_FORNECE=E5_CLIFOR"
+      cQuery+=" AND E2_FORNECE=E5_FORNECE"   // EM JAN/14 A TOTVS PASSOU A GRAVAR O CLIFOR TAMBEM PARA CH.
+      cQuery+=" AND E2_BAIXA=E5_DTDIGIT"
+      cQuery+=" AND E2_TIPO=E5_TIPO"
+      cQuery+=" ) WHERE E2_FILIAL='"+xFilial("SE2")+"'"
+      cQuery+=" AND E2.D_E_L_E_T_=' '"
+      IF !EMPTY(MV_PAR09)
+         cQuery+=" AND E2_FORNECE>='"+mv_par08+"' AND E2_FORNECE<='"+mv_par09+"'"
+      ENDIF
+      cQuery+=" AND (E2_NATUREZ<>'20610' AND E2_NATUREZ<>'20607' AND E2_NATUREZ<>'20606')"
+      cQuery+=" AND E5.D_E_L_E_T_=' '"
+      cQuery+=" AND E5_DTDIGIT>='"+DTOS(mvpar01)+"'"
+      cQuery+=" AND E5_DTDIGIT<='"+DTOS(mvpar02)+"'"
+      cQuery+=" AND E2_EMISSAO>='"+dtos(mv_par04)+"'"
+      cQuery+=" AND E2_EMISSAO<='"+dtos(mv_par05)+"'"
+      cQuery+=" AND E5_NUMCHEQ<>''"
+      cQuery+=" AND E5_RECPAG='P'"
+      cQuery+=" AND E5_TIPODOC IN ('BA','VL','CH') AND E5_TIPO<>'PA'"
+      IF !EMPTY(MV_PAR13)
+         cQuery+=" AND E5_BANCO='"+MV_PAR13+"'"
+      ENDIF
+      if mv_par11==2
+         // forca retorno em branco
+         cQuery+=" AND E2_FILIAL='XX'"
+      endif
+      cQuery+=" ORDER BY DOCPAG"  // E2_NOMFOR, E2_NUM
+      cQuery:= ChangeQuery(cQuery)
+      //MEMOWRITE('C:\temp\CHQ.TXT', CQUERY)
+      dbUseArea( .T., 'TOPCONN', TCGENQRY(,,cQuery), "CHQ", .F., .T.)
+      //=================================================================================
+      // captura os borderôs confirmados
+      cQuery:="SELECT E2_FILIAL, E2_FATPREF, E2_FATURA, E2_FORNECE, E2_NOMFOR, E2_PREFIXO, E2_NUM, E2_PARCELA, E2_EMISSAO, E2_VENCREA, E2_USUALIB, E2_VALOR,E2_LOJA,"
+      cQuery+=" E2_JUROS, E2_NATUREZ, E2_DECRESC, E2_ACRESC, E2_CCD, E5_VLMOED2, E5_VLJUROS, (E5_BANCO||'/'||E5_DOCUMEN) AS DOCPAG"
+      cQuery+=" FROM SE2010 E2"
+      cQuery+=" INNER JOIN SE5010 E5 ON ("
+      cQuery+=" E2_FILIAL=E5_MSFIL AND"
+      cQuery+=" E2_PREFIXO=E5_PREFIXO AND"
+      cQuery+=" E2_NUM=E5_NUMERO AND"
+      cQuery+=" E2_PARCELA=E5_PARCELA AND"
+      cQuery+=" E2_TIPO=E5_TIPO AND"
+      cQuery+=" E2_FORNECE=E5_CLIFOR)"
+      cQuery+=" WHERE E2_FILIAL='"+xFilial("SE2")+"'"
+      cQuery+=" AND E2.D_E_L_E_T_=' '"
+      IF !EMPTY(MV_PAR09)
+         cQuery+=" AND E2_FORNECE>='"+mv_par08+"' AND E2_FORNECE<='"+mv_par09+"'"
+      ENDIF
+      cQuery+=" AND (E2_NATUREZ<>'20610' AND E2_NATUREZ<>'20607' AND E2_NATUREZ<>'20606')"
+      cQuery+=" AND E5.D_E_L_E_T_=' '"
+      cQuery+=" AND E5_DTDIGIT>='"+DTOS(mvpar01)+"'"
+      cQuery+=" AND E5_DTDIGIT<='"+DTOS(mvpar02)+"'"
+      cQuery+=" AND E2_EMISSAO>='"+dtos(mv_par04)+"'"
+      cQuery+=" AND E2_EMISSAO<='"+dtos(mv_par05)+"'"
+      cQuery+=" AND E5_DOCUMEN<>''"
+      cQuery+=" AND E5_MOTBX='DEB'"
+      cQuery+=" AND E5_RECPAG='P'"
+      cQuery+=" AND E5_TIPODOC IN ('BA','VL','CH')"
+      IF !EMPTY(MV_PAR13)
+         cQuery+=" AND E5_BANCO='"+MV_PAR13+"'"
+      ENDIF
+      if mv_par11==2
+         // forca retorno em branco
+         cQuery+=" AND E2_FILIAL='XX'"
+      endif
+      cQuery+=" ORDER BY E2_NOMFOR, E2_NUM"
+      cQuery:= ChangeQuery(cQuery)
+      //MEMOWRITE('C:\temp\CFM.TXT', CQUERY)
+      dbUseArea( .T., 'TOPCONN', TCGENQRY(,,cQuery), "CFM", .F., .T.)
+      //=================================================================================
+      // captura debitos em conta
+      cQuery:="SELECT E2_FILIAL, E2_FATPREF, E2_FATURA, E2_FORNECE, E2_NOMFOR, E2_PREFIXO, E2_NUM, E2_PARCELA, E2_EMISSAO, E2_VENCREA, E2_USUALIB, E2_VALOR,E2_LOJA,"
+      cQuery+=" E2_JUROS, E2_NATUREZ, E2_DECRESC, E2_ACRESC, E2_CCD, E5_VLMOED2, E5_VLJUROS, (E5_BANCO||'/'||E5_CONTA) AS DOCPAG"
+      cQuery+=" FROM SE2010 E2"
+      cQuery+=" INNER JOIN SE5010 E5 ON ("
+      cQuery+=" E2_FILIAL=E5_MSFIL AND"
+      cQuery+=" E2_PREFIXO=E5_PREFIXO AND"
+      cQuery+=" E2_NUM=E5_NUMERO AND"
+      cQuery+=" E2_PARCELA=E5_PARCELA AND"
+      cQuery+=" E2_TIPO=E5_TIPO AND"
+      cQuery+=" E2_FORNECE=E5_CLIFOR)"
+      cQuery+=" WHERE E2_FILIAL='"+xFilial("SE2")+"'"
+      cQuery+=" AND E2.D_E_L_E_T_=' '"
+      IF !EMPTY(MV_PAR09)
+         cQuery+=" AND E2_FORNECE>='"+mv_par08+"' AND E2_FORNECE<='"+mv_par09+"'"
+      ENDIF
+      cQuery+=" AND (E2_NATUREZ<>'20610' AND E2_NATUREZ<>'20607' AND E2_NATUREZ<>'20606')"
+      cQuery+=" AND E5.D_E_L_E_T_=' '"
+      cQuery+=" AND E5_DTDIGIT>='"+DTOS(mvpar01)+"'"
+      cQuery+=" AND E5_DTDIGIT<='"+DTOS(mvpar02)+"'"
+      cQuery+=" AND E2_EMISSAO>='"+dtos(mv_par04)+"'"
+      cQuery+=" AND E2_EMISSAO<='"+dtos(mv_par05)+"'"
+      cQuery+=" AND E5_DOCUMEN='' AND E5_NUMCHEQ=''"
+      cQuery+=" AND E5_MOTBX='DEB'"
+      cQuery+=" AND E5_RECPAG='P'"
+      cQuery+=" AND E5_TIPODOC IN ('BA','VL','CH')"
+      IF !EMPTY(MV_PAR13)
+         cQuery+=" AND E5_BANCO='"+MV_PAR13+"'"
+      ENDIF
+      if mv_par11==2
+         // forca retorno em branco
+         cQuery+=" AND E2_FILIAL='XX'"
+      endif
+      cQuery+=" ORDER BY E2_NOMFOR, E2_NUM"
+      cQuery:= ChangeQuery(cQuery)
+      //MEMOWRITE('C:\temp\DEB.TXT', CQUERY)
+      dbUseArea( .T., 'TOPCONN', TCGENQRY(,,cQuery), "DEB", .F., .T.)
+      //***************************************************
+      lgrava :=(mv_par06==2)
+      aresnat :={}
+      if lgrava
+         // cria tabela temporaria para ordenação por natureza. 19/12/12 - machado
+         aStru := {}
+         AADD(aStru,{ "TIPOPAG", "C", 3, 0})
+         AADD(aStru,{ "CODFORN", "C", 6, 0})
+         AADD(aStru,{ "NOMFORN", "C",20, 0})
+         AADD(aStru,{ "PREFIXO", "C", 3, 0})
+         AADD(aStru,{ "NUMERO" , "C", 9, 0})
+         AADD(aStru,{ "PARCELA", "C", 2, 2})
+         AADD(aStru,{ "LIBERAD", "C",15, 0})
+         AADD(aStru,{ "VENCIME", "C", 8, 0})
+         AADD(aStru,{ "VALOR"  , "N",14, 2})
+         AADD(aStru,{ "FORMAPG", "C",15,10})
+         AADD(aStru,{ "NATUREZ", "C",10, 0})
+         cArqTrab := CriaTrab(aStru, .T.)
+         dbUseArea(.t., "DBFCDX", cArqTrab, "NAT1", .F., .F.)
+         IndRegua("NAT1", "NAT11", "NAT1->NATUREZ+NAT1->NOMFORN")
+         DBSETINDEX("NAT11"+OrdBagExt())
+         dbsetorder(1)
+      endif
+      //***************************************************
+      LBRD:=.T.
+      LCHQ:=.T.
+      LDEB:=.T.
+      LCFM:=.T.
+      LPAS:=.T.
+      LCNC:=.T.
+      //***************************************************
+      dbselectarea("CNC")  // CHEQUES CANCELADOS
+      dbgotop()
+      While !EOF()
+         If HtLin > vMaxLin
+            Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+            HtLin := 9
+         Endif
+         IF LCNC .and. !lgrava
+            @HtLin,000 PSAY "CHEQUES CANCELADOS NESTA DATA"
+            HtLin++
+            LCNC:=.F.
+         ENDIF
+         if lgrava
+            grava("CNC","", CNC->E5_BENEF, CNC->E5_BANCO, CNC->E5_NUMCHEQ, "", CNC->E5_HISTOR, "", CNC->E5_VALOR,"", "")
+         else
+            prtlinha(" " , CNC->E5_BENEF, " " , CNC->E5_NUMCHEQ, CNC->E5_BANCO, " " , CNC->E5_DATA, CNC->E5_VALOR, CNC->E5_HISTOR)
+            //       prtlinha(plin, pfor, pnom         , pprf, pnum           , ppar         , plib, pven        , pvlr         , pobs)
+         endif
+         dbselectarea("CNC")
+         dbSkip()
+      EndDo
+      //***************************************************
+      dbselectarea("BRD") // borderos nao confirmados
+      SetRegua(RecCount())
+      dbGoTop()
+      nVlrPago:=0
+      While !EOF()
+         If HtLin > vMaxLin
+            Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+            HtLin := 9
+         Endif
+         IF LBRD .and. !lgrava
+            @HtLin,000 PSAY "BRD"
+            HtLin++
+            LBRD:=.F.
+         ENDIF
+         
+         // Verifica se já foi compensado - neste caso, o decrescimo já foi aplicado.
+         ltemcomp :=qryjacmp(brd->e2_filial,brd->e2_fornece, brd->e2_num, brd->e2_prefixo, brd->e2_parcela)
+         vValor  :=brd->e2_saldo-if(ltemcomp,0,brd->e2_decresc-brd->e2_acresc)
+         nvlrPago +=vVALOR
+         nValTFat :=0
+         nValDecr :=0
+         lSomar  :=.t.
+         acum   :=0
+         IF brd->e2_num='002094162'
+            alert('aqui')
+         endif   
+         if lgrava
+            grava("BRD",Brd->e2_fornece, Brd->e2_nomfor, Brd->e2_prefixo, Brd->e2_num, Brd->e2_parcela, Brd->e2_usualib, Brd->e2_vencrea, vvalor,;
+            "Brd (Tran): "+brd->e2_numbor, brd->e2_naturez)
+         else
+            rprt:=prtlinha(Brd->e2_fornece, Brd->e2_nomfor, Brd->e2_prefixo, Brd->e2_num, Brd->e2_parcela, Brd->e2_usualib, Brd->e2_vencrea, vvalor,;
+            "Brd (Tran): "+brd->e2_numbor)
+            IF BRD->E2_PREFIXO=='FAT'
+               nvaltfat:=qrytotfat(brd->e2_filial,brd->e2_fornece, brd->e2_num, brd->e2_prefixo, "E2_VALOR")               
+               nvaldecr:=qrytotfat(brd->e2_filial,brd->e2_fornece, brd->e2_num, brd->e2_prefixo, "E2_DECRESC", brd->e2_num)
+               gera_tmp(brd->e2_filial,brd->e2_fornece, brd->e2_num, brd->e2_prefixo,brd->e2_loja)
+            endif 
+            ratacum:=0
+            DO WHILE .T.
+               IF BRD->E2_PREFIXO=='FAT'
+                  PONTEIRO:=xFilial("SD1")+atmp[ntmp][3]+atmp[ntmp][2]+atmp[ntmp][5]
+               ELSE
+                  PONTEIRO:=xFilial("SD1")+BRD->E2_NUM+BRD->E2_PREFIXO+BRD->E2_FORNECE
+               ENDIF
+               dbselectarea("SF1")
+               dbsetorder(1)
+               dbseek(PONTEIRO)
+               nvcomp:=0
+               if found()
+                  temret(sf1->f1_filial, sf1->f1_doc, sf1->f1_serie)
+                  dbselectarea("SD1")
+                  dbsetorder(1)
+                  dbseek(PONTEIRO)                                                                        
+                  DO WHILE !EOF() .AND. PONTEIRO==SD1->D1_FILIAL+SD1->D1_DOC+SD1->D1_SERIE+SD1->D1_FORNECE
+                     CONSTANTE:=geracon(brd->e2_prefixo, BRD->E2_Valor)
+                     vrat:=(VVALOR*CONSTANTE)+sf1->f1_valpedg
+                     acum+=vrat
+                     ratacum+=agrupaCC(sd1->d1_cc, vrat, "")
+                     DBSELECTAREA("SD1")
+                     dbskip()
+                  ENDDO
+               else
+                  if lsomar
+                     IF BRD->E2_PREFIXO=='FAT'
+                        DBSELECTAREA("SE2")
+                        DBSETORDER(1) //filial+prefixo+num+PARCELA+TIPO+fornece
+                        DBSEEK(atmp[ntmp][1]+atmp[ntmp][2]+atmp[ntmp][3]+atmp[ntmp][4]+atmp[ntmp][7]+atmp[ntmp][5])
+                        primval:=(se2->e2_valor+se2->e2_acresc-se2->e2_decresc-NVCOMP)*(1+(BRD->E2_JUROS/BRD->E2_valor))        // 08/08/13
+                        if primval>brd->e2_valor
+                           // quando a fatura é menor que o valor od documento de origem, usa o valor da fatura.  // 04/02/15
+                           primval:=brd->e2_valor
+                        endif
+                        valrat :=MIN(primval,atmp[ntmp][6])
+                        ratacum+=agrupaCC(brd->e2_ccd, valrat,rprt)
+                        acum   +=valrat
+                     ELSE
+                        ratacum+=agrupaCC(brd->e2_ccd, vValor,rprt)
+                     ENDIF
+                  endif
+               endif
+               IF BRD->E2_PREFIXO=='FAT'
+                  ntmp+=1
+                  if ntmp>len(atmp)
+                     exit
+                  endif
+               ELSE
+                  EXIT
+               ENDIF
+            ENDDO
+            if transform(vvalor,"@E 999,999,999.99")<>transform(ratacum,"@E 999,999,999.99")
+            	@HtLin,023 psay "{ERRO DE RATEIO} Rat. Acum.: "+transform(ratAcum,"@E 999,999.99")+" Dif.: "+transform(vvalor-ratAcum,"@E 999,999.99")
+            	HtLin++
+            endif
+            if mv_par03==2
+               HtLin+=1
+            endif
+         endif
+         dbselectarea("BRD")
+         dbSkip()
+      EndDo
+      //***************************************************
+      dbselectarea("CHQ")  // cheques
+      dbgotop()
+      While !EOF()
+         If HtLin > vMaxLin
+            Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+            HtLin := 9
+         Endif
+         IF LCHQ .and. !lgrava
+            @HtLin,000 PSAY "CHQ"
+            HtLin++
+            LCHQ:=.F.
+         ENDIF
+         vValor :=CHQ->e5_vlmoed2
+         nvlrPago +=vValor
+         nValTFat :=0
+         lsomar :=.t.
+         acum  :=0
+         nValDecr :=0
+         if lgrava
+            grava("CHQ",chq->e2_fornece, chq->e2_nomfor, chq->e2_prefixo, chq->e2_num, chq->e2_parcela, chq->e2_usualib, chq->e2_vencrea, chq->e5_vlmoed2,;
+            "Chq: "+chq->docpag, chq->e2_naturez)
+         else
+            rprt:=prtlinha(chq->e2_fornece, chq->e2_nomfor, chq->e2_prefixo, chq->e2_num, chq->e2_parcela, chq->e2_usualib, chq->e2_vencrea, chq->e5_vlmoed2,;
+            "Chq: "+chq->docpag)
+            IF chq->E2_PREFIXO=='FAT'
+               nvaltfat:=qrytotfat(chq->e2_filial,chq->e2_fornece, chq->e2_num, chq->e2_prefixo, "E2_VALOR")
+               nvaldecr:=qrytotfat(chq->e2_filial,chq->e2_fornece, chq->e2_num, chq->e2_prefixo, "E2_DECRESC", CHQ->E2_NUM)
+               gera_tmp(chq->e2_filial,chq->e2_fornece, chq->e2_num, chq->e2_prefixo,chq->e2_loja)
+            endif
+            ratacum:=0
+            do while .t.
+               If HtLin > vMaxLin
+                  Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+                  HtLin := 9
+               Endif
+               IF LCHQ .and. !lgrava
+                  @HtLin,000 PSAY "CHQ"
+                  HtLin++
+                  LCHQ:=.F.
+               ENDIF
+               vValor:=CHQ->e5_vlmoed2
+               IF chq->E2_PREFIXO=='FAT'
+                  PONTEIRO:=xFilial("SD1")+atmp[ntmp][3]+atmp[ntmp][2]+atmp[ntmp][5]
+               else
+                  PONTEIRO:=xFilial("SD1")+chq->E2_NUM+chq->E2_PREFIXO+chq->E2_FORNECE
+               endif
+               dbselectarea("SF1")
+               dbsetorder(1)
+               dbseek(PONTEIRO)
+               nvcomp:=0
+               if found()
+                  temret(sf1->f1_filial, sf1->f1_doc, sf1->f1_serie)
+                  dbselectarea("SD1")
+                  dbsetorder(1)
+                  dbseek(PONTEIRO)
+                  DO WHILE !EOF() .AND. PONTEIRO==SD1->D1_FILIAL+SD1->D1_DOC+SD1->D1_SERIE+SD1->D1_FORNECE
+                     CONSTANTE:=geracon(chq->e2_prefixo,chq->E2_Valor)
+                     vrat:=(vvalor*CONSTANTE)+sf1->f1_valpedg
+                     acum+=vrat
+                     ratacum+=agrupaCC(sd1->d1_cc, vrat, "")
+                     DBSELECTAREA("SD1")
+                     dbskip()
+                  ENDDO
+               else
+                  if lsomar
+                     IF CHQ->E2_PREFIXO=='FAT'//HALYSON 30/07/12
+                        DBSELECTAREA("SE2")
+                        DBSETORDER(1) //filial+prefixo+num+PARCELA+TIPO+fornece
+                        PONTEIRO2:=(atmp[ntmp][1]+atmp[ntmp][2]+atmp[ntmp][3]+atmp[ntmp][4]+atmp[ntmp][7]+atmp[ntmp][5])
+                        DBSEEK(atmp[ntmp][1]+atmp[ntmp][2]+atmp[ntmp][3]+atmp[ntmp][4]+atmp[ntmp][7]+atmp[ntmp][5])
+                        valrat :=MIN((se2->e2_valor+se2->e2_acresc-se2->e2_decresc-NVCOMP)*(1+(CHQ->E5_VLJUROS/CHQ->E5_VLMOED2)),CHQ->E5_VLMOED2)
+                        ratacum+=agrupaCC(brd->e2_ccd,valrat,rprt)
+                        acum   +=valrat
+                     ELSE
+                        ratacum+=agrupaCC(brd->e2_ccd,chq->e5_vlmoed2,rprt)
+                     ENDIF
+                  endif
+               endif
+               IF chq->E2_PREFIXO=='FAT'
+                  ntmp+=1
+                  if ntmp>len(atmp)
+                     exit
+                  endif
+               else
+                  exit
+               endif
+            enddo
+            if transform(vvalor,"@E 999,999,999.99")<>transform(ratacum,"@E 999,999,999.99")
+            	@HtLin,023 psay "{ERRO DE RATEIO} Rat. Acum.: "+transform(ratAcum,"@E 999,999.99")+" Dif.: "+transform(vvalor-ratAcum,"@E 999,999.99")
+            	HtLin++
+            endif
+            if mv_par03==2
+               HtLin+=1
+            endif
+         endif
+         dbselectarea("CHQ")
+         dbSkip()
+      EndDo
+      //***************************************************
+      dbselectarea("DEB")  // debito em conta
+      dbgotop()
+      While !EOF()
+         If HtLin > vMaxLin
+            Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+            HtLin := 9
+         Endif
+         IF LDEB .and. !lgrava
+            @HtLin,000 PSAY "DEB"
+            HtLin++
+            LDEB:=.F.
+         ENDIF
+         vValor :=deb->e5_vlmoed2
+         nvlrPago +=vValor
+         lsomar :=.t.
+         acum  :=0
+         nValTFat :=0
+         nValDecr :=0
+         if lgrava
+            grava("DEB",DEB->e2_fornece, deb->e2_nomfor, deb->e2_prefixo, deb->e2_num, deb->e2_parcela, deb->e2_usualib, deb->e2_vencrea, deb->e5_vlmoed2,;
+            "Deb: "+deb->docpag, deb->e2_naturez)
+         else
+            rprt:=prtlinha(Deb->e2_fornece, Deb->e2_nomfor, Deb->e2_prefixo, Deb->e2_num, Deb->e2_parcela, Deb->e2_usualib, Deb->e2_vencrea, Deb->e5_vlmoed2,;
+            "Deb: "+Deb->docpag)
+            IF deb->E2_PREFIXO=='FAT'
+               nvaltfat:=qrytotfat(deb->e2_filial,deb->e2_fornece, deb->e2_num, deb->e2_prefixo, "E2_VALOR")
+               nvaldecr:=qrytotfat(deb->e2_filial,deb->e2_fornece, deb->e2_num, deb->e2_prefixo, "E2_DECRESC", deb->e2_num)
+               gera_tmp(deb->e2_filial,deb->e2_fornece, deb->e2_num, deb->e2_prefixo,deb->e2_loja)
+            endif
+            ratacum:=0
+            do while .t.
+               IF deb->E2_PREFIXO=='FAT'
+                  PONTEIRO:=xFilial("SD1")+atmp[ntmp][3]+atmp[ntmp][2]+atmp[ntmp][5]
+               else
+                  PONTEIRO:=xFilial("SD1")+deb->E2_NUM+deb->E2_PREFIXO+deb->E2_FORNECE
+               endif
+               dbselectarea("SF1")
+               dbsetorder(1)
+               dbseek(PONTEIRO)
+               nvcomp:=0
+               if found()
+                  temret(sf1->f1_filial, sf1->f1_doc, sf1->f1_serie)
+                  dbselectarea("SD1")
+                  dbsetorder(1)
+                  dbseek(PONTEIRO)
+                  DO WHILE !EOF() .AND. PONTEIRO==SD1->D1_FILIAL+SD1->D1_DOC+SD1->D1_SERIE+SD1->D1_FORNECE
+                     CONSTANTE:=geracon(deb->e2_prefixo, deb->E2_Valor)
+                     vrat:=vvalor*CONSTANTE
+                     acum+=vrat
+                     ratacum+=agrupaCC(sd1->d1_cc, vrat, "")
+                     DBSELECTAREA("SD1")
+                     dbskip()
+                  ENDDO
+               else
+                  if lsomar
+                     IF DEB->E2_PREFIXO=='FAT'
+                        DBSELECTAREA("SE2")
+                        DBSETORDER(1) //filial+prefixo+num+PARCELA+TIPO+fornece
+                        DBSEEK(atmp[ntmp][1]+atmp[ntmp][2]+atmp[ntmp][3]+atmp[ntmp][4]+atmp[ntmp][7]+atmp[ntmp][5])
+                        valrat :=MIN((se2->e2_valor-NVCOMP)*(1+(DEB->E5_VLJUROS/DEB->E5_VLMOED2)),DEB->E5_VLMOED2)
+                        ratacum+=agrupaCC(deb->e2_ccd, valrat,rprt)
+                        acum   +=valrat
+                     ELSE
+                        ratacum+=agrupaCC(deb->e2_ccd, DEB->e5_vlmoed2,rprt)
+                     ENDIF
+                     IF deb->E2_PREFIXO=='FAT'
+                        lsomar:=.f.
+                     endif
+                  endif
+               endif
+               IF deb->E2_PREFIXO=='FAT'
+                  ntmp+=1
+                  if ntmp>len(atmp)
+                     exit
+                  endif
+               else
+                  exit
+               endif
+            enddo
+            if transform(vvalor,"@E 999,999,999.99")<>transform(ratacum,"@E 999,999,999.99")
+            	@HtLin,023 psay "{ERRO DE RATEIO} Rat. Acum.: "+transform(ratAcum,"@E 999,999.99")+" Dif.: "+transform(vvalor-ratAcum,"@E 999,999.99")
+            	HtLin++
+            endif
+            if mv_par03==2
+               HtLin++
+            endif
+         endif
+         dbselectarea("DEB")
+         dbSkip()
+      EndDo
+      //***************************************************
+      dbselectarea("CFM")  // borderos confirmados
+      dbgotop()
+      While !EOF()
+         If HtLin > vMaxLin
+            Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+            HtLin := 9
+         Endif
+         IF LCFM .and. !lgrava
+            @HtLin,000 PSAY "CFM"
+            HtLin++
+            LCFM:=.F.
+         ENDIF
+         vValor :=cfm->e5_vlmoed2
+         nvlrPago +=vValor
+         nValTFat :=0
+         nValDecr :=0
+         lsomar :=.t.
+         acum  :=0
+         if lgrava
+            grava("CFM",cfm->e2_fornece, cfm->e2_nomfor, cfm->e2_prefixo, cfm->e2_num, cfm->e2_parcela, cfm->e2_usualib, cfm->e2_vencrea, cfm->e5_vlmoed2,;
+            "Brd (Conf): "+cfm->docpag, cfm->e2_naturez)
+         else
+            rprt:=prtlinha(Cfm->e2_fornece, Cfm->e2_nomfor, Cfm->e2_prefixo, Cfm->e2_num, Cfm->e2_parcela, Cfm->e2_usualib, Cfm->e2_vencrea, cfm->e5_vlmoed2,;
+            "Brd (Conf): "+cfm->docpag)
+            IF cfm->E2_PREFIXO=='FAT'
+               nvaltfat:=qrytotfat(cfm->e2_filial,cfm->e2_fornece, cfm->e2_num, cfm->e2_prefixo, "E2_VALOR")
+               nvaldecr:=qrytotfat(cfm->e2_filial,cfm->e2_fornece, cfm->e2_num, cfm->e2_prefixo, "E2_DECRESC", cfm->e2_num)
+               gera_tmp(cfm->e2_filial,cfm->e2_fornece, cfm->e2_num, cfm->e2_prefixo,cfm->e2_loja)
+            endif
+            ratacum:=0
+            do while .t.
+               nvcomp:=0
+               IF cfm->E2_PREFIXO=='FAT'
+                  PONTEIRO:=xFilial("SD1")+atmp[ntmp][3]+atmp[ntmp][2]+atmp[ntmp][5]
+                  // verifica se a parcela da nota que esta na fatura teve compensação.
+                  cQuery:= "SELECT E5_VALOR FROM SE5010 WHERE D_E_L_E_T_=' '"
+                  cQuery+= "  AND E5_PREFIXO='"+atmp[ntmp][2]+"'"
+                  cQuery+= "  AND E5_NUMERO ='"+atmp[ntmp][3]+"'"
+                  cQuery+= "  AND E5_PARCELA='"+atmp[ntmp][4]+"'"
+                  cQuery+= "  AND E5_FORNECE='"+atmp[ntmp][5]+"'"
+                  cQuery+= "  AND (E5_MOTBX  ='CEC' OR E5_MOTBX='CMP')"
+                  cQuery := ChangeQuery( cQuery )
+                  dbUseArea( .t., 'TOPCONN', TCGenQry( ,,cQuery ), 'VLCMP', .t., .t. )
+                  nVComp:=VLCMP->E5_VALOR
+                  dbselectarea("VLCMP")
+                  dbCloseArea()
+               else
+                  PONTEIRO:=xFilial("SD1")+cfm->E2_NUM+cfm->E2_PREFIXO+cfm->E2_FORNECE
+               endif
+               dbselectarea("SF1")
+               dbsetorder(1)
+               dbseek(PONTEIRO)
+               if found()
+                  temret(sf1->f1_filial, sf1->f1_doc, sf1->f1_serie)
+                  dbselectarea("SD1")
+                  dbsetorder(1)
+                  dbseek(PONTEIRO)
+                  DO WHILE !EOF() .AND. PONTEIRO==SD1->D1_FILIAL+SD1->D1_DOC+SD1->D1_SERIE+SD1->D1_FORNECE
+                     CONSTANTE:=geracon(cfm->e2_prefixo, cfm->E2_Valor)
+                     vrat:=vvalor*constante
+                     acum+=vrat
+                     ratacum+=agrupaCC(sd1->d1_cc, vrat, "")
+                     DBSELECTAREA("SD1")
+                     dbskip()
+                  ENDDO
+               else
+                  if lsomar
+                     IF CFM->E2_PREFIXO=='FAT'
+                        DBSELECTAREA("SE2")
+                        DBSETORDER(1) //filial+prefixo+num+PARCELA+TIPO+fornece
+                        DBSEEK(atmp[ntmp][1]+atmp[ntmp][2]+atmp[ntmp][3]+atmp[ntmp][4]+atmp[ntmp][7]+atmp[ntmp][5])
+                        valrat :=MIN((se2->e2_valor+se2->e2_acresc-se2->e2_decresc-NVCOMP)*(1+(CFM->E5_VLJUROS/CFM->E5_VLMOED2)),CFM->E5_VLMOED2)
+                        ratacum+=agrupaCC(cfm->e2_ccd, valrat,rprt)
+                        acum   +=valrat
+                     ELSE
+                        ratacum+=agrupaCC(cfm->e2_ccd, cfm->e5_vlmoed2,rprt)
+                     ENDIF
+                  endif
+               endif
+               IF cfm->E2_PREFIXO=='FAT'
+                  ntmp+=1
+                  if ntmp>len(atmp)
+                     exit
+                  endif
+               else
+                  exit
+               endif
+            enddo
+            if transform(vvalor,"@E 999,999,999.99")<>transform(ratacum,"@E 999,999,999.99")
+            	@HtLin,023 psay "{ERRO DE RATEIO} Rat. Acum.: "+transform(ratAcum,"@E 999,999.99")+" Dif.: "+transform(vvalor-ratAcum,"@E 999,999.99")
+            	HtLin++
+            endif
+           if mv_par03==2
+               HtLin++
+            endif
+         endif
+         dbselectarea("CFM")
+         dbSkip()
+      EndDo
+      //***************************************************
+      dbselectarea("PAS")  // PAs
+      dbgotop()
+      While !EOF()
+         If HtLin > vMaxLin
+            Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+            HtLin := 9
+         Endif
+         IF LPAS .and. !lgrava
+            @HtLin,000 PSAY "PAs"
+            HtLin++
+            LPAS:=.F.
+         ENDIF
+         if lgrava
+            grava("PAS",PAS->e2_fornece, PAS->e2_nomfor, PAS->e2_prefixo, PAS->e2_num, PAS->e2_parcela, PAS->e2_usualib, PAS->e2_vencrea, PAS->E5_VLMOED2,;
+            "???: "+PAS->DOCPAG, PAS->e2_naturez)
+         else
+            prtlinha(Pas->e2_fornece, Pas->e2_nomfor, Pas->e2_prefixo, Pas->e2_num, Pas->e2_parcela, Pas->e2_usualib, Pas->e2_vencrea, Pas->e5_vlmoed2,;
+            "???: "+PAS->docpag)
+            nvlrPago+=PAS->e5_vlmoed2
+            aCC[1][3]:= aCC[1][3]+PAS->e5_vlmoed2
+         endif
+         dbselectarea("PAS")
+         dbSkip()
+      EndDo
+      //***************************************************
+      IF LGRAVA
+         dbselectarea("NAT1")
+         dbgotop()
+         acumg:=0
+         acumn:=0
+         controle:=""
+         do while !eof()
+            If HtLin > vMaxLin
+               Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+               HtLin := 9
+            Endif
+            if controle<>nat1->naturez
+               if acumn>0
+                  @HtLin,010 psay "Total da natureza : "+ transform(acumn,"@E 999,999,999.99")
+                  HtLin+=1
+                  acumn:=0
+                  loop
+               endif
+               @HtLin,000 psay replicate("-",20)+"  "+nat1->naturez+" - "+posicione("SED",1,XFILIAL("SED")+nat1->naturez,"ED_DESCRIC")
+               controle:=nat1->naturez
+               HtLin+=1
+               loop
+            endif
+            prtlinha(nat1->codforn, nat1->nomforn, nat1->prefixo, nat1->numero, nat1->parcela, nat1->liberad, nat1->vencime, nat1->valor,;
+            nat1->formapg)
+            acumn+=nat1->valor
+            acumg+=nat1->valor
+            dbskip()
+         enddo
+         @HtLin,010 psay "Total da natureza : "+ transform(acumn,"@E 999,999,999.99")
+         HtLin+=1
+         @HtLin,010 psay "Total da Geral    : "+ transform(acumg,"@E 999,999,999.99")
+         HtLin+=3
+         acumg:=0
+         for el:=1 to len(aresnat)
+            If HtLin > vMaxLin
+               Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+               HtLin := 9
+            Endif
+            @HtLin,10 psay aresnat[el][1]+" "+posicione("SED",1,xfilial("SED")+aresnat[el][1],"ED_DESCRIC")+"   R$"+transform(aresnat[el][3],"@E 999,999,999.99")
+            acumg+=aresnat[el][3]
+            HtLin++
+         next
+         @HtLin,10 psay "TOTAL ===>"
+         @HtLin,56 psay transform(acumg,"@E 999,999,999.99")
+         dbselectarea("NAT1")
+         dbclosearea()
+      ELSE
+         vtotal:=0
+         if (max(vtotal,nvlrpago)-min(vtotal,nvlrpago))>0.03
+            @HtLin,023 psay "T O T A L--->>"
+            @HtLin,037 psay nvlrpago  picture"@E 999,999,999.99"
+            HtLin+=3
+            vtotal:=0
+            for el:=1 to len(aCC)
+               If HtLin > vMaxLin
+                  Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+                  HtLin := 9
+               Endif
+               @HtLin,10 psay aCC[el][1]+" "+posicione("CTT",1,xfilial("CTT")+aCC[el][1],"CTT_DESC01")+"   R$"+transform(aCC[el][3],"@E 999,999,999.99")
+               vtotal+=aCC[el][3]
+               HtLin++
+               if mv_par12==2
+                  // detalha cc
+                  for xl:=1 to len(dcc)
+                     if dcc[xl][1]==acc[el][1]
+                        If HtLin > vMaxLin
+                           Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+                           HtLin := 9
+                        Endif
+                        @HtLin,20 psay dcc[xl][2]
+                        HtLin++
+                     endif
+                  next
+               endif
+            next
+            @HtLin,10 psay "TOTAL ===>"
+            @HtLin,65 psay transform(vTotal,"@E 999,999,999.99")
+         endif
+      ENDIF
+      HtLin+=2
+      @HtLin,10 psay "Fretes (CTR, CTE, CTRC, RF) => R$ "+transform(vfrete,"@E 999,999.99")
+      dbselectarea("CNC")
+      dbclosearea()
+      dbselectarea("BRD")
+      dbclosearea()
+      dbselectarea("CHQ")
+      dbclosearea()
+      dbselectarea("CFM")
+      dbclosearea()
+      dbselectarea("DEB")
+      dbclosearea()
+      dbselectarea("PAS")
+      dbclosearea()
+      exit
+   enddo
+   SET DEVICE TO SCREEN
+   If aReturn[5]==1
+      dbCommitAll()
+      SET PRINTER TO
+      OurSpool(wnrel)
+   Endif
+   MS_FLUSH()
+Return
+//**************************************************************************
+static function qryacresc(pfil, pfor, pnum, ppfx)
+   local httotfat:=0
+   Local cQuery
+   // obtem os acrescimos dados ao(s) titulos(s) que deram origem a fatura
+   cquery:="SELECT SUM(E2_JUROS) AS VALOR FROM SE2010 WHERE D_E_L_E_T_=' '"
+   cquery+=" AND E2_FILIAL ='" +pfil+"'"
+   cquery+=" AND E2_FATURA ='" +pnum+"'"
+   cquery+=" AND E2_FATPREF='" +ppfx+"'"
+   cQuery := ChangeQuery( cQuery )
+   dbUseArea( .t., 'TOPCONN', TCGenQry( ,,cQuery ), 'CFAT', .t., .t. )
+   dbgotop()
+   httotfat:=CFAT->VALOR
+   dbselectarea("CFAT")
+   DBCLOSEAREA()
+RETURN httotfat
+//**************************************************************************
+static function qrytotfat(pfil, pfor, pnum, ppfx, pv_d, ptit)
+   local httotfat:=0
+   Local cQuery
+   // se for fatura, preciso do valor total agrupado para fazer o rateio.
+   cquery:="SELECT SUM("+pv_d+") AS VALOR FROM SE2010 WHERE D_E_L_E_T_=' '"
+   cquery+=" AND E2_FILIAL='" +pfil+"'"
+   //cquery+=" AND E2_FORNECE='"+pfor+"'"         // 17/08/17 nao avalia mais fornecedor devido pagamento para outras filiais do  mesmo fornecedor.
+   if pv_d=="E2_VALOR"
+      cquery+=" AND E2_NUM='"  +pnum+"'"
+   else
+      cquery+=" AND E2_FATURA='" +pnum+"' AND E2_NUM='"+ptit+"'"
+   endif
+   cquery+=" AND E2_PREFIXO='"+ppfx+"'"
+   cQuery := ChangeQuery( cQuery )
+   dbUseArea( .t., 'TOPCONN', TCGenQry( ,,cQuery ), 'CFAT', .t., .t. )
+   dbgotop()
+   httotfat:=CFAT->VALOR
+   dbselectarea("CFAT")
+   DBCLOSEAREA()
+RETURN httotfat
+//**************************************************************************
+static function qryjacmp(pfil, pfor, pnum, ppfx, ppar)
+   // Verifica se já foi compensado
+   cQuery:= "SELECT * FROM SE5010 WHERE D_E_L_E_T_=' '"
+   cQuery+= "  AND E5_PREFIXO='"+ppfx+"'"
+   cQuery+= "  AND E5_NUMERO ='"+pnum+"'"
+   cQuery+= "  AND E5_PARCELA='"+ppar+"'"
+   cQuery+= "  AND E5_FORNECE='"+pfor+"'"
+   cQuery+= "  AND E5_MOTBX  ='CEC'"
+   cQuery := ChangeQuery( cQuery )
+   dbUseArea( .t., 'TOPCONN', TCGenQry( ,,cQuery ), 'JACMP', .t., .t. )
+   lretorno:=!EMPTY(JACMP->E5_NUMERO)
+   dbselectarea("JACMP")
+   dbCloseArea()
+return lretorno
+//**************************************************************************
+static function prtlinha(pfor, pnom, pprf, pnum, ppar, plib, pven, pvlr, pobs)
+   // imprime a linha de dados
+   local rstring:=""
+   //           1         2         3         4         5         6         7         8         9         0         1         2         3
+   // 012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901
+   //  Codigo    Nome                                Valor          Prf  Numero     Parc  Liberador  Vencto   Forma Pag"
+   //  123456    123456789012345678901234567890123   99,999,999.99  123  123456789  12    12345678   88/88/88 12345678901234567890123456
+   if empty(pfor)
+      @HtLin,001 psay alltrim(pnom)
+   else
+      pnom:=posicione("SA2",1,"  "+pfor,"A2_NOME")
+      @HtLin,001 psay pfor
+      @HtLin,011 psay left(pnom,34)
+   endif
+   @HtLin,047 psay pvlr  picture"@E 99,999,999.99"
+   @HtLin,062 psay left(pprf,3)
+   @HtLin,067 psay left(pnum,9)
+   @HtLin,078 psay ppar
+   @HtLin,084 psay left(plib,8)
+   rstring:="["+left(pnum,9)+"/"+ppar+" ] "+left(pfor+" "+pnom,30)+"   "+transform(pvlr,"@E 99,999,999.99")
+   if !empty(pven)
+      @HtLin,095 psay stod(pven)
+   endif
+   @HtLin,104 psay left(pobs,26)
+   HtLin++
+return rstring
+//**************************************************************************
+static function gera_tmp(pfil, pfor, pnum, ppfx,ploj)
+   // relaciono os documentos incluidos nas faturas
+   // em 17/08/17 modifiquei para não avaliar o codigo do fornecedor, devido pagamentos para filiais diferentes do
+   Local cquery:=""
+   aTmp:={}
+   nTmp:=1
+   cQuery:= "SELECT * FROM SE2010 WHERE D_E_L_E_T_=' '"
+   cQuery+= "  AND E2_FILIAL ='"+pfil+"'"
+   cQuery+= "  AND E2_FATPREF='"+ppfx+"'"
+   cQuery+= "  AND E2_FATURA ='"+pnum+"'"
+   cQuery := ChangeQuery( cQuery )
+   dbUseArea( .t., 'TOPCONN', TCGenQry( ,,cQuery ), 'RLFAT', .t., .t. )
+   if EMPTY(SE2->E2_FATURA)
+      aadd(aTmp,{"x","x","x","x","x",0,"x"})
+   ELSE
+      DO WHILE !EOF()
+         aadd(aTmp,{RLFAT->e2_filial,RLFAT->e2_prefixo, RLFAT->e2_num, RLFAT->E2_PARCELA,RLFAT->e2_fornece, RLFAT->e2_valliq,RLFAT->e2_tipo})
+         //aCC[2][3]:=aCC[2][3]+RLFAT->e2_juros
+         DBSKIP()
+      ENDDO
+   endif
+   dbselectarea("RLFAT")
+   dbCloseArea()
+return
+//**************************************************************************
+static function geracon(pfx, pvl)
+   local vret:=0
+   // retorna a constante de calculo para faturas
+   //valdoitem:=(SD1->D1_TOTAL+sd1->d1_VALIPI-SD1->D1_VALDESC+SD1->D1_VALFRE+SD1->D1_DESPESA+SD1->D1_ICMSRET-SD1->D1_VALINS-; tirei ICMSRET em 17/01/18
+   valdoitem:=(SD1->D1_TOTAL+sd1->d1_VALIPI-SD1->D1_VALDESC+SD1->D1_VALFRE+SD1->D1_DESPESA+sd1->d1_icmsret-SD1->D1_VALINS-;
+   if(SF1->F1_IRRF>=10 .OR. lTemRet,SD1->D1_VALIRR,0)-SD1->D1_VALSES+sd1->d1_seguro -nvcomp)
+   if pfx=="FAT"
+      vTotalDoc:=(SF1->F1_VALBRUT-if(SF1->F1_IRRF>=10 .OR. lTemRet,SF1->F1_IRRF,0)-SF1->F1_INSS-SF1->F1_VALSEST)-nvcomp
+      vParcela:=aTmp[nTmp][6]
+      v_c10:=valdoitem/vtotaldoc   // % participacao do item na nota
+      v_g10:=vParcela/nValTFat
+      vret:=v_g10*v_c10
+   else
+      vret:=  valdoitem/((SF1->F1_VALBRUT-if(SF1->F1_IRRF>=10 .OR. lTemRet,SF1->F1_IRRF,0)-SF1->F1_INSS-SF1->F1_VALSEST))-nvcomp
+   endif
+return vret
+//**************************************************************************
+static function temret(pfil, pdoc, pser)
+   // Verifica se o titulo teve retenção de irrf
+   if sf1->f1_irrf>0
+      cQuery:= "SELECT E2_VALOR FROM SE2010 WHERE D_E_L_E_T_=' '"
+      cQuery+= "  AND E2_FILIAL='" +pfil+"'"
+      cQuery+= "  AND E2_PREFIXO='"+pser+"'"
+      cQuery+= "  AND E2_NUM='"+pdoc+"'"
+      cQuery+= "  AND E2_FORNECE='T00001'"  // receita federal
+      cQuery+= "  AND E2_NATUREZ='IRF'"
+      cQuery := ChangeQuery( cQuery )
+      dbUseArea( .t., 'TOPCONN', TCGenQry( ,,cQuery ), 'TEMRET', .t., .t. )
+      ltemret:=(temret->e2_valor>0)
+      dbselectarea("TEMRET")
+      dbCloseArea()
+   else
+      lTemRet:=.f.
+   endif
+return
+//**************************************************************************
+static function agrupaCC(pcc, pval, pstr)
+   // subtotaliza por Centro de Custo - Machado - 10/08/12
+   apos:=1
+   if empty(mv_par07) .or. pcc$mv_par07
+      if empty(pcc)
+         aCC[1][3]:= acc[1][3]+pval
+      else
+         aPos:=ascan(aCC,{|el|el[1]==pcc})
+         if apos==0
+            aadd(aCC,{pcc, Space(10), 0})
+            apos:=len(aCC)
+         endif
+         aCC[aPos][3]:= aCC[aPos][3]+pval
+      endif
+      IF SF1->F1_ESPECIE$"CTE  ,CTR  ,CTRC ,RF   " // - machado - 16/05/14
+         vFrete+=pval
+      endif
+      if empty(pstr)
+         if SF1->F1_ESPECIE$"CTE  ,CTR  ,CTRC ,RF   "
+            aadd(dcc,{pcc,"["+sd1->d1_doc+"/"+sd1->d1_serie+"] "+padr("FRETE",30)+"   "+transform(sd1->d1_total-sd1->d1_valdesc+sf1->f1_valpedg,"@E 999,999.99")})
+         else
+            aadd(dcc,{pcc,"["+sd1->d1_doc+"/"+sd1->d1_serie+"] "+sd1->d1_descri  +"   "+transform(sd1->d1_total-sd1->d1_valdesc+sf1->f1_valpedg,"@E 999,999.99")})
+         endif
+      else
+         aadd(dcc,{pcc,pstr})
+      endif
+   endif
+   if mv_par03==2
+      @HtLin,023 psay "=====> CC:"+acc[apos][1]+" += "+transform(pval,"@E 999,999,999.99")+" = "+transform(acc[apos][3],"@E 999,999,999.99")+" Ref.Doc.: "+sd1->d1_doc
+      HtLin++
+   endif
+return pval
+//**************************************************************************
+static function grava(p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11)
+   local gravarea:=getarea()
+   dbselectarea("NAT1")
+   reclock("NAT1",.t.)
+   nat1->TIPOPAG:=p1
+   nat1->CODFORN:=p2
+   nat1->NOMFORN:=p3
+   nat1->PREFIXO:=p4
+   nat1->NUMERO :=p5
+   nat1->PARCELA:=p6
+   nat1->LIBERAD:=p7
+   nat1->VENCIME:=p8
+   nat1->VALOR  :=p9
+   nat1->FORMAPG:=p10
+   nat1->NATUREZ:=p11
+   msunlock()
+   restarea(gravarea)
+   presnat:=ascan(aresnat,{|x|x[1]==p11})
+   if presnat==0
+      aadd(aresnat,{p11,space(10),0})
+      presnat:=len(aresnat)
+   endif
+   aresnat[presnat][3]:=aresnat[presnat][3]+p9
+return
+//**************************************************************************
+User Function IMPAGO
+   //=====================================================//
+   //NOMEAR: RL_TITPAGO.PRW
+   //NOMEFU: IMPAGO
+   //INICIO: 29/03/15
+   //APL001: RELATORIO DE CONTAS IMPAGAS
+   //CHM001: Menu principal
+   //DEP001:
+   //PAR001:
+   //ALT001:
+   //=====================================================//
+   Local cDesc1         := "Imprime relatório de contas IMPAGAS"
+   Local cDesc2         := ""
+   Local cDesc3         := ""
+   Local cPict          := ""
+   Local imprime        := .T.
+   Local aOrd         := {}
+   Private nLin         := 80
+   Private titulo       := "Relatório de Titulos Impagos"
+   Private Cabec1       := "   Titulos Vencidos do Dia : "
+   // ate 04/06/13
+   //                                   1         2         3         4         5         6         7         8         9         0         1
+   //                         012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789
+   //Private Cabec2       := "   Codigo    Nome                    Prf    Numero       Parc     Liberador   Vencto      Valor            Forma Pag"
+   // apos 04/06/13
+   //                                   1         2         3         4         5         6         7         8         9         0         1
+   //                         012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789
+   Private Cabec2       :=   "   Codigo    Nome                    Saldo          Prf    Numero       Parc     Liberador   Vencto        Obervacao"
+   Private lEnd         := .F.
+   Private lAbortPrint  := .F.
+   Private CbTxt        := ""
+   Private limite       := 132
+   Private tamanho      := "M"
+   Private nomeprog     := "IMPAGO"
+   Private nTipo        := 15
+   Private aReturn     := { "Zebrado", 1, "Administracao", 1, 2, 1, "", 1}
+   Private nLastKey     := 0
+   Private cPerg        := PADR("IMPAGO",10," ")
+   Private cbtxt        := Space(10)
+   Private cbcont       := 00
+   Private CONTFL       := 01
+   Private m_pag        := 01
+   Private wnrel        := "IMPAGO"
+   Private cString     := "SE2"
+   Private vMaxLin  := 58
+   Private aTmp   :={}
+   Private nTmp   :=1
+   Private ValdoItem  :=0
+   Private lTemRet  :=.f.
+   U_HTLOGUT()
+   dbSelectArea("SE2")
+   dbSetOrder(1)
+   aperg:={}  //1        2                  3     4  5  6      7       8           9
+   aadd(aperg,{"01","Impago de "        ,"MV_CH1","D",8 ,"G","MV_PAR01",""     ,"",""})
+   aadd(aperg,{"02","Impago Ate"        ,"MV_CH2","D",8 ,"G","MV_PAR02",""     ,"",""})
+   DBSELECTAREA("SX1")
+   dbSetOrder(1)
+   for i:=1 to LEN(aPerg)
+      DBSEEK(CPERG+aperg[i][1])
+      IF !FOUND()
+         RECLOCK("SX1",.T.)
+         SX1->X1_GRUPO  :=CPERG
+         SX1->X1_ORDEM  :=aperg[i][1]
+         SX1->X1_PERGUNT:=aperg[i][2]
+         SX1->X1_VARIAVL:=aperg[i][3]
+         SX1->X1_TIPO   :=aperg[i][4]
+         SX1->X1_TAMANHO:=aperg[i][5]
+         SX1->X1_GSC    :=aperg[i][6]
+         SX1->X1_VAR01  :=aperg[i][7]
+         SX1->X1_DEF01  :=aperg[i][8]
+         SX1->X1_DEF02  :=aperg[i][9]
+         SX1->X1_f3   :=aperg[i][10]
+         MSUNLOCK()
+      endif
+   next
+   pergunte(cPerg,.F.)
+   wnrel := SetPrint(cString,NomeProg,cPerg,@titulo,cDesc1,cDesc2,cDesc3,.T.,aOrd,.T.,Tamanho,,.T.)
+   Cabec1:=cabec1+dtoc(mv_par01)+" ate "+dtoc(mv_par02)
+   If nLastKey == 27
+      Return
+   Endif
+   SetDefault(aReturn,cString)
+   If nLastKey == 27
+      Return
+   Endif
+   nTipo := If(aReturn[4]==1,15,18)
+   RptStatus({|| RunImpago(Cabec1,Cabec2,Titulo,nLin) },Titulo)
+Return
+//*************************************************************************
+Static Function RunImpago(Cabec1,Cabec2,Titulo,nLin)
+   local nOrdem:=1
+   Private Normal:=.t.
+   cQuery:="SELECT E2_SALDO, E2_PREFIXO, E2_NUM, E2_PARCELA, E2_USUALIB, E2_VENCREA, E2_TIPO, E2_FORNECE, A2_NOME"
+   cQuery+=" FROM SE2010 E2, SA2010 A2"
+   cQuery+=" WHERE E2.D_E_L_E_T_=' ' AND E2_VENCREA>='"+DTOS(MV_PAR01)+"' AND E2_VENCREA<='"+DTOS(MV_PAR02)+"' AND E2_FILIAL='"+xfilial("SE2")+"'"
+   cQuery+=" AND E2_SALDO>0 AND E2_NUMBOR=''"
+   cQuery+=" AND E2_FORNECE=A2_COD"
+   cQuery+=" ORDER BY E2_VENCREA, A2_NOME"
+   cQuery:= ChangeQuery(cQuery)
+   dbUseArea( .T., 'TOPCONN', TCGENQRY(,,cQuery), "IMP", .F., .T.)
+   dbgotop()
+   vNotas:=0
+   vPas :=0
+   vDevs :=0
+   While !EOF()
+      If nLin > vMaxLin
+         Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+         nLin := 9
+      Endif
+      prtlinha(Nlin, IMP->E2_FORNECE, IMP->A2_NOME, IMP->E2_PREFIXO, IMP->E2_NUM, IMP->E2_PARCELA, IMP->E2_USUALIB, IMP->E2_VENCREA, IMP->E2_SALDO, IMP->E2_TIPO)
+      if imp->e2_tipo=='PA '
+         vPas:=vPas+imp->e2_saldo
+      elseif imp->e2_tipo=='NDF'
+         vDevs:=vDevs+imp->e2_saldo
+      else
+         vNotas:=vNotas+imp->e2_saldo
+      endif
+      nlin:=nlin+1
+      dbskip()
+   enddo
+   prtlinha(Nlin, "", "PAs Não Compensado", "", "", "", "", "", vPas, "")
+   nlin:=nlin+1
+   prtlinha(Nlin, "", "Dev. Não Compensadas", "", "", "", "", "", vDevs, "")
+   nlin:=nlin+1
+   prtlinha(Nlin, "", "Outros Compromissos", "", "", "", "", "", vNotas, "")
+   dbselectarea("IMP")
+   dbclosearea()
+   SET DEVICE TO SCREEN
+   If aReturn[5]==1
+      dbCommitAll()
+      SET PRINTER TO
+      OurSpool(wnrel)
+   Endif
+   MS_FLUSH()
+return .t.

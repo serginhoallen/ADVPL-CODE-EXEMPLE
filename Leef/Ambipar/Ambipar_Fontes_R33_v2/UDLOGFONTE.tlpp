@@ -1,0 +1,157 @@
+#INCLUDE "TOTVS.CH"
+#INCLUDE "FILEIO.CH"
+
+
+
+User Function UDLOGFONTE()
+Return(Nil)
+
+/*/{Protheus.doc} UDLOGFONTE
+Escrita de LOG
+
+@type		class
+@author		Eurai Rapelli
+@since 		2013.12.20
+/*/
+Class UDLOGFONTE
+
+	DATA nHdl as numeric
+	DATA cRootLog as character
+	DATA cDataLog as character
+	DATA cRotina as character
+	DATA cCRLF as character
+	DATA cErro as character
+	DATA lAddCallStack as logical
+
+
+	Public Method New() Constructor
+
+	Public Method Create()
+	Public Method Close()
+
+	Public Method GetError()
+
+	Public Method Write( cLog, cEmpLog, cFilLog )
+	
+EndClass
+
+
+/*/{Protheus.doc} New
+Metodo New
+
+@type		method
+@author		Eurai Rapelli
+@since 		2021.09.06
+/*/
+Method New(cRotina,lAddCallStack) Class UDLOGFONTE
+Default cRotina 		:= FunName()
+Default lAddCallStack 	:= .T.
+
+::cRootLog	    := '\LOG_FONTE\'
+::cDataLog	    := Dtos(Date())
+::cRotina	    := cRotina
+::cCRLF	        := CRLF
+::cErro	        := ''
+::lAddCallStack	:= lAddCallStack
+
+Return( Self )
+
+
+/*/{Protheus.doc} Create
+Cria o arquivo
+
+@type		method
+@author		Eurai Rapelli
+@since 		2021.09.06
+/*/
+Method Create() Class UDLOGFONTE
+
+
+FWMakeDir( ::cRootLog + ::cRotina )
+If File(::cRootLog + '\' + ::cRotina + '\' + ::cDataLog + '.LOG')
+	::nHdl := FOpen(::cRootLog + '\' + ::cRotina + '\' + ::cDataLog + '.LOG', FO_READWRITE + FO_SHARED )
+Else
+	::nHdl := FCreate(::cRootLog + '\' + ::cRotina + '\' + ::cDataLog + '.LOG')
+	::Close()
+	::nHdl := FOpen(::cRootLog + '\' + ::cRotina + '\' + ::cDataLog + '.LOG', FO_READWRITE + FO_SHARED )
+Endif
+If ::nHdl >= 0
+	FSeek(::nHdl,0,FS_END)
+Else
+	::cErro	:= fError()
+Endif
+
+::Write('---->>>> [GetEnvServer] ' + AllTrim(GetEnvServer()) + ' / ' + '[Porta] ' + cValtoChar( GetPvProfString("TCP", "Port","", GetAdv97() ) ))
+
+Return(.T.)
+
+/*/{Protheus.doc} Close
+Fecha o Arquivo
+
+@type		method
+@author		Eurai Rapelli
+@since 		2021.09.06
+/*/
+Method Close() Class UDLOGFONTE
+If ::nHdl >= 0
+	FClose(::nHdl)
+Endif
+Return()
+
+
+/*/{Protheus.doc} GetError
+Retorna erro dos anexos Enviado
+
+@type		method
+@author		Eurai Rapelli
+@since 		2021.09.06
+/*/
+Method GetError() Class UDLOGFONTE
+Return( ::cErro )
+
+
+/*/{Protheus.doc} Write
+Escreve no arquivo
+
+@type		method
+@author		Eurai Rapelli
+@since 		2021.09.06
+/*/
+Method Write( cLog, cEmpLog, cFilLog ) Class UDLOGFONTE
+Local cTexto    := '' as character
+Local nI 		:= 00 as numeric
+
+Default cLog	:= ''
+Default cEmpLog	:= 'EMP-JOB'
+Default cFilLog	:= 'FIL-JOB'
+
+If ::nHdl >= 0
+
+	If Type('cEmpAnt') <> 'U' .AND. cEmpLog == 'EMP-JOB'
+		cEmpLog := cEmpAnt
+	Endif
+	If Type('cFilAnt') <> 'U' .AND. cFilLog == 'FIL-JOB'
+		cFilLog := cFilAnt
+	Endif
+	If Type('cUserName') == 'U'
+		cUserName := 'USR-JOB'
+	Endif
+	cTexto	:= 'Empresa: ' + cValtoChar(cEmpLog) + cValtoChar(cFilLog) + ' - '
+	cTexto	+= 'Hora: ' + Time() + ' - '
+	cTexto	+= cUserName + ' - '
+	cTexto	+= 'Linha: ' + cValtoChar(ProcLine(1)) + ' - '
+	cTexto	+= cLog
+
+	If ::lAddCallStack
+		cTexto  += ::cCRLF
+		For nI := 1 to 8
+			cTexto += '['+cValtoChar(ProcLine(nI))+']'+Upper(AllTrim(ProcName(nI))) + ' / '
+		Next nI
+	Endif
+	cTexto  += ::cCRLF
+
+	FWrite(::nHdl, cTexto, Len(cTexto))
+
+Endif
+
+Return( .T. )

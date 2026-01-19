@@ -1,0 +1,1439 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Dialog.ch"
+#line 28 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Font.ch"
+#line 29 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PTMenu.ch"
+#line 31 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Print.ch"
+#line 33 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Colors.ch"
+#line 35 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Folder.ch"
+#line 37 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\msobject.ch"
+#line 38 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\VKey.ch"
+#line 42 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\WinApi.ch"
+#line 44 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCommand.ch"
+#line 47 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCSS.CH"
+#line 50 "PROTHEUS.CH"
+#line 2 "e:\protheus12\rdmake\rh\tgpeword.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\RWMAKE.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "RWMAKE.CH"
+#line 3 "e:\protheus12\rdmake\rh\tgpeword.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\MSOLE.CH"
+#line 4 "e:\protheus12\rdmake\rh\tgpeword.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\GPEWORD.CH"
+#line 6 "e:\protheus12\rdmake\rh\tgpeword.prw"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Function U_TGpe2Word()
+Local   cCampo  	:= ""
+Local	oDlg		:= Nil
+Local 	cMsgDic		:= ""
+
+Local aAdvSize		:= {}
+Local aInfoAdvSize	:= {}
+Local aObjSize		:= {}
+Local aObjCoords	:= {}
+Local aGDCoord		:= {}
+
+Private	cPerg	:= "GPWORD"
+Private aInfo	:= {}
+Private aDepenIR:= {}
+Private aDepenSF:= {}
+Private aPerSRF := {}
+Private nDepen	:= 0
+Private lDepSf	:= Iif(SRA->(FieldPos("RA_DEPSF"))>0, .T. , .F. )
+
+
+	cPerg	:= cPerg + (Space( Len(SX1->X1_GRUPO)  - Len(cPerg) ) )
+
+	Pergunte(cPerg, .F. )
+
+	OpenProfile()
+
+
+
+	If ( ProfAlias->( DbSeek( SM0->M0_CODIGO + Padl( CUSERNAME, 13 ) + "GPWORD    ") ) )
+		cCampo := SubStr( AllTrim( ProfAlias->P_DEFS ), 487, 75 )
+		If !( ".DOT" $ UPPER( cCampo ) )
+			RecLock( "ProfAlias", .F.  )
+			ProfAlias->P_DEFS := ""
+			ProfAlias->( MsUnLock() )
+		EndIf
+	EndIf
+
+
+
+
+
+
+	aAdvSize		:= MsAdvSize()
+	aAdvSize[5]	:=	(aAdvSize[5]/100) * 60
+	aAdvSize[6]	:=  (aAdvSize[6]/100) * 40
+	aInfoAdvSize	:= { aAdvSize[1] , aAdvSize[2] , aAdvSize[3] , aAdvSize[4] , 0 , 0 }
+	aAdd( aObjCoords , { 000 , 000 , .T.  , .T.  } )
+	aObjSize	:= MsObjSize( aInfoAdvSize , aObjCoords )
+	aGdCoord	:= { (aObjSize[1,1]+3), (aObjSize[1,2]+5), (((aObjSize[1,3])/100)*20), (((aObjSize[1,4])/100)*59) }
+
+	oDlg = MsDialog():New( aAdvSize[7], 0, aAdvSize[6], aAdvSize[5], OemToAnsi(If(cPaisLoc$"ANG|PTG","Integração Com Ms-word","Integracao com MS-Word")),,,.F.,,,,, oMainWnd,.T.,, ,.F. )
+
+		 TGroup():New( aGdCoord[1], aGdCoord[2], aGdCoord[3], aGdCoord[4],,,,,.T., )
+		 TSay():New( aGdCoord[1]+10, aGdCoord[2]+10,{||  OemToAnsi(If(cPaisLoc$"ANG|PTG","Impressão de documentos no word. serão impressos de acordo com a","Impressao de Documentos Word. Serao impressos de acordo com a"))},,,,.F.,.F.,.F.,.T.,,,,,.F.,.F.,.F.,.F.,.F.,.F. )
+		 TSay():New( aGdCoord[1]+20, aGdCoord[2]+10,{||  OemToAnsi(If(cPaisLoc$"ANG|PTG","Selecção Dos Parâmetros.","Selecao dos Parametros."))},,,,.F.,.F.,.F.,.T.,,,,,.F.,.F.,.F.,.F.,.F.,.F. )
+
+		 SButton():New((((aObjSize[1,3])/100)*25), (aGdCoord[4]/2)-95, 5,{|| Eval({||Pergunte(cPerg, .T. )})},,)
+
+		 TButton():New( (((aObjSize[1,3])/100)*25), (aGdCoord[4]/2)-60, OemToAnsi(StrTran(OemToAnsi(If(cPaisLoc$"ANG|PTG","Impr. _variáveis","Impr. _Variaveis")), "_", "&")) , ,{|Self|Eval({||(ndepen:=0,fVarW_Imp())})}, 55, 11,,,, .t. )
+		 TButton():New( (((aObjSize[1,3])/100)*25), (aGdCoord[4]/2)+5, OemToAnsi(StrTran(OemToAnsi(If(cPaisLoc$"ANG|PTG","Impr. _documento","Impr. _Documento")), "_", "&")) , ,{|Self|Eval({||fWord_Imp()})}, 55, 11,,,, .t. )
+
+		 SButton():New((((aObjSize[1,3])/100)*25), (aGdCoord[4]/2)+70, 2,{|| oDlg:End()},,)
+	oDlg:Activate(,,,.T.,, ,)
+
+Return( Nil)
+
+
+
+
+
+
+
+Static Function fWord_Imp()
+
+Local oWord			:= NIL
+Local cExclui		:= ""
+Local cFilAnt   	:= Space(Iif ( FindFunction("FWSIZEFILIAL"), FWSizeFilial(), 2))
+Local aCampos		:= {}
+Local nX			:= 0
+Local nSvOrdem		:= 0
+Local nSvRecno		:= 0
+Local cAcessaSRA	:= &( " { || " + ChkRH( "GPEWORD" , "SRA" , "2" ) + " } " )
+
+
+Local cFilDe		:= mv_par01
+Local cFilAte		:= mv_par02
+Local cCcDe			:= mv_par03
+Local cCcAte		:= mv_par04
+Local cMatDe		:= mv_par05
+Local cMatAte		:= mv_par06
+Local cNomeDe		:= mv_par07
+Local cNomeAte		:= mv_par08
+Local cTnoDe		:= mv_par09
+Local cTnoAte		:= mv_par10
+Local cFunDe		:= mv_par11
+Local cFunAte		:= mv_par12
+Local cSindDe		:= mv_par13
+Local cSindAte		:= mv_par14
+Local dAdmiDe		:= mv_par15
+Local dAdmiAte		:= mv_par16
+Local cSituacao		:= mv_par17
+Local cCategoria	:= mv_par18
+Local nCopias		:= If ( Empty(mv_par23),1,mv_par23 )
+Local nOrdem		:= mv_par24
+Local cArqWord		:= mv_par25
+Local cAux			:= ""
+Local cPath 		:= GETTEMPPATH()
+Local nAt			:= 0
+Local lDepende		:= If (Mv_par26 = 1, .T. , .F. )
+Local nDepende  	:= mv_par27
+Local lImpress      := ( mv_par28 == 1 )
+Local cArqSaida     := AllTrim( mv_par29 )
+nDepen				:= If ( ! lDepende, 4,nDepende )
+
+
+	If GetRemoteType() == 2
+		Iif(FindFunction("APMsgAlert"), APMsgAlert(OemToAnsi(If(cPaisLoc$"ANG|PTG","A integração word funciona somente com windows!!!","Integração Word funciona somente com Windows !!!")), OemToAnsi("Atenção !")), MsgAlert(OemToAnsi(If(cPaisLoc$"ANG|PTG","A integração word funciona somente com windows!!!","Integração Word funciona somente com Windows !!!")), OemToAnsi("Atenção !")))
+		Return
+	EndIf
+
+
+
+
+	If Substr(cArqWord,2,1) <> ":"
+		cAux 	:= cArqWord
+		nAT		:= 1
+		For nx := 1 to len(cArqWord)
+			cAux := substr(cAux,If(nx==1,nAt,nAt+1),len(cAux))
+			nAt := at("\",cAux)
+			If nAt == 0
+				Exit
+			EndIf
+		next
+		CpyS2T(cArqWord,cPath, .T. )
+		cArqWord	:= cPath+cAux
+	EndIf
+
+
+
+	cExclui := cExclui + "{ || "
+	cExclui := cExclui + "(RA_FILIAL  < cFilDe     .or. RA_FILIAL  > cFilAte    ).or."
+	cExclui := cExclui + "(RA_MAT     < cMatDe     .or. RA_MAT     > cMatAte    ).or."
+	cExclui := cExclui + "(RA_CC      < cCcDe      .or. RA_CC      > cCCAte     ).or."
+	cExclui := cExclui + "(RA_NOME    < cNomeDe    .or. RA_NOME    > cNomeAte   ).or."
+	cExclui := cExclui + "(RA_TNOTRAB < cTnoDe     .or. RA_TNOTRAB > cTnoAte    ).or."
+	cExclui := cExclui + "(RA_CODFUNC < cFunDe     .or. RA_CODFUNC > cFunAte    ).or."
+	cExclui := cExclui + "(RA_SINDICA < cSindDe    .or. RA_SINDICA > cSindAte   ).or."
+	cExclui := cExclui + "(RA_ADMISSA < dAdmiDe    .or. RA_ADMISSA > dAdmiAte   ).or."
+	cExclui := cExclui + "!(RA_SITFOLH$cSituacao).or.!(RA_CATFUNC$cCategoria)"
+	cExclui := cExclui + " } "
+
+
+	oWord	:= OLE_CreateLink() ; OLE_NewFile( oWord , cArqWord )
+
+	dbSelectArea("SRB")
+	nSBOrdem := IndexOrd() ; nSBRecno := Recno()
+	dbGotop()
+
+	dbSelectArea("SRA")
+	nSvOrdem := IndexOrd() ; nSvRecno := Recno()
+	dbGotop()
+
+
+
+	If nOrdem == 1
+		dbSetOrder(nOrdem)
+		dbSeek( cFilDe + cMatDe , .T.  )
+		cInicio := "{ || RA_FILIAL + RA_MAT }"
+		cFim    := cFilAte + cMatAte
+	ElseIf nOrdem == 2
+		dbSetOrder(nOrdem)
+		dbSeek( cFilDe + cCcDe + cMatDe , .T.  )
+		cInicio  := "{ || RA_FILIAL + RA_CC + RA_MAT }"
+		cFim     := cFilAte + cCcAte + cMatAte
+	ElseIf nOrdem == 3
+		dbSetOrder(nOrdem)
+		dbSeek( cFilDe + cNomeDe + cMatDe , .T.  )
+		cInicio := "{ || RA_FILIAL + RA_NOME + RA_MAT }"
+		cFim    := cFilAte + cNomeAte + cMatAte
+	ElseIf nOrdem == 4
+		dbSetOrder(nOrdem)
+		dbSeek( cFilDe + cTnoDe , .T.  )
+		cInicio  := "{ || RA_FILIAL + RA_TNOTRAB } "
+		cFim     := cFilAte + cCcAte + cNomeAte
+	ElseIf nOrdem == 5
+		cIndCond:= "RA_FILIAL + DTOS (RA_ADMISSA)"
+	   	cArqNtx  := CriaTrab(Nil, .F. )
+	   	IndRegua("SRA",cArqNtx,cIndCond,,,If( cPaisLoc $ "ANG|PTG", "A Seleccionar Registos.....", "Selecionando Registros....." ))
+		dbSeek( cFilDe + DTOS(dAdmiDe) , .T.  )
+		cInicio  :="{ || RA_FILIAL + DTOS(RA_ADMISSA)}"
+		cFim     := cFilAte + DTOS(dAdmiAte)
+	EndIf
+
+	cFilialAnt := Space(Iif ( FindFunction("FWSIZEFILIAL"), FWSizeFilial(), 2))
+
+
+	While SRA->( !Eof() .and.  Eval( &(cInicio) ) <= cFim )
+
+
+		If SRA->( Eval ( &(cExclui) ) )
+	       dbSelectArea("SRA")
+	       dbSkip()
+	       Loop
+	    EndIf
+
+
+
+		If !( SRA->RA_FILIAL $ fValidFil() .and.  Eval( cAcessaSRA ) )
+			dbSelectArea("SRA")
+	      		dbSkip()
+	       		Loop
+		EndIf
+
+
+
+		If lDepende
+			If nDepende == 1
+
+				If SRB->(dbSeek(SRA->RA_Filial+SRA->RA_Mat, .F. ))
+			    	fDepSF( )
+				Else
+					SRA->(dbSkip())
+					Loop
+				EndIf
+			ElseIf nDepende == 2
+
+	   			If SRB->(dbSeek(SRA->RA_Filial+SRA->RA_Mat, .F. ))
+		    		fDepIR( )
+		    	Else
+					SRA->(dbSkip())
+					Loop
+				EndIf
+			ElseIf nDepende == 3
+
+	   			If SRB->(dbSeek(SRA->RA_Filial+SRA->RA_Mat, .F. ))
+		       		fDepIR( )
+		       	Else
+					SRA->(dbSkip())
+					Loop
+				Endif
+				If SRB->(dbSeek(SRA->RA_Filial+SRA->RA_Mat, .F. ))
+		    		fDepSF( )
+		    	Else
+					SRA->(dbSkip())
+					Loop
+				Endif
+			EndIf
+
+			If (nDepende == 1)
+				If  Empty(aDepenSF[1,1])
+					SRA->(dbSkip())
+					Loop
+				Endif
+			ElseIf	(nDepende == 2)
+				If  Empty(aDepenIR[1,1])
+					SRA->(dbSkip())
+					Loop
+				EndIf
+			ElseIf	(nDepende == 3)
+				If  Empty(aDepenIR[1,1]) .And.  Empty(aDepenSF[1,1])
+					SRA->(dbSkip())
+					Loop
+				EndIf
+			EndIf
+		EndIf
+
+		If cPaisLoc == "COL"
+		   fPesqSRF( )
+		EndIf
+
+
+		If SRA->RA_FILIAL # cFilialAnt
+			If !fInfo(@aInfo,SRA->RA_FILIAL)
+
+				Exit
+			EndIf
+
+			dbSelectArea("SRA")
+			cFilialAnt := SRA->RA_FILIAL
+		EndIf
+
+
+		aCampos := fCpos_Word()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		Aeval(	aCampos																								, { |x| OLE_SetDocumentVar( oWord, x[1]  																, IF( Subst( AllTrim( x[3] ) , 4 , 2 )  == "->"          					, Transform( x[2] , PesqPict( Subst( AllTrim( x[3] ) , 1 , 3 )		, Subst( AllTrim( x[3] )  				, - ( Len( AllTrim( x[3] ) ) - 5 ) ) ) )															, Transform( x[2] , x[3] ) ) ) } )
+
+
+
+	 	OLE_UpDateFields( oWord )
+
+
+		If lImpress
+			For nX := 1 To nCopias
+				OLE_SetProperty( oWord, "208", .F.  ) ; OLE_PrintFile( oWord )
+			next
+		Else
+			OLE_SaveAsFile( oWord, cArqSaida )
+		EndIf
+
+		dbSelectArea("SRA")
+	 	dbSkip()
+
+
+	    aDepenIR:= {}
+	    aDepenSF:= {}
+	    aPerSRF := {}
+
+	Enddo
+
+
+
+	OLE_CloseLink( oWord )
+	If Len(cAux) > 0
+		fErase(carqword)
+	EndIf
+
+
+	dbSelectArea("SRA")
+	dbSetOrder( nSvOrdem )
+	dbGoTo( nSvRecno )
+
+Return( Nil )
+
+
+
+
+
+
+Function U_fOpWord()
+
+	Local cSvAlias		:= Alias()
+	Local cTipo			:= "Modelo de Documentos(*.DOT)  |*.DOT|Modelo de Documentos(*.DOTX) |*.DOTX|"
+	Local cNewPathArq	:= cGetFile( cTipo , If( cPaisLoc $ "ANG|PTG", "Seleccione o ficheiro *.DOT ou *.DOTX", "Selecione o arquivo *.DOT ou *.DOTX" ), , , , nOR(2, 00, 48) )
+
+	If !Empty( cNewPathArq )
+		If Len( cNewPathArq ) > 75
+			Iif(FindFunction("APMsgAlert"), APMsgAlert(If(cPaisLoc$"ANG|PTG","A localização completa do lugar onde está o ficheiro do Word excedeu o limite de 75 caracteres.","O endereco completo do local onde está o arquivo do Word excedeu o limite de 75 caracteres!"),), MsgAlert(If(cPaisLoc$"ANG|PTG","A localização completa do lugar onde está o ficheiro do Word excedeu o limite de 75 caracteres.","O endereco completo do local onde está o arquivo do Word excedeu o limite de 75 caracteres!"),))
+			Return
+		Else
+			If  Upper( Subst( AllTrim( cNewPathArq ), - 3 ) ) == Upper( AllTrim( If( cPaisLoc $ "ANG|PTG", "Dot", "DOT" ) ) )
+				Aviso( If( cPaisLoc $ "ANG|PTG", "Ficheiro Seleccionado", "Arquivo Selecionado" ) , cNewPathArq , { If( cPaisLoc $ "ANG|PTG", "Ok", "OK" ) } )
+			ElseIf	Upper( Subst( AllTrim( cNewPathArq ), - 4 ) ) == Upper( AllTrim( "DOTX" ) )
+					Aviso( If( cPaisLoc $ "ANG|PTG", "Ficheiro Seleccionado", "Arquivo Selecionado" ) , cNewPathArq , { If( cPaisLoc $ "ANG|PTG", "Ok", "OK" ) } )
+			Else
+				Iif(FindFunction("APMsgAlert"), APMsgAlert(If(cPaisLoc$"ANG|PTG","Ficheiro inválido ","Arquivo Invalido "),), MsgAlert(If(cPaisLoc$"ANG|PTG","Ficheiro inválido ","Arquivo Invalido "),))
+				Return
+			EndIf
+		EndIf
+	Else
+		Aviso(If( cPaisLoc $ "ANG|PTG", "Cancelada a Selecção! Você cancelou a selecção do registo.", "Cancelada a Selecao! Voce cancelou a selecao do arquivo." ) ,If( cPaisLoc $ "ANG|PTG", "Seleccione o ficheiro *.DOT ou *.DOTX", "Selecione o arquivo *.DOT ou *.DOTX" ),{ If( cPaisLoc $ "ANG|PTG", "Ok", "OK" ) } )
+		Return
+	EndIf
+
+
+	mv_par25 := cNewPathArq
+
+	dbSelectArea( cSvAlias )
+
+Return( .T. )
+
+
+
+
+
+
+
+Static Function fVarW_Imp()
+
+	Local cString	:= "SRA"
+	Local aOrd		:= {If( cPaisLoc $ "ANG|PTG", "Variável", "Variavel" ),If( cPaisLoc $ "ANG|PTG", "Descrição Da Variável", "Descricao da Variavel" )}
+	Local cDesc1	:= If( cPaisLoc $ "ANG|PTG", "Relatório Das Variáveis Gpe_word.", "Relatorio Variaveis GPE_Word." )
+	Local cDesc2	:= If( cPaisLoc $ "ANG|PTG", "Sera impresso de acordo com os parâmetro s solicitados pelo", "Será impresso de acordo com os parametros solicitados pelo" )
+	Local cDesc3	:= If( cPaisLoc $ "ANG|PTG", "Utilizador.", "usuario." )
+	Local Tamanho	:= "P"
+
+	Private aReturn		:= {If( cPaisLoc $ "ANG|PTG", "Código de barras", "Zebrado" ), 1,If( cPaisLoc $ "ANG|PTG", "Administração", "Administraçäo" ), 2, 2, 1, "",1 }
+	Private aLinha		:= {}
+	Private nomeprog	:= "GPEWORD"
+	Private cBtxt		:= ""
+	Private AT_PRG		:= nomeProg
+	Private wCabec0		:= 1
+	Private wCabec1		:= If( cPaisLoc $ "ANG|PTG", "Variáveis                      Descrição", "Variaveis                      Descricao" )
+	Private wCabec2		:= ""
+	Private wCabec3		:= ""
+	Private nTamanho	:= "P"
+	Private lEnd		:= .F. 
+	Private Titulo		:= cDesc1
+	Private Li			:= 0
+	Private ContFl		:= 1
+	Private nLastKey	:= 0
+
+
+	WnRel := "WORD_VAR"
+	WnRel := SetPrint(cString,Wnrel,"",Titulo,cDesc1,cDesc2,cDesc3, .F. ,aOrd,,nTamanho,, .F. )
+
+	If nLastKey == 27
+		Return( Nil )
+	EndIf
+
+	SetDefault(aReturn,cString)
+
+	If nLastKey == 27
+		Return( Nil )
+	EndIf
+
+
+	RptStatus( { |lEnd| fImpVar() } , Titulo )
+
+Return( Nil)
+
+
+
+
+
+
+
+Static Function fImpVar()
+Local nOrdem	:= aReturn[8]
+Local aCampos	:= {}
+Local nX		:= 0
+Local cDetalhe	:= ""
+Local cDescr	:= ""
+
+
+	If !fInfo(@aInfo,xFilial("SRA"))
+		Return( Nil )
+	EndIf
+
+
+	aCampos := fCpos_Word()
+
+
+	If nOrdem = 1
+		aSort( aCampos , , , { |x,y| x[1] < y[1] } )
+	Else
+		aSort( aCampos , , , { |x,y| x[4] < y[4] } )
+	EndIf
+
+
+	SetRegua( Len( aCampos ) )
+
+
+
+	For nX := 1 To Len( aCampos )
+
+
+		IncRegua()
+
+
+		If lEnd
+			PrintOut(_PROW()+1,0,cCancel,)
+			Exit
+		EndIf
+
+
+
+
+
+
+
+
+		cDescr := AllTrim( aCampos[nX,4] )
+
+
+        Impr( Padr(aCampos[nX,1],31) + Left(cDescr,50) )
+
+		If Len(cDescr) > 50
+	        Impr( Space(31) + SubStr(cDescr,51,50) )
+		EndIf
+
+		If Len(cDescr) > 100
+	        Impr( Space(31) + SubStr(cDescr,101,50) )
+		EndIf
+
+	next
+
+	If aReturn[5] == 1
+	   Set( 24, "" )
+	   dbCommit()
+	   OurSpool(WnRel)
+	EndIf
+
+
+	If nOrdem == 5
+		fErase( cArqNtx + OrdBagExt() )
+	EndIf
+
+	MS_FLUSH()
+
+Return( Nil )
+
+
+
+
+
+
+
+Static Function fDepIR( )
+Local Nx,nVezes
+
+
+	aDepenIR:= {}
+	while SRB->RB_FILIAL+SRB->RB_MAT==SRA->RA_FILIAL+SRA->RA_MAT
+
+
+		If  (SRB->RB_TipIr == "1") .Or.  (SRB->RB_TipIr == "2" .And.  Year(dDataBase)-Year(SRB->RB_DtNasc) <= 21) .Or.  (SRB->RB_TipIr == "3" .And.  Year(dDataBase)-Year(SRB->RB_DtNasc) <= 24)
+
+      		aAdd(aDepenIR,{left(SRB->RB_Nome,30),SRB->RB_DtNasc,If(SRB->RB_GrauPar=="C","Conjuge   ",If(SRB->RB_GrauPar=="F","Filho     ","Outros    "))   })
+        EndIf
+        SRB->(dbSkip())
+	EndDo
+
+	If  Len(aDepenIR) < 10
+      	nVezes := (10 - Len(aDepenIR))
+		For Nx := 1 to nVezes
+			 aAdd(aDepenIR,{Space(30),Space(10),Space(10) } )
+		next
+	EndIf
+
+Return(aDepenIR)
+
+
+
+
+
+
+
+Static Function  fDepSF()
+Local Nx,nVezes
+
+
+	aDepenSF:= {}
+   	while SRB->RB_FILIAL+SRB->RB_MAT==SRA->RA_FILIAL+SRA->RA_MAT
+
+		If (SRB->RB_TipSf == "1") .Or.  (SRB->RB_TipSf == "2" .And.  Year(dDAtABase) - Year(SRB->RB_DtNasc) <= 14)
+
+
+      		aAdd(aDepenSF,{left(SRB->RB_Nome,30),SRB->RB_DtNasc,If(SRB->RB_GrauPar=="C","Conjuge   ",If(SRB->RB_GrauPar=="F","Filho     ","Outros    ")), SRB->RB_LOCNASC,SRB->RB_CARTORI,SRB->RB_NREGCAR,SRB->RB_NUMLIVR,SRB->RB_NUMFOLH,SRB->RB_DTENTRA,SRB->RB_DTBAIXA})
+		EndIf
+		SRB->(dbSkip())
+	Enddo
+
+   	If  Len(aDepenSF) < 10
+      	nVezes := (10 - Len(aDepenSF))
+		For Nx := 1 to nVezes
+			 aAdd(aDepenSF,{Space(30),Space(10),Space(10),Space(10),Space(10),Space(10),Space(10),Space(10),Space(10),Space(10) } )
+		next
+	EndIf
+
+Return(aDepenSF)
+
+
+
+
+
+
+
+
+Static Function  fPesqSRF()
+Local cAliasSRF := "SRF"
+
+
+	aPerSRF := {}
+	dbSelectArea(cAliasSRF)
+	dbSetOrder(RETORDER(cAliasSRF,"RF_FILIAL+RF_MAT+DTOS(RF_DATABAS") )
+	If dbSeek(SRA->RA_FILIAL+SRA->RA_MAT)
+		While !Eof() .And.  SRF->RF_MAT == SRA->RA_MAT
+			If SRF->RF_STATUS == "1"
+
+				nAnoExp := DDATABASE - SRF->RF_DATAFIM
+				If (nAnoExp < 1080 )
+
+      		           aAdd(aPerSRF,{SRF->RF_DATABAS,SRF->RF_DATAFIM } )
+				Else
+				   ( cAliasSRF )->( dbSkip(1) )
+				   Loop
+				EndIf
+				Exit
+			EndIf
+		   ( cAliasSRF )->( dbSkip(1) )
+		EndDo
+	EndIf
+
+Return(aPerSRF)
+
+
+
+
+
+
+
+Static Function  fTarProf(dDtRef)
+Local nI		:= 0
+Local nP		:= 0
+Local nCont		:= 0
+Local nQtTar	:= 2
+Local aArea		:= GetArea()
+Local aCpos		:= Array(nQtTar,0)
+Local aRet		:= Array(nQtTar,0)
+Local bTar		:= { || .T.  }
+
+dDtRef := If( dDtRef == nil, SRA->RA_ADMISSA, dDtRef ) ;
+
+	For nI := 1 To nQtTar
+		aAdd( aCpos[nI], { "RO_DESTAR",	} )
+		aAdd( aCpos[nI], { "RO_QTDSEM",	} )
+		aAdd( aCpos[nI], { "RO_QUANT",	} )
+		aAdd( aCpos[nI], { "RO_VALOR",	} )
+		aAdd( aCpos[nI], { "RO_VALTOT",	} )
+	Next
+
+
+	If SRA->RA_CATFUNC == "I"
+		bTar := { || SRO->RO_TIPO == "1" }
+	EndIf
+
+	dbSelectArea("SRO")
+	If dbSeek( SRA->( RA_FILIAL + RA_MAT ) )
+		While !Eof() .And.  SRA->( RA_FILIAL + RA_MAT ) == SRO->( RO_FILIAL + RO_MAT ) .And.  nCont < nQtTar
+			If MesAno(SRO->RO_DATA) == MesAno(dDtRef) .And.  Eval(bTar)
+				if cPaisLoc == "BRA"
+					If SRO->RO_TPALT == "001" .And.  SRO->RO_QUANT > 0
+						nCont++
+						For nP := 1 To Len( aCpos[1] )
+							If aCpos[nCont][nP][1] == "RO_DESTAR"
+								aCpos[nCont][nP][2] := fDescTarefa(SRO->RO_CODTAR)
+							Else
+								aCpos[nCont][nP][2] := SRO->( &( aCpos[nCont][nP][1] ) )
+							EndIf
+						Next
+					EndIf
+				EndIf
+			EndIf
+			dbSkip()
+		EndDo
+	EndIf
+
+	For nI := 1 To nQtTar
+		aEval( aCpos[nI], { |x| aAdd( aRet[nI], x[2] ) } )
+	Next
+
+	RestArea( aArea )
+
+Return( aRet )
+
+
+
+
+
+
+
+
+
+
+
+
+STATIC Function fCpos_Word()
+Local aExp			:= {}
+Local aRet			:= {}
+Local cTexto_01		:= AllTrim( mv_par19 )
+Local cTexto_02		:= AllTrim( mv_par20 )
+Local cTexto_03		:= AllTrim( mv_par21 )
+Local cTexto_04		:= AllTrim( mv_par22 )
+Local cApoderado	:= ""
+Local cRamoAtiv		:= ""
+Local cEstCiv		:= ""
+Local cTipCertd		:= ""
+Local cGrauInstr	:= ""
+Local cTipNIS		:= ""
+
+Local cDESMTSS		:=""
+Local cDESCCSS		:=""
+Local cDESINS		:=""
+Local cDESCAN		:=""
+Local cDESCIC		:=""
+Local cDESJOR		:=""
+Local cDESFON		:=""
+
+Local cCodMunLP		:= ""
+Local cCodReqFun	:= ""
+Local cCodAtiv		:= ""
+
+	If cPaisLoc == "BRA"
+		cTipNIS := MV_PAR30
+	EndIf
+
+	If cPaisLoc == "ARG"
+		If fPHist82(xFilial(),"99","01")
+			cApoderado := SubStr(SRX->RX_TXT,1,30)
+		EndIf
+		If fPHist82(xFilial(),"99","02")
+			cRamoAtiv := SubStr(SRX->RX_TXT,1,50)
+		EndIf
+	EndIf
+
+	aAdd( aExp, {"GPE_FILIAL"			   		,	SRA->RA_FILIAL 										  	, "SRA->RA_FILIAL"			,"Filial"	} )
+	aAdd( aExp, {"GPE_MATRICULA"		   		,	SRA->RA_MAT												, "SRA->RA_MAT"				,If( cPaisLoc $ "ANG|PTG", "Matrícula", "Matricula" )	} )
+	aAdd( aExp, {"GPE_CENTRO_CUSTO"		   		,	SRA->RA_CC												, "SRA->RA_CC"				,If( cPaisLoc $ "ANG|PTG", "Centro De Custo", "Centro de Custo" )	} )
+	aAdd( aExp, {"GPE_DESC_CCUSTO"		   		,	fDesc("CTT",SRA->RA_CC,"CTT_DESC01")		 				, "@!"						,If( cPaisLoc $ "ANG|PTG", "Descrição Do Centro De Custo", "Descricao do Centro de Custo" )	} )
+	aAdd( aExp, {"GPE_NOME"		   		   		,	SRA->RA_NOME											, "SRA->RA_NOME"			,If( cPaisLoc $ "ANG|PTG", "Nome Do Funcionário", "Nome do Funcionario" )	} )
+	aAdd( aExp, {"GPE_NOMECMP"           		,   SRA->RA_NOMECMP											, "@!"           			,If( cPaisLoc $ "ANG|PTG", "Nome Do Funcionário", "Nome do Funcionario" ) 	} )
+	aAdd( aExp, {"GPE_CPF"		   				,	SRA->RA_CIC												, "SRA->RA_CIC"				,If( cPaisLoc $ "ANG|PTG", "Número Do Cic/cpf", "Numero do CIC/CPF" )	} )
+	aAdd( aExp, {"GPE_PIS"		   				,	SRA->RA_PIS												, "SRA->RA_PIS"				,If( cPaisLoc $ "ANG|PTG", "Número Do Pis", "Numero do PIS" )	} )
+	aAdd( aExp, {"GPE_RG"		   		   		,	SRA->RA_RG												, "SRA->RA_RG"				,If( cPaisLoc $ "ANG|PTG", "Número Do Rg", "Numero do RG" )	} )
+	aAdd( aExp, {"GPE_RG_ORG"	   		   		,	SRA->RA_RGORG											, "@!"						,If( cPaisLoc $ "ANG|PTG", "Orgão Emissor Do Doc.identidade", "Orgao Emissor Doc.Identidade" )	} )
+	aAdd( aExp, {"GPE_RG_ORGUF"	   		   		,	SRA->RA_RGUF											, "@!"						,If( cPaisLoc $ "ANG|PTG", "Distrito do órgão emissor do doc.identidade", "UF do Orgão Emissor Do Doc.identidade" )	} )
+	aAdd( aExp, {"GPE_CTPS"				   		,	SRA->RA_NUMCP							 				, "SRA->RA_NUMCP"			,If( cPaisLoc $ "ANG|PTG", "Número Da Ctps", "Numero da CTPS" )	} )
+	aAdd( aExp, {"GPE_SERIE_CTPS"				,	SRA->RA_SERCP							 				, "SRA->RA_SERCP"			,If( cPaisLoc $ "ANG|PTG", "Número De Série Da Ctps", "Numero de Serie da CTPS" )	} )
+	aAdd( aExp, {"GPE_UF_CTPS"			   		,	SRA->RA_UFCP							 				, "SRA->RA_UFCP"			,If( cPaisLoc $ "ANG|PTG", "Estado Emissor Da Ctps", "Estado Emissor da CTPS" )	} )
+	aAdd( aExp, {"GPE_CNH"   	  		   		,	SRA->RA_HABILIT							 				, "SRA->RA_HABILIT"			,If( cPaisLoc $ "ANG|PTG", "Número Da Carteira Nacional De Habilitação", "Numero da Carteira Nacional de Habilitacao" )	} )
+	aAdd( aExp, {"GPE_RESERVISTA"		   		,	SRA->RA_RESERVI							 				, "SRA->RA_RESERVI"			,If( cPaisLoc $ "ANG|PTG", "Número Do Documento De Passagem à Reserva Territorial", "Numero da Carteira de Reservista" )	} )
+	aAdd( aExp, {"GPE_TIT_ELEITOR" 		   		,	SRA->RA_TITULOE							 				, "SRA->RA_TITULOE"			,If( cPaisLoc $ "ANG|PTG", "Número Do Cartão De Eleitor", "Numero do Titulo de Eleitor" )	} )
+	aAdd( aExp, {"GPE_ZONA_SECAO"  		   		,	SRA->RA_ZONASEC							 				, "SRA->RA_ZONASEC"			,If( cPaisLoc $ "ANG|PTG", "Número Da Zona/secção Do Cartão De Eleitor", "Numero da Zona/Secao do Tiluto de Eleitor" )	} )
+	aAdd( aExp, {"GPE_ENDERECO"			   		,	SRA->RA_ENDEREC							 				, "SRA->RA_ENDEREC"			,If( cPaisLoc $ "ANG|PTG", "Morada", "Endereco" )	} )
+	aAdd( aExp, {"GPE_COMP_ENDER"		   		,	SRA->RA_COMPLEM							 				, "SRA->RA_COMPLEM"			,If( cPaisLoc $ "ANG|PTG", "Complemento De Morada", "Complemento de Endereco" )	} )
+
+	If cPaisLoc == "PER"
+		aAdd( aExp, {"GPE_BAIRRO"				,	RetContUbigeo("SRA->RA_CEP", "RA_BAIRRO") 				, "@!"						,If( cPaisLoc $ "ANG|PTG", "Localidade", "Bairro" )	} )
+		aAdd( aExp, {"GPE_MUNICIPIO"			,	RetContUbigeo("SRA->RA_CEP", "RA_MUNICIP") 				, "@!"						,If( cPaisLoc $ "ANG|PTG", "Concelho", "Municipio" )	} )
+		aAdd( aExp, {"GPE_DESC_ESTADO"			,	RetContUbigeo("SRA->RA_CEP", "RA_DEPARTA")				, "@!"						,If( cPaisLoc $ "ANG|PTG", "Descrição Do Estado", "Descricao do Estado" )	} )
+	Else
+		aAdd( aExp, {"GPE_BAIRRO"				,	SRA->RA_BAIRRO							 				, "SRA->RA_BAIRRO"			,If( cPaisLoc $ "ANG|PTG", "Localidade", "Bairro" )	} )
+		aAdd( aExp, {"GPE_MUNICIPIO"			,	SRA->RA_MUNICIP							 				, "SRA->RA_MUNICIP"			,If( cPaisLoc $ "ANG|PTG", "Concelho", "Municipio" )	} )
+	EndIf
+
+	If cPaisLoc <> "PER"
+		aAdd( aExp, {"GPE_ESTADO"				,	SRA->RA_ESTADO											, "SRA->RA_ESTADO"			,If( cPaisLoc $ "ANG|PTG", "Sigla Do Estado", "Sigla do Estado" )	} )
+		aAdd( aExp, {"GPE_DESC_ESTADO"			,	fDesc("SX5","12"+SRA->RA_ESTADO,"X5_DESCRI")			, "@!"						,If( cPaisLoc $ "ANG|PTG", "Descrição Do Estado", "Descricao do Estado" )	} )
+	EndIf
+
+	aAdd( aExp, {"GPE_CEP"		   				,	SRA->RA_CEP												, "SRA->RA_CEP"				,If( cPaisLoc $ "ANG|PTG", "Número Do Cep", "Numero do CEP" )	} )
+	aAdd( aExp, {"GPE_TELEFONE"	   				,	SRA->RA_TELEFON										   	, "SRA->RA_TELEFON"			,If( cPaisLoc $ "ANG|PTG", "Número De Telefone", "Numero do Telefone" )	} )
+	aAdd( aExp, {"GPE_NOME_PAI"	   		   		,	SRA->RA_PAI												, "SRA->RA_PAI"				,If( cPaisLoc $ "ANG|PTG", "Nome Do Pai", "Nome do Pai" )	} )
+	aAdd( aExp, {"GPE_NOME_MAE"	   		   		,	SRA->RA_MAE											   	, "SRA->RA_MAE"				,If( cPaisLoc $ "ANG|PTG", "Nome Da Mãe", "Nome da Mae" )	} )
+	aAdd( aExp, {"GPE_COD_SEXO"	   				,	SRA->RA_SEXO											, "SRA->RA_SEXO"			,"Sexo"	} )
+
+
+	If cPaisLoc <> "ARG"
+		aAdd( aExp, {"GPE_EST_CIVIL"  			,	SRA->RA_ESTCIVI											, "SRA->RA_ESTCIVI"			,"Estado Civil"	} )
+	Else
+		aAdd( aExp, {"GPE_EST_CIVIL"  			,	fDesc("SX5","33"+SRA->RA_ESTCIVI,"X5DESCRI()")	   		, "SRA->RA_ESTCIVI"			,"Estado Civil"	} )
+	EndIf
+
+	aAdd( aExp, {"GPE_COD_NATURALIDADE"	   		,	If(SRA->RA_NATURAL # " ",SRA->RA_NATURAL," ")	    	, "SRA->RA_NATURAL"			,If( cPaisLoc $ "ANG|PTG", "Código Da Naturalidade", "Codigo da Naturalidade" )	} )
+	aAdd( aExp, {"GPE_DESC_NATURALIDADE"		,	fDesc("SX5","12"+SRA->RA_NATURAL,"X5_DESCRI")			, "@!"						,If( cPaisLoc $ "ANG|PTG", "Descrição Da Naturalidade", "Descricao da Naturalidade" )	} )
+	aAdd( aExp, {"GPE_COD_NACIONALIDADE"		,	SRA->RA_NACIONA											, "SRA->RA_NACIONA"			,If( cPaisLoc $ "ANG|PTG", "Código Da Nacionalidade", "Codigo da Nacionalidade" )	} )
+	aAdd( aExp, {"GPE_DESC_NACIONALIDADE"  		,	fDesc("SX5","34"+SRA->RA_NACIONA,"X5_DESCRI")			, "@!"						,If( cPaisLoc $ "ANG|PTG", "Descrição Da Nacionalidade", "Descricao da Nacionalidade" )	} )
+
+	If cPaisLoc <> "EQU"
+		aAdd( aExp, {"GPE_ANO_CHEGADA" 			,	SRA->RA_ANOCHEG											, "SRA->RA_ANOCHEG"			,If( cPaisLoc $ "ANG|PTG", "Ano De Chegada Ao País", "Ano de Chegada no Pais" )	} )
+	EndIf
+
+	aAdd( aExp, {"GPE_DEP_IR"   				,	SRA->RA_DEPIR										 	, "SRA->RA_DEPIR"			,If( cPaisLoc $ "ANG|PTG", "Número De Dependentes De Ir", "Numero de Dependentes de IR" )	} )
+
+	If lDepSf
+		aAdd( aExp, {"GPE_DEP_SAL_FAM"			,	SRA->RA_DEPSF											, "SRA->RA_DEPSF"			,If( cPaisLoc == "CHI", "Ctd. de Carga de Asign. Familiar", If( cPaisLoc $ "ANG|PTG", "Número De Dependentes Do Rendimento Familiar", "Numero de Dependentes de Salario Familia" ) ) 	} )
+	EndIf
+
+	aAdd( aExp, {"GPE_DATA_NASC"  		   		,	SRA->RA_NASC											, "SRA->RA_NASC"			,If( cPaisLoc $ "ANG|PTG", "Data De Nascimento", "Data de Nascimento" )	} )
+	aAdd( aExp, {"GPE_DATA_ADMISSAO"			,	SRA->RA_ADMISSA											, "SRA->RA_ADMISSA"			,If( cPaisLoc $ "ANG|PTG", "Data De Admissão", "Data de Admissao" )	} )
+	aAdd( aExp, {"GPE_DIA_ADMISSAO" 	   		,	StrZero( Day( SRA->RA_ADMISSA ) , 2 )					, "@!"						,If( cPaisLoc $ "ANG|PTG", "Dia Da Data De Admissão", "Dia da Data de Admissao" )	} )
+	aAdd( aExp, {"GPE_MES_ADMISSAO"		   		,	StrZero( Month( SRA->RA_ADMISSA ) , 2 )					, "@!"						,If( cPaisLoc $ "ANG|PTG", "Mês Da Data De Admissão", "Mes da Data de Admissao" ) 	} )
+	aAdd( aExp, {"GPE_ANO_ADMISSAO"				,	StrZero( Year( SRA->RA_ADMISSA ) , 4 )					, "@!"						,If( cPaisLoc $ "ANG|PTG", "Ano Da Data De Admissão", "Ano da Data de Admissao" )	} )
+	aAdd( aExp, {"GPE_DT_OP_FGTS"  				,	SRA->RA_OPCAO											, "SRA->RA_OPCAO"			,If( cPaisLoc $ "ANG|PTG", "Data Da Opção Do Fgts", "Data da Opcao do FGTS" )	} )
+	aAdd( aExp, {"GPE_DATA_DEMISSAO"	   		,	SRA->RA_DEMISSA											, "SRA->RA_DEMISSA"			,If( cPaisLoc $ "ANG|PTG", "Data De Demissão", "Data de Demissao" )	} )
+
+	If cPaisLoc <> "EQU"
+		aAdd( aExp, {"GPE_DATA_EXPERIENCIA"		,	SRA->RA_VCTOEXP											, "SRA->RA_VCTOEXP"			,If( cPaisLoc $ "ANG|PTG", "Data De Experiência", "Data de Experiencia" )	} )
+		aAdd( aExp, {"GPE_DIA_EXPERIENCIA" 		,	StrZero( Day( SRA->RA_VCTOEXP ) , 2 )					, "@!"						,If( cPaisLoc $ "ANG|PTG", "Dia Da Data De Experiência", "Dia da Data de Experiencia" )	} )
+		aAdd( aExp, {"GPE_MES_EXPERIENCIA"		,	StrZero( Month( SRA->RA_VCTOEXP ) , 2 )					, "@!"						,If( cPaisLoc $ "ANG|PTG", "Mês Da Data De Experiência", "Mes da Data de Experiencia" )	} )
+		aAdd( aExp, {"GPE_ANO_EXPERIENCIA"		,	StrZero( Year( SRA->RA_VCTOEXP ) , 4 ) 					, "@!"						,If( cPaisLoc $ "ANG|PTG", "Ano Da Data De Experiência", "Ano da Data de Experiencia" )	} )
+		aAdd( aExp, {"GPE_DIAS_EXPERIENCIA"		,	StrZero(SRA->(RA_VCTOEXP-RA_ADMISSA)+1,03)				, "@!"						,If( cPaisLoc $ "ANG|PTG", "Dias De Experiência", "Dias de Experiencia" )	} )
+		aAdd( aExp, {"GPE_DATA_EXPERIENCIA2"	,	SRA->RA_VCTEXP2											, "SRA->RA_VCTEXP2"			,"2ª Data De Experiência"	} )
+		aAdd( aExp, {"GPE_DIA_EXPERIENCIA2" 	,	StrZero( Day( SRA->RA_VCTEXP2 ) , 2 )					, "@!"						,If( cPaisLoc $ "ANG|PTG", "Dia da 2ª Data de Experiência", "Dia Da 2ª Data De Experiência" )	} )
+		aAdd( aExp, {"GPE_MES_EXPERIENCIA2"		,	StrZero( Month( SRA->RA_VCTEXP2 ) , 2 )					, "@!"						,If( cPaisLoc $ "ANG|PTG", "Mês da 2ª Data de Experiência", "Mês Da 2ª Data De Experiência" )	} )
+		aAdd( aExp, {"GPE_ANO_EXPERIENCIA2"		,	StrZero( Year( SRA->RA_VCTEXP2 ) , 4 ) 					, "@!"						,If( cPaisLoc $ "ANG|PTG", "Ano Da 2ª Data de Experiência", "Ano Da 2ª Data De Experiência" )	} )
+		aAdd( aExp, {"GPE_DIAS_EXPERIENCIA2"	,	StrZero(SRA->(RA_VCTEXP2-RA_ADMISSA)+1,03)				, "@!"						,If( cPaisLoc $ "ANG|PTG", "Dias da 2ª Experiência", "Dias Da 2ª Experiência" )	} )
+		aAdd( aExp, {"GPE_DATA_EX_MEDIC"		,	SRA->RA_EXAMEDI											, "SRA->RA_EXAMEDI"			,If( cPaisLoc $ "ANG|PTG", "Data De Validade Do Exame Médico", "Data Vencimento Exame Medico" )	} )
+	EndIf
+
+	aAdd( aExp, {"GPE_BCO_AG_DEP_SAL"	   		, 	SRA->RA_BCDEPSA											, "SRA->RA_BCDEPSA"			,If( cPaisLoc $ "ANG|PTG", "Banco/agência De Depósito Do Ordenado", "Banco/Agencia Deposito de Salario" )	} )
+	aAdd( aExp, {"GPE_DESC_BCO_SAL"		   		, 	fDesc("SA6",SRA->RA_BCDEPSA,"A6_NOME")					, "@!"						,If( cPaisLoc $ "ANG|PTG", "Descrição Do Banco De Depósito Do Ordenado", "Descricao do Banco de Deposito de Salario" )	} )
+	aAdd( aExp, {"GPE_DESC_AGE_SAL"		   		, 	fDesc("SA6",SRA->RA_BCDEPSA,"A6_NOMEAGE")				, "@!"						,If( cPaisLoc $ "ANG|PTG", "Descrição Da Agência De Depósito Do Ordenado", "Descricao da Agencia de Deposito de Salario" )	} )
+	aAdd( aExp, {"GPE_CTA_DEP_SAL"		   		,	SRA->RA_CTDEPSA											, "SRA->RA_CTDEPSA"			,If( cPaisLoc $ "ANG|PTG", "Número Da Conta De Depósito Do Ordenado", "Numero da Conta de Deposito de Salario" )	} )
+	aAdd( aExp, {"GPE_BCO_AG_FGTS"				,	SRA->RA_BCDPFGT											, "SRA->RA_BCDPFGT"			,If( cPaisLoc $ "ANG|PTG", "Banco/agência De Depósito Do Fgts", "Banco/Agencia de Deposito do FGTS" )	} )
+	aAdd( aExp, {"GPE_DESC_BCO_FGTS"	   		, 	fDesc("SA6",SRA->RA_BCDPFGT,"A6_NOME")					, "@!"						,If( cPaisLoc $ "ANG|PTG", "Descrição Do Banco De Depósito De Fgts", "Descricao da Banco do Deposito de FGTS" )	} )
+	aAdd( aExp, {"GPE_DESC_AGE_FGTS"	   		, 	fDesc("SA6",SRA->RA_BCDPFGT,"A6_NOMEAGE")				, "@!"						,If( cPaisLoc $ "ANG|PTG", "Descrição Da Agência De Depósito Do Fgts", "Descricao da Agencia de Deposito do FGTS" )	} )
+	aAdd( aExp, {"GPE_CTA_Dep_FGTS"		   		,	SRA->RA_CTDPFGT											, "SRA->RA_CTDPFGT"			,If( cPaisLoc $ "ANG|PTG", "Número Da Conta De Depósito Do Fgts", "Numero da Conta de Deposito do FGTS" )	} )
+	aAdd( aExp, {"GPE_SIT_FOLHA"	  	   		,	SRA->RA_SITFOLH											, "SRA->RA_SITFOLH"			,If( cPaisLoc $ "ANG|PTG", "Situação Na Folha", "Situacao na Folha" )	} )
+	aAdd( aExp, {"GPE_DESC_SIT_FOLHA"  			,	fDesc("SX5","30"+SRA->RA_SITFOLH,"X5_DESCRI")			, "@!"						,If( cPaisLoc $ "ANG|PTG", "Descrição Da Situação Na Folha", "Descricao da Situacao na Folha" )	} )
+	aAdd( aExp, {"GPE_HRS_MENSAIS"		   		,	SRA->RA_HRSMES											, "SRA->RA_HRSMES"			,"Horas Mensais"	} )
+	aAdd( aExp, {"GPE_HRS_SEMANAIS"				,	SRA->RA_HRSEMAN											, "SRA->RA_HRSEMAN"			,"Horas Semanais"	} )
+	aAdd( aExp, {"GPE_CHAPA"		  	   		,	SRA->RA_CHAPA											, "SRA->RA_CHAPA"			,If( cPaisLoc $ "ANG|PTG", "Número Da Folha", "Numero da Chapa" )	} )
+	aAdd( aExp, {"GPE_TURNO_TRAB"	 	   		,	SRA->RA_TNOTRAB											, "SRA->RA_TNOTRAB"			,If( cPaisLoc $ "ANG|PTG", "Código Do Turno De Trabalho", "Codigo do Turno de Trabalho" )	} )
+	aAdd( aExp, {"GPE_DESC_TURNO"	  			,	fDesc("SR6",SRA->RA_TNOTRAB,"R6_DESC",,SRA->RA_FILIAL)	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Descrição Do Turno De Trabalho", "Descricao do Turno de Trabalho" )	} )
+	aAdd( aExp, {"GPE_COD_FUNCAO"	 			,	SRA->RA_CODFUNC											, "SRA->RA_CODFUNC"			,If( cPaisLoc $ "ANG|PTG", "Código Da Função", "Codigo da Funcao" ) 	} )
+	aAdd( aExp, {"GPE_DESC_FUNCAO"				,	fDesc("SRJ",SRA->RA_CODfUNC,"RJ_DESC",,SRA->RA_FILIAL)	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Descrição Da Função", "Descricao da Funcao" )	} )
+	aAdd( aExp, {"GPE_CBO"			   	   		,	fCodCBO(SRA->RA_FILIAL,SRA->RA_CODFUNC,dDataBase)		, "@!"				        ,If( cPaisLoc $ "ANG|PTG", "Número Do Cbo", "Numero do CBO" )	} )
+	aAdd( aExp, {"GPE_CONT_SINDIC"		   		,	SRA->RA_PGCTSIN											, "SRA->RA_PGCTSIN"			,If( cPaisLoc $ "ANG|PTG", "Código De Pagamento Da Contribuição Sindical", "Codigo Pagamento Contribuicao Sindical" )	} )
+	aAdd( aExp, {"GPE_COD_SINDICATO"			,	SRA->RA_SINDICA											, "SRA->RA_SINDICA"			,If( cPaisLoc $ "ANG|PTG", "Código Do Sindicato", "Codigo do Sindicato" )	} )
+	aAdd( aExp, {"GPE_DESC_SINDICATPO"	   		,	AllTrim( fDesc("RCE",SRA->RA_SINDICA,"RCE_DESCRI",40) ), "@!"						,If( cPaisLoc $ "ANG|PTG", "Descrição Do Sindicato", "Descricao do Sindicato" )	} )
+	aAdd( aExp, {"GPE_COD_ASS_MEDICA"			,	SRA->RA_ASMEDIC											, "SRA->RA_ASMEDIC"			,If( cPaisLoc $ "ANG|PTG", "Código De Assistência Médica", "Codigo Assistencia Medica" )	} )
+	aAdd( aExp, {"GPE_DEP_ASS_MEDICA"			,	SRA->RA_DPASSME											, "SRA->RA_DPASSME"			,If( cPaisLoc == "CHI", "Ctd. de Carga Familiar para Asistencia Medica", If( cPaisLoc $ "ANG|PTG", "Número De Dependentes Para Assistência Médica", "Numero de Dependentes para Assistencia Medica" ) )	} )
+	aAdd( aExp, {"GPE_ADIC_TEMP_SERVIC"			,	SRA->RA_ADTPOSE											, "SRA->RA_ADTPOSE"			,If( cPaisLoc $ "ANG|PTG", "Código Do Valor Adicional Por Tempo De Serviço", "Codigo do Adicional Por Tempo de Servico" )	} )
+	aAdd( aExp, {"GPE_COD_CESTA_BASICA"			,	SRA->RA_CESTAB											, "SRA->RA_CESTAB"			,If( cPaisLoc $ "ANG|PTG", "Código Da Cesta Básica", "Codigo da Cesta Basica" )	} )
+	aAdd( aExp, {"GPE_COD_VALE_REF" 			,	SRA->RA_VALEREF											, "SRA->RA_VALEREF"			,If( cPaisLoc $ "ANG|PTG", "Código Do Vale De Refeição", "Codigo do Vale Refeicao" )	} )
+
+	If cPaisLoc $ ("ANG/ARG/BOL/BRA/CHI/COL/EQU/MEX/PER")
+		aAdd( aExp, {"GPE_COD_SEG_VIDA" 		,	SRA->RA_SEGUROV											, "SRA->RA_SEGUROV"			,If( cPaisLoc $ "ANG|PTG", "Código Do Seguro De Vida", "Codigo do Seguro de Vida" )	} )
+	EndIf
+
+	aAdd( aExp, {"GPE_%ADIANTAM"	 			,	SRA->RA_PERCADT											, "SRA->RA_PERCADT"			,If( cPaisLoc $ "ANG|PTG", "Percentagem Do Adiantamento", "Percentual do Adiantamento" )	} )
+	aAdd( aExp, {"GPE_CATEG_FUNC"	  	   		,	SRA->RA_CATFUNC											, "SRA->RA_CATFUNC"			,If( cPaisLoc $ "ANG|PTG", "Categoria Do Funcionário", "Categoria do Funcionario" )	} )
+	aAdd( aExp, {"GPE_DESC_CATEG_FUNC"			,	fDesc("SX5","28"+SRA->RA_CATFUNC,"X5_DESCRI")			, "@!"						,If( cPaisLoc $ "ANG|PTG", "Descrição Da Categoria Do Funcionário", "Descricao da Categoria do Funcionario" )	} )
+	aAdd( aExp, {"GPE_POR_MES_HORA"		   		,	SRA->(IF(RA_CATFUNC$"H","P/Hora",IF(RA_CATFUNC$"J","P/Aula","P/Mes"))) 			, "@!"						,If( cPaisLoc $ "ANG|PTG", "Descrição do tipo de pagamento (mês/hora)", "Descricao do Tipo de Pagamento (Mes/Hora)" )	} )
+	aAdd( aExp, {"GPE_TIPO_PAGTO"  				,	SRA->RA_TIPOPGT								 			, "SRA->RA_TIPOPGT"			,If( cPaisLoc $ "ANG|PTG", "Tipo De Pagamento", "Tipo de Pagamento" )	} )
+	aAdd( aExp, {"GPE_DESC_TIPO_PAGTO"  		,	fDesc("SX5","40"+SRA->RA_TIPOPGT,"X5_DESCRI")			, "@!"						,If( cPaisLoc $ "ANG|PTG", "Descrição Do Tipo De Pagamento", "Descricao do Tipo de Pagamento" )	} )
+
+	aAdd( aExp, {"GPE_SALARIO"		   	   		,	SRA->RA_SALARIO											, "SRA->RA_SALARIO"			,If( cPaisLoc $ "ANG|PTG", "Salário", "Salario" )	} )
+
+
+	aAdd( aExp, {"GPE_SALARIO_HORA"			,	(SRA->RA_SALARIO / 220)									, "SRA->RA_SALARIO_HORA"			,If( cPaisLoc $ "ANG|PTG", "Salário", "Salario" )	} )
+	aAdd( aExp, {"GPE_SALARIO_HORA100"		,	(SRA->RA_SALARIO / 220 * 2.0)							, "SRA->RA_SALARIO_HORA100"			,If( cPaisLoc $ "ANG|PTG", "Salário", "Salario" )	} )
+	aAdd( aExp, {"GPE_SALARIO_HORA60"		,	(SRA->RA_SALARIO / 220 * 1.6)							, "SRA->RA_SALARIO_HORA60"			,If( cPaisLoc $ "ANG|PTG", "Salário", "Salario" )	} )
+	aAdd( aExp, {"GPE_SALARIO_HORA50"		,	(SRA->RA_SALARIO / 220 * 1.5)							, "SRA->RA_SALARIO_HORA50"			,If( cPaisLoc $ "ANG|PTG", "Salário", "Salario" )	} )
+	aAdd( aExp, {"GPE_SALARIO_HORA70"		,	(SRA->RA_SALARIO / 220 * 1.7)							, "SRA->RA_SALARIO_HORA70"			,If( cPaisLoc $ "ANG|PTG", "Salário", "Salario" )	} )
+
+
+	If cPaisLoc <> "EQU"
+		aAdd( aExp, {"GPE_SAL_BAS_DISS"			,	SRA->RA_ANTEAUM											, "SRA->RA_ANTEAUM"			,If( cPaisLoc $ "ANG|PTG", "Ordenado Divergente", "Salario Dissidio" )	} )
+	EndIf
+
+	aAdd( aExp, {"GPE_HRS_PERICULO"  			,	SRA->RA_PERICUL											, "SRA->RA_PERICUL"			,If( cPaisLoc $ "ANG|PTG", "Horas De Perigo", "Horas de Periculosidade" )	} )
+	aAdd( aExp, {"GPE_HRS_INS_MINIMA"			,	SRA->RA_INSMIN											, "SRA->RA_INSMIN"			,If( cPaisLoc $ "ANG|PTG", "Horas De Insalubridade Mínima", "Horas de Insalubridade Minima" )	} )
+	aAdd( aExp, {"GPE_HRS_INS_MEDIA"			,	SRA->RA_INSMED											, "@!"						,If( cPaisLoc $ "ANG|PTG", "Horas De Insalubridade Média", "Horas de Insalubridade Media" )	} )
+	aAdd( aExp, {"GPE_HRS_INS_MAXIMA"			,	SRA->RA_INSMAX											, "SRA->RA_INSMAX"			,If( cPaisLoc $ "ANG|PTG", "Horas De Insalubridade Máxima", "Horas de Insalubridade Maxima" )	} )
+	aAdd( aExp, {"GPE_TIPO_ADMISSAO"			,	SRA->RA_TIPOADM											, "SRA->RA_TIPOADM"			,If( cPaisLoc $ "ANG|PTG", "Tipo De Admissão", "Tipo de Admissao" )	} )
+	aAdd( aExp, {"GPE_DESC_TP_ADMISSAO"			,	fDesc("SX5","38"+SRA->RA_TIPOADM,"X5_DESCRI")			, "@!"						,If( cPaisLoc $ "ANG|PTG", "Descrição Do Tipo De Admissão", "Descricao do Tipo de Admissao" )	} )
+	aAdd( aExp, {"GPE_COD_AFA_FGTS"		   		,	SRA->RA_AFASFGT											, "SRA->RA_AFASFGT"			,If( cPaisLoc $ "ANG|PTG", "Código De Afastamento Do Fgts", "Codigo de Afastamento do FGTS" )	} )
+	aAdd( aExp, {"GPE_DESC_AFA_FGTS"	   		,	fDesc("SX5","30"+SRA->RA_AFASFGT,"X5_DESCRI")			, "@!"						,If( cPaisLoc $ "ANG|PTG", "Descrição Do Afastamento Do Fgts", "Descricao do Afastamento do FGTS" )	} )
+
+	If cPaisLoc <> "PER"
+		aAdd( aExp, {"GPE_VIN_EMP_RAIS"			,	SRA->RA_VIEMRAI											, "SRA->RA_VIEMRAI"			,If( cPaisLoc $ "ANG|PTG", "Código Do Vínculo De Emprego Do Sindicato Patronal", "Codigo do Vinculo Empregaticio da RAIS" )	} )
+		aAdd( aExp, {"GPE_DESC_VIN_EMP_RAIS"	,	fDesc("SX5","25"+SRA->RA_VIEMRAI,"X5_DESCRI")			, "@!"						,If( cPaisLoc $ "ANG|PTG", "Descrição Do Vínculo De Emprego Do Sindicato Patronal", "Descricao do Vinculo Empregaticio da RAIS" )	} )
+	EndIf
+
+	aAdd( aExp, {"GPE_COD_INST_RAIS"			,	SRA->RA_GRINRAI											, "SRA->RA_GRINRAI"			,If( cPaisLoc $ "ANG|PTG", "Código De Instrução Do Sindicato Patronal", "Codigo de Instrucao da RAIS" )	} )
+	aAdd( aExp, {"GPE_DESC_GRAU_INST"			,	fDesc("SX5","26"+SRA->RA_GRINRAI,"X5_DESCRI")			, "@!"						,If( cPaisLoc $ "ANG|PTG", "Descrição Do Código De Instrução Do Sindicato Patronal", "Descricao do Codigo de Instrucao da RAIS" )	} )
+	aAdd( aExp, {"GPE_COD_RESC_RAIS"	   		,	SRA->RA_RESCRAI											, "SRA->RA_RESCRAI"			,If( cPaisLoc $ "ANG|PTG", "Código De Rescisão Do Sindicato Patronal", "Codigo de Rescisao da RAIS" )	} )
+	aAdd( aExp, {"GPE_CRACHA"		  	   		,	SRA->RA_CRACHA											, "SRA->RA_CRACHA"			,If( cPaisLoc $ "ANG|PTG", "Número Do Distintivo", "Numero do Cracha" )	} )
+	aAdd( aExp, {"GPE_REGRA_APONTA"		   		,	SRA->RA_REGRA											, "SRA->RA_REGRA"			,If( cPaisLoc $ "ANG|PTG", "Código Das Regras De Apontamentos", "Codigo da Regra de Apontamento" )	} )
+	aAdd( aExp, {"GPE_NO_REGISTRO"	 	   		,	SRA->RA_REGISTR											, "SRA->RA_REGISTR"			,If( cPaisLoc $ "ANG|PTG", "Número De Registo", "Numero de Registro" )	} )
+	aAdd( aExp, {"GPE_NO_FICHA"	    	   		,	SRA->RA_FICHA											, "SRA->RA_FICHA"			,If( cPaisLoc $ "ANG|PTG", "Número Da Ficha", "Numero da Ficha" )	} )
+	aAdd( aExp, {"GPE_TP_CONT_TRAB"		   		,	SRA->RA_TPCONTR											, "SRA->RA_TPCONTR"			,If( cPaisLoc $ "ANG|PTG", "Código Do Tipo De Contrato De Trabalho", "Codigo do Tipo de Contrato de Trabalho" )	} )
+	aAdd( aExp, {"GPE_DESC_TP_CONT_TRAB"		,	SRA->(IF(RA_TPCONTR="1","Indeterminado","Determinado")), "@!"						,If( cPaisLoc $ "ANG|PTG", "Descrição Do Tipo De Contrato De Trabalho", "Descricao do Tipo de Contrato de Trabalho" )	} )
+	aAdd( aExp, {"GPE_APELIDO"		   			,	SRA->RA_APELIDO											, "SRA->RA_APELIDO"			,If( cPaisLoc $ "ANG|PTG", "Apelido Do Funcionário", "Apelido do Funcionario" )	} )
+	aAdd( aExp, {"GPE_E-MAIL"		 			,	SRA->RA_EMAIL											, "SRA->RA_EMAIL"			,If( cPaisLoc $ "ANG|PTG", "E-mail Do Funcionário", "E-mail do Funcionario" )	} )
+	aAdd( aExp, {"GPE_TEXTO_01"			   		,	cTexto_01								   				, "@!"						,If( cPaisLoc $ "ANG|PTG", "Texto 01 Para Digitação Livre", "Texto 01 para Livre Digitacao" )	} )
+	aAdd( aExp, {"GPE_TEXTO_02"					,	cTexto_02												, "@!"						,If( cPaisLoc $ "ANG|PTG", "Texto 02 Para Digitação Livre", "Texto 02 para Livre Digitacao" )	} )
+	aAdd( aExp, {"GPE_TEXTO_03"					,	cTexto_03												, "@!"						,If( cPaisLoc $ "ANG|PTG", "Texto 03 Para Digitação Livre", "Texto 03 para Livre Digitacao" )	} )
+	aAdd( aExp, {"GPE_TEXTO_04"					,	cTexto_04												, "@!"						,If( cPaisLoc $ "ANG|PTG", "Texto 04 Para Digitação Livre", "Texto 04 para Livre Digitacao" )	} )
+	aAdd( aExp, {"GPE_EXTENSO_SAL"		   		,	Extenso( SRA->RA_SALARIO , .F.  , 1 )					, "@!"						,If( cPaisLoc $ "ANG|PTG", "Ordenado Por Extenso", "Extenso do Salario" ) 	} )
+	aAdd( aExp, {"GPE_DDATABASE"				,	dDataBase                    	        				, "" 						,If( cPaisLoc $ "ANG|PTG", "Data Base Do Sistema", "Data Base do Sistema" )	} )
+	aAdd( aExp, {"GPE_DIA_DDATABASE"			,	StrZero( Day( dDataBase ) , 2 )            				, "@!"						,If( cPaisLoc $ "ANG|PTG", "Dia Da Data Base Do Sistema", "Dia da Data Base do Sistema" )	} )
+	aAdd( aExp, {"GPE_MES_DDATABASE"			,	MesExtenso( dDataBase ) 								, "@!"						,If( cPaisLoc $ "ANG|PTG", "Mês Da Data Base Do Sistema", "Mes da Data Base do Sistema" )	} )
+	aAdd( aExp, {"GPE_ANO_DDATABASE"			,	StrZero( Year( dDataBase ) , 4 )            			, "@!"						,If( cPaisLoc $ "ANG|PTG", "Ano Da Data Base Do Sistema", "Ano da Data Base do Sistema" )	} )
+
+
+	aAdd( aExp, {"GPE_DIA_DDATABASE_30"		,	StrZero( Day( dDataBase + 30) , 2 )            			, "@!"						,If( cPaisLoc $ "ANG|PTG", "Dia Da Data Base Do Sistema", "Dia da Data Base do Sistema" )	} )
+	aAdd( aExp, {"GPE_MES_DDATABASE_30"		,	MesExtenso( dDataBase + 30 ) 							, "@!"						,If( cPaisLoc $ "ANG|PTG", "Mês Da Data Base Do Sistema", "Mes da Data Base do Sistema" )	} )
+	aAdd( aExp, {"GPE_ANO_DDATABASE_30"		,	StrZero( Year( dDataBase + 30 ) , 4 )            		, "@!"						,If( cPaisLoc $ "ANG|PTG", "Ano Da Data Base Do Sistema", "Ano da Data Base do Sistema" )	} )
+
+	aAdd( aExp, {"GPE_DIA_DDATABASE_60"		,	StrZero( Day( dDataBase + 59) , 2 )            			, "@!"						,If( cPaisLoc $ "ANG|PTG", "Dia Da Data Base Do Sistema", "Dia da Data Base do Sistema" )	} )
+	aAdd( aExp, {"GPE_MES_DDATABASE_60"		,	MesExtenso( dDataBase + 59 ) 							, "@!"						,If( cPaisLoc $ "ANG|PTG", "Mês Da Data Base Do Sistema", "Mes da Data Base do Sistema" )	} )
+	aAdd( aExp, {"GPE_ANO_DDATABASE_60"		,	StrZero( Year( dDataBase + 59 ) , 4 )            		, "@!"						,If( cPaisLoc $ "ANG|PTG", "Ano Da Data Base Do Sistema", "Ano da Data Base do Sistema" )	} )
+
+	aAdd( aExp, {"GPE_DIA_DDATABASE_45"		,	StrZero( Day( dDataBase + 45) , 2 )            			, "@!"						,If( cPaisLoc $ "ANG|PTG", "Dia Da Data Base Do Sistema", "Dia da Data Base do Sistema" )	} )
+	aAdd( aExp, {"GPE_MES_DDATABASE_45"		,	MesExtenso( dDataBase + 45 ) 							, "@!"						,If( cPaisLoc $ "ANG|PTG", "Mês Da Data Base Do Sistema", "Mes da Data Base do Sistema" )	} )
+	aAdd( aExp, {"GPE_ANO_DDATABASE_45"		,	StrZero( Year( dDataBase + 45 ) , 4 )            		, "@!"						,If( cPaisLoc $ "ANG|PTG", "Mês Da Data Base Do Sistema", "Mes da Data Base do Sistema" )	} )
+
+	aAdd( aExp, {"GPE_DIA_DDATABASE_90"		,	StrZero( Day( dDataBase + 89) , 2 )            			, "@!"						,If( cPaisLoc $ "ANG|PTG", "Dia Da Data Base Do Sistema", "Dia da Data Base do Sistema" )	} )
+	aAdd( aExp, {"GPE_MES_DDATABASE_90"		,	MesExtenso( dDataBase + 89 ) 							, "@!"						,If( cPaisLoc $ "ANG|PTG", "Mês Da Data Base Do Sistema", "Mes da Data Base do Sistema" )	} )
+	aAdd( aExp, {"GPE_ANO_DDATABASE_90"		,	StrZero( Year( dDataBase + 89 ) , 4 )            		, "@!"						,If( cPaisLoc $ "ANG|PTG", "Mês Da Data Base Do Sistema", "Mes da Data Base do Sistema" )	} )
+
+
+	aAdd( aExp, {"GPE_NOME_EMPRESA" 			,	aInfo[03]                              					, "@!"						,If( cPaisLoc $ "ANG|PTG", "Nome Da Empresa", "Nome da Empresa" )	} )
+	aAdd( aExp, {"GPE_END_EMPRESA"				,	aInfo[04]                              					, "@!"						,If( cPaisLoc $ "ANG|PTG", "Morada Da Empresa", "Endereco da Empresa" )	} )
+	aAdd( aExp, {"GPE_CID_EMPRESA"		   		,	aInfo[05]                              					, "@!"						,If( cPaisLoc $ "ANG|PTG", "Município Da Empresa", "Municipio da Empresa" )	} )
+	aAdd( aExp, {"GPE_CEP_EMPRESA"         		,   aInfo[07]                                              	, "!@R #####-###"          	,If( cPaisLoc $ "ANG|PTG", "Número Do Cep", "Numero do CEP" ) 	} )
+	aAdd( aExp, {"GPE_EST_EMPRESA"         		,   aInfo[06]												, "@!"						,If( cPaisLoc $ "ANG|PTG", "Sigla Do Estado", "Sigla do Estado" ) 	} )
+	aAdd( aExp, {"GPE_CGC_EMPRESA" 		   		,	aInfo[08]             									, "@R ##.###.###/####-##"	,If( cPaisLoc $ "ANG|PTG", "CGC Da Empresa", "CGC da Empresa" )	} )
+	aAdd( aExp, {"GPE_INSC_EMPRESA" 	   		,	aInfo[09]                              					, "@!" 						,If( cPaisLoc $ "ANG|PTG", "Número Da Inscrição Estadual Da Empresa", "Numero da Inscricao Estadual da Empresa" )	} )
+	aAdd( aExp, {"GPE_TEL_EMPRESA"	 			,	aInfo[10]                              					, "@!" 						,If( cPaisLoc $ "ANG|PTG", "Telefone Da Empresa/fax", "Telefone da Empresa/Fax" )	} )
+	aAdd( aExp, {"GPE_FAX_EMPRESA"         		,   If(aInfo[11]#nil ,aInfo[11], "        ")              	, "@!"                     	,If( cPaisLoc $ "ANG|PTG", "Telefone Da Empresa/fax", "Telefone da Empresa/Fax" ) 	} )
+	aAdd( aExp, {"GPE_BAI_EMPRESA"				,	aInfo[13]                              					, "@!" 						,If( cPaisLoc $ "ANG|PTG", "Bairro Da Empresa", "Bairro da Empresa" )	} )
+	aAdd( aExp, {"GPE_DESC_RESC_RAIS"			,	fDesc("SX5","31"+SRA->RA_RESCRAI,"X5_DESCRI")			, "@!" 						,If( cPaisLoc $ "ANG|PTG", "Descrição Do Tipo De Rescisão Do Sindicato Patronal", "Descricao do Tipo de Rescisao da RAIS" )	} )
+	aAdd( aExp, {"GPE_DIA_DEMISSAO"		   		,	StrZero( Day( SRA->RA_DEMISSA ) , 2 )					, "@!" 						,If( cPaisLoc $ "ANG|PTG", "Dia Da Data De Demissão", "Dia da Data de Demissao" )	} )
+	aAdd( aExp, {"GPE_MES_DEMISSAO"				,	StrZero( Month( SRA->RA_DEMISSA ) , 2 )					, "@!" 						,If( cPaisLoc $ "ANG|PTG", "Mês Da Data De Demissão", "Mes da Data de Demissao" ) 	} )
+	aAdd( aExp, {"GPE_ANO_DEMISSAO"				,	StrZero( Year( SRA->RA_DEMISSA ) , 4 )					, "@!" 						,If( cPaisLoc $ "ANG|PTG", "Ano Da Data De Demissão", "Ano da Data de Demissao" ) 	} )
+
+	If cPaisLoc == "BRA"
+		aAdd( aExp, {"GPE_MES_ADEXT"		    ,	MesExtenso( Month( SRA->RA_ADMISSA ) )					, "@!"						,If( cPaisLoc $ "ANG|PTG", "Extenso do mês de admissão ", "Extenso do mes de admissao " )	} )
+		aAdd( aExp, {"GPE_RG_EMISSAO"			,	SRA->RA_DTRGEXP											, "SRA->RA_DTRGEXP"       	,If( cPaisLoc $ "ANG|PTG", "Data de Emissão do DI", "Data de Emissão do RG" )	} )
+		aAdd( aExp, {"GPE_CTPS_EMISSAO"			,	SRA->RA_DTCPEXP											, "SRA->RA_DTCPEXP"       	,If( cPaisLoc $ "ANG|PTG", "Data de Emissão da Carteira de Trabalho", "Data de Emissão da CTPS" )	} )
+		aAdd( aExp, {"GPE_FECREI"				, 	SRA->RA_FECREI											, "SRA->RA_FECREI" 			,If( cPaisLoc $ "ANG|PTG", "Data De Readmissão", "Data de Readmissao" )	} )
+   		aAdd( aExp, {"GPE_HRDIA"				,	SRA->RA_HRSDIA											, "SRA->RA_HRSDIA"			,If( cPaisLoc $ "ANG|PTG", "Horas por dia", "Horas por Dia" )	} )
+	EndIf
+
+	aAdd( aExp, {"GPE_FUNC_COR"					,	If( SRA->RA_RACACOR == "1" , "Indígena" , ( If( SRA->RA_RACACOR == "2" , "Branca" , ( If( SRA->RA_RACACOR == "4" , "Negra" , ( If( SRA->RA_RACACOR == "6" , "Amarela" , ( If( SRA->RA_RACACOR == "8" , "Parda" , "Não informado" ) ) ) ) ) ) ) ) ) 											, "@!"       	,If( cPaisLoc $ "ANG|PTG", "Cor do Colaborador", "Cor do Funcionário" )	} )
+
+
+	If cPaisLoc == "COL"
+	   aAdd( aExp, {"GPE_DIA_INIFERIAS"           ,   If(Len(aPerSRF) > 0,StrZero( Day( aPerSRF[1,1] ) , 2 ),Space(02))	, "@!"		,If( cPaisLoc $ "ANG|PTG", "Dia Início Per.Aquis.Férias", "Dia Inicio Per.Aquis.Ferias" ) 	} )
+	   aAdd( aExp, {"GPE_MES_INIFERIAS"           ,   If(Len(aPerSRF) > 0,MesExtenso(aPerSRF[1,1] ),Space(12))			, "@!"    	,If( cPaisLoc $ "ANG|PTG", "Mês Início Per.Aquis.Férias", "Mes Inicio Per.Aquis.Ferias" ) 	} )
+	   aAdd( aExp, {"GPE_ANO_INIFERIAS"           ,   If(Len(aPerSRF) > 0,StrZero( Year( aPerSRF[1,1] ) , 4 ),Space(04))	, "@!"		,If( cPaisLoc $ "ANG|PTG", "Ano Início Per.Aquis.Férias", "Ano Inicio Per.Aquis.Ferias" ) 	} )
+	   aAdd( aExp, {"GPE_DIA_FIMFERIAS"           ,   If(Len(aPerSRF) > 0,StrZero( Day( aPerSRF[1,2] ) , 2 ),Space(02))	, "@!"		,If( cPaisLoc $ "ANG|PTG", "Dia Fim Per.Aquis.Férias", "Dia Fim Per.Aquis.Ferias" ) 	} )
+	   aAdd( aExp, {"GPE_MES_FIMFERIAS"           ,   If(Len(aPerSRF) > 0,MesExtenso(aPerSRF[1,2] ),Space(12))			, "@!"		,If( cPaisLoc $ "ANG|PTG", "Mês Fim Per.Aquis.Férias", "Mes Fim Per.Aquis.Ferias" ) 	} )
+	   aAdd( aExp, {"GPE_ANO_FIMFERIAS"           ,   If(Len(aPerSRF) > 0,StrZero( Year( aPerSRF[1,2] ) , 4 ),Space(04))	, "@!"		,If( cPaisLoc $ "ANG|PTG", "Ano Fim Per.Aquis.Férias", "Ano Fim Per.Aquis.Ferias" ) 	} )
+	EndIf
+
+
+	aAdd( aExp, {"GPE_CFILHO01"            		,   If(nDepen==1 .Or.  nDepen==3,aDepenSF[1,1],Space(30))	, "@!"						,If( cPaisLoc == "CHI", "Nombre de Carga Familiar", If( cPaisLoc $ "ANG|PTG", "Nome Do Dependente", "Nome do Dependente" ) ) 	} )
+	aAdd( aExp, {"GPE_DTFL01"              		,   If(nDepen==1 .Or.  nDepen==3,aDepenSF[1,2],Space(08))	, ""						,If( cPaisLoc == "CHI", "Fecha de Nacimiento del la Carga de Salario Familiar", If( cPaisLoc $ "ANG|PTG", "Data De Nascimento Do Dependente De Subsídio Família", "Data de Nascimento do Dependente De Salario Familia" ) ) 	} )
+	aAdd( aExp, {"GPE_CFILHO02"            		,   If(nDepen==1 .Or.  nDepen==3,aDepenSF[2,1],Space(30))	, "@!"						,If( cPaisLoc == "CHI", "Nombre de Carga Familiar", If( cPaisLoc $ "ANG|PTG", "Nome Do Dependente", "Nome do Dependente" ) ) 	} )
+	aAdd( aExp, {"GPE_DTFL02"              		,   If(nDepen==1 .Or.  nDepen==3,aDepenSF[2,2],Space(08))	, ""						,If( cPaisLoc == "CHI", "Fecha de Nacimiento del la Carga de Salario Familiar", If( cPaisLoc $ "ANG|PTG", "Data De Nascimento Do Dependente De Subsídio Família", "Data de Nascimento do Dependente De Salario Familia" ) ) 	} )
+	aAdd( aExp, {"GPE_CFILHO03"            		,   If(nDepen==1 .Or.  nDepen==3,aDepenSF[3,1],Space(30))	, "@!"                      ,If( cPaisLoc == "CHI", "Nombre de Carga Familiar", If( cPaisLoc $ "ANG|PTG", "Nome Do Dependente", "Nome do Dependente" ) ) 	} )
+	aAdd( aExp, {"GPE_DTFL03"              		,   If(nDepen==1 .Or.  nDepen==3,aDepenSF[3,2],Space(08))	, ""                        ,If( cPaisLoc == "CHI", "Fecha de Nacimiento del la Carga de Salario Familiar", If( cPaisLoc $ "ANG|PTG", "Data De Nascimento Do Dependente De Subsídio Família", "Data de Nascimento do Dependente De Salario Familia" ) ) 	} )
+	aAdd( aExp, {"GPE_CFILHO04"            		,   If(nDepen==1 .Or.  nDepen==3,aDepenSF[4,1],Space(30))	, "@!"                      ,If( cPaisLoc == "CHI", "Nombre de Carga Familiar", If( cPaisLoc $ "ANG|PTG", "Nome Do Dependente", "Nome do Dependente" ) ) 	} )
+	aAdd( aExp, {"GPE_DTFL04"              		,   If(nDepen==1 .Or.  nDepen==3,aDepenSF[4,2],Space(08))	, ""                        ,If( cPaisLoc == "CHI", "Fecha de Nacimiento del la Carga de Salario Familiar", If( cPaisLoc $ "ANG|PTG", "Data De Nascimento Do Dependente De Subsídio Família", "Data de Nascimento do Dependente De Salario Familia" ) ) 	} )
+	aAdd( aExp, {"GPE_CFILHO05"            		,   If(nDepen==1 .Or.  nDepen==3,aDepenSF[5,1],Space(30))	, "@!"                      ,If( cPaisLoc == "CHI", "Nombre de Carga Familiar", If( cPaisLoc $ "ANG|PTG", "Nome Do Dependente", "Nome do Dependente" ) ) 	} )
+	aAdd( aExp, {"GPE_DTFL05"              		,   If(nDepen==1 .Or.  nDepen==3,aDepenSF[5,2],Space(08))	, ""                        ,If( cPaisLoc == "CHI", "Fecha de Nacimiento del la Carga de Salario Familiar", If( cPaisLoc $ "ANG|PTG", "Data De Nascimento Do Dependente De Subsídio Família", "Data de Nascimento do Dependente De Salario Familia" ) ) 	} )
+	aAdd( aExp, {"GPE_CFILHO06"            		,   If(nDepen==1 .Or.  nDepen==3,aDepenSF[6,1],Space(30))	, "@!"                      ,If( cPaisLoc == "CHI", "Nombre de Carga Familiar", If( cPaisLoc $ "ANG|PTG", "Nome Do Dependente", "Nome do Dependente" ) ) 	} )
+	aAdd( aExp, {"GPE_DTFL06"              		,   If(nDepen==1 .Or.  nDepen==3,aDepenSF[6,2],Space(08))	, ""                        ,If( cPaisLoc == "CHI", "Fecha de Nacimiento del la Carga de Salario Familiar", If( cPaisLoc $ "ANG|PTG", "Data De Nascimento Do Dependente De Subsídio Família", "Data de Nascimento do Dependente De Salario Familia" ) ) 	} )
+	aAdd( aExp, {"GPE_CFILHO07"            		,   If(nDepen==1 .Or.  nDepen==3,aDepenSF[7,1],Space(30))	, "@!"                      ,If( cPaisLoc == "CHI", "Nombre de Carga Familiar", If( cPaisLoc $ "ANG|PTG", "Nome Do Dependente", "Nome do Dependente" ) ) 	} )
+	aAdd( aExp, {"GPE_DTFL07"              		,   If(nDepen==1 .Or.  nDepen==3,aDepenSF[7,2],Space(08))	, ""                        ,If( cPaisLoc == "CHI", "Fecha de Nacimiento del la Carga de Salario Familiar", If( cPaisLoc $ "ANG|PTG", "Data De Nascimento Do Dependente De Subsídio Família", "Data de Nascimento do Dependente De Salario Familia" ) ) 	} )
+	aAdd( aExp, {"GPE_CFILHO08"            		,   If(nDepen==1 .Or.  nDepen==3,aDepenSF[8,1],Space(30))	, "@!"                      ,If( cPaisLoc == "CHI", "Nombre de Carga Familiar", If( cPaisLoc $ "ANG|PTG", "Nome Do Dependente", "Nome do Dependente" ) ) 	} )
+	aAdd( aExp, {"GPE_DTFL08"              		,   If(nDepen==1 .Or.  nDepen==3,aDepenSF[8,2],Space(08))	, ""                        ,If( cPaisLoc == "CHI", "Fecha de Nacimiento del la Carga de Salario Familiar", If( cPaisLoc $ "ANG|PTG", "Data De Nascimento Do Dependente De Subsídio Família", "Data de Nascimento do Dependente De Salario Familia" ) ) 	} )
+	aAdd( aExp, {"GPE_CFILHO09"            		,   If(nDepen==1 .Or.  nDepen==3,aDepenSF[9,1],Space(30))	, "@!"                      ,If( cPaisLoc == "CHI", "Nombre de Carga Familiar", If( cPaisLoc $ "ANG|PTG", "Nome Do Dependente", "Nome do Dependente" ) ) 	} )
+	aAdd( aExp, {"GPE_DTFL09"              		,   If(nDepen==1 .Or.  nDepen==3,aDepenSF[9,2],Space(08))	, ""                        ,If( cPaisLoc == "CHI", "Fecha de Nacimiento del la Carga de Salario Familiar", If( cPaisLoc $ "ANG|PTG", "Data De Nascimento Do Dependente De Subsídio Família", "Data de Nascimento do Dependente De Salario Familia" ) ) 	} )
+	aAdd( aExp, {"GPE_CFILHO10"            		,   If(nDepen==1 .Or.  nDepen==3,aDepenSF[10,1],Space(30))	, "@!"                    	,If( cPaisLoc == "CHI", "Nombre de Carga Familiar", If( cPaisLoc $ "ANG|PTG", "Nome Do Dependente", "Nome do Dependente" ) ) 	} )
+	aAdd( aExp, {"GPE_DESC_ESTEMP"         		,   Alltrim(fDesc("SX5","12"+aInfo[06],"X5_DESCRI"))      	, "@!"                     	,If( cPaisLoc $ "ANG|PTG", "CGC Da Empresa", "CGC da Empresa" ) 	} )
+	aAdd( aExp, {"GPE_cGrau01"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[1,3],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Relação de dependência ", "Relacao de Dependencia " ) 	} )
+	aAdd( aExp, {"GPE_cGrau02"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[2,3],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Relação de dependência ", "Relacao de Dependencia " ) 	} )
+	aAdd( aExp, {"GPE_cGrau03"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[3,3],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Relação de dependência ", "Relacao de Dependencia " ) 	} )
+	aAdd( aExp, {"GPE_cGrau04"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[4,3],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Relação de dependência ", "Relacao de Dependencia " ) 	} )
+	aAdd( aExp, {"GPE_cGrau05"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[5,3],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Relação de dependência ", "Relacao de Dependencia " ) 	} )
+	aAdd( aExp, {"GPE_cGrau06"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[6,3],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Relação de dependência ", "Relacao de Dependencia " ) 	} )
+	aAdd( aExp, {"GPE_cGrau07"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[7,3],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Relação de dependência ", "Relacao de Dependencia " ) 	} )
+	aAdd( aExp, {"GPE_cGrau08"					,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[8,3],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Relação de dependência ", "Relacao de Dependencia " ) 	} )
+	aAdd( aExp, {"GPE_cGrau09"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[9,3],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Relação de dependência ", "Relacao de Dependencia " ) 	} )
+	aAdd( aExp, {"GPE_cGrau10"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[10,3],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Relação de dependência ", "Relacao de Dependencia " ) 	} )
+	aAdd( aExp, {"GPE_LOCAL01"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[1,4],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Local De Nascimento", "Local de Nascimento" ) 	} )
+	aAdd( aExp, {"GPE_CARTORIO01"		  		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[1,5],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Nome do apoderado", "Nome do apoderado " ) 	} )
+	aAdd( aExp, {"GPE_NREGISTRO01"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[1,6],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Do Registo De Nascimento", "Numero do Registro de Nascimento" ) 	} )
+	aAdd( aExp, {"GPE_NLIVRO01"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[1,7],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Do Livro Em Que Foi Registado", "Numero do Livro em que foi Registrado" ) 	} )
+	aAdd( aExp, {"GPE_NFOLHA01"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[1,8],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Da Folha Do Livro Em Que Foi Registado", "Numero da Folha do Livro em que foi Registrado" ) 	} )
+	aAdd( aExp, {"GPE_DT_ENTREGA01"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[1,9],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Data Da Entrega Dos Documentos", "Data da Entrega dos Documentos" ) 	} )
+	aAdd( aExp, {"GPE_DT_BAIXA01"		   		,	if(nDepen==1 .Or.  nDepen==3,aDepenSF[1,10],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Data Da Liquidação Dos Documentos", "Data da Baixa dos Documentos" ) 	} )
+	aAdd( aExp, {"GPE_LOCAL02"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[2,4],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Local De Nascimento", "Local de Nascimento" ) 	} )
+	aAdd( aExp, {"GPE_CARTORIO02"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[2,5],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Nome do apoderado", "Nome do apoderado " ) 	} )
+	aAdd( aExp, {"GPE_NREGISTRO02"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[2,6],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Do Registo De Nascimento", "Numero do Registro de Nascimento" ) 	} )
+	aAdd( aExp, {"GPE_NLIVRO02"					,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[2,7],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Do Livro Em Que Foi Registado", "Numero do Livro em que foi Registrado" ) 	} )
+	aAdd( aExp, {"GPE_NFOLHA02"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[2,8],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Da Folha Do Livro Em Que Foi Registado", "Numero da Folha do Livro em que foi Registrado" ) 	} )
+	aAdd( aExp, {"GPE_DT_ENTREGA02"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[2,9],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Data Da Entrega Dos Documentos", "Data da Entrega dos Documentos" ) 	} )
+	aAdd( aExp, {"GPE_DT_BAIXA02"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[2,10],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Data Da Liquidação Dos Documentos", "Data da Baixa dos Documentos" ) 	} )
+	aAdd( aExp, {"GPE_LOCAL03"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[3,4],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Local De Nascimento", "Local de Nascimento" ) 	} )
+	aAdd( aExp, {"GPE_CARTORIO03"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[3,5],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Nome do apoderado", "Nome do apoderado " ) 	} )
+	aAdd( aExp, {"GPE_NREGISTRO03"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[3,6],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Do Registo De Nascimento", "Numero do Registro de Nascimento" ) 	} )
+	aAdd( aExp, {"GPE_NLIVRO03"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[3,7],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Do Livro Em Que Foi Registado", "Numero do Livro em que foi Registrado" ) 	} )
+	aAdd( aExp, {"GPE_NFOLHA03"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[3,8],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Da Folha Do Livro Em Que Foi Registado", "Numero da Folha do Livro em que foi Registrado" ) 	} )
+	aAdd( aExp, {"GPE_DT_ENTREGA03"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[3,9],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Data Da Entrega Dos Documentos", "Data da Entrega dos Documentos" ) 	} )
+	aAdd( aExp, {"GPE_DT_BAIXA03"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[3,10],Space(10)) 	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Data Da Liquidação Dos Documentos", "Data da Baixa dos Documentos" ) 	} )
+	aAdd( aExp, {"GPE_LOCAL04"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[4,4],Space(10)) 	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Local De Nascimento", "Local de Nascimento" ) 	} )
+	aAdd( aExp, {"GPE_CARTORIO04"				,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[4,5],Space(10)) 	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Nome do apoderado", "Nome do apoderado " ) 	} )
+	aAdd( aExp, {"GPE_NREGISTRO04"				,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[4,06],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Do Registo De Nascimento", "Numero do Registro de Nascimento" ) 	} )
+	aAdd( aExp, {"GPE_NLIVRO04"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[4,7],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Do Livro Em Que Foi Registado", "Numero do Livro em que foi Registrado" ) 	} )
+	aAdd( aExp, {"GPE_NFOLHA04"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[4,8],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Da Folha Do Livro Em Que Foi Registado", "Numero da Folha do Livro em que foi Registrado" ) 	} )
+	aAdd( aExp, {"GPE_DT_ENTREGA04"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[4,9],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Data Da Entrega Dos Documentos", "Data da Entrega dos Documentos" ) 	} )
+	aAdd( aExp, {"GPE_DT_BAIXA04"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[4,10],Space(10)) 	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Data Da Liquidação Dos Documentos", "Data da Baixa dos Documentos" ) 	} )
+	aAdd( aExp, {"GPE_LOCAL05"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[5,4],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Local De Nascimento", "Local de Nascimento" ) 	} )
+	aAdd( aExp, {"GPE_CARTORIO05"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[5,5],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Nome do apoderado", "Nome do apoderado " ) 	} )
+	aAdd( aExp, {"GPE_NREGISTRO05"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[5,6],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Do Registo De Nascimento", "Numero do Registro de Nascimento" ) 	} )
+	aAdd( aExp, {"GPE_NLIVRO05"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[5,7],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Do Livro Em Que Foi Registado", "Numero do Livro em que foi Registrado" ) 	} )
+	aAdd( aExp, {"GPE_NFOLHA05"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[5,8],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Da Folha Do Livro Em Que Foi Registado", "Numero da Folha do Livro em que foi Registrado" ) 	} )
+	aAdd( aExp, {"GPE_DT_ENTREGA05"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[5,9],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Data Da Entrega Dos Documentos", "Data da Entrega dos Documentos" ) 	} )
+	aAdd( aExp, {"GPE_DT_BAIXA05"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[5,10],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Data Da Liquidação Dos Documentos", "Data da Baixa dos Documentos" ) 	} )
+	aAdd( aExp, {"GPE_LOCAL06"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[6,4],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Local De Nascimento", "Local de Nascimento" ) 	} )
+	aAdd( aExp, {"GPE_CARTORIO06"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[6,5],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Nome do apoderado", "Nome do apoderado " ) 	} )
+	aAdd( aExp, {"GPE_NREGISTRO06"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[6,6],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Do Registo De Nascimento", "Numero do Registro de Nascimento" ) 	} )
+	aAdd( aExp, {"GPE_NLIVRO06"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[6,7],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Do Livro Em Que Foi Registado", "Numero do Livro em que foi Registrado" ) 	} )
+	aAdd( aExp, {"GPE_NFOLHA06"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[6,8],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Da Folha Do Livro Em Que Foi Registado", "Numero da Folha do Livro em que foi Registrado" ) 	} )
+	aAdd( aExp, {"GPE_DT_ENTREGA06"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[6,9],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Data Da Entrega Dos Documentos", "Data da Entrega dos Documentos" ) 	} )
+	aAdd( aExp, {"GPE_DT_BAIXA06"		  		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[6,10],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Data Da Liquidação Dos Documentos", "Data da Baixa dos Documentos" ) 	} )
+	aAdd( aExp, {"GPE_LOCAL07"			  		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[7,4],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Local De Nascimento", "Local de Nascimento" ) 	} )
+	aAdd( aExp, {"GPE_CARTORIO07"		  		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[7,5],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Nome do apoderado", "Nome do apoderado " ) 	} )
+	aAdd( aExp, {"GPE_NREGISTRO07"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[7,6],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Do Registo De Nascimento", "Numero do Registro de Nascimento" ) 	} )
+	aAdd( aExp, {"GPE_NLIVRO07"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[7,7],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Do Livro Em Que Foi Registado", "Numero do Livro em que foi Registrado" ) 	} )
+	aAdd( aExp, {"GPE_NFOLHA07"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[7,8],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Da Folha Do Livro Em Que Foi Registado", "Numero da Folha do Livro em que foi Registrado" ) 	} )
+	aAdd( aExp, {"GPE_DT_ENTREGA07"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[7,9],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Data Da Entrega Dos Documentos", "Data da Entrega dos Documentos" ) 	} )
+	aAdd( aExp, {"GPE_DT_BAIXA07"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[7,10],Space(10)) 	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Data Da Liquidação Dos Documentos", "Data da Baixa dos Documentos" ) 	} )
+	aAdd( aExp, {"GPE_LOCAL08"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[8,4],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Local De Nascimento", "Local de Nascimento" ) 	} )
+	aAdd( aExp, {"GPE_CARTORIO08"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[8,5],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Nome do apoderado", "Nome do apoderado " ) 	} )
+	aAdd( aExp, {"GPE_NREGISTRO08"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[8,6],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Do Registo De Nascimento", "Numero do Registro de Nascimento" ) 	} )
+	aAdd( aExp, {"GPE_NLIVRO08"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[8,7],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Do Livro Em Que Foi Registado", "Numero do Livro em que foi Registrado" ) 	} )
+	aAdd( aExp, {"GPE_NFOLHA08"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[8,8],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Da Folha Do Livro Em Que Foi Registado", "Numero da Folha do Livro em que foi Registrado" ) 	} )
+	aAdd( aExp, {"GPE_DT_ENTREGA08"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[8,9],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Data Da Entrega Dos Documentos", "Data da Entrega dos Documentos" ) 	} )
+	aAdd( aExp, {"GPE_DT_BAIXA08"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[8,10],Space(10)) 	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Data Da Liquidação Dos Documentos", "Data da Baixa dos Documentos" ) 	} )
+	aAdd( aExp, {"GPE_LOCAL09"					,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[9,4],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Local De Nascimento", "Local de Nascimento" ) 	} )
+	aAdd( aExp, {"GPE_CARTORIO09"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[9,5],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Nome do apoderado", "Nome do apoderado " ) 	} )
+	aAdd( aExp, {"GPE_NREGISTRO09"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[9,6],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Do Registo De Nascimento", "Numero do Registro de Nascimento" ) 	} )
+	aAdd( aExp, {"GPE_NLIVRO09"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[9,7],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Do Livro Em Que Foi Registado", "Numero do Livro em que foi Registrado" ) 	} )
+	aAdd( aExp, {"GPE_NFOLHA09"					,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[9,8],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Da Folha Do Livro Em Que Foi Registado", "Numero da Folha do Livro em que foi Registrado" ) 	} )
+	aAdd( aExp, {"GPE_DT_ENTREGA09"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[9,9],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Data Da Entrega Dos Documentos", "Data da Entrega dos Documentos" ) 	} )
+	aAdd( aExp, {"GPE_DT_BAIXA09"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[9,10],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Data Da Liquidação Dos Documentos", "Data da Baixa dos Documentos" ) 	} )
+	aAdd( aExp, {"GPE_LOCAL10"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[10,4],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Local De Nascimento", "Local de Nascimento" ) 	} )
+	aAdd( aExp, {"GPE_CARTORIO10"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[10,5],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Nome do apoderado", "Nome do apoderado " ) 	} )
+	aAdd( aExp, {"GPE_NREGISTRO10"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[10,6],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Do Registo De Nascimento", "Numero do Registro de Nascimento" ) 	} )
+	aAdd( aExp, {"GPE_NLIVRO10"					,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[10,7],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Do Livro Em Que Foi Registado", "Numero do Livro em que foi Registrado" ) 	} )
+	aAdd( aExp, {"GPE_NFOLHA10"			   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[10,8],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Número Da Folha Do Livro Em Que Foi Registado", "Numero da Folha do Livro em que foi Registrado" ) 	} )
+	aAdd( aExp, {"GPE_DT_ENTREGA10"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[10,9],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Data Da Entrega Dos Documentos", "Data da Entrega dos Documentos" ) 	} )
+	aAdd( aExp, {"GPE_DT_BAIXA10"		   		,	If(nDepen==1 .Or.  nDepen==3,aDepenSF[10,10],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Data Da Liquidação Dos Documentos", "Data da Baixa dos Documentos" ) 	} )
+
+	aAdd( aExp, {"GPE_CDEPE01"             		,   If(nDepen==2 .Or.  nDepen==3,aDepenIR[1,1],Space(30))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Dependente do imposto de renda ", "Dependente de Imposto de Renda " )   	} )
+	aAdd( aExp, {"GPE_cGrDp01"			   		,	If(nDepen==2 .Or.  nDepen==3,aDepenIR[1,3],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Relação de dependência ", "Relacao de Dependencia " ) 	} )
+	aAdd( aExp, {"GPE_DTFLIR01"            		,   If(nDepen==2 .Or.  nDepen==3,aDepenIR[1,2],Space(08)) 	, ""						,If( cPaisLoc $ "ANG|PTG", "Data De Nascimento Do Dependente De IRS", "Data de Nascimento do Dependente De Imposto de Renda" ) 	} )
+	aAdd( aExp, {"GPE_CDEPE02"			   		,	If(nDepen==2 .Or.  nDepen==3,aDepenIR[2,1],Space(30))	, "@!" 						,If( cPaisLoc $ "ANG|PTG", "Dependente do imposto de renda ", "Dependente de Imposto de Renda " ) 	} )
+	aAdd( aExp, {"GPE_cGrDp02"			   		,	If(nDepen==2 .Or.  nDepen==3,aDepenIR[2,3],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Relação de dependência ", "Relacao de Dependencia " ) 	} )
+	aAdd( aExp, {"GPE_DTFLIR02"            		,   If(nDepen==2 .Or.  nDepen==3,aDepenIR[2,2],Space(08))	, ""						,If( cPaisLoc $ "ANG|PTG", "Data De Nascimento Do Dependente De IRS", "Data de Nascimento do Dependente De Imposto de Renda" ) 	} )
+	aAdd( aExp, {"GPE_CDEPE03"					,	If(nDepen==2 .Or.  nDepen==3,aDepenIR[3,1],Space(30))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Dependente do imposto de renda ", "Dependente de Imposto de Renda " ) 	} )
+	aAdd( aExp, {"GPE_cGrDp03"					,	If(nDepen==2 .Or.  nDepen==3,aDepenIR[3,3],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Relação de dependência ", "Relacao de Dependencia " ) 	} )
+	aAdd( aExp, {"GPE_DTFLIR03"            		,   If(nDepen==2 .Or.  nDepen==3,aDepenIR[3,2],Space(08)) 	, ""                        ,If( cPaisLoc $ "ANG|PTG", "Data De Nascimento Do Dependente De IRS", "Data de Nascimento do Dependente De Imposto de Renda" ) 	} )
+	aAdd( aExp, {"GPE_CDEPE04"			   		,	If(nDepen==2 .Or.  nDepen==3,aDepenIR[4,1],Space(30))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Dependente do imposto de renda ", "Dependente de Imposto de Renda " ) 	} )
+	aAdd( aExp, {"GPE_cGrDp04"			   		,	If(nDepen==2 .Or.  nDepen==3,aDepenIR[4,3],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Relação de dependência ", "Relacao de Dependencia " ) 	} )
+	aAdd( aExp, {"GPE_DTFLIR04"            		,   If(nDepen==2 .Or.  nDepen==3,aDepenIR[4,2],Space(08)) 	, ""                        ,If( cPaisLoc $ "ANG|PTG", "Data De Nascimento Do Dependente De IRS", "Data de Nascimento do Dependente De Imposto de Renda" ) 	} )
+	aAdd( aExp, {"GPE_CDEPE05"			   		,	If(nDepen==2 .Or.  nDepen==3,aDepenIR[5,1],Space(30))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Dependente do imposto de renda ", "Dependente de Imposto de Renda " ) 	} )
+	aAdd( aExp, {"GPE_cGrDp05"			   		,	If(nDepen==2 .Or.  nDepen==3,aDepenIR[5,3],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Relação de dependência ", "Relacao de Dependencia " ) 	} )
+	aAdd( aExp, {"GPE_DTFLIR05"            		,   If(nDepen==2 .Or.  nDepen==3,aDepenIR[5,2],Space(08))	, ""                        ,If( cPaisLoc $ "ANG|PTG", "Data De Nascimento Do Dependente De IRS", "Data de Nascimento do Dependente De Imposto de Renda" ) 	} )
+	aAdd( aExp, {"GPE_CDEPE06"			   		,	If(nDepen==2 .Or.  nDepen==3,aDepenIR[6,1],Space(30))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Dependente do imposto de renda ", "Dependente de Imposto de Renda " ) 	} )
+	aAdd( aExp, {"GPE_cGrDp06"			   		,	If(nDepen==2 .Or.  nDepen==3,aDepenIR[6,3],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Relação de dependência ", "Relacao de Dependencia " ) 	} )
+	aAdd( aExp, {"GPE_DTFLIR06"			   		,   If(nDepen==2 .Or.  nDepen==3,aDepenIR[6,2],Space(08)) 	, ""                        ,If( cPaisLoc $ "ANG|PTG", "Data De Nascimento Do Dependente De IRS", "Data de Nascimento do Dependente De Imposto de Renda" ) 	} )
+	aAdd( aExp, {"GPE_CDEPE07"					,	If(nDepen==2 .Or.  nDepen==3,aDepenIR[7,1],Space(30))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Dependente do imposto de renda ", "Dependente de Imposto de Renda " ) 	} )
+	aAdd( aExp, {"GPE_cGrDp07"			   		,	If(nDepen==2 .Or.  nDepen==3,aDepenIR[7,3],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Relação de dependência ", "Relacao de Dependencia " )	} )
+	aAdd( aExp, {"GPE_DTFLIR07"            		,   If(nDepen==2 .Or.  nDepen==3,aDepenIR[7,2],Space(08))	, ""                        ,If( cPaisLoc $ "ANG|PTG", "Data De Nascimento Do Dependente De IRS", "Data de Nascimento do Dependente De Imposto de Renda" ) 	} )
+	aAdd( aExp, {"GPE_CDEPE08"			   		,	If(nDepen==2 .Or.  nDepen==3,aDepenIR[8,1],Space(30))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Dependente do imposto de renda ", "Dependente de Imposto de Renda " ) 	} )
+	aAdd( aExp, {"GPE_cGrDp08"			   		,	If(nDepen==2 .Or.  nDepen==3,aDepenIR[8,3],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Relação de dependência ", "Relacao de Dependencia " ) 	} )
+	aAdd( aExp, {"GPE_DTFLIR08"            		,   If(nDepen==2 .Or.  nDepen==3,aDepenIR[8,2],Space(08)) 	, ""                        ,If( cPaisLoc $ "ANG|PTG", "Data De Nascimento Do Dependente De IRS", "Data de Nascimento do Dependente De Imposto de Renda" ) 	} )
+	aAdd( aExp, {"GPE_CDEPE09"					,	If(nDepen==2 .Or.  nDepen==3,aDepenIR[9,1],Space(30))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Dependente do imposto de renda ", "Dependente de Imposto de Renda " ) 	} )
+	aAdd( aExp, {"GPE_cGrDp09"			   		,	If(nDepen==2 .Or.  nDepen==3,aDepenIR[9,3],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Relação de dependência ", "Relacao de Dependencia " ) 	} )
+	aAdd( aExp, {"GPE_DTFLIR09"            		,   If(nDepen==2 .Or.  nDepen==3,aDepenIR[9,2],Space(08)) 	, ""                        ,If( cPaisLoc $ "ANG|PTG", "Data De Nascimento Do Dependente De IRS", "Data de Nascimento do Dependente De Imposto de Renda" ) 	} )
+	aAdd( aExp, {"GPE_CDEPE10"			   		,	If(nDepen==2 .Or.  nDepen==3,aDepenIR[10,1],Space(30))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Dependente do imposto de renda ", "Dependente de Imposto de Renda " ) 	} )
+	aAdd( aExp, {"GPE_cGrDp10"					,	If(nDepen==2 .Or.  nDepen==3,aDepenIR[10,3],Space(10))	, "@!"						,If( cPaisLoc $ "ANG|PTG", "Relação de dependência ", "Relacao de Dependencia " ) 	} )
+	aAdd( aExp, {"GPE_DTFLIR10"            		,   If(nDepen==2 .Or.  nDepen==3,aDepenIR[10,2],Space(08))	, ""                        ,If( cPaisLoc $ "ANG|PTG", "Data De Nascimento Do Dependente De IRS", "Data de Nascimento do Dependente De Imposto de Renda" ) 	} )
+
+	If cPaisLoc == "ARG"
+		aAdd( aExp, {"GPE_MES_ADEXT"		    ,	MesExtenso( Month( SRA->RA_ADMISSA ) )					 , "@!"						,If( cPaisLoc $ "ANG|PTG", "Extenso do mês de admissão ", "Extenso do mes de admissao " )	} )
+		aAdd( aExp, {"GPE_APODERADO"		    ,	cApoderado												 , "@!"						,If( cPaisLoc $ "ANG|PTG", "Nome do apoderado", "Nome do apoderado " )	} )
+		aAdd( aExp, {"GPE_ATIVIDADE"		    ,	cRamoAtiv												 , "@!"						,If( cPaisLoc $ "ANG|PTG", "Actividade da empresa ", "Atividade da empresa " )	} )
+	EndIf
+
+	aAdd( aExp, {"GPE_MUNICNASC"           		,   If(SRA->(FieldPos("RA_MUNNASC")) # 0  ,SRA->RA_MUNNASC,space(20)), "@!"           ,If( cPaisLoc $ "ANG|PTG", "Concelho De Nascimento", "Municipio de Nascimento" ) 	} )
+	aAdd( aExp, {"GPE_PROCES"	,	SRA->RA_PROCES	,	"SRA->RA_PROCES"	,If( cPaisLoc $ "ANG|PTG", "Código Do Processo", "Codigo do Processo" ) 	} )
+	aAdd( aExp, {"GPE_DEPTO"	,	SRA->RA_DEPTO	,	"SRA->RA_DEPTO"		,If( cPaisLoc $ "ANG|PTG", "Código  Do Departamento", "Codigo do Departamento" ) 	} )
+
+	If SRA->(FieldPos("RA_POSTO"  )) # 0
+		aAdd( aExp, {"GPE_POSTO"	,	SRA->RA_POSTO  ,	"SRA->RA_POSTO"		,If( cPaisLoc $ "ANG|PTG", "Código Do Posto", "Codigo do Posto" ) 	} )
+	EndIf
+
+	If cPaisLoc == "MEX"
+
+		cCodMunLP  := POSICIONE("RGC",1,XFILIAL("RGC")+SRA->RA_KEYLOC,"RGC_MUNIC")
+		cCodReqFun := POSICIONE("SRJ",1,XFILIAL("SRJ")+SRA->RA_CODFUNC,"RJ_DESCREQ")
+
+		aAdd( aExp, {"GPE_PRINOME"				, SRA->RA_PRINOME  											, "SRA->RA_PRINOME"			,"Primeiro Nome"	} )
+		aAdd( aExp, {"GPE_SECNOME"				, SRA->RA_SECNOME  											, "SRA->RA_SECNOME"			,"Segundo Nome"	} )
+		aAdd( aExp, {"GPE_PRISOBR"				, SRA->RA_PRISOBR											, "SRA->RA_PRISOBR"			,"Primeiro Sobrenome"	} )
+		aAdd( aExp, {"GPE_SECSOBR" 				, SRA->RA_SECSOBR  											, "SRA->RA_SECSOBR"			,"Segundo Sobrenome"	} )
+		aAdd( aExp, {"GPE_KEYLOC"				, SRA->RA_KEYLOC   											, "SRA->RA_KEYLOC"			,If( cPaisLoc $ "ANG|PTG", "Código  Do Local De Pagamento", "Codigo do Local de Pagamento" )	} )
+		aAdd( aExp, {"GPE_TSIMSS"				, SRA->RA_TSIMSS   											, "SRA->RA_TSIMSS" 			,If( cPaisLoc $ "ANG|PTG", "Tipo De Remuneração Imss", "Tipo de Salario IMSS" )	} )
+		aAdd( aExp, {"GPE_TEIMSS"				, SRA->RA_TEIMSS											, "SRA->RA_TEIMSS"			,If( cPaisLoc $ "ANG|PTG", "Tipo De Empregado Imss", "Tipo de Empregado IMSS" )	} )
+		aAdd( aExp, {"GPE_TJRNDA"				, SRA->RA_TJRNDA   											, "SRA->RA_TJRNDA"			,If( cPaisLoc $ "ANG|PTG", "Tipo De Dia Imss", "Tipo de Jornada IMSS" )	} )
+		aAdd( aExp, {"GPE_FECREI"				, SRA->RA_FECREI   											, "SRA->RA_FECREI"			,If( cPaisLoc $ "ANG|PTG", "Data De Readmissão", "Data de Readmissao" )	} )
+		aAdd( aExp, {"GPE_DTBIMSS"				, SRA->RA_DTBIMSS  											, "SRA->RA_DTBIMSS"			,If( cPaisLoc $ "ANG|PTG", "Data De Liquidação    Imss", "Data de Baixa IMSS" )	} )
+		aAdd( aExp, {"GPE_CODRPAT"				, SRA->RA_CODRPAT											, "SRA->RA_CODRPAT"			,If( cPaisLoc $ "ANG|PTG", "Código  Do Registo Patronal", "Codigo do Registro Patronal" )	} )
+		aAdd( aExp, {"GPE_CURP"	   		   		, SRA->RA_CURP 	   											, "SRA->RA_CURP"			,If( cPaisLoc $ "ANG|PTG", "Curp", "CURP" )	} )
+		aAdd( aExp, {"GPE_TIPINF"		   		, SRA->RA_TIPINF											, "SRA->RA_TIPINF"			,If( cPaisLoc $ "ANG|PTG", "Tipo De Infonavit", "Tipo de Infonavit" )	} )
+		aAdd( aExp, {"GPE_VALINF"		   		, SRA->RA_VALINF   											, "SRA->RA_VALINF" 			,If( cPaisLoc $ "ANG|PTG", "Valor Do Infonavit", "Valor do Infonavit" )	} )
+		aAdd( aExp, {"GPE_NUMINF"				, SRA->RA_NUMINF											, "SRA->RA_NUMINF"			,If( cPaisLoc $ "ANG|PTG", "Nro. De Crédito Infonavit", "Nro. de Credito Infonavit" )	} )
+		aAdd( aExp, {"GPE_IDADE"				, cValToChar(Year(DDATABASE)-Year(SRA->RA_NASC))			, "!@"			   			,"Idade"	} )
+		aAdd( aExp, {"GPE_REQFUNC"				, MSMM(cCodReqFun,80)										,"!@"						,If( cPaisLoc $ "ANG|PTG", "Requisitos da função", "Requisitos da Função" )	} )
+		aAdd( aExp, {"GPE_DESCMUNIC"			, POSICIONE("VAM",1,XFILIAL("VAM")+SRA->RA_MUNICIP,"VAM_DESCID"),	"!@"				,If( cPaisLoc $ "ANG|PTG", "Concelho", "Municipio" )	} )
+
+
+		aAdd( aExp, {"GPE_DESCLP",		POSICIONE("RGC",1,XFILIAL("RGC")+SRA->RA_KEYLOC,"RGC_DESLOC")		, "RGC->RGC_DESLOC"			,If( cPaisLoc $ "ANG|PTG", "Descrição da localidade de pagamento", "Descrição da Localidade de Pagamento" )	} )
+		aAdd( aExp, {"GPE_ENDERECOLP",	POSICIONE("RGC",1,XFILIAL("RGC")+SRA->RA_KEYLOC,"RGC_ENDER")		, "RGC->RGC_ENDER" 			,If( cPaisLoc $ "ANG|PTG", "Morada da localidade de pagamento", "Endereco da Localidade de Pagamento" )	} )
+		aAdd( aExp, {"GPE_BAIRROLP",	POSICIONE("RGC",1,XFILIAL("RGC")+SRA->RA_KEYLOC,"RGC_BAIRRO")		, "RGC->RGC_BAIRRO"			,If( cPaisLoc $ "ANG|PTG", "Freguesia da localidade de pagamento", "Bairro da Localidade de Pagamento" )	} )
+		aAdd( aExp, {"GPE_CIDADELP",	POSICIONE("RGC",1,XFILIAL("RGC")+SRA->RA_KEYLOC,"RGC_CIDADE")		, "RGC->RGC_CIDADE"			,If( cPaisLoc $ "ANG|PTG", "Município da localidade de pagamento", "Cidade da Localidade de Pagamento" )	} )
+		aAdd( aExp, {"GPE_ESTADOLP",	POSICIONE("RGC",1,XFILIAL("RGC")+SRA->RA_KEYLOC,"RGC_ESTADO")		, "RGC->RGC_ESTADO"			,If( cPaisLoc $ "ANG|PTG", "Distrito da localidade de pagamento", "Estado da Localidade de Pagamento" )	} )
+		aAdd( aExp, {"GPE_CEPLP",		POSICIONE("RGC",1,XFILIAL("RGC")+SRA->RA_KEYLOC,"RGC_CODPOS")		, "RGC->RGC_CODPOS"			,If( cPaisLoc $ "ANG|PTG", "CP da localidade de pagamento", "CEP da Localidade de Pagamento" )	} )
+		aAdd( aExp, {"GPE_DESCMUNICLP",	POSICIONE("VAM",1,XFILIAL("VAM")+cCodMunLP,"VAM_DESCID")			, "!@"						,If( cPaisLoc $ "ANG|PTG", "Município da localidade de pagamento", "Municipio da Localidade de Pagamento" )	} )
+
+	EndIf
+
+	If  cPaisLoc $ "COS/DOM"
+		aAdd( aExp, {"GPE_DISTEMP"	,	POSICIONE("CC2",1,XFILIAL("CC2")+SRA->RA_ESTADO+SRA->RA_MUNICIP,"CC2_MUN")			,	"CC2->CC2_MUN"		,"Descrição do Distrito"	} )
+	EndIf
+
+	If cPaisLoc == "COS"
+
+		cDESMTSS:=getQuery(	" SELECT SUBSTRING(RCC_CONTEU,5,40) CONTEU FROM "+InitSqlName("RCC") +" WHERE RCC_CODIGO= 'S006' AND SUBSTRING(RCC_CONTEU,1,4)= '"+POSICIONE("SRJ",1,XFILIAL("SRJ")+SRA->RA_CODFUNC,"RJ_CODMTSS")+"'")
+		cDESCCSS:=getQuery(	" SELECT SUBSTRING(RCC_CONTEU,5,80) CONTEU FROM "+InitSqlName("RCC") +" WHERE RCC_CODIGO= 'S007' AND SUBSTRING(RCC_CONTEU,1,4)= '"+POSICIONE("SRJ",1,XFILIAL("SRJ")+SRA->RA_CODFUNC,"RJ_CODCCSS")+"'")
+		cDESINS:=getQuery ( " SELECT SUBSTRING(RCC_CONTEU,6,80) CONTEU FROM "+InitSqlName("RCC") +" WHERE RCC_CODIGO= 'S008' AND SUBSTRING(RCC_CONTEU,1,5)= '"+POSICIONE("SRJ",1,XFILIAL("SRJ")+SRA->RA_CODFUNC,"RJ_CODINS")+"'")
+		cDESCAN:=getQuery ( " SELECT SUBSTRING(RCC_CONTEU,6,40) CONTEU FROM "+InitSqlName("RCC") +" WHERE RCC_CODIGO= 'S013' AND SUBSTRING(RCC_CONTEU,1,5)= '"+SRA->RA_MUNICIP+"'")
+		cDESCIC:=getQuery ( " SELECT SUBSTRING(RCC_CONTEU,5,40) CONTEU FROM "+InitSqlName("RCC") +" WHERE RCC_CODIGO= 'S014' AND SUBSTRING(RCC_CONTEU,1,4)= '"+SRA->RA_TPCIC+"'")
+		cDESJOR:=getQuery ( " SELECT SUBSTRING(RCC_CONTEU,5,100) CONTEU FROM "+InitSqlName("RCC") +" WHERE RCC_CODIGO= 'S021' AND SUBSTRING(RCC_CONTEU,1,2)= '"+SRA->RA_TJRNDA+"'")
+		cDESFON:=getQuery ( " SELECT SUBSTRING(RCC_CONTEU,5,40)  CONTEU FROM "+InitSqlName("RCC") +" WHERE RCC_CODIGO= 'S004' AND SUBSTRING(RCC_CONTEU,1,4)= '"+SRA->RA_FONSOL+"'")
+
+		aAdd( aExp, {"GPE_CODRPAT"	,	SRA->RA_CODRPAT														,	"SRA->RA_CODRPAT"  		,If( cPaisLoc $ "ANG|PTG", "Código  Do Registo Patronal", "Codigo do Registro Patronal" )	} )
+		aAdd( aExp, {"GPE_NRPAT"	,	POSICIONE("RCO",1,XFILIAL("RCO")+SRA->RA_CODRPAT,"RCO_NREPAT")		,	"RCO->RCO_NREPAT"  		,If( cPaisLoc $ "ANG|PTG", "Número Patronal para o CCSS", "Numero Patronal para o CCSS" )	} )
+		aAdd( aExp, {"GPE_POLRT"	,	POSICIONE("RCO",1,XFILIAL("RCO")+SRA->RA_CODRPAT,"RCO_POLRT")		,	"RCO->RCO_POLRT"   		,If( cPaisLoc $ "ANG|PTG", "Número de Apólice para MTSS", "Numero de Apólice para MTSS" )	} )
+		aAdd( aExp, {"GPE_SUCCSS"	,	POSICIONE("RCO",1,XFILIAL("RCO")+SRA->RA_CODRPAT,"RCO_SUCCSS")		,	"RCO->RCO_SUCCSS"		,If( cPaisLoc $ "ANG|PTG", "Número da Filial do CCSS", "Numero da Filial do CCSS" )	} )
+			aAdd( aExp, {"GPE_CODMTSS"	,	POSICIONE("SRJ",1,XFILIAL("SRJ")+SRA->RA_CODFUNC,"RJ_CODMTSS")		,	"SRJ->RJ_CODMTSS"	,"Código de Ocupação MTSS"	} )
+		aAdd( aExp, {"GPE_CODCCSS"	,	POSICIONE("SRJ",1,XFILIAL("SRJ")+SRA->RA_CODFUNC,"RJ_CODCCSS")		,	"SRJ->RJ_CODCCSS"  		,"Código de Ocupação CCSS"	} )
+		aAdd( aExp, {"GPE_CODCINS"	,	POSICIONE("SRJ",1,XFILIAL("SRJ")+SRA->RA_CODFUNC,"RJ_CODINS")		,	"SRJ->RJ_CODINS"   		,"Código de Ocupação INS"	} )
+		aAdd( aExp, {"GPE_DESMTSS"	,	cDESMTSS															,	"!@             "		,If( cPaisLoc $ "ANG|PTG", "Descrição do código de ocupação MTSS", "Descrição do Código de Ocupação MTSS" )	} )
+		aAdd( aExp, {"GPE_DESCCSS"	,	cDESCCSS															,	"!@            "		,If( cPaisLoc $ "ANG|PTG", "Descrição do código de ocupação CCSS", "Descrição do Código de Ocupação CCSS" )	} )
+		aAdd( aExp, {"GPE_DESINS"	,	cDESINS																,	"!@            "   		,If( cPaisLoc $ "ANG|PTG", "Descrição do código de ocupação INS", "Descrição do Código de Ocupação INS" )	} )
+		aAdd( aExp, {"GPE_KEYLOC"	,	SRA->RA_KEYLOC														,	"SRA->RA_KEYLOC"		,If( cPaisLoc $ "ANG|PTG", "Código  Do Local De Pagamento", "Codigo do Local de Pagamento" )	} )
+		aAdd( aExp, {"GPE_DESLOC"	,	POSICIONE("RGC",1,XFILIAL("RGC")+SRA->RA_KEYLOC,"RGC_DESLOC")		,	"RGC->RGC_DESLOC"		,If( cPaisLoc $ "ANG|PTG", "Descrição da localidade de pagamento", "Descrição da Localidade de Pagamento" )	} )
+		aAdd( aExp, {"GPE_TNOTRAB"	,	SRA->RA_TNOTRAB														,	"SRA->RA_TNOTRAB"  		,"Turno de Trabalho"	} )
+		aAdd( aExp, {"GPE_HRDIA"	,	POSICIONE("SR6",1,XFILIAL("SR6")+SRA->RA_TNOTRAB,"R6_HRDIA")		,	"SR6->R6_HRDIA"	   		,If( cPaisLoc $ "ANG|PTG", "Horas por dia", "Horas por Dia" )	} )
+		aAdd( aExp, {"GPE_BAIRROEMP",	SRA->RA_BAIRRO														,	"SRA->RA_BAIRRO"   		,"Distrito onde vive o trabalhador"	} )
+		aAdd( aExp, {"GPE_PRINOME"	,	SRA->RA_PRINOME														,	"SRA->RA_PRINOME"		,"Primeiro Nome"	} )
+		aAdd( aExp, {"GPE_SECNOME"	,	SRA->RA_SECNOME														,	"SRA->RA_SECNOME"  		,"Segundo Nome"	} )
+		aAdd( aExp, {"GPE_PRISOBR"	,	SRA->RA_PRISOBR														,	"SRA->RA_PRISOBR"  		,"Primeiro Sobrenome"	} )
+		aAdd( aExp, {"GPE_SECSOBR"	,	SRA->RA_SECSOBR														,	"SRA->RA_SECSOBR"		,"Segundo Sobrenome"	} )
+		aAdd( aExp, {"GPE_CANTEMP"	,	SRA->RA_MUNICIP														,	"SRA->RA_MUNICIP"  		,"Cantão onde vive o trabalhador"	} )
+		aAdd( aExp, {"GPE_DESCCANEMP"	,cDESCAN															,	"!@             "  		,"Descrição do Cantão onde vive o trabalhador"	} )
+		aAdd( aExp, {"GPE_PROVEMP"	,	SRA->RA_ESTADO														,	"SRA->RA_ESTADO"		,If( cPaisLoc $ "ANG|PTG", "Distrito onde vive o trabalhador", "Estado onde vive o trabalhador" )	} )
+		aAdd( aExp, {"GPE_TIPOFIN"	,	SRA->RA_TIPOFIN														,	"SRA->RA_TIPOFIN"  		,If( cPaisLoc $ "ANG|PTG", "Tipo de demissão de acordo com a empresa", "Tipo de Demissão de Acordo com a Empresa" )	} )
+		aAdd( aExp, {"GPE_IDENEMP"	,	cDESCIC																,	"SRA->RA_CIC"  	   		,If( cPaisLoc $ "ANG|PTG", "Tipo número de identificação", "Tipo numero de identificação" )	} )
+		aAdd( aExp, {"GPE_SEGSOC"	,	SRA->RA_RG															,	"SRA->RA_RG"   			,If( cPaisLoc $ "ANG|PTG", "Número do Seguro Social", "Numero do Seguro Social" )	} )
+		aAdd( aExp, {"GPE_DESTIPJOR",	cDESJOR																,	"!@            "   		,"Descrição Jornada"	} )
+		aAdd( aExp, {"GPE_FECAUM"	,	SRA->RA_FECAUM														,	"SRA->RA_FECAUM"   		,If( cPaisLoc $ "ANG|PTG", "Data de modificação de salário", "Data de Modificação de Salário" )	} )
+		aAdd( aExp, {"GPE_DOMICIL"	,	SRA->RA_DOMICIL														,	"SRA->RA_DOMICIL"		,If( cPaisLoc $ "ANG|PTG", "Estrangeiro a viver no país (1=Sim, 2=Não)", "Estrangeiro vivendo no país (1=Sim, 2=Não)" )	} )
+		aAdd( aExp, {"GPE_MOEDAPG"	,	SRA->RA_MOEDAPG														,	"SRA->RA_MOEDAPG"  		,If( cPaisLoc $ "ANG|PTG", "Tipo de moeda para o salário em contrato", "Tipo de Moeda para o Salário em contrato" )	} )
+		aAdd( aExp, {"GPE_FONSOL"	,	SRA->RA_FONSOL 														,	"SRA->RA_FONSOL"		,"Associação Solidarista"	} )
+
+		aAdd( aExp, {"GPE_DESFONSOL",	cDESFON																,	"!@            "   		,"Descrição Associação Solidarista"	} )
+		aAdd( aExp, {"GPE_TPCCSS"	,	SRA->RA_TPCCSS														,	"SRA->RA_TPCCSS"   		,"Classe Seguro"	} )
+		aAdd( aExp, {"GPE_NSEGURO"	,	SRA->RA_NSEGURO														,	"SRA->RA_NSEGURO"  		,If( cPaisLoc $ "ANG|PTG", "Número Assegurado", "Numero Assegurado" )	} )
+		aAdd( aExp, {"GPE_GROSSUP"	,	SRA->RA_GROSSUP														,	"SRA->RA_GROSSUP"		,If( cPaisLoc $ "ANG|PTG", "Tipo de gross up de salário", "Tipo de Gross up de Salário" )	} )
+		aAdd( aExp, {"GPE_ANTEAUM"	,	SRA->RA_ANTEAUM														,	"SRA->RA_ANTEAUM"  		,If( cPaisLoc $ "ANG|PTG", "Salário anterior", "Salário Anterior" )	} )
+
+	EndIf
+
+	If cPaisLoc == "ANG"
+		aAdd( aExp, {"GPE_BIDENT"	     ,	SRA->RA_BIDENT                                					, "SRA->RA_BIDENT"			,"Nr. Bilhete Identidade"	} )
+		aAdd( aExp, {"GPE_BIEMISS"	     ,	SRA->RA_BIEMISS                             					, "SRA->RA_BIEMISS"			,"Data de Emissão do Bilhete Identidade"	} )
+	    aAdd( aExp, {"GPE_ESTADO"		 ,  Alltrim(fDescRCC("S001",SRA->RA_ESTADO,1,2,3,30))  			, "SRA->RA_ESTADO" 			,If( cPaisLoc $ "ANG|PTG", "Sigla Do Estado", "Sigla do Estado" )	} )
+	EndIf
+
+	aAdd( aExp, {"GPE_DESC_EST_CIV"  ,	fDesc("SX5","33"+SRA->RA_ESTCIVI,"X5DESCRI()")	, "SRA->RA_ESTCIVI"	,"Descrição do Estado Civil"	} )
+
+	If SRA->RA_CATFUNC $ "I*J"
+
+		aRet := fTarProf()
+
+
+		aAdd( aExp, {"GPE_DESC_TAR_01"      	,   aRet[1,1], "@!"				, "Descrição da primeira tarefa encontrada" 	} )
+		aAdd( aExp, {"GPE_AULS_TAR_01"         	,   aRet[1,2], "SRO->RO_QTDSEM"	, "Aulas por semana da primeira tarefa" 	} )
+		aAdd( aExp, {"GPE_QTD_TAR_01"         	,   aRet[1,3], "SRO->RO_QUANT"	, "Quantidade da primeira tarefa" 	} )
+		aAdd( aExp, {"GPE_VUNI_TAR_01"         	,   aRet[1,4], "SRO->RO_VALOR"	, "Valor unitário da primeira tarefa" 	} )
+		aAdd( aExp, {"GPE_VTOT_TAR_01"         	,   aRet[1,5], "SRO->RO_VALTOT"	, "Valor total da primeira tarefa"	} )
+
+		aAdd( aExp, {"GPE_DESC_TAR_02"         	,   aRet[2,1], "@!"          	, "Descrição da segunda tarefa" 	} )
+		aAdd( aExp, {"GPE_AULS_TAR_02"         	,   aRet[2,2], "SRO->RO_QTDSEM"	, "Aulas por semana da segunda tarefa" 	} )
+		aAdd( aExp, {"GPE_QTD_TAR_02"         	,   aRet[2,3], "SRO->RO_QUANT"	, "Quantidade da segunda tarefa" 	} )
+		aAdd( aExp, {"GPE_VUNI_TAR_02"         	,   aRet[2,4], "SRO->RO_VALOR"	, "Valor unitário da segunda tarefa" 	} )
+		aAdd( aExp, {"GPE_VTOT_TAR_02"         	,   aRet[2,5], "SRO->RO_VALTOT"	, "Valor total da segunda tarefa" 	} )
+
+	EndIf
+
+	If cPaisLoc == "BRA"
+
+
+		cEstCiv :=SRA->RA_ESTCIVI
+		Do Case
+			Case cEstCiv$"C|M"
+				cEstCiv :="CASADO(A)"
+			Case cEstCiv$"D"
+				cEstCiv :="DIVORCIADO(A)"
+			Case cEstCiv$"Q"
+				cEstCiv :="SEPARADO(A)"
+			Case cEstCiv$"S"
+				cEstCiv :="SOLTEIRO(A)"
+			Case cEstCiv$"V"
+				cEstCiv :="VIUVO(A)"
+		EndCase
+
+	    cTipCertd := SRA->RA_TIPCERT
+	    Do Case
+	    	Case cTipCertd == "1"
+	    		cTipCertd :=OemToAnsi("Certidão de Nascimento")
+	    	Case cTipCertd == "2"
+	    		cTipCertd :=OemToAnsi("Certidão de Casamento")
+	    	Case cTipCertd == "3"
+	    		cTipCertd :=OemToAnsi("Certidão de Nascimento")
+	    	Case cTipCertd == "4"
+	    		cTipCertd :=OemToAnsi(If( cPaisLoc $ "ANG|PTG", "Certidão de óbito", "Certidão de Óbito" ))
+	    EndCase
+
+
+		cGrauInstr :=SRA->RA_GRINRAI
+		Do Case
+			Case cGrauInstr == "10"
+				cGrauInstr := OemToAnsi("Analfabeto")
+			Case cGrauInstr == "20"
+				cGrauInstr := OemToAnsi("Até a 4ª série incompleta do ensino fundamental")
+			Case cGrauInstr == "25"
+				cGrauInstr := OemToAnsi("Com a 4ª série completa do ensino fundamental")
+			Case cGrauInstr == "30"
+				cGrauInstr := OemToAnsi("De 5ª a 8ª série incompleta do ensino fundamental")
+			Case cGrauInstr == "35"
+				cGrauInstr := OemToAnsi("Ensino fundamental completo")
+			Case cGrauInstr == "40"
+				cGrauInstr := OemToAnsi("Ensino médio incompleto")
+			Case cGrauInstr == "45"
+				cGrauInstr := OemToAnsi("Ensino médio completo")
+			Case cGrauInstr == "50"
+				cGrauInstr := OemToAnsi("Superior incompleto")
+			Case cGrauInstr == "55"
+				cGrauInstr := OemToAnsi("Superior completo")
+			Case cGrauInstr == "65"
+				cGrauInstr := OemToAnsi("Mestrado")
+			Case cGrauInstr == "75"
+				cGrauInstr := OemToAnsi("Doutorado")
+			Case cGrauInstr == "85"
+				cGrauInstr := OemToAnsi("Especialização")
+			Case cGrauInstr == "95"
+				cGrauInstr := OemToAnsi(If( cPaisLoc $ "ANG|PTG", "Pós-doutorado", "Pós Doutorado" ))
+		EndCase
+
+		aAdd( aExp, {"GPE_NACION_BRASILEIRA"	,SRA->(IF(RA_BRNASEX$"1","",(IF(RA_NACIONA$"10","x",""))))						 	 		,"SRA->RA_BRNASEX"	, "Marca 'x' se Nacionalidade Brasileira"   } )
+		aAdd( aExp, {"GPE_NACION_ESTRANGEIRA"	,SRA->(IF(RA_BRNASEX$"1","",(IF(RA_NACIONA$"10","",(IF(RA_NACIONA$"20","","x"))))))			,"SRA->RA_BRNASEX"	, If( cPaisLoc $ "ANG|PTG", "Marca 'x' se Nacionalidade Estrangeira", "Marca 'x' se Nacionalidade Extrangeira" )   } )
+		aAdd( aExp, {"GPE_NACION_BRA_NATURA"	,SRA->(IF(RA_BRNASEX$"1","",(IF(RA_NACIONA$"10","",(IF(RA_NACIONA$"20","x",""))))))			,"SRA->RA_BRNASEX"	, "Marca 'x' se Nacionalidade Brasileira Naturalizada"   } )
+		aAdd( aExp, {"GPE_NACION_BRA_NASC_EXTE"	,SRA->(IF(RA_BRNASEX$"1","x",""))			 													,"SRA->RA_BRNASEX"	, "Marca 'x' se Nacionalidade Brasileiro Nascido no Exterior"   } )
+		aAdd( aExp, {"GPE_EST_CIVIL_DCN"  		,cEstCiv																						,"SRA->RA_ESTCIVI"	, "Estado civil de acordo com o NIS/PIS"	} )
+		aAdd( aExp, {"GPE_NOME_PAI_DCN"	   		,SRA->(IF(Empty (SRA->RA_PAI),"IGNORADO",SRA->RA_PAI))											,"SRA->RA_PAI"		, "Nome do Pai, informa IGNORADO caso esteja em branco"	} )
+		aAdd( aExp, {"GPE_NOME_MAE_DCN"	   		,SRA->(IF(Empty (SRA->RA_MAE),"IGNORADA",SRA->RA_MAE))											,"SRA->RA_MAE"		, "Nome da Mãe, informa IGNORADO caso esteja em branco"	} )
+		aAdd( aExp, {"GPE_COMPLEM_RG"			,SRA->RA_COMPLRG																				,"SRA->RA_COMPLRG"	, If( cPaisLoc $ "ANG|PTG", "Complemento do DI", "Complemento do RG" )   } )
+		aAdd( aExp, {"GPE_TIP_CERTID"			,cTipCertd																						,"SRA->RA_TIPCERT"	, "Tipo de Certidão Civil"   } )
+		aAdd( aExp, {"GPE_EMIS_CERTID"			,SRA->RA_EMICERT																				,"SRA->RA_EMICERT"	, "Data de Emissão da Certidão Civil"   } )
+		aAdd( aExp, {"GPE_MAT_CERTID"			,SRA->RA_MATCERT																				,"SRA->RA_MATCERT"	, "Termo/Matrícula da Certidão Civil"   } )
+		aAdd( aExp, {"GPE_LIVRO_CERT"			,SRA->RA_LIVCERT																				,"SRA->RA_LIVCERT"	, "Livro da Certidão Civil"   } )
+		aAdd( aExp, {"GPE_FOLHA_CERT"			,SRA->RA_FOLCERT																				,"SRA->RA_FOLCERT"	, "Folha da Certidão Civil"   } )
+		aAdd( aExp, {"GPE_CART_CERTID"			,SRA->RA_CARCERT																				,"SRA->RA_CARCERT"	, "Cartório da Certidão Civil"   } )
+		aAdd( aExp, {"GPE_UF_CERTIDAO"			,SRA->RA_UFCERT			 																		,"SRA->RA_UFCERT"	, If( cPaisLoc $ "ANG|PTG", "Distrito da Certidão Civil", "UF da Certidão Civil" )   } )
+		aAdd( aExp, {"GPE_MUN_CERTIDAO"			,fDesc("CC2",SRA->RA_UFCERT+SRA->RA_CDMUCER,"CC2_MUN")											,"SRA->RA_MUNCERT"	, If( cPaisLoc $ "ANG|PTG", "Município da Certidão Civil", "Municipio da Certidão Civil" )   } )
+		aAdd( aExp, {"GPE_NUM_PASSAPOR"			,SRA->RA_NUMEPAS																				,"SRA->RA_NUMEPAS"	, If( cPaisLoc $ "ANG|PTG", "Número do passaporte", "Número do Passaporte" )   } )
+		aAdd( aExp, {"GPE_EMIS_PASSAPOR"		,SRA->RA_EMISPAS																				,"SRA->RA_EMISPAS"	, If( cPaisLoc $ "ANG|PTG", "Órgão emissor do passaporte", "Órgão Emissor do Passaporte" )   } )
+		aAdd( aExp, {"GPE_UF_PASSAPORTE"		,SRA->RA_UFPAS  																				,"SRA->RA_UFPAS"	, If( cPaisLoc $ "ANG|PTG", "Distrito do passaporte", "UF do Passaporte" )   } )
+		aAdd( aExp, {"GPE_DT_EMIS_PAS"			,SRA->RA_DEMIPAS																				,"SRA->RA_DEMIPAS"	, If( cPaisLoc $ "ANG|PTG", "Data emissão passaporte", "Data Emissão Passaporte" )   } )
+		aAdd( aExp, {"GPE_DT_VALID_PAS"			,SRA->RA_DVALPAS																				,"SRA->RA_DVALPAS"	, If( cPaisLoc $ "ANG|PTG", "Data validade passaporte", "Data Validade Passaporte" )   } )
+		aAdd( aExp, {"GPE_PAIS_PASSAPOR"		,fDesc("CCH",SRA->RA_CODPAIS,"CCH_PAIS")														,"SRA->RA_PAISPAS"	, If( cPaisLoc $ "ANG|PTG", "País de emissão passaporte", "Pais de Emissao Passaporte" )   } )
+		aAdd( aExp, {"GPE_NUM_NATURALIZ"		,SRA->RA_NUMNATU																				,"SRA->RA_NUMNATU"	, If( cPaisLoc $ "ANG|PTG", "Número de naturalização", "Número de Naturalização" )   } )
+		aAdd( aExp, {"GPE_DATA_NATURALIZ"		,SRA->RA_DATNATU																				,"SRA->RA_DATNATU"	, If( cPaisLoc $ "ANG|PTG", "Data de naturalização", "Data de Naturalização" )   } )
+		aAdd( aExp, {"GPE_NUMERO_RIC"			,SRA->RA_NUMRIC 																				,"SRA->RA_NUMRIC" 	, If( cPaisLoc $ "ANG|PTG", "Número do RIC", "Numero do RIC" )   } )
+		aAdd( aExp, {"GPE_EMISSAO_RIC"			,SRA->RA_EMISRIC																				,"SRA->RA_EMISRIC"	, If( cPaisLoc $ "ANG|PTG", "Orgão emissor do RIC", "Orgão Emissor do RIC" )   } )
+		aAdd( aExp, {"GPE_UF_RIC"				,SRA->RA_UFRIC  																				,"SRA->RA_UFRIC"  	, If( cPaisLoc $ "ANG|PTG", "Dist.do RIC", "UF do RIC" )   } )
+		aAdd( aExp, {"GPE_MUNICIPIO_RIC"		,fDesc("CC2",SRA->RA_UFRIC+SRA->RA_CDMURIC,"CC2_MUN")											,"SRA->RA_MUNIRIC"	, "Município do RIC"   } )
+		aAdd( aExp, {"GPE_DATA_EXP_RIC"			,SRA->RA_DEXPRIC																				,"SRA->RA_DEXPRIC"	, If( cPaisLoc $ "ANG|PTG", "Data de expedição do RIC", "Data de Expedição do RIC" )   } )
+		aAdd( aExp, {"GPE_TIPO_ENDERECO_COM"	,SRA->(IF(RA_TIPENDE$"1","x" ,""))																,"SRA->RA_TIPENDE"	, If( cPaisLoc $ "ANG|PTG", "Marca 'x' se morada for comercial", "Marca 'x' se Endereço for Comercial" )   } )
+		aAdd( aExp, {"GPE_TIPO_ENDERECO_RES"	,SRA->(IF(RA_TIPENDE$"2","x" ,""))																,"SRA->RA_TIPENDE"	, If( cPaisLoc $ "ANG|PTG", "Marca 'x' se morada for residencial", "Marca 'x' se Endereço for Residencial" )   } )
+		aAdd( aExp, {"GPE_NUM_ENDERECO"			,SRA->RA_NUMENDE																				,"SRA->RA_NUMENDE"	, If( cPaisLoc $ "ANG|PTG", "Número da morada", "Número do Endereço" )   } )
+		aAdd( aExp, {"GPE_CAIXA_POSTAL"			,SRA->RA_CPOSTAL																				,"SRA->RA_CPOSTAL"	, "Caixa Postal"  	} )
+	 	aAdd( aExp, {"GPE_CEP_CAIXA_POSTAL"		,SRA->RA_CEPCXPO																				,"SRA->RA_CEPCXPO"	, "CEP da Caixa Postal"	} )
+	 	aAdd( aExp, {"GPE_DDD_TELEFONE"			,SRA->RA_DDDFONE																				,"SRA->RA_DDDFONE"	, If( cPaisLoc $ "ANG|PTG", "Ind. Nacional do telefone", "DDD do Telefone" )   } )
+		aAdd( aExp, {"GPE_DDD_CELULAR"			,SRA->RA_DDDCELU																				,"SRA->RA_DDDCELU"	, If( cPaisLoc $ "ANG|PTG", "Ind.Nacional do telemóvel", "DDD do Celular" )   } )
+		aAdd( aExp, {"GPE_NUM_CELULAR"			,SRA->RA_NUMCELU																				,"SRA->RA_NUMCELU"	, If( cPaisLoc $ "ANG|PTG", "Número do telemóvel", "Número do Celular" )   } )
+	   	aAdd( aExp, {"GPE_EMPRESA_TIPO_CNPJ"	,IF(aInfo[15]==2,"x","")																		,"@!"				, If( cPaisLoc $ "ANG|PTG", "Marca 'x' se empresa por No.Contrib.", "Marca 'x' se Empresa por CNPJ" )	} )
+	   	aAdd( aExp, {"GPE_EMPRESA_TIPO_CEI"		,IF(aInfo[15]==1,"x","")																		,"@!"				, If( cPaisLoc $ "ANG|PTG", "Marca 'x' se empresa por CEI", "Marca 'x' se Empresa por CEI" )	} )
+		aAdd( aExp, {"GPE_DATA_CHEGADA"			,SRA->RA_DATCHEG																				,"SRA->RA_DATCHEG"	, If( cPaisLoc $ "ANG|PTG", "Data de expedição do RIC", "Data de Expedição do RIC" )   } )
+		aAdd( aExp, {"GPE_SECAO"				,SRA->RA_SECAO												  									,"SRA->RA_SECAO"	, If( cPaisLoc $ "ANG|PTG", "Secção eleitoral", "Seção Eleitoral" )  	} )
+		aAdd( aExp, {"GPE_INST_DCN"				,cGrauInstr																						,"@!"				, If( cPaisLoc $ "ANG|PTG", "Grau de instrução conforme NIS/PIS", "Grau de Instrução conforme NIS/PIS" )	} )
+		aAdd( aExp, {"GPE_PAIS_ORIGEM_PIS"		,SRA->(IF(RA_NACIONA<>"10" .OR.  RA_BRNASEX=="1",fDesc("CCH",SRA->RA_CPAISOR,"CCH_PAIS"),""))	,"SRA->RA_PAISORI"	, If( cPaisLoc $ "ANG|PTG", "País de origem para o DCN/DMN", "Pais de Origem para o DCN/DMN" )   } )
+		aAdd( aExp, {"GPE_COD_UF_NASCTO_PIS"	,SRA->(IF(RA_NACIONA=="10" .AND.  RA_BRNASEX<>"1",SRA->RA_NATURAL,""))	    					,"SRA->RA_NATURAL"	, If( cPaisLoc $ "ANG|PTG", "Estado de nascimento NIS/PIS", "Estado de Nascimento NIS/PIS" )   } )
+		aAdd( aExp, {"GPE_MUNICIPIO_NASCTO_PIS"	,SRA->(IF(RA_NACIONA=="10" .AND.  RA_BRNASEX<>"1",SRA->RA_MUNNASC,""))							,"SRA->RA_MUNNASC"	, If( cPaisLoc $ "ANG|PTG", "Município de nascimento NIS/PIS", "Municipio de Nascimento NIS/PIS" )	} )
+		aAdd( aExp, {"GPE_TIPO_MANUT_NIS_ALTER"	,IF(cTipNIS=="1","x","")																		,"@!"				, "Marca 'x' para tipo de DMN - Alteração"	} )
+		aAdd( aExp, {"GPE_TIPO_MANUT_NIS_CADAS"	,IF(cTipNIS=="2","x","")																		,"@!"				, If( cPaisLoc $ "ANG|PTG", "Marca 'x' para tipo de DMN - Registo retroactivo", "Marca 'x' para tipo de DMN - Cadastro Retroativo" )	} )
+		aAdd( aExp, {"GPE_TIPO_MANUT_NIS_CANCE"	,IF(cTipNIS=="3","x","")																		,"@!"				, "Marca 'x' para tipo de DMN - Cancelamento"	} )
+		aAdd( aExp, {"GPE_TIPO_MANUT_NIS_REATI"	,IF(cTipNIS=="4","x","")																		,"@!"				, If( cPaisLoc $ "ANG|PTG", "Marca 'x' para tipo de DMN - Reactivação", "Marca 'x' para tipo de DMN - Reativação" )	} )
+		aAdd( aExp, {"GPE_TIPO_MANUT_NIS_RETRO"	,IF(cTipNIS=="5","x","")																		,"@!"				, If( cPaisLoc $ "ANG|PTG", "Marca 'x' para tipo de DMN - Retroacção de registo", "Marca 'x' para tipo de DMN - Retroacao Cadastral" )	} )
+		aAdd( aExp, {"GPE_COD_SEXO_MASCULINO"	,SRA->(IF(RA_SEXO=="M","x",""))																, "SRA->RA_SEXO"	, If( cPaisLoc $ "ANG|PTG", "Marca 'x' se sexo for masculino", "Marca 'x' se sexo for Masculino" )	} )
+		aAdd( aExp, {"GPE_COD_SEXO_FEMININO"	,SRA->(IF(RA_SEXO=="F","x",""))																, "SRA->RA_SEXO"	, If( cPaisLoc $ "ANG|PTG", "Marca 'x' se sexo for feminino", "Marca 'x' se sexo for Feminino" )	} )
+	   	aAdd( aExp, {"GPE_COD_SERVENTIA"		,SRA->RA_SERVENT 																				, "SRA->RA_SERVENT"	, "Codigo da Serventia"	} )
+	  	aAdd( aExp, {"GPE_COD_ACERVO"			,SRA->RA_CODACER 																				, "SRA->RA_CODACER"	, "Codigo do Acervo"	} )
+	   	aAdd( aExp, {"GPE_REG_CIVIL"			,SRA->RA_REGCIVI 																				, "SRA->RA_REGCIVI"	, "Registro Civil"	} )
+	  	aAdd( aExp, {"GPE_TIPO_LIVRO"			,SRA->RA_TPLIVRO																				, "SRA->RA_TPLIVRO"	, "Tipo do Livro Reg."	} )
+
+	    cCodAtiv := POSICIONE("SQ3",1,XFILIAL("SQ3")+SRA->RA_CODFUNC,"Q3_DESCDET")
+	    dbSelectArea("SQ3")
+	    aAdd( aExp, {"GPE_CARGO_ATIVIDADE"			,MSMM(cCodAtiv,80)																			, "@!"	, "Descrição da atividade da função"	} )
+
+	EndIf
+
+Return( aExp )
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function GetQuery(cQuery)
+Local cDes		:= ""
+Local cAliasTmp	:= CriaTrab(Nil, .F. )
+
+	cQuery := ChangeQuery(cQuery)
+	dbUseArea( .T. ,"TOPCONN",TcGenQry(,,cQuery),cAliasTmp, .T. , .T. )
+	(cAliasTmp)->(dbgotop())
+	IF(cAliasTmp)->(!EOF())
+		cDes:=(cAliasTmp)->CONTEU
+	EndIf
+
+	(cAliasTmp)->( dbCloseArea())
+
+Return( cDes )
+
+
+
+
+
+
+
+
+
+Function U_fOpTpPis()
+Local cTitulo	:= ""
+Local MvParDef	:= ""
+Local MvPar
+Local lRet	    := .T. 
+
+Private aInc	:={}
+
+	If Alltrim(ReadVar() )= "MV_PAR30"
+
+		MvPar		:=	&(Alltrim(ReadVar()))
+		mvRet		:=	Alltrim(ReadVar())
+		aInc		:=	{"Nenhum","Alteração",If( cPaisLoc $ "ANG|PTG", "Registo retroactivo", "Cadastro Retroativo" ),"Cancelamento",If( cPaisLoc $ "ANG|PTG", "Reactivação", "Reativação" ),If( cPaisLoc $ "ANG|PTG", "Retroacção de registo", "Retroação Cadastral" )}
+
+		MvParDef	:=	"012345"
+		cTitulo		:=	If( cPaisLoc $ "ANG|PTG", "Informe o tipo de alteração do NIS-PIS", "Informe o Tipo de Alteração do NIS-PIS" )
+
+		f_Opcoes(@MvPar,cTitulo,aInc,MvParDef,12,49, .T. )
+
+		&MvRet := mvpar
+
+	EndIf
+
+Return( .T.  )

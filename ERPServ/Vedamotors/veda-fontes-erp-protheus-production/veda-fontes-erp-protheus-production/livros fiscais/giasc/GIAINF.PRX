@@ -1,0 +1,255 @@
+#include "rwmake.ch"        // incluido pelo assistente de conversao do AP5 IDE em 24/01/01
+
+User Function Giainf1()        // incluido pelo assistente de conversao do AP5 IDE em 24/01/01
+
+Local j
+Local i
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Declaracao de variaveis utilizadas no programa atraves da funcao    ³
+//³ SetPrvt, que criara somente as variaveis definidas pelo usuario,    ³
+//³ identificando as variaveis publicas do sistema utilizadas no codigo ³
+//³ Incluido pelo assistente de conversao do AP5 IDE                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+SetPrvt("CPERG10,C010DINI,ZCODEMP,I,CCODEMP,CCODFIL")
+SetPrvt("CNOMEMP,CNOMFIL,CNOMCOM,CTELEMP,CPERG40,AREGISTROS")
+SetPrvt("J,C040VLEM,C040MDEM,C040INVE,C040CRPR,C040TOIN")
+SetPrvt("C040INES,C040PEES,C040RETR,C040RTCO,C040IMDE,CLETRA")
+SetPrvt("CM,CA,CARQAPU,CCONTEUDO,ACAMPOS,CLINHA")
+SetPrvt("CCAMPO,NPOS,CVALOR,NVALOR,CTOT01,CTOT02")
+SetPrvt("CTOT03,CSVTE,ACA,NOPCA,ARESP,_P")
+
+/*SIGAVILLE
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³ Cliente     ³ TODOS DA SIGAVILLE                                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Programa     ³ GIAINF.PRX       ³ Responsavel ³ BETO                   ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o    ³ PREENCHER INFORMACOES COMPLEMENTARES                    ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Data        ³ 23/06/2000       ³ Implantacao ³                        ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Programador ³ BETO                                                    ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Objetivos   ³ INFORMA€åES COMPLEMENTARES                              ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Arquivos    ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Indices     ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Parametros  ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Observacoes ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Cuidados na ³                                                         ³±±
+±±³ Atualizacao ³                                                         ³±±
+±±³ de versao   ³                                                         ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Digitacao das informa‡äes complementares                     ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+cPerg10 := "GIAPER"
+Pergunte(cPerg10,.f.)
+c010DINI:=mv_par01
+
+zCodEmp:=zEmpDef
+For i := 1 to Len(arrEmpresas)
+	cCODEMP:=arrEmpresas[i][1]
+	cCODFIL:=arrEmpresas[i][2]
+	cNOMEMP:=arrEmpresas[i][3]
+	cNOMFIL:=arrEmpresas[i][4]
+	cNOMCOM:=arrEmpresas[i][5]
+	cTELEMP:=arrEmpresas[i][6]
+	
+	If cCODEMP #zCodEmp
+		zCodEmp:=cCODEMP
+		dbCloseAll()
+		OpenFile(cCODEMP)
+	End
+	
+	cPerg40 := "IN"+cCODEMP+cCODFIL
+	aRegistros := {}
+	
+	
+	Aadd(aRegistros,{cPerg40,"01","Vlr.Pag.Empregados?","","","mv_ch1","N",12,2,0,"G","","mv_par01","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+	Aadd(aRegistros,{cPerg40,"02","Media Empregados  ?","","","mv_ch2","N",12,2,0,"G","","mv_par02","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+	Aadd(aRegistros,{cPerg40,"03","Incremento Verif. ?","","","mv_ch3","N",12,2,0,"G","","mv_par03","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+	Aadd(aRegistros,{cPerg40,"04","Credito Presumido ?","","","mv_ch4","N",12,2,0,"G","","mv_par04","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+	Aadd(aRegistros,{cPerg40,"05","Total Insumos     ?","","","mv_ch5","N",12,2,0,"G","","mv_par05","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+	Aadd(aRegistros,{cPerg40,"06","Insumos Estado    ?","","","mv_ch6","N",12,2,0,"G","","mv_par06","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+	Aadd(aRegistros,{cPerg40,"07","Perc.Insumos Est. ?","","","mv_ch7","N",05,2,0,"G","","mv_par07","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+	Aadd(aRegistros,{cPerg40,"08","Receita Tributavel?","","","mv_ch8","N",12,2,0,"G","","mv_par08","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+	Aadd(aRegistros,{cPerg40,"09","Rec.Trib.Conjunto ?","","","mv_ch9","N",12,2,0,"G","","mv_par09","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+	Aadd(aRegistros,{cPerg40,"10","Imposto Devido    ?","","","mv_chA","N",12,2,0,"G","","mv_par10","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+	
+	dbSelectArea("SX1")
+	dbSeek(cPerg40)
+	If !Found()
+		dbSeek(cPerg40)
+		While SX1->X1_GRUPO==cPerg40.and.!Eof()
+			Reclock("SX1",.f.)
+			dbDelete()
+			MsUnlock("SX1")
+			dbSkip()
+		End
+		For i:=1 to Len(aRegistros)
+			RecLock("SX1",.T.)
+			For j:=1 to FCount()
+				FieldPut(j,aRegistros[i,j])
+			Next
+			MsUnlock("SX1")
+		Next
+	Endif
+	
+	Pergunte(cPerg40,.f.)
+	c040VLEM:=mv_par01
+	c040MDEM:=mv_par02
+	c040INVE:=mv_par03
+	c040CRPR:=mv_par04
+	c040TOIN:=mv_par05
+	c040INES:=mv_par06
+	c040PEES:=mv_par07
+	c040RETR:=mv_par08
+	c040RTCO:=mv_par09
+	c040IMDE:=mv_par10
+	
+	cLetra:="ABCDEFGHIJKL"
+	cM:=Month(c010DINI)
+	cA:=substr(str(Year(C010DINI),4),3,2)
+	cArqApu:= "A"+substr(cLetra,cM,1)+cA+cCODEMP+cCODFIL+".IC0"
+	
+	cConteudo:=MemoRead(cArqApu)
+	aCampos:={"002 22","002 24","002 28","006 38","006 40","006 41","006 42","006 43","006 44"}
+	For j:=1 to MLCount(cConteudo,254)
+		cLinha:=MemoLine(cConteudo,254,j)
+		cCampo:=Substr(AllTrim(cLinha),1,6)
+		nPos:=Ascan(aCampos,{|x|x==cCampo})
+		If nPos==0
+			Loop
+		Endif
+		
+		cValor:=AllTrim(Substr(cLinha,52,18))
+		cValor:=StrTran(cValor,".")
+		cValor:=StrTran(cValor,",",".")
+		
+		nValor:=Val(cValor)
+		
+		If AllTrim(cCampo) == "006 41"  // Cr‚ditos presumidos
+			c040CRPR := nValor
+		End
+		aCampos[nPos]:=NIL
+	Next
+	
+	
+	@ 165,115 TO 430,720 DIALOG oComple TITLE "Informa‡äes Complementares"
+	
+	@  003,155 TO 064,156
+	@  072,155 TO 128,156
+	@  065,003 TO 068,300
+	
+	@  080,160 SAY OemToAnsi("Empresa: "+cNOMCOM) Size 140,20
+	@  095,160 SAY OemToAnsi("Filial.: "+cCODEMP+"/"+cCODFIL+" - "+cNOMEMP+"/"+cNOMFIL) Size 150,20
+	
+	@  005,003 Say OemToAnsi("INCENTIVO A GERACAO DE EMPREGO") Color 8388608 Size 140,08
+	@  015,003 Say OemToAnsi("01101-Tot.Vlrs.Pagos Mes Empreg.")             Size 140,08
+	@  025,003 Say OemToAnsi("01102-Media Vlrs.Pagos Empreg.Exec.Ant.")      Size 140,08
+	@  035,003 Say OemToAnsi("01103-Incremento Verificado")                  Size 140,08
+	@  045,003 Say OemToAnsi("01104-Credito Presumido")                      Size 140,08
+	@  055,003 Say OemToAnsi("01199-Somatorio")                              Size 140,08
+	
+	@  005,160 Say OemToAnsi("CREDITO PRESUMIDO-ESTAB.ABATEDORES") Color 8388608 Size 140,08
+	@  015,160 Say OemToAnsi("01201-Tot.Aquisicoes Insumos")                     Size 140,08
+	@  025,160 Say OemToAnsi("01202-Aquisicoes Insumos no  Estado")              Size 140,08
+	@  035,160 Say OemToAnsi("01203-Perc.Aquisicoes Insumos Estado")             Size 140,08
+	@  045,160 Say OemToAnsi("01299-Somatorio")                                  Size 140,08
+	
+	@  075,003 Say OemToAnsi("SIMPLES - SC") Color 8388608     Size 140,08
+	@  085,003 Say OemToAnsi("01301-Receita Tributavel")       Size 140,08
+	@  095,003 Say OemToAnsi("01302-Receita Trib.do Conjunto") Size 140,08
+	@  105,003 Say OemToAnsi("01303-Imposto Devido")           Size 140,08
+	@  115,003 Say OemToAnsi("01399-Somatorio")                Size 140,08
+	
+	// Leitura
+	cTot01:=c040VLEM+c040MDEM+c040INVE+c040CRPR
+	cTot02:=c040TOIN+c040INES+c040PEES
+	cTot03:=c040RETR+c040RTCO+c040IMDE
+	@  015,110 Get c040VLEM PICTURE "@E 999,999,999.99" VALID CALCVAL() Size 40,10// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==>              @  015,110 Get c040VLEM PICTURE "@E 999,999,999.99" VALID Execute(CALCVAL) Size 40,10
+	@  025,110 Get c040MDEM PICTURE "@E 999,999,999.99" VALID CALCVAL() Size 40,10// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==>              @  025,110 Get c040MDEM PICTURE "@E 999,999,999.99" VALID Execute(CALCVAL) Size 40,10
+	@  035,110 Get c040INVE PICTURE "@E 999,999,999.99" VALID CALCVAL() Size 40,10// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==>              @  035,110 Get c040INVE PICTURE "@E 999,999,999.99" VALID Execute(CALCVAL) Size 40,10
+	@  045,110 Get c040CRPR PICTURE "@E 999,999,999.99" VALID CALCVAL() Size 40,10// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==>              @  045,110 Get c040CRPR PICTURE "@E 999,999,999.99" VALID Execute(CALCVAL) Size 40,10
+	@  055,110 Get cTot01 PICTURE "@E 999,999,999.99"   Size 40,10 When .f.
+	
+	@  015,260 Get c040TOIN PICTURE "@E 999,999,999.99" VALID CALCVAL() Size 40,10// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==>              @  015,260 Get c040TOIN PICTURE "@E 999,999,999.99" VALID Execute(CALCVAL) Size 40,10
+	@  025,260 Get c040INES PICTURE "@E 999,999,999.99" VALID CALCVAL() Size 40,10// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==>              @  025,260 Get c040INES PICTURE "@E 999,999,999.99" VALID Execute(CALCVAL) Size 40,10
+	@  035,260 Get c040PEES PICTURE "@E 999,999,999.99" VALID CALCVAL() Size 40,10// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==>              @  035,260 Get c040PEES PICTURE "@E 999,999,999.99" VALID Execute(CALCVAL) Size 40,10
+	@  045,260 Get cTot02 PICTURE "@E 999,999,999.99"   Size 40,10 When .f.
+	
+	@  085,110 Get c040RETR PICTURE "@E 999,999,999.99" VALID CALCVAL() Size 40,10// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==>              @  085,110 Get c040RETR PICTURE "@E 999,999,999.99" VALID Execute(CALCVAL) Size 40,10
+	@  095,110 Get c040RTCO PICTURE "@E 999,999,999.99" VALID CALCVAL() Size 40,10// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==>              @  095,110 Get c040RTCO PICTURE "@E 999,999,999.99" VALID Execute(CALCVAL) Size 40,10
+	@  105,110 Get c040IMDE PICTURE "@E 999,999,999.99" VALID CALCVAL() Size 40,10// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==>              @  105,110 Get c040IMDE PICTURE "@E 999,999,999.99" VALID Execute(CALCVAL) Size 40,10
+	@  115,110 Get cTot03 PICTURE "@E 999,999,999.99"   Size 40,10 When .f.
+	
+	@  118,232 BMPBUTTON TYPE 1 ACTION GrvPar40()// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==>              @  118,232 BMPBUTTON TYPE 1 ACTION Execute(GrvPar40)
+	@  118,262 BMPBUTTON TYPE 2 ACTION Close(oComple)
+	
+	ACTIVATE DIALOG oComple CENTERED
+	dlgRefresh(oDlg)
+	
+	
+Next i
+
+dlgRefresh(oDlg)
+
+RETURN
+
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Grava as perguntas das informa‡äes complementares            ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==> FUNCTION GRVPAR40
+Static FUNCTION GRVPAR40()
+*****************
+Local _p
+
+aResp    := array(10)
+aResp[01] := c040VLEM
+aResp[02] := c040MDEM
+aResp[03] := c040INVE
+aResp[04] := c040CRPR
+aResp[05] := c040TOIN
+aResp[06] := c040INES
+aResp[07] := c040PEES
+aResp[08] := c040RETR
+aResp[09] := c040RTCO
+aResp[10] := c040IMDE
+
+dbSelectArea("SX1")
+dbSeek(cPerg40)
+For _p:=1 to len(aResp)
+       recLock("SX1",.f.)
+          SX1->X1_cnt01 := Str(aResp[_p],14,2)
+       msUnlock("SX1")
+       sele sx1
+       dbskip()
+Next
+#IFDEF WINDOWS
+       Close(oComple)
+#ENDIF
+RETURN
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Soma os valores digitados                                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==> FUNCTION CALCVAL
+Static FUNCTION CALCVAL()
+****************
+cTot01:=c040VLEM+c040MDEM+c040INVE+c040CRPR
+cTot02:=c040TOIN+c040INES+c040PEES
+cTot03:=c040RETR+c040RTCO+c040IMDE
+Return .t.

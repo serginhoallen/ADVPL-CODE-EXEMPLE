@@ -1,0 +1,2333 @@
+#INCLUDE "TMKR022.ch"
+#INCLUDE "TMKDEF.CH"   
+#INCLUDE "REPORT.CH"
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡„o    ³ TMKR022  ³ Autor ³ Armando M. Tessaroli  ³ Data ³ 10/03/03 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o ³ Relacao de Ligacoes encerradas pelo tipo de comunicacao    ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ TMKR022(void)                                              ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ Generico TeleMarketing (SUC)                               ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ ATUALIZACOES SOFRIDAS DESDE A CONSTRUCAO INICIAL.                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ANALISTA  ³ DATA   ³ BOPS ³MOTIVO DA ALTERACAO                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Marcelo K ³10/07/03³710   ³Correcao do seek na Tabela SU9 indice 1     ³±±
+±±³Thiago G  ³14/07/04³811   ³Inclusao do cabecalho padrao e alteracao das³±±
+±±³          ³        ³      ³totalizacoes.                               ³±±
+±±³Michel W. ³16/08/06³99192 ³Atualizacao para relatorio release 4.       ³±±
+±±³Michel W. ³21/08/06³99192 ³Revisao de fonte.                           ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Function TMKR022()
+Local oReport	//Objeto relatorio TReport (Release 4)
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Insere a opcao AMBOS na pergunta "Tipo de Ligacao" (Mv_Par05) ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Tk022AjusSx1()
+If !FindFunction("TRepInUse") .Or. !TRepInUse()
+	TMKR022R3()	
+Else
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ VerIfica as perguntas selecionadas                           ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	Pergunte("TMK022",.F.)
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Variaveis utilizadas para parametros                         ³
+	//³ Mv_Par01           // A partir de                            ³
+	//³ Mv_Par02           // Ate a Data                             ³
+	//³ Mv_Par03           // Tipo de Comunicacao                    ³
+	//³ Mv_Par04           // Operador                               ³
+	//³ Mv_Par05           // Tipo de Ligacao /ATIVO/RECEPTIVO       ³
+	//³ Mv_Par06 	       // Segmento 1             ?               ³
+	//³ Mv_Par07 	       // Segmento 2             ?               ³
+	//³ Mv_Par08 		   // Segmento 3             ?               ³
+	//³ Mv_Par09		   // Segmento 4             ?               ³
+	//³ Mv_Par10	       // Segmento 5             ?               ³
+	//³ Mv_Par11           // Segmento 6             ?               ³
+	//³ Mv_Par12           // Segmento 7             ?               ³
+	//³ Mv_Par13           // Segmento 8             ?               ³
+	//³ Mv_Par14           // Midia                  ?               ³
+	//³ Mv_Par15           // Campanha               ?               ³
+	//³ Mv_Par16           // Ocorrencia             ?               ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Interface de impressao³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	oReport := Tkr022RptDef()
+	oReport:PrintDialog() 
+EndIf
+Return(.T.)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³TMkr022R3 ³ Autor ³                       ³ Data ³          ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Rotina para criacao de relatorios de Ligacoes encerradas X  ³±±
+±±³          ³Tipo de comunicacao utilizando o release 3.                 ³±±
+±±³          ³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ TMkr022R3()                                                ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ CALL CENTER                                                ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ ATUALIZACOES SOFRIDAS DESDE A CONSTRUCAO INICIAL.                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ANALISTA  ³ DATA   ³ BOPS ³MOTIVO DA ALTERACAO                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Conrado Q.³22/02/07³912   ³- Bops 119542: Retirado função de ajuste de ³±±
+±±³          ³        ³      ³dicionário.                                 ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Function TMKR022R3()
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Define Variaveis                                             ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Local wnrel   	:= "TMKR022"  	 	// Nome do Arquivo utilizado no Spool
+Local Titulo 	:= STR0001			// "Ligacoes Encerradas x Tipo de Comunicacao"
+Local cDesc1 	:= STR0002			// "Este programa emitira uma relacao das Ligacoes"
+Local cDesc2 	:= STR0003			// "encerradas ordenado por data."
+Local cDesc3 	:= STR0004			// "Conforme os parametros previamente definidos"
+Local nomeprog	:= "TMKR022.PRX"	// nome do programa
+Local cString 	:= "SUC"			// Alias utilizado na Filtragem
+Local lDic    	:= .F. 				// Habilita/Desabilita Dicionario
+Local lComp   	:= .F. 				// Habilita/Desabilita o Formato Comprimido/Expandido
+Local lFiltro 	:= .T. 				// Habilita/Desabilita o Filtro
+
+Private Tamanho := "G" 				// P/M/G
+Private Limite  := 220 				// 80/132/220
+Private aReturn := { STR0005,;		//[1] Reservado para Formulario 	//"Zebrado"
+					 1,;			//[2] Reservado para N§ de Vias
+					 STR0006,;		//[3] Destinatario 					//"Administracao"
+					 2,;			//[4] Formato => 1-Comprimido 2-Normal	
+					 2,;	    	//[5] Midia   => 1-Disco 2-Impressora
+					 1,;			//[6] Porta ou Arquivo 1-LPT1... 4-COM1...
+					 "",;			//[7] Expressao do Filtro
+					 1 } 			//[8] Ordem a ser selecionada
+					 				//[9]..[10]..[n] Campos a Processar (se houver)
+Private m_pag   := 1  				// Contador de Paginas
+Private nLastKey:= 0  				// Controla o cancelamento da SetPrint e SetDefault
+Private cPerg   := "TMK022"  		// Pergunta do Relatorio
+Private aOrdem  := {}  				// Ordem do Relatorio
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ VerIfica as perguntas selecionadas                           ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Pergunte("TMK022",.F.)
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Variaveis utilizadas para parametros                         ³
+//³ Mv_Par01           // A partir de                            ³
+//³ Mv_Par02           // Ate a Data                             ³
+//³ Mv_Par03           // Tipo de Comunicacao                    ³
+//³ Mv_Par04           // Operador                               ³
+//³ Mv_Par05           // Tipo de Ligacao /ATIVO/RECEPTIVO       ³
+//³ Mv_Par06 	       // Segmento 1             ?               ³
+//³ Mv_Par07 	       // Segmento 2             ?               ³
+//³ Mv_Par08 		   // Segmento 3             ?               ³
+//³ Mv_Par09		   // Segmento 4             ?               ³
+//³ Mv_Par10	       // Segmento 5             ?               ³
+//³ Mv_Par11           // Segmento 6             ?               ³
+//³ Mv_Par12           // Segmento 7             ?               ³
+//³ Mv_Par13           // Segmento 8             ?               ³
+//³ Mv_Par14           // Midia                  ?               ³
+//³ Mv_Par15           // Campanha               ?               ³
+//³ Mv_Par16           // Ocorrencia             ?               ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+wnrel:=SetPrint(cString,wnrel,cPerg,@titulo,cDesc1,cDesc2,cDesc3,lDic,aOrdem,lComp,Tamanho,lFiltro)
+
+If (nLastKey == 27)
+	DbSelectArea(cString)
+	DbSetOrder(1)
+	DbClearFilter()
+	Return
+Endif
+
+SetDefault(aReturn,cString)
+
+If (nLastKey == 27)
+	DbSelectArea(cString)
+	DbSetOrder(1)
+	DbClearFilter()
+	Return
+Endif
+
+RptStatus({|lEnd| TK022Imp(@lEnd,wnRel,cString,nomeprog,Titulo)},Titulo)
+
+Return(.T.)
+
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡„o    ³ TK022Imp ³ Autor ³ Armando M. Tessaroli  ³ Data ³ 10/03/03 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o ³ Chamada do Relatorio                                       ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ TMKR022			                                          ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ANALISTA  ³ DATA   ³ BOPS ³MOTIVO DA ALTERACAO                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³          ³        ³      ³                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function TK022Imp(lEnd,wnrel,cString,nomeprog,Titulo)
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Variaveis utilizadas para Impressao Do Cabecalho e Rodape    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Local nLi		:= 0			// Linha a ser impressa
+Local nMax		:= 58			// Maximo de linhas suportada pelo relatorio
+Local cbCont	:= 0			// Numero de Registros Processados
+Local cbText	:= SPACE(10)	// Mensagem do Rodape
+Local cCabec1	:= "" 			// Label dos itens
+Local cCabec2	:= "" 			// Label dos itens
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Declaracao de variaveis especificas para este relatorio³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+Local cData			:= ""							// Apoio
+Local cMtEnc		:= ""							// Apoio
+Local cCodSUD		:= ""							// Gerencia a quebra do cabecalho do atendimento
+Local cCodSUC		:= ""							// Gerencia a quebra dos itens do atendimento
+Local nI			:= 0							// Controle
+Local aLinhas		:= {}							// Guarda as linhas do memo
+Local cSUC			:= "SUC"						// Gerencia o alias para tratamento em top e dbf
+Local cSUD			:= "SUD"						// Gerencia o alias para tratamento em top e dbf
+Local nTotData		:= 0							// Total de atendimento por dia
+Local nTotGer		:= 0							// Total de atendimento geral
+Local aTotData		:= {}							// Guarda as totalizacoes
+Local aTotGer		:= {}							// Guarda as totalizacoes
+Local aTotOper		:= {}							// Guarda as totalizacoes
+Local aTotMot		:= {}							// Guarda as totalizacoes
+Local aTotMtEnc		:= {}							// Guarda as totalizacoes
+Local nPos			:= 0							// Auxiliar do contador
+Local dData			:= CtoD("  /  /  ")				// Quebra por data
+Local aUC_Operaca	:= TkSx3Box("UC_OPERACA")		// Busca do dd SX3 as opcoes do campo
+Local aUC_Status	:= TkSx3Box("UC_STATUS")		// Busca do dd SX3 as opcoes do campo
+Local aUD_Status	:= TkSx3Box("UD_STATUS")		// Busca do dd SX3 as opcoes do campo
+Local cDesc			:= ""							// Variável de auxilio para descricoes.
+Local cDescPro		:= ""							// Variavel de auxilio 
+Local cDescOco		:= ""					   		// Variavel de auxilio 
+Local cDescAss		:= "" 							// Variavel de auxilio 
+Local cDescSol		:= ""							// Variavel de auxilio 
+Local lPula			:= .F.							// Variavel de auxilio	
+Local aCampos		:= {}							// Array com os Campos utilizados como descricao
+Local aDescCab		:= {}               			// Descricao dos campos do cabecalho
+Local aDesc			:= {}               			// Descricao dos campos dos items
+Local lCompart		:= SUC->(FieldPos("UC_CHAORIG")) > 0
+
+#IFDEF TOP
+	Local aSetField		:= {}			  			// Parametros para SetField do alias principal
+	Local cCampos		:= ""						// Campos do alias principal para select
+	Local cQuery		:= ""						// Armazena a expressao da query para top
+#ENDIF
+
+DbSelectArea(cSUC)
+DbSetOrder(3)
+SetRegua(RecCount())
+
+#IFDEF TOP
+	
+	TkSelect(cString, @cCampos, @aSetField)
+	
+	cSUD	:= "SUC"
+	cQuery	:=	" SELECT	" + cCampos + ", " +;
+				"			UD_ASSUNTO, UD_PRODUTO, UD_OCORREN, UD_SOLUCAO, UD_OPERADO, UD_DATA, UD_STATUS, " +;
+				"			UD_DTEXEC, UD_OBS, UD_CODEXEC, UC_CODMOT, UD_CODIGO, UD_ITEM " +;
+				" FROM " + RetSqlName("SUC") + " SUC," + RetSqlName("SUD") + " SUD"
+	
+	cQuery +=	" WHERE	SUC.UC_FILIAL = '" + xFilial("SUC") + "' AND " +;
+				" 		SUC.UC_CODCANC = '' AND" +;
+				" 		SUC.UC_DATA BETWEEN '" + DtoS(Mv_Par01) + "' AND '" + DtoS(Mv_Par02) + "' AND" +;
+				" 		SUC.UC_STATUS = '3' AND" +;
+				"		(SUC.UC_OPERACA = '" + IIF(Mv_Par05==1,"2","1") + "' OR" +;
+				"		SUC.UC_OPERACA = '') AND"
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Valida o tipo de comunicacao³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If !Empty(Mv_Par03)
+		cQuery +=	" 		SUC.UC_TIPO = '" + Mv_Par03 + "' AND"
+	Endif
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Valida o operador do parametro caso informado³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If !Empty(Mv_Par04)
+		cQuery +=	" 		SUC.UC_OPERADO = '" + Mv_Par04 + "' AND"
+	Endif
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Imprime somente se a midia estiver no escopo da pergunte ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If !Empty(Mv_Par14)
+		cQuery += " 		SUC.UC_MIDIA = '" + Mv_Par14 + "' AND"
+	Endif
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Seleciono somente as liga‡”es da campanha inFormada  ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If !Empty(Mv_Par15)
+		cQuery += " 		SUC.UC_CODCAMP = '" + Mv_Par15 + "' AND"
+	Endif
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Seleciono somente chamados que nao sao compartilhamento³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If lCompart
+		cQuery += " 		SUC.UC_CHAORIG = '' AND"
+	EndIf
+
+	cQuery +=	"		SUC.D_E_L_E_T_ = ' ' AND"
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Comeca a fazer a amarracao com a tabela SUD dos itens do atendimento³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	cQuery +=	"		SUD.UD_FILIAL = '" + xFilial("SUD") + "' AND" +;
+				"		SUD.UD_CODIGO = SUC.UC_CODIGO AND"
+    
+	If !Empty(Mv_Par16)
+		cQuery += "		SUD.UD_OCORREN = '" + Mv_Par16 + "' AND"
+	Endif
+	
+	cQuery +=	"		SUD.D_E_L_E_T_ = ' '"
+	
+	cQuery +=	" ORDER BY " + SqlOrder(IndexKey())
+	
+	DbSelectArea(cSUC)
+	DbCloseArea()
+	cQuery	:= ChangeQuery(cQuery)
+	// MemoWrite("TMKR022.SQL", cQuery)
+	DbUseArea(.T., "TOPCONN", TCGenQry(,,cQuery), 'SUC', .F., .T.)
+	
+	For nI := 1 To Len(aSetField)
+		TCSetField(cString, aSetField[nI][1], aSetField[nI][2], aSetField[nI][3], aSetField[nI][4])
+	Next nI
+	TCSetField('SUC', 'UD_DATA',	'D')
+	TCSetField('SUC', 'UD_DTEXEC',	'D')
+	
+#ELSE
+	MsSeek(xFilial("SUC")+DtoS(Mv_Par01),.T.)		//Data inicial
+#ENDIF
+
+While	(!Eof())							.AND.;
+		(cSUC)->UC_FILIAL == xFilial(cSUC)	.AND.;
+		(cSUC)->UC_DATA >=	Mv_Par01		.AND.;
+		(cSUC)->UC_DATA <=	Mv_Par02
+	
+	IncRegua()
+	
+	If lEnd
+		@Prow()+1,001 PSay STR0007 //"CANCELADO PELO OPERADOR"
+		Exit
+	Endif
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Considera filtro do usuario                                  ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If (!Empty(aReturn[7])) .AND. (!&(aReturn[7]))
+		(cSUC)->(DbSkip())
+		Loop
+	Endif
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Chamo a funcao que valida os segmentos de negocios³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If (cSUC)->UC_ENTIDAD == "SA1" .or. (cSUC)->UC_ENTIDAD == "SUS"
+		If !TKSegmento(	Mv_Par06,			Mv_Par07,		Mv_Par08,	Mv_Par09,;
+						Mv_Par10,			Mv_Par11,		Mv_Par12,	Mv_Par13,;
+						(cSUC)->UC_ENTIDAD,	(cSUC)->UC_CHAVE)
+			(cSUC)->(DbSkip())
+			Loop
+		Endif
+	Endif
+	
+	#IFNDEF TOP
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Nao seleciono as ligacoes canceladas                     ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If !Empty((cSUC)->UC_CODCANC)
+			(cSUC)->(DbSkip())
+			Loop
+		Endif
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Seleciono somente os atendimentos encerrados³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If Val((cSUC)->UC_STATUS) <> 3
+			(cSUC)->(DbSkip())
+			Loop
+		Endif
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Seleciono os tipos de comunicacoes³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If !Empty(Mv_Par03) .AND. (cSUC)->UC_TIPO <> Mv_Par03
+			(cSUC)->(DbSkip())
+			Loop
+		Endif
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Seleciono o operador³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If !Empty(Mv_Par04) .AND. (cSUC)->UC_OPERADO <> Mv_Par04
+			(cSUC)->(DbSkip())
+			Loop
+		Endif
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Seleciona as ligacoes de acordo com o parametro RECEPTIVO/ATIVO/AMBOS³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If Mv_Par05 <> 3
+			If Mv_Par05 == 1  //Ativo
+				If Val((cSUC)->UC_OPERACA) <> 2 .or. Empty((cSUC)->UC_OPERACA) // ATIVO
+					(cSUC)->(DbSkip())
+					Loop
+				Endif
+			Else
+				If Val((cSUC)->UC_OPERACA) <> 1 .or. Empty((cSUC)->UC_OPERACA) // RECEPTIVO
+					(cSUC)->(DbSkip())
+					Loop
+				Endif
+			Endif
+		Endif			
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Imprime somente se a midia estiver no escopo da pergunte ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If !Empty(Mv_Par14) .AND. (cSUC)->UC_MIDIA <> Mv_Par14
+			(cSUC)->(DbSkip())
+			Loop
+		Endif
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Seleciono somente as ligacoes da campanha informada  ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If !Empty(Mv_Par15) .AND. (cSUC)->UC_CODCAMP <> Mv_Par15
+			(cSUC)->(DbSkip())
+			Loop
+		Endif
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Verifico os parametros referentes aos itens do atendimento ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If !Tk022Valid(cSUC, cSUD)
+			(cSUC)->(DbSkip())
+			Loop
+		Endif
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Nao seleciono chamados que sao compartilhamentos         ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If lCompart .AND. !Empty((cSUC)->UC_CHAORIG)
+			(cSUC)->(DbSkip())
+			Loop
+		EndIf
+
+	#ENDIF
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Comeca a imprimir o relatorio neste ponto³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If cCodSUC <> (cSUC)->UC_CODIGO
+		cCodSUC := (cSUC)->UC_CODIGO
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Imprime o Cabecalho padrao e retorna a posicao da linha.   ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+        aCampos		:= {	"UC_DATA"		,"UC_CODCONT"	,"UC_CODIGO"	,;
+        					"U5_FCOM1"		,"UC_OPERADO"	,"U5_EMAIL"		,;
+        					"UC_OPERACA"	,"UC_ENTIDAD"	,"UC_TIPO"		,;
+        					"UC_DESCCHA"	,"UC_MIDIA"		,"A1_TEL"		,;
+        					"UC_CODCAMP"	,"A1_END"		,"UC_STATUS"	,;
+        					"A1_BAIRRO"		,"UC_PENDENT"	,"A1_MUN"		,;
+        					"UC_HRPEND"		,"A1_EST"		,"UC_OBS"		,;
+        					"UC_DTENCER"	,"UC_DIASDAT"	,"UC_OBSMOT"	,;
+        					"UC_DESCCAM"}
+        aDescCab	:= TkTitX3(aCampos)			
+		nLi			:= TkCabecPad(	"SUC"	,aDescCab	,nLi		,nMax		,;
+									titulo	,cCabec1	,cCabec2	,nomeprog	,;
+									tamanho	,aUC_Status	,aUC_Operaca,.T.)
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Totalizacoes gerais do atendimento por Tipo de Comunicacao.³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		nPosTot := Ascan(aTotGer, {|x| x[1]=="TIPO"} )
+		If nPosTot == 0
+		    If VAL((cSUC)->UC_OPERACA) == RECEPTIVO	// Acumula os totais de atendimentos repcetivos
+				AAdd(aTotGer, { "TIPO" 	,; 			// Auxilio
+								1 		,; 			// Total das Ligacoes
+								1 		,; 			// Total Receptivo
+								0 		}) 			// Total Ativo    
+			ElseIf VAL((cSUC)->UC_OPERACA) == ATIVO	// Acumula os totais de atendimentos ativos
+				AAdd(aTotGer, { "TIPO" 	,; 			// Auxilio
+								 1 		,; 			// Total das Ligacoes
+								 0 		,; 			// Total Receptivo
+								 1 		}) 			// Total Ativo
+			Endif
+		Else
+			aTotGer[nPosTot][2]++
+			If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO 
+				aTotGer[nPosTot][3]++
+			ElseIf VAL ( (cSUC)->UC_OPERACA ) == ATIVO
+				aTotGer[nPostot][4]++
+			Endif
+		Endif
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Totalizacoes especificas do atendimento por Tipo de Comunicacao.³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		nPos := Ascan(aTotGer, {|x| x[1]==(cSUC)->UC_TIPO} )
+		If nPos == 0
+		    If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO 	// Ligacao Receptiva 
+				AAdd(aTotGer, { (cSUC)->UC_TIPO	,;		// Tipo da Ligacao   
+								 1 				,;		// Total das Ligacoes
+								 1 				,;		// Total Receptivo
+								 0 } ) 					// Total Ativo
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO  	// Ligacao Ativa                     
+				AAdd(aTotGer, { (cSUC)->UC_TIPO,;		// Tipo da Ligacao
+								 1 				,;		// Total das Ligacoes
+								 0 				,;		// Total Receptivo
+								 1 } ) 					// Total Ativo
+			Endif
+		Else
+			aTotGer[nPos][2]++
+			If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO // Ligacao Receptiva 
+				aTotGer[nPos][3]++
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa
+				aTotGer[nPos][4]++
+			Endif
+		Endif
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Totalizacoes gerais do atendimento pelo Motivo do Encerramento.³ 
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		nPosTot := Ascan(aTotMot, {|x| x[2]=="MOTIVO"} )
+		If nPosTot == 0
+		    If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO 		// Ligacao Receptiva 
+				AAdd(aTotMot, { "CODIGO"	,;  // Auxilio
+				 				"MOTIVO" 	,; 	// Auxilio
+				 				1 		 	,;	// Total das Ligacoes
+				 				1 			,; 	// Total Receptivo
+				 				0})				// Total Ativo
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO 	// Ligacao Ativa                     
+				AAdd(aTotMot, { "CODIGO" 	,; 	// Auxilio
+								 "MOTIVO" 	,; 	// Auxilio
+								 1 			,;	// Total das Ligacoes
+								 0 			,; 	// Total Receptivo
+								 1 } )			// Total Ativo
+			Endif
+		Else
+			aTotMot[nPosTot][3]++
+			If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO 		// Ligacao Receptiva 
+				aTotMot[nPosTot][4]++
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO 	// Ligacao Ativa
+				aTotMot[nPosTot][5]++
+			Endif
+		Endif
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Totalizacoes especificas do atendimento pelo Motivo do Encerramento.³ 
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		nPos := Ascan(aTotMot , {|x| x[1]==(cSUC)->UC_CODENCE})
+		If nPos == 0
+		    If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO // Ligacao Receptiva
+				AAdd(aTotMot , { (cSUC)->UC_CODENCE 											,; 	// Codigo do Encerramento
+								 Posicione("SUN",1,xFilial("SUN")+(cSUC)->UC_CODENCE,"UN_DESC"),; 	// Descricao do Encerramento
+								 1 																,; 	// Total das Ligacoes
+								 1 																,; 	// Total Receptivo
+								 0 } )																// Total Ativo
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa
+				AAdd(aTotMot , { (cSUC)->UC_CODENCE 											,; 	// Codigo do Encerramento
+								 Posicione("SUN",1,xFilial("SUN")+(cSUC)->UC_CODENCE,"UN_DESC"),; 	// Descricao do Encerramento
+								 1 																,; 	// Total das Ligacoes
+								 0  														   	,; 	// Total Receptivo
+								 1 } )																// Total Ativo
+			Endif
+		Else
+			aTotMot[nPos][3]++
+			If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO // Ligacao Receptiva 
+				aTotMot[nPos][4]++
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa
+				aTotMot[nPos][5]++
+			Endif
+		Endif
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Totalizacoes gerais do atendimento por Data e por Operador.³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		nPosTot := Ascan(aTotData, {|x| x[1]=="DATA"} )
+		If nPosTot == 0
+		    If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO	// Ligacao Receptiva 
+				AAdd(aTotData,{	"DATA" 		,;			// Auxilio
+				 				"CODOPER" 	,;   		// Auxilio
+								"OPERADOR" 	,;   		// Auxilio
+								1 			,;   		// Total das Ligacoes
+								1 			,;   		// Total Receptivo
+								0 } ) 					// Total Ativo
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa                     
+				AAdd(aTotData, { "DATA" 	,;			// Auxilio
+								 "CODOPER" 	,;			// Auxilio
+								 "OPERADOR" ,;			// Auxilio
+								 1 			,;   		// Total das Ligacoes
+								 0 			,;   		// Total Receptivo
+								 1 } ) 					// Total Ativo
+			Endif
+		Else
+			aTotData[nPosTot][4]++
+			If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO // Ligacao Receptiva 
+				aTotData[nPosTot][5]++                                     
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa
+				aTotData[nPosTot][6]++
+			Endif
+		Endif
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Totalizacoes especificas do atendimento por Data e por Operador.³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		nPos := Ascan(aTotData, {|x| x[1]==DtoS((cSUC)->UC_DATA)} )
+		If nPos == 0
+			If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO // Ligacao Receptiva
+				AAdd(aTotData, { DtoS((cSUC)->UC_DATA) 											,; 	// Data do Atendimento
+								 (cSUC)->UC_OPERADO 											,;	// Codigo do Operador
+								 Posicione("SU7",1,xFilial("SU7")+(cSUC)->UC_OPERADO,"U7_NOME")	,;	// Nome do Operador
+								 1 																,;	// Total das Ligacoes
+								 1 																,;  // Total Receptivo
+								 0 } )														  		// Total Ativo
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa
+				AAdd(aTotData, { DtoS((cSUC)->UC_DATA) 											,; 	// Data do Atendimento
+				 				 (cSUC)->UC_OPERADO 											,;	// Codigo do Operador
+				 				 Posicione("SU7",1,xFilial("SU7")+(cSUC)->UC_OPERADO,"U7_NOME")	,;	// Nome do Operador
+				 				 1 																,;	// Total das Ligacoes
+				 				 0 																,;  // Total Receptivo
+				 				 1 } )														  		// Total Ativo
+			Endif
+		Else
+			nPos := Ascan(aTotData, {|x| x[1]== DtoS((cSUC)->UC_DATA) .AND. x[2]==(cSUC)->UC_OPERADO })
+			If nPos = 0
+				If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO // Ligacao Receptiva
+					AAdd(aTotData, { DtoS((cSUC)->UC_DATA) , (cSUC)->UC_OPERADO , Posicione("SU7",1,xFilial("SU7")+(cSUC)->UC_OPERADO,"U7_NOME") , 1 , 1 , 0 } )
+				ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa
+					AAdd(aTotData, { DtoS((cSUC)->UC_DATA) , (cSUC)->UC_OPERADO , Posicione("SU7",1,xFilial("SU7")+(cSUC)->UC_OPERADO,"U7_NOME") , 1 , 0 , 1 } )
+				Endif
+			Else    
+				aTotData[nPos][4]++
+				If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO // Ligacao Receptiva
+					aTotData[nPos][5]++
+				ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa
+					aTotData[nPos][6]++
+				Endif
+			Endif
+		Endif
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Totalizacoes especificas do atendimento por Operador.³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		nPosTot := Ascan(aTotOper, {|x| x[1]==(cSUC)->UC_OPERADO})
+		If nPosTot == 0
+		    If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO // Ligacao Receptiva
+				AAdd(aTotOper, { (cSUC)->UC_OPERADO 											,; // Codigo do Operador
+				 				 Posicione("SU7",1,xFilial("SU7")+(cSUC)->UC_OPERADO,"U7_NOME")	,; // Nome do Operador
+				  				 1 																,; // Total das Ligacoes
+							  	 1 																,; // Total Receptivo
+								 0 } ) 															   // Total Ativo
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa			
+				AAdd(aTotOper, { (cSUC)->UC_OPERADO 											,; // Codigo do Operador
+								 Posicione("SU7",1,xFilial("SU7")+(cSUC)->UC_OPERADO,"U7_NOME"),; // Nome do Operador
+								 1 																,; // Total das Ligacoes
+								 0																,; // Total Receptivo
+								 1 } )															   // Total Ativo
+			Endif
+		Else
+			aTotOper[nPosTot][3]++
+			If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO // Ligacao Receptiva 
+				aTotOper[nPosTot][4]++
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa
+				aTotOper[nPosTot][5]++
+			Endif
+		Endif
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Totalizacoes gerais do atendimento por Tipo e por Motivo.  ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		nPosTot := Ascan(aTotMtEnc, {|x| x[1]=="CODMOT"})
+		If nPosTot == 0
+		    If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO	// Ligacao Receptiva 
+				AAdd(aTotMtEnc,{ "CODMOT" 	,;			// Auxilio
+				 				 "MOTIVO" 	,;   		// Auxilio
+								 "TIPO" 	,;   		// Auxilio
+								 1 			,;   		// Total das Ligacoes
+								 1 			,;   		// Total Receptivo
+								 0 	} ) 				// Total Ativo
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO 	// Ligacao Ativa                     
+				AAdd(aTotMtEnc, { "CODMOT" 	,;			// Auxilio
+								  "MOTIVO" 	,;			// Auxilio
+								  "TIPO"	,;			// Auxilio
+								  1 		,;   		// Total das Ligacoes
+								  0 		,;   		// Total Receptivo
+								  1 } ) 				// Total Ativo         
+			Endif
+		Else
+			aTotMtEnc[nPosTot][4]++
+			If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO // Ligacao Receptiva 
+				aTotMtEnc[nPosTot][5]++                                     
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa
+				aTotMtEnc[nPosTot][6]++
+			Endif
+		Endif
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Totalizacoes especificas do atendimento por Tipo e por Motivo.  ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		nPos := Ascan(aTotMtEnc, {|x| x[3]==(cSUC)->UC_TIPO} ) 
+		If nPos == 0
+			If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO // Ligacao Receptiva
+				AAdd(aTotMtEnc, {(cSUC)->UC_CODENCE 											,; 	// Codigo do Encerramento
+								 Posicione("SUN",1,xFilial("SUN")+(cSUC)->UC_CODENCE,"UN_DESC"),;  // Descricao do Encerramento
+								 (cSUC)->UC_TIPO												,;	// Tipo de Comunicacao
+								 1 																,;	// Total das Ligacoes
+								 1 																,;  // Total Receptivo
+								 0 } )																// Total Ativo
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa
+				AAdd(aTotMtEnc, {(cSUC)->UC_CODENCE 											,; 	// Codigo do Encerramento
+								 Posicione("SUN",1,xFilial("SUN")+(cSUC)->UC_CODENCE,"UN_DESC"),;  // Descricao do Encerramento
+								 (cSUC)->UC_TIPO												,;	// Tipo de Comunicacao
+								 1 																,;	// Total das Ligacoes
+								 0 																,;  // Total Receptivo
+								 1 } )																// Total Ativo
+			Endif
+		Else
+			nPos := Ascan(aTotMtEnc, {|x| x[1]==(cSUC)->UC_CODENCE .AND. x[3]==(cSUC)->UC_TIPO })
+			If nPos = 0
+				If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO // Ligacao Receptiva
+					AAdd(aTotMtEnc, { (cSUC)->UC_CODENCE , Posicione("SUN",1,xFilial("SUN")+(cSUC)->UC_CODENCE,"UN_DESC") , (cSUC)->UC_TIPO , 1 , 1 , 0 } )
+				ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa
+					AAdd(aTotMtEnc, { (cSUC)->UC_CODENCE , Posicione("SUN",1,xFilial("SUN")+(cSUC)->UC_CODENCE,"UN_DESC") , (cSUC)->UC_TIPO , 1 , 0 , 1 } )
+				Endif
+			Else
+				aTotMtEnc[nPos][4]++
+				If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO // Ligacao Receptiva
+					aTotMtEnc[nPos][5]++
+				ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa
+					aTotMtEnc[nPos][6]++
+				Endif
+			Endif
+		Endif
+	Endif
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Comeca a imprimir os items do atendimento            ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	aCampos		:= {"UD_ITEM"		,"UD_ASSUNTO"	,"UD_PRODUTO"	,;
+					"UD_OCORRENCIA"	,"UD_SOLUCAO"	,"UD_OPERADO"	,;
+					"UD_DATA"		,"UD_STATUS"	,"UD_DTEXEC"	,;
+					"UD_OBS"		,"UD_OBSEXEC"}
+    aDesc		:= TkTitX3(aCampos)
+    	
+	#IFNDEF TOP
+		DbSelectArea(cSUD)
+		DbSetOrder(1)
+		MsSeek(xFilial(cSUD) + (cSUC)->UC_CODIGO)
+		While	(!Eof()) .AND. (cSUD)->UD_CODIGO == (cSUC)->UC_CODIGO
+	#ENDIF                                                           
+			
+			If !Empty((cSUD)->UD_ASSUNTO)
+				DbSelectArea("SX5")
+				DbSetORder(1)		// Codigo do Assunto
+				If MsSeek(xFilial("SX5")+"T1"+(cSUD)->UD_ASSUNTO)
+					cDescAss := X5DESCRI()
+				Else
+					cDescAss := STR0009 //"Não localizado no cadastro..."
+				Endif
+			Else
+				cDescAss := STR0010 //"Não informado no atendimento..."
+			Endif
+			
+			If !Empty((cSUD)->UD_PRODUTO)
+				DbSelectArea("SB1")
+				DbSetORder(1)
+				If MsSeek(xFilial("SB1")+(cSUD)->UD_PRODUTO)
+					cDescPro := SB1->B1_DESC
+				Else
+					cDescPro := STR0009 //"Não localizado no cadastro..."
+				Endif
+			Else
+				cDescPro := STR0010 //"Não informado no atendimento..."
+			Endif
+			
+			If !Empty((cSUD)->UD_OCORREN)
+				DbSelectArea("SU9")
+				DbSetORder(1)
+				If MsSeek(xFilial("SU9")+(cSUD)->UD_ASSUNTO+(cSUD)->UD_OCORREN)
+					cDescOco := SU9->U9_DESC
+				Else
+					cDescOco := STR0009 //"Não localizado no cadastro..."
+				Endif
+			Else
+				cDescOco := STR0010 //"Não informado no atendimento..."
+			Endif
+			
+			If !Empty((cSUD)->UD_SOLUCAO)
+				DbSelectArea("SUQ")
+				DbSetORder(1)
+				If MsSeek(xFilial("SUQ")+(cSUD)->UD_SOLUCAO)
+					cDescSol := SUQ->UQ_DESC
+				Else
+					cDescSol := STR0009 //"Não localizado no cadastro..."
+				Endif
+			Else
+				cDescSol := STR0010 //"Não informado no atendimento..."
+			Endif
+						
+			PswOrder(1)
+			aUser := IIF(PswSeek((cSUD)->UD_OPERADO),PswRet(1),{})
+
+			TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+			@ nLi,00		PSay PadR(aDesc[1][1],12) + ":" // "Item"
+			@ nLi,14		PSay (cSUD)->UD_ITEM
+			TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)			
+			@ nLi,00		PSay PadR(aDesc[2][1],12) + ":" // "Assunto"
+			@ nLi,14		PSay cDescAss
+			TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)						
+			@ nLi,00		PSay PadR(aDesc[3][1],12) + ":" // "Produto"
+			@ nLi,14		PSay cDescPro
+			TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)						
+			@ nLi,00		PSay PadR(aDesc[4][1],12) + ":" // "Ocorrência"
+			@ nLi,14		PSay cDescOco
+			TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)						
+			@ nLi,00		PSay PadR(aDesc[5][1],12) + ":" // "Ação"
+			@ nLi,14		PSay cDescSol
+			TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)						
+			@ nLi,00		PSay PadR(aDesc[6][1],12) + ":" // "Responsável"
+			@ nLi,14		PSay IIF(Len(aUser)>0,aUser[1][2],"")
+			TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)			
+			@ nLi,00		PSay PadR(aDesc[7][1],12) + ":" // "Dt Ação"
+			@ nLi,14		PSay (cSUD)->UD_DATA
+			TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)						
+			@ nLi,00		PSay PadR(aDesc[8][1],12) + ":" // "Status"
+			@ nLi,14		PSay IIF(!Empty((cSUD)->UD_STATUS),aUD_Status[Val((cSUD)->UD_STATUS)],"")
+			TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)						
+			@ nLi,00		PSay PadR(aDesc[9][1],12) + ":" // "Execução"			
+			@ nLi,14		PSay (cSUD)->UD_DTEXEC
+			If !Empty((cSUD)->UD_OBS)
+				TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+				@ nLi,00		PSay PadR(aDesc[10][1],12) + ":" // "Observacao do atendimento"
+				@ nLi,14	PSay (cSUD)->UD_OBS
+				If !Empty((cSUD)->UD_CODEXEC)
+					aLinhas := TkMemo((cSUD)->UD_CODEXEC, 200)
+					For nI := 1 to Len(aLinhas)
+						TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+						If nI == 1
+							@ nLi,00 PSay PadR(aDesc[11][1],12) + ":"  // "Complemento da execucao"
+						Endif
+						@ nLi,14 PSay aLinhas[nI]
+					Next nI
+					TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+				Else
+					TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+				Endif
+			Endif				
+			
+	#IFNDEF TOP
+			DbSelectArea(cSUD)
+			(cSUD)->(DbSkip())
+		End
+	#ENDIF
+
+	DbSelectArea(cSUC)
+	(cSUC)->(DbSkip())
+	
+End 
+
+If Len(aTotGer) > 0
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Imprime o total dos atendimentos por Tipo na ultima pagina³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	
+	ASort(aTotGer,2,,{|x,y| x[2] > y[2]})
+
+	TkIncLine(@nLi,nMax+1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,00		PSay STR0010 + DtoC(Mv_Par01) + STR0028 + DtoC(Mv_Par02) //  "Total de atendimentos computados para o periodo de ",  " a "
+	@ nLi,PCol()+5	PSay Transform(aTotGer[1][2],'@E 999,999')
+
+	TkIncLine(@nLi,3,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	If Mv_Par05 <> 3
+		If Mv_Par05 == 1 // Ativo
+			@ nLi,00		PSay STR0011 // "TIPO DE COMUNICAÇÃO                                          ATIVO       %"
+		Else // Receptivo
+			@ nLi,00		PSay STR0012 // "TIPO DE COMUNICAÇÃO                                      RECEPTIVO       %"
+		Endif
+	Else // Ambos
+		@ nLi,00		PSay STR0013 // "TIPO DE COMUNICAÇÃO                                          ATIVO       %  RECEPTIVO       %    TOTAL       %"
+	Endif
+                                                                            
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,00		PSay __PrtThinLine()                           
+		
+		For nI := 2 To Len(aTotGer)
+			DbSelectArea("SUL")
+			DbSetOrder(1)
+			If !Empty(aTotGer[nI][1])
+				MsSeek(xFilial("SUL")+aTotGer[nI][1])
+				TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+				@ nLi,00		PSay PadR(SUL->UL_DESC,56) 
+			Else	
+				TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+				@ nLi,00		PSay PadR(STR0008 + Space((TAMSX3("UL_DESC")[1])-Len(STR0008)),56) //"**Não Informado.**"
+			Endif 
+			If Mv_Par05 == 3 // Ambos
+				@ nLi,59   		PSay Transform(aTotGer[nI][4],'@E 999,999')
+				@ nLi,PCol()+2	PSay Transform(aTotGer[nI][4]/aTotGer[1][2]*100, '@E 999.99')
+				@ nLi,PCol()+4	PSay Transform(aTotGer[nI][3],'@E 999,999')
+				@ nLi,PCol()+2	PSay Transform(aTotGer[nI][3]/aTotGer[1][2]*100, '@E 999.99')
+				@ nLi,PCol()+2	PSay Transform(aTotGer[nI][4]+aTotGer[nI][3],'@E 999,999')
+				@ nLi,PCol()+2	PSay Transform((aTotGer[nI][4]/aTotGer[1][2]*100)+(aTotGer[nI][3]/aTotGer[1][2]*100), '@E 999.99')
+			Else
+				@ nLi,59   		PSay Transform(aTotGer[nI][2],'@E 999,999')
+				@ nLi,PCol()+2	PSay Transform(aTotGer[nI][2]/aTotGer[1][2]*100, '@E 999.99')
+			Endif	
+			
+			// Trata quebra de pagina
+			If @nLi >= 56
+				TkIncLine(@nLi,nMax+1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)			
+				TkIncLine(@nLi,3,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)								
+				If Mv_Par05 <> 3
+					If Mv_Par05 == 1 // Ativo
+						@ nLi,00		PSay STR0011 // "TIPO DE COMUNICAÇÃO                                          ATIVO       %"
+					Else // Receptivo
+						@ nLi,00		PSay STR0012 // "TIPO DE COMUNICAÇÃO                                      RECEPTIVO       %"
+					Endif
+				Else // Ambos
+					@ nLi,00		PSay STR0013 // "TIPO DE COMUNICAÇÃO                                          ATIVO       %  RECEPTIVO       %    TOTAL       %"
+				Endif
+			    TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+				@ nLi,00		PSay __PrtThinLine()
+			Endif
+		Next nI
+
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+
+	@ nLi,00		PSay PadR(STR0027,56) // "TOTAL"
+	If Mv_Par05 == 3 // Ambos
+		@ nLi,59		PSay Transform(aTotGer[1][4],'@E 999,999')
+		@ nLi,PCol()+2	PSay Transform(aTotGer[1][4]/aTotGer[1][2]*100, '@E 999.99')
+		@ nLi,78		PSay Transform(aTotGer[1][3],'@E 999,999')
+		@ nLi,PCol()+2	PSay Transform(aTotGer[1][3]/aTotGer[1][2]*100, '@E 999.99')
+		@ nLi,95		PSay Transform(aTotGer[1][4]+aTotGer[1][3],'@E 999,999')
+		@ nLi,PCol()+2	PSay Transform((aTotGer[1][4]/aTotGer[1][2]*100)+(aTotGer[1][3]/aTotGer[1][2]*100), '@E 999.99')
+	Else                         
+		@ nLi,59		PSay Transform(aTotGer[1][2],'@E 999,999')
+		@ nLi,PCol()+2	PSay Transform(aTotGer[1][2]/aTotGer[1][2]*100, '@E 999.99')
+	Endif
+
+	aTotGer := {}
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Imprime o total dos atendimentos por Motivo.				 ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	
+	ASort(aTotMot,2,,{|x,y| x[2] > y[2]})
+
+	TkIncLine(@nLi,3,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	If Mv_Par05 <> 3
+     	If Mv_Par05 == 1 // Ativo
+     		@ nLi,00		PSay STR0014 // "MOTIVO DO ENCERRAMENTO                                       ATIVO       %" 	
+     	Else // Receptivo
+			@ nLi,00		PSay STR0015 // "MOTIVO DO ENCERRAMENTO                                   RECEPTIVO       %" 	
+     	Endif		
+	Else 
+		@ nLi,00		PSay STR0016 // "MOTIVO DO ENCERRAMENTO                                       ATIVO       %  RECEPTIVO       %    TOTAL       %" 	
+	Endif
+
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,00		PSay __PrtThinLine()                           
+		
+		For nI := 2 To Len(aTotMot)
+			If Mv_Par05 == 3 
+				TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+				@ nLi,00		PSay PadR(aTotMot[nI][2],56)
+				@ nLi,59		PSay Transform(aTotMot[nI][5],'@E 999,999')
+				@ nLi,PCol()+2	PSay Transform(aTotMot[nI][5]/aTotMot[1][3]*100, '@E 999.99')
+				@ nLi,PCol()+4	PSay Transform(aTotMot[nI][4],'@E 999,999')
+				@ nLi,PCol()+2	PSay Transform(aTotMot[nI][4]/aTotMot[1][3]*100, '@E 999.99')
+				@ nLi,PCol()+2	PSay Transform(aTotMot[nI][5]+aTotMot[nI][4],'@E 999,999')
+				@ nLi,PCol()+2	PSay Transform((aTotMot[nI][5]/aTotMot[1][3]*100)+(aTotMot[nI][4]/aTotMot[1][3]*100), '@E 999.99')
+			Else
+				TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+				@ nLi,00		PSay PadR(aTotMot[nI][2],56)
+				@ nLi,59		PSay Transform(aTotMot[nI][3],'@E 999,999')
+				@ nLi,PCol()+2	PSay Transform(aTotMot[nI][3]/aTotMot[1][3]*100, '@E 999.99')
+			Endif
+			
+			// Trata quebra de pagina
+			If @nLi >= 56
+				TkIncLine(@nLi,nMax+1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)			
+				TkIncLine(@nLi,3,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)								
+				If Mv_Par05 <> 3
+			     	If Mv_Par05 == 1 // Ativo
+     					@ nLi,00		PSay STR0014 // "MOTIVO DO ENCERRAMENTO                                       ATIVO       %" 	
+			     	Else // Receptivo
+						@ nLi,00		PSay STR0015 // "MOTIVO DO ENCERRAMENTO                                   RECEPTIVO       %" 	
+			     	Endif		
+				Else 
+					@ nLi,00		PSay STR0016 // "MOTIVO DO ENCERRAMENTO                                       ATIVO       %  RECEPTIVO       %    TOTAL       %" 	
+				Endif
+			    TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+				@ nLi,00		PSay __PrtThinLine()
+			Endif
+			
+		Next nI
+
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	If Mv_Par05 == 3 
+		@ nLi,00		PSay PadR(STR0027,56) // "TOTAL"
+		@ nLi,59		PSay Transform(aTotMot[1][5],'@E 999,999')
+		@ nLi,PCol()+2	PSay Transform(aTotMot[1][5]/aTotMot[1][3]*100, '@E 999.99')
+		@ nLi,78		PSay Transform(aTotMot[1][4],'@E 999,999')                        
+		@ nLi,PCol()+2	PSay Transform(aTotMot[1][4]/aTotMot[1][3]*100, '@E 999.99')
+		@ nLi,95		PSay Transform(aTotMot[1][5]+aTotMot[1][4],'@E 999,999')                        		
+		@ nLi,PCol()+2	PSay Transform((aTotMot[1][5]/aTotMot[1][3]*100)+(aTotMot[1][4]/aTotMot[1][3]*100), '@E 999.99')
+	Else 
+		@ nLi,00		PSay PadR(STR0027,56) // "TOTAL"
+		@ nLi,59		PSay Transform(aTotMot[1][3],'@E 999,999')
+		@ nLi,PCol()+2	PSay Transform(aTotMot[1][3]/aTotMot[1][3]*100, '@E 999.99')	
+	Endif	
+	
+	aTotMot := {}
+		
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Imprime o total dos atendimentos por Data e Operador.     ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+	TkIncLine(@nLi,3,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+    If Mv_Par05 <> 3
+     	If Mv_Par05 == 1 // Ativo
+     		@ nLi,00		PSay STR0017 // "DATA      OPERADOR                                           ATIVO"
+     	Else // Receptivo
+			@ nLi,00		PSay STR0018 // "DATA      OPERADOR                                       RECEPTIVO"     	
+     	Endif
+    Else
+		@ nLi,00		PSay STR0019 // "DATA      OPERADOR                                           ATIVO          RECEPTIVO            TOTAL"    
+    Endif
+
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,00		PSay __PrtThinLine()                           
+		
+		For nI := 2 To Len(aTotData)
+			If cData <> aTotData[nI][1]
+				If  !lPula
+					TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+					lPula := .T.
+				Else                                                              
+					TkIncLine(@nLi,2,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+				Endif	
+				@ nLi,00		PSay StoD(aTotData[nI][1])
+			Else
+				TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+				lPula := .T.
+			Endif
+			If Mv_Par05 == 3
+				@ nLi,10		PSay PadR(aTotData[nI][2],6)+ " - " + PadR(aTotData[nI][3],40)
+				@ nLi,59		PSay Transform(aTotData[nI][6], '@E 999,999')
+				@ nLi,78		PSay Transform(aTotData[nI][5], '@E 999,999')
+				@ nLi,95		PSay Transform(aTotData[nI][6]+aTotData[nI][5], '@E 999,999')
+			Else
+				@ nLi,10		PSay PadR(aTotData[nI][2],6)+ " - " + PadR(aTotData[nI][3],40)
+				@ nLi,59		PSay Transform(aTotData[nI][4], '@E 999,999')				
+			Endif
+
+			// Trata quebra de pagina
+			If @nLi >= 56
+				TkIncLine(@nLi,nMax+1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)			
+				TkIncLine(@nLi,3,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)								
+			    If Mv_Par05 <> 3
+			     	If Mv_Par05 == 1 // Ativo
+     					@ nLi,00		PSay STR0017 // "DATA      OPERADOR                                           ATIVO"
+			     	Else // Receptivo
+						@ nLi,00		PSay STR0018 // "DATA      OPERADOR                                       RECEPTIVO"     	
+			     	Endif
+			    Else
+					@ nLi,00		PSay STR0019 // "DATA      OPERADOR                                           ATIVO          RECEPTIVO            TOTAL"    
+			    Endif
+			    TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+				@ nLi,00		PSay __PrtThinLine()
+			Endif
+
+			cData := aTotData[nI][1]			
+		Next nI
+		           
+	lPula := .F.	
+	TkIncLine(@nLi,2,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,00		PSay PadR(STR0027,56) // "TOTAL"
+
+	If Mv_Par05 == 3		
+		@ nLi,59		PSay Transform(aTotData[1][6], '@E 999,999')
+		@ nLi,78		PSay Transform(aTotData[1][5], '@E 999,999')
+		@ nLi,95		PSay Transform(aTotData[1][6]+aTotData[1][5], '@E 999,999')
+	Else
+		@ nLi,59		PSay Transform(aTotData[1][4], '@E 999,999')
+	Endif
+
+	aTotData := {}
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Imprime o total dos atendimentos por Operador.		     ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+	ASort(aTotOper,,,{|x,y| x[3] > y[3]})
+
+	TkIncLine(@nLi,3,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	If Mv_Par05 <> 3       
+		If Mv_Par05 == 1 // Ativo
+			@ nLi,00		PSay STR0020 // "OPERADOR                                                     ATIVO"
+		Else // Receptivo
+			@ nLi,00		PSay STR0021 // "OPERADOR                                                 RECEPTIVO"
+		Endif								
+    Else //  Ambos
+	    @ nLi,00		PSay STR0022 // "OPERADOR                                                     ATIVO          RECEPTIVO            TOTAL"
+    Endif	
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,00		PSay __PrtThinLine()                           
+		
+		For nI := 1 To Len(aTotOper)
+			TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+			@ nLi,00		PSay PadR(aTotOper[nI][1],6)+ " - " + PadR(aTotOper[nI][2],40)
+			If Mv_Par05 == 3
+				@ nLi,59		PSay Transform(aTotOper[nI][5], '@E 999,999')
+				@ nLi,78		PSay Transform(aTotOper[nI][4], '@E 999,999')
+				@ nLi,95		PSay Transform(aTotOper[nI][3], '@E 999,999')
+			Else 
+				@ nLi,59		PSay Transform(aTotOper[nI][3], '@E 999,999')
+			Endif				
+			
+			// Trata quebra de pagina
+			If @nLi >= 56
+				TkIncLine(@nLi,nMax+1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)			
+				TkIncLine(@nLi,3,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)								
+				If Mv_Par05 <> 3       
+					If Mv_Par05 == 1 // Ativo
+						@ nLi,00		PSay STR0020 // "OPERADOR                                                     ATIVO"
+					Else // Receptivo
+						@ nLi,00		PSay STR0021 // "OPERADOR                                                 RECEPTIVO"
+					Endif								
+    			Else //  Ambos
+				    @ nLi,00		PSay STR0022 // "OPERADOR                                                     ATIVO          RECEPTIVO            TOTAL"
+			    Endif	
+			    TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+				@ nLi,00		PSay __PrtThinLine()
+			Endif
+
+		Next nI
+	
+	aTotOper := {}
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Imprime o total dos atendimentos por Motivo e por Tipo.	 ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+	ASort(aTotMtEnc,,,{|x,y| x[1] > y[1]})
+
+	TkIncLine(@nLi,3,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	If Mv_Par05 <> 3       
+		If Mv_Par05 == 1 // Ativo
+			@ nLi,00		PSay STR0023 // "MOTIVO DO ENCERRAMENTO                                   TIPO DE COMUNICAÇÃO                                       ATIVO       %"
+		Else // Receptivo                    
+			@ nLi,00		PSay STR0024 // "MOTIVO DO ENCERRAMENTO                                   TIPO DE COMUNICAÇÃO                                   RECEPTIVO       %"
+		Endif					  		
+    Else //  Ambos
+	    @ nLi,00		PSay STR0025 // "MOTIVO DO ENCERRAMENTO                                   TIPO DE COMUNICAÇÃO                                   RECEPTIVO       %"
+    Endif					 
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,00		PSay __PrtThinLine()                           
+
+		For nI := 2 To Len(aTotMtEnc)
+			If cMtEnc <> aTotMtEnc[nI][1]
+				If  !lPula
+					TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+					lPula := .T.
+				Else                                                              
+					TkIncLine(@nLi,2,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+				Endif	
+				@ nLi,00		PSay PadR(aTotMtEnc[nI][2],56)
+			Else
+				TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+			Endif
+			If Mv_Par05 == 3 // Ambos
+				@ nLi,61		PSay PadR(Posicione("SUL",1,xFilial("SUL")+aTotMtEnc[nI][3],"UL_DESC"),56)
+				@ nLi,117		PSay Transform(aTotMtEnc[nI][6], '@E 999,999')
+				@ nLi,126		PSay Transform(aTotMtEnc[nI][6]/aTotMtEnc[1][4]*100, '@E 999.99')
+				@ nLi,136		PSay Transform(aTotMtEnc[nI][5], '@E 999,999')
+				@ nLi,145		PSay Transform(aTotMtEnc[nI][5]/aTotMtEnc[1][4]*100, '@E 999.99')
+				@ nLi,153		PSay Transform(aTotMtEnc[nI][6]+aTotMtEnc[nI][5], '@E 999,999')
+				@ nLi,162		PSay Transform((aTotMtEnc[nI][5]/aTotMtEnc[1][4]*100)+(aTotMtEnc[nI][6]/aTotMtEnc[1][4]*100), '@E 999.99')
+			Else
+			    If Mv_Par05 == 1 // Ativo
+					@ nLi,61		PSay PadR(Posicione("SUL",1,xFilial("SUL")+aTotMtEnc[nI][3],"UL_DESC"),56)
+					@ nLi,117		PSay Transform(aTotMtEnc[nI][4], '@E 999,999')
+					@ nLi,126		PSay Transform(aTotMtEnc[nI][4]/aTotMtEnc[1][4]*100, '@E 999.99')
+				Else // Receptivo
+					@ nLi,57		PSay PadR(Posicione("SUL",1,xFilial("SUL")+aTotMtEnc[nI][3],"UL_DESC"),56)
+					@ nLi,113		PSay Transform(aTotMtEnc[nI][4], '@E 999,999')
+					@ nLi,122		PSay Transform(aTotMtEnc[nI][4]/aTotMtEnc[1][4]*100, '@E 999.99')
+				Endif					
+			Endif
+			
+			// Trata quebra de pagina
+			If @nLi >= 56
+				TkIncLine(@nLi,nMax+1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)			
+				TkIncLine(@nLi,3,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)								
+				If Mv_Par05 <> 3       
+					If Mv_Par05 == 1 // Ativo
+						@ nLi,00		PSay STR0023 // "MOTIVO DO ENCERRAMENTO                                   TIPO DE COMUNICAÇÃO                                       ATIVO       %"
+					Else // Receptivo                    
+						@ nLi,00		PSay STR0024 // "MOTIVO DO ENCERRAMENTO                                   TIPO DE COMUNICAÇÃO                                   RECEPTIVO       %"
+					Endif					  		
+			    Else //  Ambos
+				    @ nLi,00		PSay STR0025 // "MOTIVO DO ENCERRAMENTO                                   TIPO DE COMUNICAÇÃO                                   RECEPTIVO       %"
+			    Endif					 
+			    TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+				@ nLi,00		PSay __PrtThinLine()
+			Endif
+			
+			cMtEnc := aTotMtEnc[nI][1]
+		Next nI	
+    
+	lPula := .F.
+	TkIncLine(@nLi,2,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,00		PSay PadR(STR0027,56) // "TOTAL"
+
+	If Mv_Par05 == 3 // Ambos  		
+		@ nLi,117		PSay Transform(aTotMtEnc[1][6], '@E 999,999')
+		@ nLi,126		PSay Transform(aTotMtEnc[1][6]/aTotMtEnc[1][4]*100, '@E 999.99')
+		@ nLi,136		PSay Transform(aTotMtEnc[1][5], '@E 999,999')
+		@ nLi,145		PSay Transform(aTotMtEnc[1][5]/aTotMtEnc[1][4]*100, '@E 999.99')
+		@ nLi,153		PSay Transform(aTotMtEnc[1][6]+aTotMtEnc[1][5], '@E 999,999')
+		@ nLi,162		PSay Transform((aTotMtEnc[1][5]/aTotMtEnc[1][4]*100)+(aTotMtEnc[1][6]/aTotMtEnc[1][4]*100), '@E 999.99')
+	Else
+	    If Mv_Par05 == 1 // Ativo
+			@ nLi,117		PSay Transform(aTotMtEnc[1][4], '@E 999,999')
+			@ nLi,126		PSay Transform(aTotMtEnc[1][4]/aTotMtEnc[1][4]*100, '@E 999.99')
+		Else // Receptivo
+			@ nLi,113		PSay Transform(aTotMtEnc[1][4], '@E 999,999')
+			@ nLi,122		PSay Transform(aTotMtEnc[1][4]/aTotMtEnc[1][4]*100, '@E 999.99')
+		Endif			
+	Endif
+
+	aTotMtEnc := {}
+
+Endif
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Caso nada tenha sido impresso, entao imprime uma menssagem de aviso³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+If nLi == 0
+	TkIncLine(@nLi,nMax+1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,000 PSay STR0026 // "Nao Existem dados a serem impressos para este relatorio com os parametros informados" //"Nao Existem dados a serem impressos para este relatorio com os parametros informados"
+Endif
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Imprime o rodape do relatorio³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Roda(cbCont,cbText,Tamanho)
+
+#IFDEF TOP
+	DbSelectArea(cSUC)
+	DbCloseArea()
+	ChkFile(cSUC)
+#ENDIF
+
+Set Device To Screen
+If ( aReturn[5] = 1 )
+	Set Printer To
+	dbCommitAll()
+	OurSpool(wnrel)
+Endif
+MS_FLUSH()
+
+Return(.T.)
+
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³Tk018ValidºAutor  ³Armando M. Tessaroliº Data ³  25/02/03   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³Valida os itens do atendimento de acordo com os parametro   º±±
+±±º          ³informado para validar se o atendimento sera impresso ou naoº±±
+±±º          ³Valida tambem os itens que serao impressos para o           º±±
+±±º          ³atendimento selecionado.                                    º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ TMKR018                                                    º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Function Tk022Valid(cSUC, cSUD)
+
+Local aArea	:= GetArea()
+Local lRet	:= .F.
+
+DbSelectArea(cSUD)
+DbSetOrder(1)
+If MsSeek(xFilial(cSUD)+(cSUC)->UC_CODIGO)
+	While	(!Eof())									.AND.;
+			(cSUD)->UD_FILIAL == xFilial(cSUC)			.AND.;
+			(cSUD)->UD_CODIGO == (cSUC)->UC_CODIGO
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Seleciona o tipo de reclamacao informado                 ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If !Empty(Mv_Par16) .AND. (cSUD)->UD_OCORREN <> Mv_Par16
+			(cSUD)->(DbSkip())
+			Loop
+		Endif
+		
+		lRet := .T.
+		Exit
+	End
+Endif
+
+RestArea(aArea)
+
+Return(lRet)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³TKR022RptDef ³ Autor ³Michel W. Mosca     ³ Data ³16/08/2006³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Rotina que define os itens que serao apresentados no relato-³±±
+±±³          ³rio de Ligacoes encerradas X Tipo de Comunicacao            ³±±
+±±³          ³no release 4.                                               ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ Tkr022RptDef()                                             ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³                                                            ³±±
+±±³          ³                                                            ³±±
+±±³          ³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ CALL CENTER                                                ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/              
+Function Tkr022RptDef()
+Local oReport 				//Objeto relatorio TReport (Release 4)
+Local oSection1             //Objeto secao 1 do relatorio (Cabecalho, dados do atendimento)
+Local oSection2             //Secao com itens relacionados ao atendimento
+Local oSection3             //Secao com totalizadores do relatorio
+Local oSection4             //Secao com totalizadores do relatorio
+Local oSection5             //Secao com totalizadores do relatorio
+Local oSection6             //Secao com totalizadores do relatorio
+Local oSection7             //Secao com totalizadores do relatorio
+Local cSUC := "SUC"     //Alias da consulta Embedded SQL
+Local cSUD := "SUD"
+Local aCampos		:= {}						// Campos do alias principal para select
+Local aDescCab      :={}
+Local aDesc      :={}
+Local aUC_Status	:= TkSx3Box("UC_STATUS")		// Busca no dd SX3 as opcoes para o campo
+Local aUD_Status	:= TkSx3Box("UD_STATUS")		// Busca no dd SX3 as opcoes para o campo
+
+
+#IFDEF TOP
+	cSUC	:= GetNextAlias()						// Pega o proximo Alias Disponivel	
+	cSUD	:= cSUC	
+#ENDIF                   
+
+aCampos		:= {"UC_DATA"		,"UC_CODCONT"	,"UC_CODIGO"	,;
+   				"U5_FCOM1"		,"UC_OPERADO"	,"U5_EMAIL"		,;
+   				"UC_OPERACA"	,"UC_ENTIDAD"	,"UC_TIPO"		,;
+   				"UC_DESCCHA"	,"UC_MIDIA"		,"A1_TEL"		,;
+   				"UC_CODCAMP"	,"A1_END"		,"UC_STATUS"	,;
+   				"A1_BAIRRO"		,"UC_PENDENT"	,"A1_MUN"		,;
+   				"UC_HRPEND"		,"A1_EST"		,"UC_OBS"		,;
+   				"UC_DTENCER"	,"UC_DIASDAT"	,"UC_OBSMOT"	,;	
+   				"UC_DESCCAM"}
+aDescCab	:= TkTitX3(aCampos)	 
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Comeca a imprimir os items do atendimento            ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+aCampos		:= {"UD_ITEM"		,"UD_ASSUNTO"	,"UD_PRODUTO"	,;
+				"UD_OCORRENCIA"	,"UD_SOLUCAO"	,"UD_OPERADO"	,;
+				"UD_DATA"		,"UD_STATUS"	,"UD_DTEXEC"	,;
+				"UD_OBS"		,"UD_OBSEXEC"}
+aDesc		:= TkTitX3(aCampos)        
+        
+// "Ligacoes Encerradas x Tipo de Comunicacao" # // "Este programa emitira uma relacao das Ligacoes"
+// "encerradas ordenado por data." # // "Conforme os parametros previamente definidos"
+DEFINE REPORT oReport NAME "TMKR022" TITLE STR0001 PARAMETER "TMK022" ACTION {|oReport| Tkr022PrtRpt( oReport, cSUC, cSUD )} DESCRIPTION STR0002 + 	STR0003 + STR0004
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Define a secao1 do relatorio, informando que o arquivo principal ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+DEFINE SECTION oSection1 OF oReport 	TITLE STR0035 TABLES "SUC"   	// "Cabeçalho do telemarketing"
+DEFINE SECTION oSection2 OF oSection1 	TITLE STR0036 TABLES "SUD" 		// "Itens do telemarketing"
+DEFINE SECTION oSection3 OF oReport 	TITLE STR0037 					// "Total dos atendimentos por tipo"
+DEFINE SECTION oSection4 OF oReport 	TITLE STR0038 					// "Total dos atendimentos por motivo"
+DEFINE SECTION oSection5 OF oReport 	TITLE STR0039 					// "Total dos atendimentos por data e operador"
+DEFINE SECTION oSection6 OF oReport 	TITLE STR0040 					// "Total dos atendimentos por operador"
+DEFINE SECTION oSection7 OF oReport 	TITLE STR0041 					// "Total dos atendimentos por motivo e por tipo"
+                                                    	
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Define as celulas que irao aparecer na secao1³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ            
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Imprime os dados do cabecalho do script dinamico.³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+DEFINE CELL NAME "UC_DATA" OF oSection1 Alias "SUC"
+DEFINE CELL NAME "" OF oSection1 Alias "SUC" BLOCK{||(cSUC)->UC_CODCONT + " - " + TkDadosContato((cSUC)->UC_CODCONT,0)} TITLE aDescCab[2][1] SIZE 50
+DEFINE CELL NAME "UC_CODIGO" OF oSection1 Alias "SUC"		
+DEFINE CELL NAME "" OF oSection1 Alias "SUC" BLOCK{||Transform( TkDadosContato((cSUC)->UC_CODCONT,8) + TkDadosContato((cSUC)->UC_CODCONT,4) , "@R (99)9999-9999")} TITLE aDescCab[4][1] SIZE 15	
+DEFINE CELL NAME "" OF oSection1 Alias "SUC" BLOCK{||(cSUC)->UC_OPERADO + " - " + Posicione("SU7",1,xFilial("SU7")+(cSUC)->UC_OPERADO,"U7_NOME")} TITLE aDescCab[5][1] SIZE 40
+DEFINE CELL NAME "" OF oSection1 Alias "SUC" BLOCK{||TkDadosContato((cSUC)->UC_CODCONT,10)} TITLE aDescCab[6][1] SIZE 50	
+DEFINE CELL NAME "UC_OPERACA" OF oSection1 Alias "SUC"
+DEFINE CELL NAME "" OF oSection1 Alias "SUC" BLOCK{||Posicione("SX5",1,xFilial("SX5")+"T5"+(cSUC)->UC_ENTIDAD,"X5DESCRI()")} TITLE aDescCab[8][1] SIZE 50			
+DEFINE CELL NAME "" OF oSection1 Alias "SUC" BLOCK{||(cSUC)->UC_TIPO  + " - " + Posicione("SUL",1,xFilial("SUL")+(cSUC)->UC_TIPO,"UL_DESC")} TITLE aDescCab[9][1] SIZE 50 
+DEFINE CELL NAME "" OF oSection1 Alias "SUC" BLOCK{||TkEntidade((cSUC)->UC_ENTIDAD,(cSUC)->UC_CHAVE,1)} TITLE aDescCab[10][1]	SIZE 120
+DEFINE CELL NAME "" OF oSection1 Alias "SUC" BLOCK{||(cSUC)->UC_MIDIA + " - " + Posicione("SUH",1,xFilial("SUH")+(cSUC)->UC_MIDIA,"UH_DESC")} TITLE aDescCab[11][1] SIZE 40
+DEFINE CELL NAME "" OF oSection1 Alias "SUC" BLOCK{||Transform(TkEntidade((cSUC)->UC_ENTIDAD,(cSUC)->UC_CHAVE,9)+TkEntidade((cSUC)->UC_ENTIDAD,(cSUC)->UC_CHAVE,6) , "@R (99)9999-9999")} TITLE aDescCab[12][1] SIZE 15
+DEFINE CELL NAME "" OF oSection1 Alias "SUC" BLOCK{||(cSUC)->UC_CODCAMP + " - " + Posicione("SUO",1,xFilial("SUO")+(cSUC)->UC_MIDIA,"UO_DESC")} TITLE aDescCab[13][1] SIZE 50
+DEFINE CELL NAME "" OF oSection1 Alias "SUC" BLOCK{||TkEntidade((cSUC)->UC_ENTIDAD,(cSUC)->UC_CHAVE,2)} TITLE aDescCab[14][1] SIZE 40 	
+DEFINE CELL NAME "UC_STATUS" OF oSection1 Alias "SUC" BLOCK{||IIF(!Empty((cSUC)->UC_STATUS),aUC_Status[Val((cSUC)->UC_STATUS)],"")} TITLE aDescCab[15][1] SIZE 40
+DEFINE CELL NAME "" OF oSection1 Alias "SUC" BLOCK{||TkEntidade((cSUC)->UC_ENTIDAD,(cSUC)->UC_CHAVE,10)} TITLE aDescCab[16][1] SIZE 40			
+DEFINE CELL NAME "" OF oSection1 Alias "SUC" BLOCK{||DTOC((cSUC)->UC_PENDENT) + " - " + (cDia:= Tk_DiaSemana((cSUC)->UC_PENDENT,Nil,Nil))} TITLE aDescCab[17][1] SIZE 30
+DEFINE CELL NAME "" OF oSection1 Alias "SUC" BLOCK{||TkEntidade((cSUC)->UC_ENTIDAD,(cSUC)->UC_CHAVE,3)} TITLE aDescCab[18][1] SIZE 120			
+DEFINE CELL NAME "UC_HRPEND" OF oSection1 Alias "SUC"  
+DEFINE CELL NAME "" OF oSection1 Alias "SUC" BLOCK{||TkEntidade((cSUC)->UC_ENTIDAD,(cSUC)->UC_CHAVE,4)} TITLE aDescCab[20][1] SIZE 10						
+DEFINE CELL NAME "" OF oSection1 Alias "SUC" BLOCK{||MSMM((cSUC)->UC_CODOBS, 200)} TITLE aDescCab[21][1] SIZE 200	
+DEFINE CELL NAME "UC_DTENCER" OF oSection1 Alias "SUC"		   
+DEFINE CELL NAME "" OF oSection1 Alias "SUC" BLOCK{||Transform(IIF(!Empty((cSUC)->UC_DTENCER), STRZERO(((cSUC)->UC_DTENCER-(cSUC)->UC_DATA),4) ,0),'@E 9999')} TITLE aDescCab[23][1] SIZE 5		
+DEFINE CELL NAME "" OF oSection1 Alias "SUC" BLOCK{||Posicione("SUN",1,xFilial("SUN")+(cSUC)->UC_CODENCE,"UN_DESC")} TITLE aDescCab[24][1] SIZE 50			
+DEFINE CELL NAME "" OF oSection1 Alias "SUC" BLOCK{||MSMM((cSUC)->UC_CODMOT, 200)} TITLE aDescCab[25][1] SIZE 200				
+
+DEFINE FUNCTION FROM oSection1:Cell("UC_CODIGO") OF oSection1 FUNCTION COUNT TITLE STR0010 + DtoC(Mv_Par01) + STR0028 + DtoC(Mv_Par02) NO END SECTION 
+	    
+DEFINE CELL NAME "UD_ITEM" OF oSection2 ALIAS "SUD"			
+DEFINE CELL NAME "" OF oSection2 ALIAS "SUD" BLOCK{||IIF(!Empty((cSUD)->UD_ASSUNTO),Posicione("SX5",1,xFilial("SX5")+"T1"+(cSUD)->UD_ASSUNTO,"X5DESCRI()"),STR0009)} TITLE aDesc[2][1] SIZE 30						
+DEFINE CELL NAME "" OF oSection2 ALIAS "SUD" BLOCK{||IIF(!Empty((cSUD)->UD_PRODUTO),	Posicione("SB1",1,xFilial("SB1")+(cSUD)->UD_PRODUTO,"B1_DESC"),STR0009)} TITLE aDesc[3][1] SIZE 30			
+DEFINE CELL NAME "" OF oSection2 ALIAS "SUD" BLOCK{||IIF(!Empty((cSUD)->UD_OCORREN),Posicione("SU9",1,xFilial("SU9")+(cSUD)->UD_ASSUNTO+(cSUD)->UD_OCORREN,"U9_DESC"),STR0009)} TITLE aDesc[4][1] SIZE 50			
+DEFINE CELL NAME "" OF oSection2 ALIAS "SUD" BLOCK{||IIF(!Empty((cSUD)->UD_SOLUCAO),Posicione("SUQ", 1, xFilial("SUQ")+(cSUD)->UD_SOLUCAO, "UQ_DESC"),STR0009)} TITLE aDesc[5][1] SIZE 30 			
+DEFINE CELL NAME "S2_USR" OF oSection2 ALIAS "SUD" TITLE aDesc[6][1] SIZE 40			
+DEFINE CELL NAME "UD_DATA" OF oSection2 ALIAS "SUD"			
+DEFINE CELL NAME "" OF oSection2 ALIAS "SUD" BLOCK{||IIF(!Empty((cSUD)->UD_STATUS),aUD_Status[Val((cSUD)->UD_STATUS)],"")} TITLE aDesc[8][1] SIZE 20			
+DEFINE CELL NAME "UD_DTEXEC" OF oSection2 ALIAS "SUD"			
+DEFINE CELL NAME "UD_OBS" OF oSection2 ALIAS "SUD" 			
+DEFINE CELL NAME "" OF oSection2 ALIAS "SUD" BLOCK{||MSMM((cSUD)->UD_CODEXEC,200)} TITLE aDesc[11][1] SIZE 200			
+	
+
+DEFINE CELL NAME "S3_TPCOM" OF oSection3 TITLE STR0029 SIZE 50			
+DEFINE CELL NAME "S3_ATIVO" OF oSection3 TITLE STR0030 SIZE 10
+DEFINE CELL NAME "S3_PERC_AT" OF oSection3 TITLE "%" SIZE 10
+DEFINE CELL NAME "S3_RECEP" OF oSection3 TITLE STR0031 SIZE 10
+DEFINE CELL NAME "S3_PERC_RP" OF oSection3 TITLE "%" SIZE 10
+DEFINE CELL NAME "S3_TOT" OF oSection3 TITLE STR0027 SIZE 10
+DEFINE CELL NAME "S3_PERC_TOT" OF oSection3 TITLE "%" SIZE 10		
+
+DEFINE CELL NAME "S4_MOTIV" OF oSection4 TITLE STR0033 SIZE 50			
+DEFINE CELL NAME "S4_ATIVO" OF oSection4 TITLE STR0030 SIZE 10
+DEFINE CELL NAME "S4_PERC_AT" OF oSection4 TITLE "%" SIZE 10
+DEFINE CELL NAME "S4_RECEP" OF oSection4 TITLE STR0031 SIZE 10
+DEFINE CELL NAME "S4_PERC_RP" OF oSection4 TITLE "%" SIZE 10
+DEFINE CELL NAME "S4_TOT" 	OF oSection4 TITLE STR0027 SIZE 10
+DEFINE CELL NAME "S4_PERC_TOT" OF oSection4 TITLE "%" SIZE 10
+
+DEFINE CELL NAME "S5_DATA" OF oSection5 TITLE STR0032 SIZE 10			
+DEFINE CELL NAME "S5_OPER" OF oSection5 TITLE STR0034 SIZE 50			
+DEFINE CELL NAME "S5_ATIVO" OF oSection5 TITLE STR0030 SIZE 10
+DEFINE CELL NAME "S5_RECEP" OF oSection5 TITLE STR0031 SIZE 10
+DEFINE CELL NAME "S5_TOT" 	OF oSection5 TITLE STR0027 SIZE 10
+
+DEFINE CELL NAME "S6_OPER" OF oSection6 TITLE STR0034 SIZE 50			
+DEFINE CELL NAME "S6_ATIVO" OF oSection6 TITLE STR0030 SIZE 10
+DEFINE CELL NAME "S6_RECEP" OF oSection6 TITLE STR0031 SIZE 10
+DEFINE CELL NAME "S6_TOT" 	OF oSection6 TITLE STR0027 SIZE 10
+
+DEFINE CELL NAME "S7_MOTIV" OF oSection7 TITLE STR0033 SIZE 50			
+DEFINE CELL NAME "S7_TPCOM" OF oSection7 TITLE STR0029 SIZE 10
+DEFINE CELL NAME "S7_ATIVO" OF oSection7 TITLE STR0030 SIZE 10
+DEFINE CELL NAME "S7_PERC_AT" OF oSection7 TITLE "%" SIZE 10
+DEFINE CELL NAME "S7_RECEP" OF oSection7 TITLE STR0031 SIZE 10
+DEFINE CELL NAME "S7_PERC_RP" OF oSection7 TITLE "%" SIZE 10 
+DEFINE CELL NAME "S7_TOT" 	OF oSection7 TITLE STR0027 SIZE 10
+DEFINE CELL NAME "S7_PERC_TOT" OF oSection7 TITLE "%" SIZE 10
+
+
+Return(oReport)                    
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³Tkr022PrtRpt ³ Autor ³Michel W. Mosca     ³ Data ³16/08/2006³±±
+±±³          ³             ³       ³                    ³      ³          ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Rotina responsavel pela impressao do relatorio de           ³±±
+±±³          ³Ligacoes encerradas X Tipo de Comunicacao            		  ³±±
+±±³          ³no release 4.                                               ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ Tkr022PrtRept(ExpO1,ExpC2,ExpC3)                           ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ ExpO1 = objeto relatorio                                   ³±±
+±±³          ³ ExpC2 = alias da query atual                               ³±±
+±±³          ³ ExpC3 = alias da query atual                               ³±±
+±±³          ³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ Generico                                                   ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function Tkr022PrtRpt(oReport, cSUC, cSUD)
+Local oSection1 := oReport:Section(1)             //Objeto secao 1 do relatorio (Cabecalho, dados do atendimento)
+Local oSection2 := oSection1:Section(1)             //Secao com itens relacionados ao atendimento
+Local oSection3 := oReport:Section(2)             //Secao com totalizadores do relatorio    
+Local oSection4 := oReport:Section(3)             //Secao com totalizadores do relatorio    
+Local oSection5 := oReport:Section(4)             //Secao com totalizadores do relatorio
+Local oSection6 := oReport:Section(5)             //Secao com totalizadores do relatorio
+Local oSection7 := oReport:Section(6)             //Secao com totalizadores do relatorio
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Declaracao de variaveis especificas para este relatorio³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+Local cData			:= ""							// Apoio
+Local cMtEnc		:= ""							// Apoio
+Local cCodSUD		:= ""							// Gerencia a quebra do cabecalho do atendimento
+Local cCodSUC		:= ""							// Gerencia a quebra dos itens do atendimento
+Local nI			:= 0							// Controle
+Local aLinhas		:= {}							// Guarda as linhas do memo
+Local nTotData		:= 0							// Total de atendimento por dia
+Local nTotGer		:= 0							// Total de atendimento geral
+Local aTotData		:= {}							// Guarda as totalizacoes
+Local aTotGer		:= {}							// Guarda as totalizacoes
+Local aTotOper		:= {}							// Guarda as totalizacoes
+Local aTotMot		:= {}							// Guarda as totalizacoes
+Local aTotMtEnc		:= {}							// Guarda as totalizacoes
+Local nPos			:= 0							// Auxiliar do contador
+Local dData			:= CtoD("  /  /  ")				// Quebra por data
+Local cDesc			:= ""							// Variável de auxilio para descricoes.
+Local cDescPro		:= ""							// Variavel de auxilio 
+Local cDescOco		:= ""					   		// Variavel de auxilio 
+Local cDescAss		:= "" 							// Variavel de auxilio 
+Local cDescSol		:= ""							// Variavel de auxilio 
+Local lPula			:= .F.							// Variavel de auxilio	
+Local aCampos		:= {}							// Array com os Campos utilizados como descricao
+Local aDescCab		:= {}               			// Descricao dos campos do cabecalho
+Local aDesc			:= {}               			// Descricao dos campos dos items
+Local lCompart		:= SUC->(FieldPos("UC_CHAORIG")) > 0
+
+#IFDEF TOP
+	Local aSetField		:= {}						// Parametros para SetField do alias principal
+	Local cCampos		:= ""						// Campos do alias principal para select
+	Local cQuery		:= ""						// Armazena a expressao da query para top
+	Local cWhere		:= ""						// Validacao do segmento de negocio para top
+	Local cTable	 	:= ""
+#ENDIF
+
+#IFDEF TOP 
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Transforma parametros do tipo Range em expressao SQL para ser utilizada na query ³
+	//³Exemplo Word, nao intervalos pre definidos (mais utilizado pelo RH - Ferias)     ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	MakeSqlExpr("TMKR022")      
+	
+	cQuery +=	"% 		SUC.UC_FILIAL = '" + xFilial("SUC") + "' AND " +;
+				" 		SUC.UC_CODCANC = '' AND" +;
+				" 		SUC.UC_DATA BETWEEN '" + DtoS(Mv_Par01) + "' AND '" + DtoS(Mv_Par02) + "' AND" +;
+				" 		SUC.UC_STATUS = '3' AND" + ; 
+				"		(SUC.UC_OPERACA = '" + IIF(Mv_Par05==1,"2","1") + "' OR" +;
+				"		SUC.UC_OPERACA = '') AND"
+				
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Valida o tipo de comunicacao³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If !Empty(Mv_Par03)
+		cQuery +=	" 		SUC.UC_TIPO = '" + Mv_Par03 + "' AND"
+	Endif
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Valida o operador do parametro caso informado³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If !Empty(Mv_Par04)
+		cQuery +=	" 		SUC.UC_OPERADO = '" + Mv_Par04 + "' AND"
+	Endif
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Imprime somente se a midia estiver no escopo da pergunte ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If !Empty(Mv_Par14)
+		cQuery += " 		SUC.UC_MIDIA = '" + Mv_Par14 + "' AND"
+	Endif
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Seleciono somente as liga‡”es da campanha inFormada  ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If !Empty(Mv_Par15)
+		cQuery += " 		SUC.UC_CODCAMP = '" + Mv_Par15 + "' AND"
+	Endif
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Seleciono somente chamados que nao sao compartilhamento³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If lCompart
+		cQuery += " 		SUC.UC_CHAORIG = '' AND"
+	EndIf
+	
+	cQuery +=	"		SUC.D_E_L_E_T_ = ' ' AND"
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Comeca a fazer a amarracao com a tabela SUD dos itens do atendimento³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	cQuery +=	"		SUD.UD_FILIAL = '" + xFilial("SUD") + "' AND" +;
+				"		SUD.UD_CODIGO = SUC.UC_CODIGO AND"
+    
+	If !Empty(Mv_Par16)
+		cQuery += "		SUD.UD_OCORREN = '" + Mv_Par16 + "' AND"
+	Endif
+	
+	cQuery +=	"		SUD.D_E_L_E_T_ = ' '"
+	
+	cQuery +=	" %"
+	
+	BEGIN REPORT QUERY oSection1
+ 	BeginSQL alias cSUC
+		SELECT	UC_DATA, 		UC_CODCONT, 		UC_CODIGO, 		UC_OPERADO, 
+				UC_OPERACA, 	UC_ENTIDAD, 		UC_TIPO, 		UC_CHAVE, 
+				UC_MIDIA, 		UC_CODCAMP, 		UC_PENDENT, 	UC_HRPEND, 
+				UC_CODOBS, 		UC_DTENCER, 		UC_CODENCE, 	UC_CODMOT,
+				UC_FILIAL, 		UC_CODCANC, 		UC_STATUS, 
+				UD_ASSUNTO, 	UD_PRODUTO, 		UD_OCORREN, 	UD_SOLUCAO, 
+				UD_OPERADO, 	UD_DATA, 			UD_STATUS,		UD_DTEXEC, 
+				UD_OBS, 		UD_CODEXEC, 		UD_CODIGO, 		UD_ITEM 
+		FROM 	%table:SUC% SUC, %table:SUD% SUD 
+		WHERE	%exp:cQuery%
+		ORDER BY %order:SUC%    
+    EndSql    
+	END REPORT QUERY oSection1 
+	oSection2:SetParentQuery()	
+
+#ELSE 
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Utilizar a funcao MakeAdvlExpr, somente quando for utilizar o range de parametros³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	MakeAdvplExpr("TMK023")       		
+	DbSelectArea(cSUC)
+	DbSetOrder(3)
+	oReport:SetMeter(RecCount())
+	MsSeek(xFilial("SUC")+DtoS(Mv_Par01),.T.)		//Operador
+		
+	
+#ENDIF 
+
+oSection1:Init()     
+oSection1:SetLineStyle()
+	
+While	(!Eof())							.AND.;
+		(cSUC)->UC_FILIAL == xFilial("SUC")	.AND.;
+		(cSUC)->UC_DATA >=	Mv_Par01		.AND.;
+		(cSUC)->UC_DATA <=	Mv_Par02
+	
+	oReport:IncMeter()
+	
+	If oReport:Cancel()
+		Exit
+	EndIf	
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Chamo a funcao que valida os segmentos de negocios³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If (cSUC)->UC_ENTIDAD == "SA1" .or. (cSUC)->UC_ENTIDAD == "SUS"
+		If !TKSegmento(	Mv_Par06,			Mv_Par07,		Mv_Par08,	Mv_Par09,;
+						Mv_Par10,			Mv_Par11,		Mv_Par12,	Mv_Par13,;
+						(cSUC)->UC_ENTIDAD,	(cSUC)->UC_CHAVE)
+			(cSUC)->(DbSkip())
+			Loop
+		Endif
+	Endif
+	
+	#IFNDEF TOP
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Nao seleciono as ligacoes canceladas                     ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If !Empty((cSUC)->UC_CODCANC)
+			(cSUC)->(DbSkip())
+			Loop
+		Endif
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Seleciono somente os atendimentos encerrados³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If Val((cSUC)->UC_STATUS) <> 3
+			(cSUC)->(DbSkip())
+			Loop
+		Endif
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Seleciono os tipos de comunicacoes³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If !Empty(Mv_Par03) .AND. (cSUC)->UC_TIPO <> Mv_Par03
+			(cSUC)->(DbSkip())
+			Loop
+		Endif
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Seleciono o operador³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If !Empty(Mv_Par04) .AND. (cSUC)->UC_OPERADO <> Mv_Par04
+			(cSUC)->(DbSkip())
+			Loop
+		Endif
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Seleciona as ligacoes de acordo com o parametro RECEPTIVO/ATIVO/AMBOS³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If Mv_Par05 <> 3
+			If Mv_Par05 == 1  //Ativo
+				If Val((cSUC)->UC_OPERACA) <> 2 .or. Empty((cSUC)->UC_OPERACA) // ATIVO
+					(cSUC)->(DbSkip())
+					Loop
+				Endif
+			Else
+				If Val((cSUC)->UC_OPERACA) <> 1 .or. Empty((cSUC)->UC_OPERACA) // RECEPTIVO
+					(cSUC)->(DbSkip())
+					Loop
+				Endif
+			Endif
+		Endif			
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Imprime somente se a midia estiver no escopo da pergunte ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If !Empty(Mv_Par14) .AND. (cSUC)->UC_MIDIA <> Mv_Par14
+			(cSUC)->(DbSkip())
+			Loop
+		Endif
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Seleciono somente as ligacoes da campanha informada  ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If !Empty(Mv_Par15) .AND. (cSUC)->UC_CODCAMP <> Mv_Par15
+			(cSUC)->(DbSkip())
+			Loop
+		Endif
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Verifico os parametros referentes aos itens do atendimento ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If !Tk022Valid(cSUC, cSUD)
+			(cSUC)->(DbSkip())
+			Loop
+		Endif
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Nao seleciono chamados que sao compartilhamentos         ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If lCompart .AND. !Empty((cSUC)->UC_CHAORIG)
+			(cSUC)->(DbSkip())
+			Loop
+		EndIf
+		
+	#ENDIF
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Comeca a imprimir o relatorio neste ponto³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If cCodSUC <> (cSUC)->UC_CODIGO
+		If cCodSUC <> ""  
+			oSection2:Finish()	      
+			oReport:EndPage()
+		EndIf
+		
+		cCodSUC := (cSUC)->UC_CODIGO
+		
+		oSection1:PrintLine()
+		oReport:ThinLine()
+		oReport:SkipLine()
+		oSection2:Init()  
+		oSection2:SetLineStyle() 
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Totalizacoes gerais do atendimento por Tipo de Comunicacao.³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		nPosTot := Ascan(aTotGer, {|x| x[1]=="TIPO"} )
+		If nPosTot == 0
+		    If VAL((cSUC)->UC_OPERACA) == RECEPTIVO	// Acumula os totais de atendimentos repcetivos
+				AAdd(aTotGer, { "TIPO" 	,; 			// Auxilio
+								1 		,; 			// Total das Ligacoes
+								1 		,; 			// Total Receptivo
+								0 		}) 			// Total Ativo    
+			ElseIf VAL((cSUC)->UC_OPERACA) == ATIVO	// Acumula os totais de atendimentos ativos
+				AAdd(aTotGer, { "TIPO" 	,; 			// Auxilio
+								 1 		,; 			// Total das Ligacoes
+								 0 		,; 			// Total Receptivo
+								 1 		}) 			// Total Ativo
+			Endif
+		Else
+			aTotGer[nPosTot][2]++
+			If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO 
+				aTotGer[nPosTot][3]++
+			ElseIf VAL ( (cSUC)->UC_OPERACA ) == ATIVO
+				aTotGer[nPostot][4]++
+			Endif
+		Endif
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Totalizacoes especificas do atendimento por Tipo de Comunicacao.³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		nPos := Ascan(aTotGer, {|x| x[1]==(cSUC)->UC_TIPO} )
+		If nPos == 0
+		    If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO 	// Ligacao Receptiva 
+				AAdd(aTotGer, { (cSUC)->UC_TIPO	,;		// Tipo da Ligacao   
+								 1 				,;		// Total das Ligacoes
+								 1 				,;		// Total Receptivo
+								 0 } ) 					// Total Ativo
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO  	// Ligacao Ativa                     
+				AAdd(aTotGer, { (cSUC)->UC_TIPO,;		// Tipo da Ligacao
+								 1 				,;		// Total das Ligacoes
+								 0 				,;		// Total Receptivo
+								 1 } ) 					// Total Ativo
+			Endif
+		Else
+			aTotGer[nPos][2]++
+			If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO // Ligacao Receptiva 
+				aTotGer[nPos][3]++
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa
+				aTotGer[nPos][4]++
+			Endif
+		Endif
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Totalizacoes gerais do atendimento pelo Motivo do Encerramento.³ 
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		nPosTot := Ascan(aTotMot, {|x| x[2]=="MOTIVO"} )
+		If nPosTot == 0
+		    If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO 		// Ligacao Receptiva 
+				AAdd(aTotMot, { "CODIGO"	,;  // Auxilio
+				 				"MOTIVO" 	,; 	// Auxilio
+				 				1 		 	,;	// Total das Ligacoes
+				 				1 			,; 	// Total Receptivo
+				 				0})				// Total Ativo
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO 	// Ligacao Ativa                     
+				AAdd(aTotMot, { "CODIGO" 	,; 	// Auxilio
+								 "MOTIVO" 	,; 	// Auxilio
+								 1 			,;	// Total das Ligacoes
+								 0 			,; 	// Total Receptivo
+								 1 } )			// Total Ativo
+			Endif
+		Else
+			aTotMot[nPosTot][3]++
+			If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO 		// Ligacao Receptiva 
+				aTotMot[nPosTot][4]++
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO 	// Ligacao Ativa
+				aTotMot[nPosTot][5]++
+			Endif
+		Endif
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Totalizacoes especificas do atendimento pelo Motivo do Encerramento.³ 
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		nPos := Ascan(aTotMot , {|x| x[1]==(cSUC)->UC_CODENCE})
+		If nPos == 0
+		    If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO // Ligacao Receptiva
+				AAdd(aTotMot , { (cSUC)->UC_CODENCE 											,; 	// Codigo do Encerramento
+								 Posicione("SUN",1,xFilial("SUN")+(cSUC)->UC_CODENCE,"UN_DESC"),; 	// Descricao do Encerramento
+								 1 																,; 	// Total das Ligacoes
+								 1 																,; 	// Total Receptivo
+								 0 } )																// Total Ativo
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa
+				AAdd(aTotMot , { (cSUC)->UC_CODENCE 											,; 	// Codigo do Encerramento
+								 Posicione("SUN",1,xFilial("SUN")+(cSUC)->UC_CODENCE,"UN_DESC"),; 	// Descricao do Encerramento
+								 1 																,; 	// Total das Ligacoes
+								 0  														   	,; 	// Total Receptivo
+								 1 } )																// Total Ativo
+			Endif
+		Else
+			aTotMot[nPos][3]++
+			If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO // Ligacao Receptiva 
+				aTotMot[nPos][4]++
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa
+				aTotMot[nPos][5]++
+			Endif
+		Endif
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Totalizacoes gerais do atendimento por Data e por Operador.³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		nPosTot := Ascan(aTotData, {|x| x[1]=="DATA"} )
+		If nPosTot == 0
+		    If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO	// Ligacao Receptiva 
+				AAdd(aTotData,{	"DATA" 		,;			// Auxilio
+				 				"CODOPER" 	,;   		// Auxilio
+								"OPERADOR" 	,;   		// Auxilio
+								1 			,;   		// Total das Ligacoes
+								1 			,;   		// Total Receptivo
+								0 } ) 					// Total Ativo
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa                     
+				AAdd(aTotData, { "DATA" 	,;			// Auxilio
+								 "CODOPER" 	,;			// Auxilio
+								 "OPERADOR" ,;			// Auxilio
+								 1 			,;   		// Total das Ligacoes
+								 0 			,;   		// Total Receptivo
+								 1 } ) 					// Total Ativo
+			Endif
+		Else
+			aTotData[nPosTot][4]++
+			If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO // Ligacao Receptiva 
+				aTotData[nPosTot][5]++                                     
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa
+				aTotData[nPosTot][6]++
+			Endif
+		Endif
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Totalizacoes especificas do atendimento por Data e por Operador.³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		nPos := Ascan(aTotData, {|x| x[1]==DtoS((cSUC)->UC_DATA)} )
+		If nPos == 0
+			If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO // Ligacao Receptiva
+				AAdd(aTotData, { DtoS((cSUC)->UC_DATA) 											,; 	// Data do Atendimento
+								 (cSUC)->UC_OPERADO 											,;	// Codigo do Operador
+								 Posicione("SU7",1,xFilial("SU7")+(cSUC)->UC_OPERADO,"U7_NOME")	,;	// Nome do Operador
+								 1 																,;	// Total das Ligacoes
+								 1 																,;  // Total Receptivo
+								 0 } )														  		// Total Ativo
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa
+				AAdd(aTotData, { DtoS((cSUC)->UC_DATA) 											,; 	// Data do Atendimento
+				 				 (cSUC)->UC_OPERADO 											,;	// Codigo do Operador
+				 				 Posicione("SU7",1,xFilial("SU7")+(cSUC)->UC_OPERADO,"U7_NOME")	,;	// Nome do Operador
+				 				 1 																,;	// Total das Ligacoes
+				 				 0 																,;  // Total Receptivo
+				 				 1 } )														  		// Total Ativo
+			Endif
+		Else
+			nPos := Ascan(aTotData, {|x| x[1]== DtoS((cSUC)->UC_DATA) .AND. x[2]==(cSUC)->UC_OPERADO })
+			If nPos = 0
+				If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO // Ligacao Receptiva
+					AAdd(aTotData, { DtoS((cSUC)->UC_DATA) , (cSUC)->UC_OPERADO , Posicione("SU7",1,xFilial("SU7")+(cSUC)->UC_OPERADO,"U7_NOME") , 1 , 1 , 0 } )
+				ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa
+					AAdd(aTotData, { DtoS((cSUC)->UC_DATA) , (cSUC)->UC_OPERADO , Posicione("SU7",1,xFilial("SU7")+(cSUC)->UC_OPERADO,"U7_NOME") , 1 , 0 , 1 } )
+				Endif
+			Else    
+				aTotData[nPos][4]++
+				If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO // Ligacao Receptiva
+					aTotData[nPos][5]++
+				ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa
+					aTotData[nPos][6]++
+				Endif
+			Endif
+		Endif
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Totalizacoes especificas do atendimento por Operador.³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		nPosTot := Ascan(aTotOper, {|x| x[1]==(cSUC)->UC_OPERADO})
+		If nPosTot == 0
+		    If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO // Ligacao Receptiva
+				AAdd(aTotOper, { (cSUC)->UC_OPERADO 											,; // Codigo do Operador
+				 				 Posicione("SU7",1,xFilial("SU7")+(cSUC)->UC_OPERADO,"U7_NOME")	,; // Nome do Operador
+				  				 1 																,; // Total das Ligacoes
+							  	 1 																,; // Total Receptivo
+								 0 } ) 															   // Total Ativo
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa			
+				AAdd(aTotOper, { (cSUC)->UC_OPERADO 											,; // Codigo do Operador
+								 Posicione("SU7",1,xFilial("SU7")+(cSUC)->UC_OPERADO,"U7_NOME"),; // Nome do Operador
+								 1 																,; // Total das Ligacoes
+								 0																,; // Total Receptivo
+								 1 } )															   // Total Ativo
+			Endif
+		Else
+			aTotOper[nPosTot][3]++
+			If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO // Ligacao Receptiva 
+				aTotOper[nPosTot][4]++
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa
+				aTotOper[nPosTot][5]++
+			Endif
+		Endif
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Totalizacoes gerais do atendimento por Tipo e por Motivo.  ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		nPosTot := Ascan(aTotMtEnc, {|x| x[1]=="CODMOT"})
+		If nPosTot == 0
+		    If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO	// Ligacao Receptiva 
+				AAdd(aTotMtEnc,{ "CODMOT" 	,;			// Auxilio
+				 				 "MOTIVO" 	,;   		// Auxilio
+								 "TIPO" 	,;   		// Auxilio
+								 1 			,;   		// Total das Ligacoes
+								 1 			,;   		// Total Receptivo
+								 0 	} ) 				// Total Ativo
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO 	// Ligacao Ativa                     
+				AAdd(aTotMtEnc, { "CODMOT" 	,;			// Auxilio
+								  "MOTIVO" 	,;			// Auxilio
+								  "TIPO"	,;			// Auxilio
+								  1 		,;   		// Total das Ligacoes
+								  0 		,;   		// Total Receptivo
+								  1 } ) 				// Total Ativo         
+			Endif
+		Else
+			aTotMtEnc[nPosTot][4]++
+			If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO // Ligacao Receptiva 
+				aTotMtEnc[nPosTot][5]++                                     
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa
+				aTotMtEnc[nPosTot][6]++
+			Endif
+		Endif
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Totalizacoes especificas do atendimento por Tipo e por Motivo.  ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		nPos := Ascan(aTotMtEnc, {|x| x[3]==(cSUC)->UC_TIPO} ) 
+		If nPos == 0
+			If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO // Ligacao Receptiva
+				AAdd(aTotMtEnc, {(cSUC)->UC_CODENCE 											,; 	// Codigo do Encerramento
+								 Posicione("SUN",1,xFilial("SUN")+(cSUC)->UC_CODENCE,"UN_DESC"),;  // Descricao do Encerramento
+								 (cSUC)->UC_TIPO												,;	// Tipo de Comunicacao
+								 1 																,;	// Total das Ligacoes
+								 1 																,;  // Total Receptivo
+								 0 } )																// Total Ativo
+			ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa
+				AAdd(aTotMtEnc, {(cSUC)->UC_CODENCE 											,; 	// Codigo do Encerramento
+								 Posicione("SUN",1,xFilial("SUN")+(cSUC)->UC_CODENCE,"UN_DESC"),;  // Descricao do Encerramento
+								 (cSUC)->UC_TIPO												,;	// Tipo de Comunicacao
+								 1 																,;	// Total das Ligacoes
+								 0 																,;  // Total Receptivo
+								 1 } )																// Total Ativo
+			Endif
+		Else
+			nPos := Ascan(aTotMtEnc, {|x| x[1]==(cSUC)->UC_CODENCE .AND. x[3]==(cSUC)->UC_TIPO })
+			If nPos = 0
+				If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO // Ligacao Receptiva
+					AAdd(aTotMtEnc, { (cSUC)->UC_CODENCE , Posicione("SUN",1,xFilial("SUN")+(cSUC)->UC_CODENCE,"UN_DESC") , (cSUC)->UC_TIPO , 1 , 1 , 0 } )
+				ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa
+					AAdd(aTotMtEnc, { (cSUC)->UC_CODENCE , Posicione("SUN",1,xFilial("SUN")+(cSUC)->UC_CODENCE,"UN_DESC") , (cSUC)->UC_TIPO , 1 , 0 , 1 } )
+				Endif
+			Else
+				aTotMtEnc[nPos][4]++
+				If VAL( (cSUC)->UC_OPERACA ) == RECEPTIVO // Ligacao Receptiva
+					aTotMtEnc[nPos][5]++
+				ElseIf VAL( (cSUC)->UC_OPERACA ) == ATIVO // Ligacao Ativa
+					aTotMtEnc[nPos][6]++
+				Endif
+			Endif
+		Endif			
+	Endif
+	
+	#IFNDEF TOP
+		DbSelectArea(cSUD)
+		DbSetOrder(1)
+		MsSeek(xFilial(cSUD) + (cSUC)->UC_CODIGO)
+		While	(!Eof()) .AND. (cSUD)->UD_CODIGO == (cSUC)->UC_CODIGO
+	#ENDIF                                                           
+			PswOrder(1)
+			aUser := IIF(PswSeek((cSUD)->UD_OPERADO),PswRet(1),{})
+			oSection2:Cell("S2_USR"):SetValue(IIF(Len(aUser)>0,aUser[1][2],""))
+			oSection2:PrintLine() 
+			oReport:SkipLine()
+	#IFNDEF TOP
+			DbSelectArea(cSUD)
+			DbSkip()
+		End
+	#ENDIF
+	
+	DbSelectArea(cSUC)
+	DbSkip()
+End      
+If cCodSUC <> ""  
+	oSection2:Finish()	      
+	oReport:EndPage()
+EndIf  
+oSection1:Finish()  
+
+If Len(aTotGer) > 0
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Imprime o total dos atendimentos por Tipo na ultima pagina³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ	
+	oSection3:Init()
+	ASort(aTotGer,2,,{|x,y| x[2] > y[2]})
+	For nI := 2 To Len(aTotGer)
+		DbSelectArea("SUL")
+		DbSetOrder(1)
+		If !Empty(aTotGer[nI][1])
+			MsSeek(xFilial("SUL")+aTotGer[nI][1])
+			oSection3:Cell("S3_TPCOM"):SetValue(SUL->UL_DESC)
+		Else	
+			oSection3:Cell("S3_TPCOM"):SetValue(STR0008 + Space((TAMSX3("UL_DESC")[1])-Len(STR0008)))//"**Não Informado.**"
+		Endif 
+		If Mv_Par05 == 3 // Ambos
+			oSection3:Cell("S3_ATIVO"):SetValue(Transform(aTotGer[nI][4],'@E 999,999'))
+			oSection3:Cell("S3_PERC_AT"):SetValue(Transform(aTotGer[nI][4]/aTotGer[1][2]*100, '@E 999.99'))
+			oSection3:Cell("S3_RECEP"):SetValue(Transform(aTotGer[nI][3],'@E 999,999'))
+			oSection3:Cell("S3_PERC_RP"):SetValue(Transform(aTotGer[nI][3]/aTotGer[1][2]*100, '@E 999.99'))
+			oSection3:Cell("S3_TOT"):SetValue(Transform(aTotGer[nI][4]+aTotGer[nI][3],'@E 999,999'))
+			oSection3:Cell("S3_PERC_TOT"):SetValue(Transform((aTotGer[nI][4]/aTotGer[1][2]*100)+(aTotGer[nI][3]/aTotGer[1][2]*100), '@E 999.99'))
+		Else 
+			If Mv_Par05 == 1 // Ativo 
+				oSection3:Cell("S3_ATIVO"):SetValue(Transform(aTotGer[nI][2],'@E 999,999'))
+				oSection3:Cell("S3_PERC_AT"):SetValue(Transform(aTotGer[nI][2]/aTotGer[1][2]*100, '@E 999.99'))
+			Else
+				oSection3:Cell("S3_RECEP"):SetValue(Transform(aTotGer[nI][2],'@E 999,999'))
+				oSection3:Cell("S3_PERC_RP"):SetValue(Transform(aTotGer[nI][2]/aTotGer[1][2]*100, '@E 999.99'))
+			EndIf
+		Endif
+		oSection3:PrintLine()	
+	Next nI
+
+	oSection3:Cell("S3_TPCOM"):SetValue(STR0027) //"TOTAL"
+	If Mv_Par05 == 3 // Ambos
+		oSection3:Cell("S3_ATIVO"):SetValue(Transform(aTotGer[1][4],'@E 999,999'))
+		oSection3:Cell("S3_PERC_AT"):SetValue(Transform(aTotGer[1][4]/aTotGer[1][2]*100, '@E 999.99'))
+		oSection3:Cell("S3_RECEP"):SetValue(Transform(aTotGer[1][3],'@E 999,999'))
+		oSection3:Cell("S3_PERC_RP"):SetValue(Transform(aTotGer[1][3]/aTotGer[1][2]*100, '@E 999.99'))
+		oSection3:Cell("S3_TOT"):SetValue(Transform(aTotGer[1][4]+aTotGer[1][3],'@E 999,999'))
+		oSection3:Cell("S3_PERC_TOT"):SetValue(Transform((aTotGer[1][4]/aTotGer[1][2]*100)+(aTotGer[1][3]/aTotGer[1][2]*100), '@E 999.99'))
+	Else 
+		If Mv_Par05 == 1 // Ativo 
+			oSection3:Cell("S3_ATIVO"):SetValue(Transform(aTotGer[1][2],'@E 999,999'))
+			oSection3:Cell("S3_PERC_AT"):SetValue(Transform(aTotGer[1][2]/aTotGer[1][2]*100, '@E 999.99'))
+		Else
+			oSection3:Cell("S3_RECEP"):SetValue(Transform(aTotGer[1][2],'@E 999,999'))
+			oSection3:Cell("S3_PERC_RP"):SetValue(Transform(aTotGer[1][2]/aTotGer[1][2]*100, '@E 999.99'))
+		EndIf
+	Endif	
+	oSection3:PrintLine()
+	oSection3:Finish()
+	aTotGer := {}   
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Imprime o total dos atendimentos por Motivo.				 ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	ASort(aTotMot,2,,{|x,y| x[2] > y[2]})
+	oSection4:Init()
+	For nI := 2 To Len(aTotMot)
+		oSection4:Cell("S4_MOTIV"):SetValue(aTotMot[nI][2])		
+		If Mv_Par05 == 3 
+			oSection4:Cell("S4_ATIVO"):SetValue(Transform(aTotMot[nI][5],'@E 999,999'))				
+			oSection4:Cell("S4_PERC_AT"):SetValue(Transform(aTotMot[nI][5]/aTotMot[1][3]*100, '@E 999.99'))				
+			oSection4:Cell("S4_RECEP"):SetValue(Transform(aTotMot[nI][4],'@E 999,999'))				
+			oSection4:Cell("S4_PERC_RP"):SetValue(Transform(aTotMot[nI][4]/aTotMot[1][3]*100, '@E 999.99'))				
+			oSection4:Cell("S4_TOT"):SetValue(Transform(aTotMot[nI][5]+aTotMot[nI][4],'@E 999,999'))				
+			oSection4:Cell("S4_PERC_TOT"):SetValue(Transform((aTotMot[nI][5]/aTotMot[1][3]*100)+(aTotMot[nI][4]/aTotMot[1][3]*100), '@E 999.99'))				
+		Else
+			If Mv_Par05 == 1 // Ativo
+				oSection4:Cell("S4_ATIVO"):SetValue(Transform(aTotMot[nI][3],'@E 999,999'))					
+				oSection4:Cell("S4_PERC_AT"):SetValue(Transform(aTotMot[nI][3]/aTotMot[1][3]*100, '@E 999.99'))									
+			Else
+				oSection4:Cell("S4_RECEP"):SetValue(Transform(aTotMot[nI][3],'@E 999,999'))									
+				oSection4:Cell("S4_PERC_RP"):SetValue(Transform(aTotMot[nI][3]/aTotMot[1][3]*100, '@E 999.99'))									
+			EndIf
+		Endif
+		oSection4:PrintLine()			
+	Next nI
+
+	oSection4:Cell("S4_MOTIV"):SetValue(STR0027) // "TOTAL"		
+	If Mv_Par05 == 3 
+		oSection4:Cell("S4_ATIVO"):SetValue(Transform(aTotMot[1][5],'@E 999,999'))				
+		oSection4:Cell("S4_PERC_AT"):SetValue(Transform(aTotMot[1][5]/aTotMot[1][3]*100, '@E 999.99'))				
+		oSection4:Cell("S4_RECEP"):SetValue(Transform(aTotMot[1][4],'@E 999,999'))				
+		oSection4:Cell("S4_PERC_RP"):SetValue(Transform(aTotMot[1][4]/aTotMot[1][3]*100, '@E 999.99'))				
+		oSection4:Cell("S4_TOT"):SetValue(Transform(aTotMot[1][5]+aTotMot[1][4],'@E 999,999'))				
+		oSection4:Cell("S4_PERC_TOT"):SetValue(Transform((aTotMot[1][5]/aTotMot[1][3]*100)+(aTotMot[1][4]/aTotMot[1][3]*100), '@E 999.99'))				
+	Else
+		If Mv_Par05 == 1 // Ativo
+			oSection4:Cell("S4_ATIVO"):SetValue(Transform(aTotMot[1][3],'@E 999,999'))					
+			oSection4:Cell("S4_PERC_AT"):SetValue(Transform(aTotMot[1][3]/aTotMot[1][3]*100, '@E 999.99'))									
+		Else
+			oSection4:Cell("S4_RECEP"):SetValue(Transform(aTotMot[1][3],'@E 999,999'))									
+			oSection4:Cell("S4_PERC_RP"):SetValue(Transform(aTotMot[1][3]/aTotMot[1][3]*100, '@E 999.99'))									
+		EndIf
+	Endif
+	oSection4:PrintLine()
+	oSection4:Finish()	
+	aTotMot := {}    
+	
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Imprime o total dos atendimentos por Data e Operador.     ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	oSection5:Init()
+	For nI := 2 To Len(aTotData)
+		oSection5:Cell("S5_DATA"):SetValue(StoD(aTotData[nI][1]))
+		oSection5:Cell("S5_OPER"):SetValue(aTotData[nI][2]+ " - " + aTotData[nI][3])			
+		If Mv_Par05 == 3
+			oSection5:Cell("S5_ATIVO"):SetValue(Transform(aTotData[nI][6], '@E 999,999'))				
+			oSection5:Cell("S5_RECEP"):SetValue(Transform(aTotData[nI][5], '@E 999,999'))				
+			oSection5:Cell("S5_TOT"):SetValue(Transform(aTotData[nI][6]+aTotData[nI][5], '@E 999,999'))				
+		Else             
+			If Mv_Par05 == 1 // Ativo
+				oSection5:Cell("S5_ATIVO"):SetValue(Transform(aTotData[nI][4], '@E 999,999'))				
+			Else
+				oSection5:Cell("S5_RECEP"):SetValue(Transform(aTotData[nI][4], '@E 999,999'))									
+			EndIf
+		Endif
+		oSection5:PrintLine()
+	Next nI
+		           
+	oSection5:Cell("S5_DATA"):SetValue(STR0027) // "TOTAL"
+	oSection5:Cell("S5_OPER"):SetValue("")			
+	If Mv_Par05 == 3
+		oSection5:Cell("S5_ATIVO"):SetValue(Transform(aTotData[1][6], '@E 999,999'))				
+		oSection5:Cell("S5_RECEP"):SetValue(Transform(aTotData[1][5], '@E 999,999'))				
+		oSection5:Cell("S5_TOT"):SetValue(Transform(aTotData[1][6]+aTotData[1][5], '@E 999,999'))				
+	Else             
+		If Mv_Par05 == 1 // Ativo
+			oSection5:Cell("S5_ATIVO"):SetValue(Transform(aTotData[1][4], '@E 999,999'))				
+		Else
+			oSection5:Cell("S5_RECEP"):SetValue(Transform(aTotData[1][4], '@E 999,999'))									
+		EndIf
+	Endif
+	oSection5:PrintLine()
+	aTotData := {}	
+	oSection5:Finish()
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Imprime o total dos atendimentos por Operador.		     ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	oSection6:Init()
+	ASort(aTotOper,,,{|x,y| x[3] > y[3]})
+	
+	For nI := 1 To Len(aTotOper)
+		oSection6:Cell("S6_OPER"):SetValue(aTotOper[nI][1]+ " - " + aTotOper[nI][2])
+		If Mv_Par05 == 3
+			oSection6:Cell("S6_ATIVO"):SetValue(Transform(aTotOper[nI][5], '@E 999,999'))			
+			oSection6:Cell("S6_RECEP"):SetValue(Transform(aTotOper[nI][4], '@E 999,999'))						
+			oSection6:Cell("S6_TOT"):SetValue(Transform(aTotOper[nI][3], '@E 999,999'))						
+		Else                     
+			If Mv_Par05 == 1 // Ativo		
+				oSection6:Cell("S6_ATIVO"):SetValue(Transform(aTotOper[nI][3], '@E 999,999'))						
+			Else
+				oSection6:Cell("S6_RECEP"):SetValue(Transform(aTotOper[nI][3], '@E 999,999'))							
+			EndIf
+		Endif				
+		oSection6:PrintLine()
+	Next nI
+	aTotOper := {}		
+	oSection6:Finish()	
+
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Imprime o total dos atendimentos por Motivo e por Tipo.	 ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	oSection7:Init()
+	ASort(aTotMtEnc,,,{|x,y| x[1] > y[1]})
+
+	For nI := 2 To Len(aTotMtEnc)
+		oSection7:Cell("S7_MOTIV"):SetValue(aTotMtEnc[nI][2])		
+		oSection7:Cell("S7_TPCOM"):SetValue(Posicione("SUL",1,xFilial("SUL")+aTotMtEnc[nI][3],"UL_DESC"))							
+		If Mv_Par05 == 3 // Ambos
+			oSection7:Cell("S7_ATIVO"):SetValue(Transform(aTotMtEnc[nI][6], '@E 999,999'))								
+			oSection7:Cell("S7_PERC_AT"):SetValue(Transform(aTotMtEnc[nI][6]/aTotMtEnc[1][4]*100, '@E 999.99'))								
+			oSection7:Cell("S7_RECEP"):SetValue(Transform(aTotMtEnc[nI][5], '@E 999,999'))								
+			oSection7:Cell("S7_PERC_RP"):SetValue(Transform(aTotMtEnc[nI][5]/aTotMtEnc[1][4]*100, '@E 999.99'))								
+			oSection7:Cell("S7_TOT"):SetValue(Transform(aTotMtEnc[nI][6]+aTotMtEnc[nI][5], '@E 999,999'))								
+			oSection7:Cell("S7_PERC_TOT"):SetValue(Transform((aTotMtEnc[nI][5]/aTotMtEnc[1][4]*100)+(aTotMtEnc[nI][6]/aTotMtEnc[1][4]*100), '@E 999.99'))								
+		Else                         							
+		    If Mv_Par05 == 1 // Ativo
+				oSection7:Cell("S7_ATIVO"):SetValue(Transform(aTotMtEnc[nI][4], '@E 999,999'))								
+				oSection7:Cell("S7_PERC_AT"):SetValue(Transform(aTotMtEnc[nI][4]/aTotMtEnc[1][4]*100, '@E 999.99'))								
+			Else // Receptivo
+				oSection7:Cell("S7_RECEP"):SetValue(Transform(aTotMtEnc[nI][4], '@E 999,999'))								
+				oSection7:Cell("S7_PERC_RP"):SetValue(Transform(aTotMtEnc[nI][4]/aTotMtEnc[1][4]*100, '@E 999.99'))								
+			Endif					
+		Endif
+		oSection7:PrintLine()
+		cMtEnc := aTotMtEnc[nI][1]
+	Next nI	
+
+
+	oSection7:Cell("S7_MOTIV"):SetValue(STR0027) // "TOTAL"		
+	oSection7:Cell("S7_TPCOM"):SetValue("")							
+	If Mv_Par05 == 3 // Ambos
+		oSection7:Cell("S7_ATIVO"):SetValue(Transform(aTotMtEnc[1][6], '@E 999,999'))								
+		oSection7:Cell("S7_PERC_AT"):SetValue(Transform(aTotMtEnc[1][6]/aTotMtEnc[1][4]*100, '@E 999.99'))								
+		oSection7:Cell("S7_RECEP"):SetValue(Transform(aTotMtEnc[1][5], '@E 999,999'))								
+		oSection7:Cell("S7_PERC_RP"):SetValue(Transform(aTotMtEnc[1][5]/aTotMtEnc[1][4]*100, '@E 999.99'))								
+		oSection7:Cell("S7_TOT"):SetValue(Transform(aTotMtEnc[1][6]+aTotMtEnc[1][5], '@E 999,999'))								
+		oSection7:Cell("S7_PERC_TOT"):SetValue(Transform((aTotMtEnc[1][5]/aTotMtEnc[1][4]*100)+(aTotMtEnc[1][6]/aTotMtEnc[1][4]*100), '@E 999.99'))								
+	Else                         							
+	    If Mv_Par05 == 1 // Ativo
+			oSection7:Cell("S7_ATIVO"):SetValue(Transform(aTotMtEnc[1][4], '@E 999,999'))								
+			oSection7:Cell("S7_PERC_AT"):SetValue(Transform(aTotMtEnc[1][4]/aTotMtEnc[1][4]*100, '@E 999.99'))								
+		Else // Receptivo
+			oSection7:Cell("S7_RECEP"):SetValue(Transform(aTotMtEnc[1][4], '@E 999,999'))								
+			oSection7:Cell("S7_PERC_RP"):SetValue(Transform(aTotMtEnc[1][4]/aTotMtEnc[1][4]*100, '@E 999.99'))								
+		Endif					
+	Endif 
+	oSection7:PrintLine()
+	oSection7:Finish()
+
+	aTotMtEnc := {}
+
+EndIf
+
+Return(.T.)
+
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma³Tk022AjusSx1ºAutor  ³Marco Bianchi       º Data ³  18/07/2008 º±±
+±±ÌÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.   ³Funcao para alteracao do SX1                                  º±±
+±±º        ³                                                              º±±
+±±ÌÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso     ³ P10                                                          º±±
+±±ÈÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function Tk022AjusSx1()
+Local aSArea := GetArea()  // Salva a area de trabalho
+
+DbSelectArea("SX1")
+DbSetorder(1)
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Altera pergunta existente.³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+If DBSeek("TMK022    05") // Pergunta para o Tipo de Ligacao.
+	If Empty(X1_DEF03)
+		RecLock("SX1",.F.)
+		Replace SX1->X1_DEF03    With "AMBOS"
+		Replace SX1->X1_DEFSPA3  With "AMBAS"
+		Replace SX1->X1_DEFENG3  With "BOTH"
+		Replace SX1->X1_PRESEL   With 1
+		MsUnlock()
+	Endif
+Endif
+
+RestArea(aSArea)
+
+Return .T.
+

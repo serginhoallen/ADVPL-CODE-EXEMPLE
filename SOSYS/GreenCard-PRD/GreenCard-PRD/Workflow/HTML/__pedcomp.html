@@ -1,0 +1,285 @@
+<html>
+	<head>
+  		<title>GreenCard Pedido de Compra</title>
+  		<meta http-equiv="Content-Type" content="text/html; charset=utf8">
+  		<link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet' type='text/css'>
+			<style>
+				body {
+					margin: 0px;
+					padding: 0px;
+				}
+			
+				#pai {
+					height: 100%;
+					background: rgb(13, 203, 140);
+					background: -moz-linear-gradient(top, rgb(13, 203, 1407) 0%, rgba(255,255,255,1) 16%, rgba(255,255,255,1) 100%);
+					background: -webkit-gradient(left top, left bottom, color-stop(0%, rgba(13, 203, 140)), color-stop(15%, rgba(255,255,255,1)), color-stop(100%, rgba(255,255,255,1)));
+					background: -webkit-linear-gradient(top, rgba(13, 203, 140) 0%, rgba(255,255,255,1) 16%, rgba(255,255,255,1) 100%);
+					background: -o-linear-gradient(top, rgba(13, 203, 140) 0%, rgba(255,255,255,1) 16%, rgba(255,255,255,1) 100%);
+					background: -ms-linear-gradient(top, rgba(13, 203, 140) 0%, rgba(255,255,255,1) 16%, rgba(255,255,255,1) 100%);
+					background: linear-gradient(to bottom, rgba(13, 203, 140) 0%, rgba(255,255,255,1) 16%, rgba(255,255,255,1) 100%);
+					filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#0da4cb', endColorstr='#ffffff', GradientType=0 );
+				}
+			
+				.cabec ,.conteudo {
+					margin-left: 50px;
+					padding: 0;
+					border: 0;
+					font-size: 100%;
+					font: inherit;
+					font-family: 'Roboto', sans-serif;
+				}
+			
+				.cabec .titulo {
+					position:absolute;				
+					float:left;
+					margin-left: 20%;
+					margin-top: 3%;
+					color: #ffffff;
+					font-size:200%;
+				}
+			
+				.cabec .imagem {
+					position:absolute;
+					float:left;
+				}
+			
+				.conteudo {
+					position:absolute;
+					margin-top: 8%;
+				}
+			
+				.conteudo .cabecitens {		
+					color: #3CB371;
+					font-size:110%;
+					font-weight: bold;
+				}
+						
+				#botao {
+					padding: 10px;
+						color: #FFFFFF;
+						border-style: 1px outset #379cb6; 
+						width: 150px; 
+						border-radius: 5px;				  			  	
+						/* Permalink - use to edit and share this gradient: http://colorzilla.com/gradient-editor/#3caecb+0,3f9dc1+52,0e9bbf+100 */
+					background: #3caecb; /* Old browsers */
+					background: -moz-linear-gradient(top,  #3ccbb3 0%, #3fc1a5 52%, #0ebfa1 100%); /* FF3.6-15 */
+					background: -webkit-linear-gradient(top,  #3ccbb3 0%,#3fc1a5 52%,#0ebfa1 100%); /* Chrome10-25,Safari5.1-6 */
+					background: linear-gradient(to bottom,  #3ccbb3 0%,#3fc1a5 52%,#0ebfa1 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+					filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#3caecb', endColorstr='#0e9bbf',GradientType=0 ); /* IE6-9 */			  	
+						font-family: 'Roboto', sans-serif;
+				}
+			
+					#botao:hover {
+						background-color: #0ebfa1;
+						border-style: 1px inset #37b69b;
+						/* font-weight: bold; */
+					}
+					
+					#tabela {
+						border-collapse: collapse;
+						border-right: 2px outset #fff;
+						border-left: 2px outset #fff;
+					}
+				
+					#tabela thead tr td{
+						border: 2px outset #6e7d81;
+						padding: 10px 10px 9px 15px;
+						text-align: center; 
+						font-weight: bold; 	
+						color: #FFFFFF;
+						/* Permalink - use to edit and share this gradient: http://colorzilla.com/gradient-editor/#485154+0,6d7c80+100 */
+					background: #485154; /* Old browsers */
+					background: -moz-linear-gradient(top,  #485154 0%, #6d7c80 100%); /* FF3.6-15 */
+					background: -webkit-linear-gradient(top,  #485154 0%,#6d7c80 100%); /* Chrome10-25,Safari5.1-6 */
+					background: linear-gradient(to bottom,  #485154 0%,#6d7c80 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+					filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#485154', endColorstr='#6d7c80',GradientType=0 ); /* IE6-9 */
+						
+					}
+						  
+					#tabela tbody tr td{
+						padding: 15px 10px 13px 15px;
+						border-bottom: 2px outset #fff;
+						text-align: left;
+						font-size: 85%;				  			 	  
+					}
+				
+					#tabela tbody tr {
+						background-color: #E8E8E8;
+						color: #696969;
+					}
+				
+				#tabela tbody tr:nth-of-type(odd) {
+					background-color: #f9fafb;
+					}
+
+				#tabela tbody tr:hover {
+					background-color: #1dbc99;
+					color: #ffffff;
+				}
+				
+				#tabela .col1{
+					width: 300px;
+				}
+			
+				#tabela .col7{
+						width: 500px;
+					}
+				
+				#tabela .lin1{
+						font-weight: bold;
+					}		  
+					
+					#opcoes {
+						padding: 5px;
+						width: 150px;
+						border: 2px outset gray;
+						border-radius: 5px;  	
+						font-family: 'Roboto', sans-serif;			  	
+					}	
+					
+					.conteudo .texto2 {
+						font-family: 'Roboto', sans-serif;
+					}
+					#obs{
+						width: 350px;
+						border: 2px solid gray;
+						border-radius: 3px;
+					}
+					
+					.conteudo .divtotal {
+						margin-top: 30px;
+						margin-bottom: 40px;
+					}
+					#total {
+						padding: 15px 20px 13px 15px;
+						border: 2px outset #6e7d81;
+						text-align: left; 
+						font-weight: bold; 	
+						color: #FFFFFF;
+						/* Permalink - use to edit and share this gradient: http://colorzilla.com/gradient-editor/#485154+0,6d7c80+100 */
+					background: #485154; /* Old browsers */
+					background: -moz-linear-gradient(top,  #485154 0%, #6d7c80 100%); /* FF3.6-15 */
+					background: -webkit-linear-gradient(top,  #485154 0%,#6d7c80 100%); /* Chrome10-25,Safari5.1-6 */
+					background: linear-gradient(to bottom,  #485154 0%,#6d7c80 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+					filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#485154', endColorstr='#6d7c80',GradientType=0 ); /* IE6-9 */
+					}
+					
+					#totalvalor {
+						padding: 19px 60px 13px 15px;
+						border: 2px outset #fff;
+						text-align: center;
+						font-size: 85%;		
+						background-color: #E8E8E8;
+						color: #696969;
+						height: 50px;
+					}
+					
+			</style>
+  	</head>
+		<body>
+			<div id="pai">
+				<div class="cabec"> 	
+					<img class="imagem" src="https://www.grupogreencard.com.br/sysweb/public/images/site/logo3.jpg" alt="GreenCard" width="200" height="50">
+					<h2 class="titulo">Workflow de Pedido de Compra</h2>			
+				</div>	
+		
+				<div class="conteudo">
+		
+					<form action="http://greencard115599.protheus.cloudtotvs.com.br:6700" method="post" name="Form_pc">
+
+						<p class="cabecitens">Cabe&ccedilalho do Pedido !C7_NUM!</p>
+			
+						<table id="tabela">
+							<thead>
+					     	<tr>
+					      <td>Numero</td>
+				          <td>Emiss&atildeo</td>
+				          <td>Fornecedor/Loja</td>
+				          <td>Nome</td>
+				          <td>Moeda</td>
+				          <td>Solicitante</td>
+						  <td>Num.SC</td>
+						  <td>Condi&ccedil&atildeo de Pagamento</td>
+						  <td>Filial</td>
+						  <td>Filial Entrega</td>
+				     		</tr>
+					    </thead>
+					    <tbody>
+								<tr>
+									<td>!C7_NUM!</td>
+									<td>!C7_EMISSAO!</td>
+									<td>!C7_FORNECE!</td>
+									<td>!C7_NOME!</td>
+									<td>!C7_MOEDA!</td>
+									<td>!C7_USER!</td>
+									<td>!C7_NUMSC!</td>
+									<td>!C7_COND!</td>
+									<td>!C7_FILIAL!</td>
+									<td>!C7_FILENT!</td>
+							  </tr>		        
+					    </tbody>
+				    </table>
+				    	
+				  	<p class="cabecitens">Itens</p>
+				  	
+						<table id="tabela">
+							<thead>
+								<tr>
+									<td>Item</td>
+									<td>Descri&ccedil&atildeo</td>
+									<td>Unid.</td>
+									<td>Quant.</td>
+									<td>Pre&ccedilo </td>
+									<td>Total </td>
+									<td>Entrega</td>
+									<td>Cod. CC</td>
+									<td>Nome Centro do de Custo</td>
+								</tr>
+							</thead>
+						<tbody>			        
+						  	<tr>
+								<td>!A.C7_ITEM!</td>
+								<td>!A.C7_PRODUTO! - !A.C7_DESCRI!</td>
+								<td>!A.C7_UM!</td>
+								<td>!A.C7_QUANT!</td>
+								<td>!A.C7_PRECO!</td>
+								<td>!A.C7_TOTAL!</td>
+								<td>!A.C7_DATPRF!</td>
+								<td>!A.C7_CC!</td>
+								<td>!A.C7_DESCCC!</td>
+							</tr>
+						</tbody>
+						</table>
+						<table id="tabela">
+							<thead>
+								<tr>
+									<td>Obseva&ccedil&atildeo</td
+								</tr>
+							</thead>
+								        
+						  	<tr>
+								<td>!C7_XOBS!</td>
+							</tr>
+						</table>
+				  	
+				  	
+				  	<p class="divtotal"> <label id="total"> Total </label> <label id="totalvalor"> !C7_PCTOTAL! </label></p>
+				  	
+					  <p>
+				  	<h4 class="cabecitens">Aprova&ccedil&atildeo:</h4>
+						<p>
+								<a href="!LINK_ACEITAR!" id="botao">Confirmar</a>
+								<a href="!LINK_REJEITAR!" id="botao">Rejeitar</a>
+						</p>
+				    		
+							<input type="hidden" name="nivel" id="nivel" value="%C7_NIVEL%">
+							<input type="hidden" name="usuario" id="usuario" value="%C7_CODUSR%">
+							<input type="hidden" name="aprovador" id="aprovador" value="%C7_APROVADOR%">
+							<input type="hidden" name="numprocesso" id="numprocesso" value="%C7_NUMPROC%">
+							
+					</form>		
+				</div>
+			</div>		
+		</body>	
+</html>

@@ -1,0 +1,123 @@
+unit Qreport1;
+
+interface
+
+uses Windows, SysUtils, Messages, Classes, Graphics, Controls,
+  StdCtrls, ExtCtrls, Forms, QuickRpt, QRCtrls, DB, ADODB, jpeg;
+
+type
+  TQuickReport1 = class(TQuickRep)
+    QRBand2: TQRBand;
+    QRBand3: TQRBand;
+    QRLabel1: TQRLabel;
+    QRLabel2: TQRLabel;
+    QRLabel3: TQRLabel;
+    QRLabel4: TQRLabel;
+    QRLabel5: TQRLabel;
+    QRLabel7: TQRLabel;
+    QRLabel8: TQRLabel;
+    QRLabel9: TQRLabel;
+    QRLabel10: TQRLabel;
+    QRLabel11: TQRLabel;
+    QRDBText1: TQRDBText;
+    QRDBText2: TQRDBText;
+    QRDBText4: TQRDBText;
+    QRDBText5: TQRDBText;
+    QRDBText7: TQRDBText;
+    QRDBText8: TQRDBText;
+    QRDBText9: TQRDBText;
+    QRDBText10: TQRDBText;
+    QRDBText11: TQRDBText;
+    PageHeaderBand1: TQRBand;
+    AdoQr: TADOQuery;
+    AdoQrZBB_FILIAL: TStringField;
+    AdoQrZBB_TCK: TFloatField;
+    AdoQrZBB_PLACAV: TStringField;
+    AdoQrZBB_NOTAFI: TStringField;
+    AdoQrZBB_PESONF: TFloatField;
+    AdoQrZBB_PESOSA: TFloatField;
+    AdoQrZBB_DATASA: TStringField;
+    AdoQrZBB_HORASA: TStringField;
+    AdoQrZBB_PESOLQ: TFloatField;
+    AdoQrZBB_PESOCR: TFloatField;
+    AdoQrZBB_CDFORN: TStringField;
+    AdoQrZBB_DSFORN: TStringField;
+    AdoQrZBB_CDPROD: TStringField;
+    AdoQrZBB_DSPROD: TStringField;
+    QRGroup1: TQRGroup;
+    QRDBText3: TQRDBText;
+    QRBand1: TQRBand;
+    QRExpr1: TQRExpr;
+    QRLabel12: TQRLabel;
+    QRLabel13: TQRLabel;
+    QRLabel14: TQRLabel;
+    QRLabel15: TQRLabel;
+    QRLabel16: TQRLabel;
+    QRLabel17: TQRLabel;
+    QRLabel18: TQRLabel;
+    QRLabel21: TQRLabel;
+    QRLabel22: TQRLabel;
+    QRLabel23: TQRLabel;
+    QRLabel24: TQRLabel;
+    QRLabel25: TQRLabel;
+    QRLabel26: TQRLabel;
+    QRLabel27: TQRLabel;
+    QRLabel28: TQRLabel;
+    QRLabel29: TQRLabel;
+    QRLabel30: TQRLabel;
+    AdoQrZBB_PLACAR: TStringField;
+    QRDBText6: TQRDBText;
+    QRDBText12: TQRDBText;
+    QRBand4: TQRBand;
+    QRSysData3: TQRSysData;
+    QRSysData1: TQRSysData;
+    QRLabel20: TQRLabel;
+    QRSysData2: TQRSysData;
+    QRImage1: TQRImage;
+    QRLabel6: TQRLabel;
+    QRLabel19: TQRLabel;
+    AdoQrZBB_PESOEN: TFloatField;
+    AdoQrZBB_CANCEL: TFloatField;
+    AdoQrZBB_ENTSIM: TFloatField;
+    AdoQrZBB_SAISIM: TFloatField;
+    QRLabel32: TQRLabel;
+    QRLabel33: TQRLabel;
+    QRExpr2: TQRExpr;
+    AdoQrZBB_DATAEN: TStringField;
+    QRExpr3: TQRExpr;
+    function  DesconverteData(data:string):string;
+    procedure QRBand3BeforePrint(Sender: TQRCustomBand;
+      var PrintBand: Boolean);
+  private
+
+  public
+
+  end;
+
+var
+  QuickReport1: TQuickReport1;
+
+implementation
+
+{$R *.DFM}
+function TQuickReport1.DesconverteData(data:string):string;
+begin
+  result:=copy(data,7,2)+'/'+copy(data,5,2)+'/'+copy(data,3,2);
+end;
+
+procedure TQuickReport1.QRBand3BeforePrint(Sender: TQRCustomBand;
+  var PrintBand: Boolean);
+begin
+  if Qrlabel3.Caption='Dt Ent' then
+    QRLABEL12.Caption:=DesconverteData(AdoQrZBB_DATAEN.AsString)
+  else
+    QRLABEL12.Caption:=DesconverteData(AdoQrZBB_DATASA.AsString);
+
+  qrLabel19.Caption:='';
+  if AdoQrZBB_ENTSIM.asInteger=1 then qrLabel19.Caption:=qrLabel19.Caption+'Es|';
+  if AdoQrZBB_SAISIM.asInteger=1 then qrLabel19.Caption:=qrLabel19.Caption+'Ss|';
+  if AdoQrZBB_CANCEL.asInteger=2 then qrLabel19.Caption:=qrLabel19.Caption+'Rj|';
+  if AdoQrZBB_CANCEL.asInteger=9 then qrLabel19.Caption:=qrLabel19.Caption+'Ca|';
+end;
+
+end.

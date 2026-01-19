@@ -1,0 +1,144 @@
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Dialog.ch"
+#line 28 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Font.ch"
+#line 29 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\PTMenu.ch"
+#line 31 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Print.ch"
+#line 33 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Colors.ch"
+#line 35 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Folder.ch"
+#line 37 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\msobject.ch"
+#line 38 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\VKey.ch"
+#line 42 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\WinApi.ch"
+#line 44 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\FWCommand.ch"
+#line 47 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\FWCSS.CH"
+#line 50 "PROTHEUS.CH"
+#line 2 "a:\totvs\erp\protheus12_producao\protheus12\my projects\sullab\ws\ws_cns_usu.prw"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\APWEBSRV.CH"
+#line 4 "a:\totvs\erp\protheus12_producao\protheus12\my projects\sullab\ws\ws_cns_usu.prw"
+Function U_EH_USUARIO(_cParam1,_cParam2)
+    _oWSTeste := WSWS_USUARIO():New()
+
+    _oWSTeste:c_CLOGIN := "Assis"
+
+    _oWSTeste:c_CPASSWORD := "0804sullab"
+
+    _oWSTeste:LOGAR()
+
+    Iif(FindFunction("APMsgStop"), APMsgStop(_oWSTeste:oWSLOGARRESULT,), MsgStop(_oWSTeste:oWSLOGARRESULT,))
+Return
+
+
+
+
+
+_ObjNewClass( WSWS_USUARIO , WSCLIENT )
+
+	_ObjClassMethod( NEW, , )
+	_ObjClassMethod( INIT, , )
+	_ObjClassMethod( RESET, , )
+	_ObjClassMethod( CLONE, , )
+	_ObjClassMethod( LOGAR, , )
+
+	_ObjClassData( _URL,String, , )
+	_ObjClassData( _HEADOUT,arrayof_String, , )
+	_ObjClassData( _COOKIES,arrayof_String, , )
+	_ObjClassData( c_CLOGIN,string, , )
+	_ObjClassData( c_CPASSWORD,string, , )
+	_ObjClassData( oWSLOGARRESULT,WS_USUARIO_OWSSUSUARIO, , )
+
+_ObjEndClass()
+
+Function ___WSWS_USUARIO____NEW()
+Self:Init()
+If !FindFunction("XMLCHILDEX")
+	UserException("O Código-Fonte Client atual requer os executáveis do Protheus Build [7.00.131227A-20150911 NG] ou superior. Atualize o Protheus ou gere o Código-Fonte novamente utilizando o Build atual.")
+EndIf
+Return Self
+
+Function ___WSWS_USUARIO____INIT()
+	Self:oWSLOGARRESULT     := WS_USUARIO_OWSSUSUARIO():New()
+Return
+
+Function ___WSWS_USUARIO____RESET()
+	Self:c_CLOGIN           := NIL
+	Self:c_CPASSWORD        := NIL
+	Self:oWSLOGARRESULT     := NIL
+	Self:Init()
+Return
+
+Function ___WSWS_USUARIO____CLONE()
+Local oClone := WSWS_USUARIO():New()
+	oClone:_URL          := Self:_URL
+	oClone:c_CLOGIN      := Self:c_CLOGIN
+	oClone:c_CPASSWORD   := Self:c_CPASSWORD
+	oClone:oWSLOGARRESULT :=  IIF(Self:oWSLOGARRESULT = NIL , NIL ,Self:oWSLOGARRESULT:Clone() )
+Return oClone
+
+
+
+Function ___WSWS_USUARIO____LOGAR( c_CLOGIN,c_CPASSWORD, oWSLOGARRESULT)
+Local cSoap := "" , oXmlRet
+
+WsMethodBegin(); BEGIN SEQUENCE
+
+cSoap += '<LOGAR xmlns="http://interno.sullab.com.br:8050/">'
+cSoap += WSSoapValue("_CLOGIN", Self:c_CLOGIN, c_CLOGIN , "string", .T.  , .F. , 0 , NIL, .F. )
+cSoap += WSSoapValue("_CPASSWORD", Self:c_CPASSWORD, c_CPASSWORD , "string", .T.  , .F. , 0 , NIL, .F. )
+cSoap += "</LOGAR>"
+
+
+
+
+oXmlRet := SvcSoapCall(	Self,cSoap, "http://interno.sullab.com.br:8050/LOGAR", "DOCUMENT","http://interno.sullab.com.br:8050/",,"1.031217", "http://interno.sullab.com.br:8050/WS_USUARIO.apw")
+
+Self:Init()
+Self:oWSLOGARRESULT:SoapRecv( WSAdvValue( oXmlRet,"_LOGARRESPONSE:_LOGARRESULT","OWSSUSUARIO",NIL,NIL,NIL,NIL,NIL,NIL) )
+
+RECOVER; WsMethodEnd( .T. ); Return .F. ; end; WsMethodEnd( .F. )
+
+oXmlRet := NIL
+Return .T. 
+
+
+
+
+_ObjNewClass( WS_USUARIO_OWSSUSUARIO , WSSTRUCT )
+	_ObjClassData( cCID,opt_string, , )
+	_ObjClassData( cCNOME,opt_string, , )
+	_ObjClassData( cCSTATUS,opt_string, , )
+	_ObjClassMethod( NEW, , )
+	_ObjClassMethod( INIT, , )
+	_ObjClassMethod( CLONE, , )
+	_ObjClassMethod( SOAPRECV, , )
+_ObjEndClass()
+
+Function ___WS_USUARIO_OWSSUSUARIO____NEW()
+	Self:Init()
+Return Self
+
+Function ___WS_USUARIO_OWSSUSUARIO____INIT()
+Return
+
+Function ___WS_USUARIO_OWSSUSUARIO____CLONE()
+	Local oClone := WS_USUARIO_OWSSUSUARIO():NEW()
+	oClone:cCID                 := Self:cCID
+	oClone:cCNOME               := Self:cCNOME
+	oClone:cCSTATUS             := Self:cCSTATUS
+Return oClone
+
+Function ___WS_USUARIO_OWSSUSUARIO____SOAPRECV( oResponse)
+	Self:Init()
+	If oResponse = NIL ; Return ; Endif
+	Self:cCID               :=  WSAdvValue( oResponse,"_CID","string",NIL,NIL,NIL,"S",NIL,NIL)
+	Self:cCNOME             :=  WSAdvValue( oResponse,"_CNOME","string",NIL,NIL,NIL,"S",NIL,NIL)
+	Self:cCSTATUS           :=  WSAdvValue( oResponse,"_CSTATUS","string",NIL,NIL,NIL,"S",NIL,NIL)
+Return

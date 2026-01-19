@@ -1,0 +1,21 @@
+11/10/2021 - Eduardo E Guilherme 
+    Fontes:
+        Lp520.PRW      - AMBIENTE DEVELOP - CORREÇÃO PARA CONSIDERAR DESCONTOS E JUROS
+        PE_M460FIM.PRW - Coloca a Chave Única nos itens dos pedidos 
+        CTBNFS.PRW     - AMBIENTE MASTER 
+        RelPedCompra   - Pedido de Compra 
+        Descompilar F200VAR.prw
+        F200AVL - substitui F200VAR que causava problemas de data em branco
+        ALTDATAL.prw - atualiza data da CT2 com data da SE5
+    SIGACFG:
+        Criar campo C6_ZENCHVU
+        Tornar obrigatório o preenchimento de CC e item Doc de Entrada
+        Atualizar C6_ZENCHVU com Update:
+            update SC6010
+            set C6_ZENCHVU = C5_ZENCHVU 
+            from SC5010 C5 inner join SC6010 C6
+            on C5_NUM = C6_NUM 
+            where C5_ZENCHVU <> 0 AND C5_EMISSAO >= '20210101' AND C5.D_E_L_E_T_ = '' AND C6.D_E_L_E_T_ = ''
+    Patch:
+        --
+        

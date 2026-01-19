@@ -1,0 +1,1071 @@
+#INCLUDE "MNTR900.ch"
+#INCLUDE "PROTHEUS.CH"
+
+//---------------------------------------------------------------------
+/*/{Protheus.doc} MNTR900
+Lista Abastecimento por Veiculo
+@author Marcos Wagner Junior
+@since 20/08/07
+@version undefined
+@type function
+@obs uso MNR900
+/*/
+//---------------------------------------------------------------------
+Function MNTR900()
+
+	Local aNGBEGINPRM   := NGBEGINPRM()
+	Local lExist
+
+	Private aPesq := {}
+	Private aRotina 	:= MenuDef()
+	Private cCadastro   := OemToAnsi(STR0005)   //"Relatorio de Abastecimento por Veículo"
+	Private cPerG       := "MNR900"
+	Private aPerg       := {}
+	Private cContab     := GetMv("MV_MCONTAB")
+	Private vCampoCC    := {}
+	Private lOper       := IIf(Alltrim(GetMv("MV_NGOPER")) == "S", .T., .F.)
+	Private nSizeFil    := IIf(FindFunction("FWGETTAMFILIAL"), FWGETTAMFILIAL, Len(TQN->TQN_FILIAL))
+
+	//Totalizadores que serão utilizados nos relatorios.
+	Private nTOTLIT     := 0000.00
+	Private nTOTVLABA   := 000.00
+	Private nTOTKM      := 000000
+	Private nVEITOTLIT  := 0000.00
+	Private nVEITOTABA  := 000.00
+	Private nVEITOTKM   := 000000
+	Private cTRBB 		:= GetNextAlias()
+	Private aDBF  		:= {}
+	Private oTempTable
+
+	//+--------------------------------------------------------------+
+	//|  Vetor utilizado para armazenar retorno da função MNT045TRB, |
+	//|  criada de acordo com o item 18 (RoadMap 2013/14)			 |
+	//+--------------------------------------------------------------+
+	Private vFilTRB := MNT045TRB()
+
+	SetKey(VK_F4, {|| MNT045FIL( vFilTRB[2] )})
+
+	If cContab == "CTB"
+		vCampoCC := {"CTT","CTT_CUSTO","CTT_OPERAC","CTT_FILIAL"}
+	ElseIf cContab == "CON"
+		vCampoCC := {"SI3","I3_CUSTO","I3_OPERAC","I3_FILIAL"}
+	EndIf
+
+	aPos1      := {15,1,95,315 }
+
+	aDBFB := {}
+	aAdd( aDBFB, { "VEIC  "  , "C", 16, 0})
+	aAdd( aDBFB, { "NOMBEM"  , "C", 40, 0})
+	aAdd( aDBFB, { "PLACA"   , "C",  8, 0})
+	aAdd( aDBFB, { "DATABA"  , "D", 12, 0})
+	aAdd( aDBFB, { "HRAABA"  , "C",  5, 0})
+	aAdd( aDBFB, { "KM    "  , "N",  9, 0})
+	aAdd( aDBFB, { "LITROS"  , "N",  9, 3})
+	aAdd( aDBFB, { "VALUN "  , "N",  TAMSX3("TQN_VALUNI")[1]/*9*/, TAMSX3("TQN_VALUNI")[2]/*3*/})
+	aAdd( aDBFB, { "VALABA"  , "N", 15, 3})
+	aAdd( aDBFB, { "KMPERC"  , "N",  9, 0})
+	aAdd( aDBFB, { "MEDIA "  , "N", 15, 2})
+	aAdd( aDBFB, { "MEDIAUC" , "N", 15, 2})
+	aAdd( aDBFB, { "MEDESP"  , "N", 09, 2})
+	aAdd( aDBFB, { "POSTO "  , "C", 30, 0})
+	aAdd( aDBFB, { "CODMOT"  , "C",  6, 0})
+	aAdd( aDBFB, { "NOMMOT"  , "C", 40, 0})
+	aAdd( aDBFB, { "CNPJ"    , "C", 14, 0})
+	aAdd( aDBFB, { "CODBEM"  , "C", 16, 0})
+	aAdd( aDBFB, { "NOMFL"   , "C", 15, 0})
+	aAdd( aDBFB, { "USUARIO" , "C", 15, 0})
+	aAdd( aDBFB, { "FILIAL"  , "C", nSizeFil, 0})
+	aAdd( aDBFB, { "COMBUST" , "C", 20, 0})
+	aAdd( aDBFB, { "ORDEM"   , "C",  5, 0})
+
+	aTRBB :=  {{STR0012, "NOMFL"   , "C", 02, 0, "@!"},;  //"Filial"
+			   {STR0013, "VEIC"    , "C", 16, 0, "@!" },; //"Veículo"
+			   {STR0014, "PLACA"   , "C", 16, 0, "@!" },; //"Placa"
+			   {STR0015, "NOMMOT"  , "C", 40, 0, "@!" },; //"Motorista"
+			   {STR0016, "DATABA"  , "D", 12, 0, "@E 99/99/9999" },; //"Dat.Abst"
+			   {STR0075, "HRAABA"  , "C",  5, 0, "@!" },;            //"Hr. Abast."
+			   {STR0040, "KM"      , "N",  9, 0, "@E 999,999,999" },;//"Contador"
+			   {STR0017, "LITROS"  , "N",  9, 3, "@E 99,999.999" },; //"Qtd.Abst."
+			   {STR0018, "COMBUST" , "C", 20, 0, "@!" },; //"Combustível"
+			   {STR0019, "VALUN"   , "N",  9, 3, '@E 99,999.' + Replicate('9',TAMSX3("TQN_VALUNI")[2]) },; //"Vlr.Unit"
+			   {STR0020, "VALABA"  , "N", 15, 3, "@E 99,999,999,999.999" },; //"Vlr.Abast"
+			   {STR0021, "KMPERC"  , "N",  6, 0, "@E 999,999,999" },; //"Qtd.Contador Trab."
+			   {STR0022, "POSTO"   , "C", 30, 0, "@!"},; //"Posto"
+			   {STR0023, "MEDIA"   , "N", 15, 3, "@E 99,999,999,999.999"},; //"Média Q.Cont/Q.Abs."
+			   {STR0024, "MEDESP"  , "N",  9, 2, "@E 999,999.99"},; //"Med.Esp."
+			   {STR0043, "MEDIAUC" , "N", 15, 3, "@E 99,999,999,999.999"},; //"Média Q.Abs./Q.Cont"
+			   {STR0025, "USUARIO" , "C", 15, 0, "@!"},; //"Usuário"
+			   {STR0073, "CNPJ"    , "C", 14, 0, "@!"},; //"CNPJ"
+			   {STR0074, "FILIAL"  , "C", nSizeFil, 0, "@!" },; //"Cod. Filial"
+			   {STR0076, "ORDEM"   , "C",  5, 0, "@!" }} // "Ordem"
+
+	If pergunte(cPerg,.T.)
+
+		SetKey(VK_F4, {|| })
+		fTempTable()
+
+		Processa({ |lEnd| lExist := MNR900INI()}, STR0010,STR0011 ) //"Aguarde..."###"Processando Registros..."
+
+		If lExist
+			dbSelectArea(cTRBB)
+			dbGoTop()
+			dbSetOrder(1)
+
+			oBrowse:= FWMBrowse():New()
+			oBrowse:SetDescription(cCadastro)
+			oBrowse:SetTemporary(.T.)
+			oBrowse:SetAlias(cTRBB)
+			oBrowse:SetFields(aTRBB)
+			oBrowse:SetSeek(.T.,aPesq)
+			oBrowse:Activate()
+
+		EndIf
+		MNT045TRB( .T., vFilTRB[1], vFilTRB[2])
+		oTempTable:Delete()//Deleta Tabela Temporaria
+	EndIf
+
+	dbSelectArea("TQN")
+	dbSetOrder(1)
+	dbSeek(xFilial("TQN"))
+
+	NGRETURNPRM(aNGBEGINPRM)
+
+Return .T.
+
+//---------------------------------------------------------------------
+/*/{Protheus.doc} MNR900INI
+Monta o arquivo temporario inicial mostrado no browse
+@author Marcos Wagner Junior
+@since 20/08/07
+@version undefined
+@type function
+@obs uso MNR900
+/*/
+//---------------------------------------------------------------------
+Function MNR900INI()
+
+	Local aArea     := GetArea()
+	Local cFil      := "  "
+	Local cNomeFil  := " "
+	Local nNumOrdem := 1
+
+	Private dData
+	Private cVeiculo
+	Private nKMPerc
+	Private nKM :=0
+	Private nABASVEI := 0
+
+	cAliasQry := "TETQN"
+
+	cQuery := " SELECT TQN.TQN_FILIAL, TQN.TQN_PLACA, TQN.TQN_FROTA, TQN.TQN_DTABAS, TQN.TQN_HRABAS, TQN.TQN_HODOM, "
+	cQuery += " TQN.TQN_QUANT, TQN.TQN_VALUNI, TQN.TQN_VALTOT, TQN.TQN_CODMOT, TQN.TQN_USUARI, ST9.T9_CODBEM, "
+	cQuery += " TQN.TQN_POSTO, TQN.TQN_LOJA, TQN.TQN_CNPJ, ST9.T9_NOME, TQN.TQN_CODCOM "
+
+	If NGCADICBASE('TT8_FILIAL','A','TT8',.F.)
+		cQuery += ",(TT8.TT8_MEDIA) MEDIA "
+	Else
+		cQuery += ",(ST9.T9_MEDIA) MEDIA "
+	EndIf
+
+	cQuery += " FROM " + RetSQLName("TQN")+" TQN "
+	cQuery += " JOIN " + RetSQLName("ST9")+" ST9 ON (ST9.T9_CODBEM  = TQN.TQN_FROTA AND ST9.T9_SITBEM = 'A') "
+
+	If lOper
+		cQuery += " JOIN " + RetSQLName(vCampoCC[1])+" CTT ON (TQN.TQN_CCUSTO = CTT."+vCampoCC[2]+") "
+		cQuery += " JOIN " + RetSQLName("TSZ")+" TSZ ON (CTT."+vCampoCC[3]+" = TSZ.TSZ_CODSER ) "
+	EndIf
+
+	If NGCADICBASE('TT8_FILIAL','A','TT8',.F.)
+		cQuery += " JOIN " + RetSQLName("TT8")+" TT8 ON (TT8.TT8_CODBEM  = TQN.TQN_FROTA AND TT8.TT8_CODCOM = TQN.TQN_CODCOM) "
+	EndIf
+
+	cQuery += " WHERE TQN.TQN_FROTA  >= '"+MV_PAR05+"' AND TQN.TQN_FROTA <= '"+MV_PAR06+"' "
+
+	cQuery += " AND   TQN.TQN_DTABAS >= '"+DTOS(MV_PAR01)+"'"
+	cQuery += " AND   TQN.TQN_DTABAS <= '"+DTOS(MV_PAR02)+"'"
+
+	If NGSX2MODO("TQN") == "E"
+		cQuery += " AND TQN.TQN_FILIAL >= '"+MV_PAR03+"' AND TQN.TQN_FILIAL <= '"+MV_PAR04+"' "
+	Else
+		cQuery += " AND TQN.TQN_FILIAL = '"+xFilial("TQN")+"' "
+	EndIf
+
+	If NGCADICBASE('TT8_FILIAL','A','TT8',.F.)
+		cQuery += " AND TT8.TT8_FILIAL = ST9.T9_FILIAL "
+	EndIf
+
+	If lOper
+		If NGSX2MODO(vCampoCC[1]) == "E"
+			cQuery += " AND CTT."+vCampoCC[4]+" = ST9.T9_FILIAL "
+		Else
+			cQuery += " AND CTT."+vCampoCC[4]+" = '"+xFilial(vCampoCC[1])+"' "
+		EndIf
+
+		If NGSX2MODO("TSZ") == "E"
+			cQuery += " AND TSZ.TSZ_FILIAL = CTT."+vCampoCC[4]+" "
+		Else
+			cQuery += " AND TSZ.TSZ_FILIAL = '"+xFilial("TSZ")+"' "
+		EndIf
+	EndIf
+
+	cQuery += " AND   TQN.D_E_L_E_T_ <> '*' "
+	cQuery += " AND   ST9.D_E_L_E_T_ <> '*' "
+
+	If lOper
+		cQuery += " AND   CTT.D_E_L_E_T_ <> '*' "
+		cQuery += " AND   TSZ.D_E_L_E_T_ <> '*' "
+	EndIf
+
+	If NGCADICBASE('TT8_FILIAL','A','TT8',.F.)
+		cQuery += " AND   TT8.D_E_L_E_T_ <> '*' "
+	EndIf
+
+	If MV_PAR07 == 2
+		cQuery += " ORDER BY TQN.TQN_FROTA || TQN.TQN_DTABAS || TQN.TQN_HRABAS "
+	Else
+		cQuery += " ORDER BY TQN.TQN_FROTA || TQN.TQN_DTABAS || TQN.TQN_HRABAS DESC "
+	EndIf
+	cQuery := ChangeQuery(cQuery)
+
+	dbUseArea( .T., "TOPCONN", TCGENQRY(,,cQuery),cAliasQry, .F., .T.)
+
+	ProcRegua(LastRec())
+	dData := " "
+	cVeiculo	:= " "
+	nKM 		:= 0
+	dbSelectArea(cALIASQRY)
+	dbGoTop()
+	While !EoF()
+
+		IncProc(STR0010,STR0011) //"Aguarde..."###"Processando Registros..."
+
+		If MNT045STB( (cAliasQry)->T9_CODBEM, vFilTRB[2] )
+			dbSkip()
+			Loop
+		EndIf
+
+		cFrota	:= (cAliasQry)->TQN_FROTA
+		cFilBem	:= (cAliasQry)->TQN_FILIAL
+		cHorAbas	:= (cAliasQry)->TQN_HRABAS
+		dDatAbas	:= (cAliasQry)->TQN_DTABAS
+		nKM := NGCONTPER(cFrota,dDatAbas,cHorAbas)
+		RestArea(aArea)
+
+		RecLock(cTRBB, .T.)
+
+		If (cAliasQry)->TQN_FILIAL <> cFil
+			cFil := (cAliasQry)->TQN_FILIAL
+			dbSelectArea("SM0")
+			SM0->(dbSetOrder(1))
+			If MsSeek(SM0->M0_CODIGO+(cAliasQry)->TQN_FILIAL)
+				(cTRBB)->NOMFL := SM0->M0_FILIAL
+				cNomeFil := SM0->M0_FILIAL
+			EndIf
+		Else
+			(cTRBB)->NOMFL := cNomeFil
+		EndIf
+
+		(cTRBB)->FILIAL    := (cAliasQry)->TQN_FILIAL
+		(cTRBB)->CODBEM    := (cAliasQry)->T9_CODBEM
+		(cTRBB)->MEDESP    := (cAliasQry)->MEDIA
+		(cTRBB)->POSTO     := POSICIONE('TQF',1,(cAliasQry)->TQN_POSTO + (cAliasQry)->TQN_LOJA ,'TQF_NREDUZ')
+		(cTRBB)->CNPJ      := POSICIONE('TQF',1,(cAliasQry)->TQN_POSTO + (cAliasQry)->TQN_LOJA ,'TQF_CNPJ')
+
+		dbSelectArea( "DA4" )
+		dbSetOrder( 01 ) //DA4_FILIAL+DA4_COD
+		If MSSeek( xFilial( "DA4" ) + (cAliasQry)->TQN_CODMOT )
+			(cTRBB)->NOMMOT := AllTrim( DA4->DA4_NOME ) //Nome do Motorista
+		EndIf
+
+		(cTRBB)->VEIC      := (cAliasQry)->TQN_FROTA
+		(cTRBB)->NOMBEM    := (cAliasQry)->T9_NOME
+		(cTRBB)->PLACA     := (cAliasQry)->TQN_PLACA
+		(cTRBB)->DATABA    := STOD((cAliasQry)->TQN_DTABAS)
+		(cTRBB)->KM        := (cAliasQry)->TQN_HODOM
+		(cTRBB)->LITROS    := (cAliasQry)->TQN_QUANT
+		(cTRBB)->COMBUST   := SubStr( AllTrim( NGSEEK('TQM', (cAliasQry)->TQN_CODCOM, 1, 'TQM_NOMCOM') ), 1, 20 )
+		(cTRBB)->VALUN     := (cAliasQry)->TQN_VALUNI
+		(cTRBB)->VALABA    := (cAliasQry)->TQN_VALTOT
+		(cTRBB)->KMPERC    := nKM
+		(cTRBB)->CODMOT    := (cAliasQry)->TQN_CODMOT
+		(cTRBB)->MEDIA     := ((cTRBB)->KMPERC / (cAliasQry)->TQN_QUANT)
+		(cTRBB)->MEDIAUC   := ((cAliasQry)->TQN_QUANT / (cTRBB)->KMPERC)
+		(cTRBB)->USUARIO   := ALLTRIM((cAliasQry)->TQN_USUARI)
+		(cTRBB)->HRAABA    := (cAliasQry)->TQN_HRABAS
+		(cTRBB)->ORDEM     := STRZERO(nNumOrdem, 5, 0)
+		MsUnLock(cTRBB)
+		dbSelectArea(cALIASQRY)
+		dbSkip()
+		nNumOrdem++
+	EndDo
+
+	(cALIASQRY)->(dbCloseArea())
+
+	dbSelectArea(cTRBB)
+	dbGoTop()
+	If Reccount() = 0
+		MsgInfo(STR0026,STR0027) //"Não existem dados para montar a tela de consulta."###"ATENÇÃO"
+		Return .F.
+	EndIf
+
+	nNumOrdem := 1
+Return .T.
+
+//---------------------------------------------------------------------
+/*/{Protheus.doc} MNR900PA
+Reprocessa o browse de acordo com os parametros
+@author Marcos Wagner Junior
+@since 20/08/07
+@version undefined
+@type function
+/*/
+//---------------------------------------------------------------------
+Function MNR900PA()
+
+	If !Pergunte(cPerg,.T.)
+		Return
+	EndIf
+
+	dbSelectArea(cTRBB)
+	Zap
+
+	fTempTable() // Deleta Tabela Temporaria
+
+	Processa({ |lEnd| MNR900INI()},STR0028) //"Aguarde ..Processando Arquivo de Filiais"
+
+	dbSelectArea(cTRBB)
+	dbGoTop()
+
+Return .T.
+
+//---------------------------------------------------------------------
+/*/{Protheus.doc} MNR900VI
+Visualiza consulta
+@author Marcos Wagner Junior
+@since 20/08/07
+@version undefined
+@type function
+/*/
+//---------------------------------------------------------------------
+Function MNR900VI()
+
+	Local aAlias := GetArea()
+
+	dbSelectArea("TQN")
+	dbSetOrder(1)
+	dbSeek((cTRBB)->FILIAL+(cTRBB)->VEIC+DTOS((cTRBB)->DATABA)+(cTRBB)->HRAABA)
+	NgCad01("TQN",Recno(),1)
+
+	Restarea(aAlias)
+
+Return .T.
+
+//---------------------------------------------------------------------
+/*/{Protheus.doc} MNR900IM
+Relatorio de Abastecimento por Filiais
+@author Marcos Wagner Junior
+@since 20/08/07
+@version undefined
+@type function
+/*/
+//---------------------------------------------------------------------
+Function MNR900IM()
+
+	Local oReport
+	Local aArea := GetArea()
+	nTOTLIT   := 0000.00
+	nTOTVLABA := 000.00
+	nTOTKM    := 000000
+	nVEITOTLIT := 0000.00
+	nVEITOTABA := 000.00
+	nVEITOTKM  := 000000
+
+	If FindFunction("TRepInUse") .And. TRepInUse() //Interface de impressao
+		oReport := ReportDef()
+		oReport:SetLandScape() //Default Paisagem
+		oReport:PrintDialog()
+	Else
+		MNR900RAF()
+	EndIf
+
+	RestArea(aArea)
+
+Return Nil
+
+//---------------------------------------------------------------------
+/*/{Protheus.doc} ReportDef
+Define as secoes impressas no relatorio
+@author Pedro A. de M. Neto
+@since 03/03/2010
+@version undefined
+@type function
+@obs uso MNR900IM
+/*/
+//---------------------------------------------------------------------
+Static Function ReportDef()
+
+	//+------------------------------------------------------------------------+
+	//| Variaveis utilizadas na construcao do relatorio personalizavel         |
+	//+------------------------------------------------------------------------+
+	Local oReport
+	Local oSection1
+	Local oSection2
+	Local bMedia		:= {|| nTotKm / nTotLit}
+	Local bMediaVeic	:= {|| nVeiTotKm / nVeiTotLit}
+	Local bMediaAcum  := {|| nTotLit / nTotKm}
+	Local bMedAcuVeic := {|| nVeiTotLit / nVeiTotKm}
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Criacao do componente de impressao                                      ³
+	//³                                                                        ³
+	//³TReport():New                                                           ³
+	//³ExpC1 : Nome do relatorio                                               ³
+	//³ExpC2 : Titulo                                                          ³
+	//³ExpC3 : Pergunte                                                        ³
+	//³ExpB4 : Bloco de codigo que sera executado na confirmacao da impressao  ³
+	//³ExpC5 : Descricao                                                       ³
+	//³                                                                        ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Criacao da secao utilizada pelo relatorio                               ³
+	//³                                                                        ³
+	//³TRSection():New                                                         ³
+	//³ExpO1 : Objeto TReport que a secao pertence                             ³
+	//³ExpC2 : Descricao da seçao                                              ³
+	//³ExpA3 : Array com as tabelas utilizadas pela secao. A primeira tabela   ³
+	//³        sera considerada como principal para a seção.                   ³
+	//³ExpA4 : Array com as Ordens do relatório                                ³
+	//³ExpL5 : Carrega campos do SX3 como celulas                              ³
+	//³        Default : False                                                 ³
+	//³ExpL6 : Carrega ordens do Sindex                                        ³
+	//³        Default : False                                                 ³
+	//³                                                                        ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Criacao da celulas da secao do relatorio                                ³
+	//³                                                                        ³
+	//³TRCell():New                                                            ³
+	//³ExpO1 : Objeto TSection que a secao pertence                            ³
+	//³ExpC2 : Nome da celula do relatório. O SX3 será consultado              ³
+	//³ExpC3 : Nome da tabela de referencia da celula                          ³
+	//³ExpC4 : Titulo da celula                                                ³
+	//³        Default : X3Titulo()                                            ³
+	//³ExpC5 : Picture                                                         ³
+	//³        Default : X3_PICTURE                                            ³
+	//³ExpC6 : Tamanho                                                         ³
+	//³        Default : X3_TAMANHO                                            ³
+	//³ExpL7 : Informe se o tamanho esta em pixel                              ³
+	//³        Default : False                                                 ³
+	//³ExpB8 : Bloco de código para impressao.                                 ³
+	//³        Default : ExpC2                                                 ³
+	//³                                                                        ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+	oReport := TReport():New("MNTR900",OemToAnsi(STR0034),,{|oReport| ReportPrint(oReport)},STR0029) //"Relatório de Abastecimento por Veículo" ###//"Relatório de abastecimento por veículo."
+
+	oSection1 := TRSection():New(oReport,STR0013,{(cTRBB)}) //"Veículo"
+	TRCell():New(oSection1,"VEIC"			,(cTRBB),STR0045,/*Picture*/		,16) //"Código Veículo"
+	TRCell():New(oSection1,"NOMBEM"		,(cTRBB),STR0046,/*Picture*/		,40) //"Descrição Veículo"
+
+	oSection2 := TRSection():New(oReport,STR0047,{(cTRBB), "DA4"}) //"Abastecimentos do veículo"
+	TRCell():New(oSection2,"DATABA"		,(cTRBB),STR0048,"99/99/9999"	 		,12) //"Data"
+	TRCell():New(oSection2,"POSTO"		,(cTRBB),STR0022,/*Picture*/		,30) //"Posto"
+	TRCell():New(oSection2,"NOMMOT"	    ,(cTRBB),STR0049,/*Picture*/		,30) //"Motorista"
+	TRCell():New(oSection2,"KM"	  		,(cTRBB),STR0040,"@E 999,999,999"	,09) //"Contador"
+	TRCell():New(oSection2,"LITROS"		,(cTRBB),STR0050,"@E 99,999,999,999.999"	,20) //"Q. Abs."
+	TRCell():New(oSection2,"COMBUST"	,(cTRBB),STR0018,"@!"					,20) //"Combustível"
+	TRCell():New(oSection2,"VALUN"		,(cTRBB),STR0051,'@E 999,999,999.'+Replicate('9',TAMSX3("TQN_VALUNI")[2]),TAMSX3("TQN_VALUNI")[1]+10) //"Val.Unit."
+	TRCell():New(oSection2,"VALABA"		,(cTRBB),STR0052,"@E 9,999,999,999,999.999",20) //"Vlr.Abst."
+	TRCell():New(oSection2,"KMPERC" 	,(cTRBB),STR0053,"@E 999,999,999",9) //"Q.Con.Tr."
+	TRCell():New(oSection2,"MEDIA"		,(cTRBB),STR0054,"@E 999,999.999"	,10) //"Q.Con.Tr./Q.Abs."
+	TRCell():New(oSection2,"MEDESP"		,(cTRBB),STR0055,"@E 99,999,999.99"	,13) //"Média Esp."
+	TRCell():New(oSection2,"MEDIAUC"	,(cTRBB),STR0056,"@E 99,999.999"	,09) //"Q.Abs./Q.Con.Tr."
+	TRCell():New(oSection2,"USUARIO"	,(cTRBB),STR0025,/*Picture*/		,15) //"Usuário"
+	TRPosition():New(oSection2,"DA4",1,{|| xFilial("DA4")+(cTRBB)->CODMOT} )
+
+	//+------------------------------------------------------------------------+
+	//| Fazendo com que os cabecalhos de campos numericos sejam impressos da   |
+	//| esquerda para a direita                                                |
+	//+------------------------------------------------------------------------+
+
+	oSection2:Cell("KM"):SetHeaderAlign("RIGHT")
+	oSection2:Cell("LITROS"):SetHeaderAlign("RIGHT")
+	oSection2:Cell("VALUN"):SetHeaderAlign("RIGHT")
+	oSection2:Cell("VALABA"):SetHeaderAlign("RIGHT")
+	oSection2:Cell("KMPERC"):SetHeaderAlign("RIGHT")
+	oSection2:Cell("MEDIA"):SetHeaderAlign("RIGHT")
+	oSection2:Cell("MEDESP"):SetHeaderAlign("RIGHT")
+	oSection2:Cell("MEDIAUC"):SetHeaderAlign("RIGHT")
+
+	//+------------------------------------------------------------------------+
+	//|Definindo os totalizadores.                                             |
+	//+------------------------------------------------------------------------+
+
+	// Totalizadores por veiculo
+	oBreak := TRBreak():New(oSection1,oSection1:Cell("VEIC"),STR0057,.F.)//"Total Veículo"
+	TRFunction():New(oSection2:Cell("LITROS")	,/*cId*/,"SUM",oBreak,/*cTitle*/,"@E 999,999,999.999"		,	/*uFormula*/,.F./*lEndSection*/,.F./*lEndReport*/,.F./*lEndPage*/)
+	TRFunction():New(oSection2:Cell("VALABA")	,/*cId*/,"SUM",oBreak,/*cTitle*/,"@E 999,999,999,999.999"	,	/*uFormula*/,.F./*lEndSection*/,.F./*lEndReport*/,.F./*lEndPage*/)
+	TRFunction():New(oSection2:Cell("KMPERC")	,/*cId*/,"SUM",oBreak,/*cTitle*/,"@E 999,999,999"		,	/*uFormula*/,.F./*lEndSection*/,.F./*lEndReport*/,.F./*lEndPage*/)
+	TRFunction():New(oSection2:Cell("MEDIA")	,/*cId*/,"ONPRINT",oBreak,/*cTitle*/,"@E 999,999.999"	,	bMediaVeic	,.F./*lEndSection*/,.F./*lEndReport*/,.F./*lEndPage*/)
+	TRFunction():New(oSection2:Cell("MEDIAUC"),/*cId*/,"ONPRINT",oBreak,/*cTitle*/,"@E 99,999.999"	,	bMedAcuVeic	,.F./*lEndSection*/,.F./*lEndReport*/,.F./*lEndPage*/)
+
+	// Totalizadores gerais
+	TRFunction():New(oSection2:Cell("LITROS")	,/*cId*/,"SUM"		,/*uBreak*/,/*cTitle*/,"@E 999,999.999"	,	/*uFormula*/,.F./*lEndSection*/,.T./*lEndReport*/,.F./*lEndPage*/)
+	TRFunction():New(oSection2:Cell("VALABA")	,/*cId*/,"SUM"		,/*uBreak*/,/*cTitle*/,"@E 999,999,999,999.999"	,	/*uFormula*/,.F./*lEndSection*/,.T./*lEndReport*/,.F./*lEndPage*/)
+	TRFunction():New(oSection2:Cell("KMPERC")	,/*cId*/,"SUM"		,/*uBreak*/,/*cTitle*/,"@E 9999,999,999"	,	/*uFormula*/,.F./*lEndSection*/,.T./*lEndReport*/,.F./*lEndPage*/)
+	TRFunction():New(oSection2:Cell("MEDIA")	,/*cId*/,"ONPRINT",/*uBreak*/,/*cTitle*/,"@E 999,999.999"	,	bMedia		,.F./*lEndSection*/,.T./*lEndReport*/,.F./*lEndPage*/)
+	TRFunction():New(oSection2:Cell("MEDIAUC"),/*cId*/,"ONPRINT",/*uBreak*/,/*cTitle*/,"@E 99,999.999"	,	bMediaAcum	,.F./*lEndSection*/,.T./*lEndReport*/,.F./*lEndPage*/)
+
+	//Codigo para imprimir a legenda:
+	TRFunction():New(oSection2:Cell("MEDIAUC"),/*cId*/,"ONPRINT",/*uBreak*/,"    " ,"@!"	, {|| "  " }	,.F./*lEndSection*/,.T./*lEndReport*/,.F./*lEndPage*/)//linha em branco
+	TRFunction():New(oSection2:Cell("MEDIAUC"),/*cId*/,"ONPRINT",/*uBreak*/,"    " ,"@!"	, {|| "  " }	,.F./*lEndSection*/,.T./*lEndReport*/,.F./*lEndPage*/)//linha em branco
+	TRFunction():New(oSection2:Cell("MEDIAUC"),/*cId*/,"ONPRINT",/*uBreak*/,STR0072,"@"	, {|| "  " }	,.F./*lEndSection*/,.T./*lEndReport*/,.F./*lEndPage*/) //imprime a string Legenda
+	TRFunction():New(oSection2:Cell("KMPERC") ,/*cId*/,"ONPRINT",/*uBreak*/,STR0053,"@"	, {|| STR0068 }	,.F./*lEndSection*/,.T./*lEndReport*/,.F./*lEndPage*/) //"Q.Con.Tr:     " + "Quantidade Contador Trabalhado"
+	TRFunction():New(oSection2:Cell("MEDIA")  ,/*cId*/,"ONPRINT",/*uBreak*/,STR0054,"@"	, {|| STR0069 }	,.F./*lEndSection*/,.T./*lEndReport*/,.F./*lEndPage*/) //"Q.Con.Tr./Q.: " + "Quantidade Contador Trabalhado / Quantidade Abastecida"
+	TRFunction():New(oSection2:Cell("MEDESP") ,/*cId*/,"ONPRINT",/*uBreak*/,STR0055,"@"	, {|| STR0070 }	,.F./*lEndSection*/,.T./*lEndReport*/,.F./*lEndPage*/) //"Média Es:     " + "Média Esperada"
+	TRFunction():New(oSection2:Cell("MEDIAUC"),/*cId*/,"ONPRINT",/*uBreak*/,STR0056,"@"	, {|| STR0071 }	,.F./*lEndSection*/,.T./*lEndReport*/,.F./*lEndPage*/) //"Q.Abs./Q.Con: " + "Quantidade Abastecida / Quantidade Contador Trabalhado"
+
+Return oReport
+
+//---------------------------------------------------------------------
+/*/{Protheus.doc} ReportPrint
+Chamada do Relat¢rio
+@author Pedro A. de M. Neto
+@since 03/03/2010
+@version undefined
+@param oReport, object, descricao
+@type function
+@obs uso ReportDef
+/*/
+//---------------------------------------------------------------------
+Static Function ReportPrint(oReport)
+
+	Local cCodVeic 	:= ""
+	Local oSection1	:= oReport:Section(1)	// Secao "Veículo"
+	Local oSection2	:= oReport:Section(2)	// Secao "Abastecimentos do veículo"
+
+	dbSelectArea(cTRBB)
+	dbSetOrder(1)
+	dbGoTop()
+
+	oReport:SetMeter(RecCount())
+
+	While !Eof() .And. !oReport:Cancel()
+		If (cTRBB)->VEIC <> cCodVeic
+			nVeiTotLit	:= 0
+			nVeiTotKm	:= 0
+			oSection1:Init()
+			oSection2:Init()
+			cCodVeic := (cTRBB)->VEIC
+			oSection1:PrintLine()
+		EndIf
+
+		// Alimentando contadores
+		nVeiTotLit	+= (cTRBB)->LITROS
+		nVeiTotKm	+= (cTRBB)->KMPERC
+		nTotLit		+= (cTRBB)->LITROS
+		nTotKm		+= (cTRBB)->KMPERC
+
+		oSection2:PrintLine()
+		oReport:IncMeter()
+
+		dbSelectArea(cTRBB)
+		dbSkip()
+
+		If (cTRBB)->VEIC <> cCodVeic .OR. Eof()
+			oSection2:Finish()
+			oSection1:Finish()
+		Endif
+	EndDo
+
+Return Nil
+
+//---------------------------------------------------------------------
+/*/{Protheus.doc} MNR900RAF
+Relatorio de Abastecimento por Filiais
+@author Pedro A. de M. Neto
+@since 03/03/2010
+@version undefined
+@type function
+@obs uso MNR900IM
+/*/
+//---------------------------------------------------------------------
+Function MNR900RAF()
+
+	Local cString    := "TQN"
+	Local cDesc1     := STR0029 //"Relatório de abastecimento por veículo."
+	Local cDesc2     := STR0030  //"O usuário poderá utilizar a opção Parâmetros para"
+	Local cDesc3     := STR0031 //"a obtenção da seleção desejada."
+	Local wnRel      := "MNTR900"
+
+	Private aReturn  := { STR0032, 1,STR0033 , 2, 2, 1, "",1 }     //### //"Administração"###"Zebrado"
+	Private nLastKey := 0
+	Private Titulo   := STR0034 //"Relatório de Abastecimento por Veículo"
+	Private Tamanho  := "G"
+
+	dbSelectArea("TQN")
+	dbSelectArea(cTRBB)
+	dbGoTop()
+	If Reccount() > 0
+		wnRel := SetPrint(cString,wnRel,,Titulo,cDesc1,cDesc2,cDesc3,.F.,"")
+
+		If nLastKey = 27
+			Set Filter To
+			dbSelectArea("TQN")
+			Return
+		Endif
+
+		SetDefault(aReturn,cString)
+		RptStatus({|lEnd| R900Imp(@lEnd,wnRel,Titulo,Tamanho)},Titulo)
+		dbSelectArea("TQN")
+	Else
+		MsgInfo(STR0035,STR0027) //"Não exitem dados para imprimir o relatório."###"ATENÇÃO"
+	EndIf
+
+Return Nil
+
+//---------------------------------------------------------------------
+/*/{Protheus.doc} R900Imp
+Chamada do Relatorio
+@author Marcos Wagner Junior
+@since 20/08/07
+@version undefined
+@param lEnd, logical, descricao
+@param wnRel, , descricao
+@param Titulo, , descricao
+@param Tamanho, , descricao
+@type function
+@obs uso MNTR900
+/*/
+//---------------------------------------------------------------------
+Static Function R900Imp(lEnd,wnRel,Titulo,Tamanho)
+
+	Local cRodaTxt  := ''
+	Local nCntImpr  := 0
+
+	Private li := 80 ,m_pag := 1
+	Private NomeProg := "MNTR900"
+	Private Cabec1   := STR0044 //"                                                                                                                                                                                  Média      "
+	Private Cabec2   := STR0036 //"Data        Posto                      Motorista                          Contador      Q. Abs.  Combustível          Val.Unit.   Vlr.Abst.    Q.Con.Tr.   Q.Con.Tr./Q.Abs.   Med.Esp.  Q.Abs./Q.Con.Tr.  Usuário"
+	Private cCODVEIC := "  "
+
+	//+--------------------------------------------------------------+
+	//| Verifica se deve comprimir ou nao                            |
+	//+--------------------------------------------------------------+
+	nTipo  := IIF( aReturn[4]==1, 15, 18 )
+
+	//+--------------------------------------------------------------+
+	//| Monta os Cabecalhos                                          |
+	//+--------------------------------------------------------------+
+
+	/*/
+	1         2         3         4         5         6         7         8         9         0         1         2         3         4         5         6         7         8         9         0         1         2
+	01234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890
+	*****************************************************************************************************************************************************************************************************************************
+	Média           Média      Média
+	Data        Posto                      Motorista                          Contador      Q. Abs. Combustível           Val.Unit.   Vlr.Abst.    Q.Con.Tr.   Q.Con.Tr./Q.Abs.       Esp.  Q.Abs./Q.Con.Tr.  Usuário
+	*****************************************************************************************************************************************************************************************************************************
+	99/99/9999  xxxxxxxxxxxxxxxxxxxxxxxxx  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx  999,999,999  999,999,999 xxxxxxxxxxxxxxxxxxxx 99,999.999  999,999.99  999,999,999         99,999.999 999,999.99        99,999.999  xxxxxxxxxxxxxxx
+	99/99/9999  xxxxxxxxxxxxxxxxxxxxxxxxx  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx  999,999,999  999,999,999 xxxxxxxxxxxxxxxxxxxx 99,999.999  999,999.99  999,999,999         99,999.999 999,999.99        99,999.999  xxxxxxxxxxxxxxx
+	Total Geral:                               999,999.999                               99,999,999.99 9999,999,999        999,999.999
+	/*/
+
+	//+----------------------------------------------------------+
+	//| Define o indice de leitura do arquivo                    |
+	//+----------------------------------------------------------+
+
+	dbSelectAre(cTRBB)
+	dbSetOrder(1)
+
+	SetRegua(LastRec())
+	dbGoTop()
+
+	While !EoF()
+
+		If lEnd
+			@ Prow()+1,001 PSay STR0037  //"CANCELADO PELO OPERADOR"
+			Exit
+		EndIf
+		IncRegua()
+		If (cTRBB)->VEIC <> cCODVEIC
+			NgSomaLi(58)
+			NgSomaLi(58)
+			NgSomaLi(58)
+			@ Li,000 PSay STR0038 //"Veículo:"
+			@ Li,010 PSay AllTrim((cTRBB)->VEIC) + ' - ' + (cTRBB)->NOMBEM
+			cCODVEIC := (cTRBB)->VEIC
+			NgSomaLi(58)
+			@ Li,000 Psay REPLICATE(chr(45),220)
+			NgSomaLi(58)
+		EndIf
+
+		If (cTRBB)->VEIC = cCODVEIC
+			NgSomaLi(58)
+			@ Li,000 PSay (cTRBB)->DATABA //data abastecimento
+			@ Li,012 PSay SubStr((cTRBB)->POSTO,1,25)//posto
+			@ Li,039 PSay SubStr((cTRBB)->NOMMOT,1,30)//motorista
+			@ Li,071 PSay (cTRBB)->KM      Picture "@E 999,999,999" //contador
+			@ Li,091 PSay (cTRBB)->LITROS  Picture "@E 99,999.999"  //quant. abast.
+			@ Li,103 PSay (cTRBB)->COMBUST Picture "@!" //combustiveç
+
+			@ Li,115 +4-(TAMSX3("TQN_VALUNI")[2]) PSay (cTRBB)->VALUN   Picture '@E 999,999.'+Replicate('9',TAMSX3("TQN_VALUNI")[2])//valor uni.
+			@ Li,128 PSay (cTRBB)->VALABA  Picture "@E 9,999,999,999,999.99"  //valor abast.
+			@ Li,150 PSay (cTRBB)->KMPERC  Picture "@E 999,999,999"       //q.con.tr
+			@ Li,170 PSay (cTRBB)->MEDIA   Picture "@E 99,999.999"        //media q.con.tr / q.abs.
+			@ Li,181 Psay (cTRBB)->MEDESP  Picture "@E 999,999.99"        //media esp.
+			@ Li,199 PSay (cTRBB)->MEDIAUC Picture "@E 99,999.999"        //media q.abs./q.con.tr
+			@ Li,211 Psay SubStr((cTRBB)->USUARIO,1,7)                   //usuario
+
+			nTOTLIT   += (cTRBB)->LITROS
+			nTOTVLABA += (cTRBB)->VALABA
+			nTOTKM    += (cTRBB)->KMPERC
+
+			nVEITOTLIT += (cTRBB)->LITROS
+			nVEITOTABA += (cTRBB)->VALABA
+			nVEITOTKM  += (cTRBB)->KMPERC
+
+		EndIf
+		dbSelectArea(cTRBB)
+		dbSkip()
+
+		If (cTRBB)->VEIC <> cCODVEIC .OR. Eof()
+			NgSomaLi(58)
+			NgSomaLi(58)
+			@ Li,059 Psay STR0042 //"Total Veículo:"
+			@ Li,090 Psay nVEITOTLIT Picture "@E 999,999.999"
+			@ Li,129 Psay nVEITOTABA Picture "@E 999,999,999,999.99"
+			@ Li,148 Psay nVEITOTKM Picture "@E 9999,999,999"
+			@ Li,168 Psay (nVEITOTKM/nVEITOTLIT) Picture "@E 999,999.999"
+			@ Li,198 PSay (nVEITOTLIT/nVEITOTKM) Picture "@E 99,999.999"
+			nVEITOTLIT := 0000.00
+			nVEITOTABA := 000.00
+			nVEITOTKM  := 000000
+		Endif
+
+	EndDo
+
+	If (cTRBB)->(RecCount()) > 0
+		NgSomaLi(58)
+		NgSomaLi(58)
+		@ Li,059 Psay STR0041 //"Total Geral:"
+		@ Li,090 Psay nTOTLIT Picture "@E 999,999.999"
+		@ Li,129 Psay nTOTVLABA Picture "@E 999,999,999,999.99"
+		@ Li,148 Psay nTOTKM Picture "@E 9999,999,999"
+		@ Li,168 Psay (nTOTKM/nTOTLIT) Picture "@E 999,999.999"
+		@ Li,198 PSay (nTOTLIT/nTOTKM) Picture "@E 99,999.999"
+	EndIf
+
+	//Impressão da legenda do relatório
+	NgSomaLi(58)
+	NgSomaLi(58)
+	NgSomaLi(58)
+	@ Li,000 Psay STR0063  //"Legenda"
+	NgSomaLi(58)
+	@ Li,000 Psay STR0064 + STR0068 + " | "                 + STR0065 + STR0069 //"Q.Con.Tr.: " + "Quantidade Contador Trabalhado" | "Q.Con.Tr./Q.Abs.: " + "Quantidade Contador Trabalhado / Quantidade Abastecida"
+	NgSomaLi(58)
+	@ Li,000 Psay STR0066 + STR0070 + "                 | " + STR0067 + STR0071 //"Méd.Esp.: " + "Média Esperada" | "Q.Abs./Q.Con.Tr.: " + "Quantidade Abastecida / Quantidade Contador Trabalhado"
+
+	Roda(nCntImpr,cRodaTxt,Tamanho)
+
+	//+--------------------------------------------------------------+
+	//| Devolve a condicao original do arquivo principal             |
+	//+--------------------------------------------------------------+
+	RetIndex('TQN')
+
+	Set Filter To
+	Set Device To Screen
+
+	If aReturn[5] = 1
+		Set Printer To
+		dbCommitAll()
+		OurSpool(wnrel)
+	Endif
+
+	MS_FLUSH()
+
+Return NIL
+
+//---------------------------------------------------------------------
+/*/{Protheus.doc} MNR900Pes
+Monta a tela de pesquisa especifica
+@author Marcos Wagner Junior
+@since 20/08/07
+@version undefined
+@type function
+@obs uso MNTR900
+/*/
+//---------------------------------------------------------------------
+Function MNR900Pes()
+
+	Local cORDEM900 := Space(Len(TQN->TQN_FROTA))
+
+	Define MsDialog oDlg5 From 300,120 To 390,330 Title OemToAnsi(STR0001) Pixel  //"Pesquisar"
+
+	@ 0.5,1 say OemtoAnsi(STR0013) //"Veículo"
+	@ 0.5,4 Msget cORDEM900 Picture '@!' SIZE 52,10
+
+	Define sButton From 030,046 Type 1 Enable Of oDlg5 Action MNR900Rec(cORDEM900)
+	Define sButton From 030,075 Type 2 Enable Of oDlg5 Action oDlg5:End()
+
+	Activate MsDialog oDlg5 Centered
+
+	dbSelectArea(cTRBB)
+	dbSetOrder(1)
+
+Return .T.
+
+//---------------------------------------------------------------------
+/*/{Protheus.doc} MNR900Rec
+Monta a tela de pesquisa especifica
+@author Marcos Wagner Junior
+@since 20/08/07
+@version undefined
+@param cORDEM900, characters, descricao
+@type function
+@obs uso MNTR900
+/*/
+//---------------------------------------------------------------------
+Static Function MNR900Rec(cORDEM900)
+
+	Local i,n:= 1
+
+	dbSelectArea(cTRBB)
+	dbSetOrder(2)
+	n:= len(AllTrim(cordem900))
+	For i := n To 16
+		cOrdem900 := StrZero(Val(AllTrim(cOrdem900)),i)
+		If dbSeek(cORDEM900)
+			Exit
+		EndIf
+	Next i
+	oDlg5:End()
+
+Return .T.
+
+//---------------------------------------------------------------------
+/*/{Protheus.doc} MNR900KM
+Pega ultimo KM.
+@author Marcos Wagner Junior
+@since 20/08/07
+@version undefined
+@param cFilBem, characters, descricao
+@param cFrota, characters, descricao
+@param dDatAbas, date, descricao
+@param cHrAbas, characters, descricao
+@type function
+@obs uso MNTR900
+/*/
+//---------------------------------------------------------------------
+Function MNR900KM(cFilBem,cFrota,dDatAbas,cHrAbas)
+
+	Local	nKmA := 0,nKmB := 0
+
+	cAliasQry := "KMTQN"
+
+	cQuery := " SELECT TP_DTLEITU,TP_HORA,TP_ACUMCON,TP_TIPOLAN "
+	cQuery += " FROM " + RetSQLName("STP")
+	cQuery += " WHERE TP_CODBEM = '"+cFROTA+"' "
+	cQuery += " AND (TP_TIPOLAN='A' OR TP_TIPOLAN='I') AND D_E_L_E_T_<>'*' "
+	cQuery += " ORDER BY TP_DTLEITU,TP_HORA "
+
+	cQuery := ChangeQuery(cQuery)
+	dbUseArea( .T., "TOPCONN", TCGENQRY(,,cQuery),cAliasQry, .F., .T.)
+
+	While !EOF()
+		If (cAliasQry)->TP_DTLEITU < dDatAbas
+			nKmB := (cAliasQry)->TP_ACUMCON
+		EndIf
+		If (cAliasQry)->TP_DTLEITU == dDatAbas .AND. (cAliasQry)->TP_HORA < cHrAbas
+			nKmB := (cAliasQry)->TP_ACUMCON
+		EndIf
+		If (cAliasQry)->TP_DTLEITU == dDatAbas .AND. (cAliasQry)->TP_HORA == cHrAbas
+			nKmA := (cAliasQry)->TP_ACUMCON
+		EndIf
+		dbSelectArea(cALIASQRY)
+		dbSkip()
+	End
+	(cALIASQRY)->( dbCloseArea() )
+
+	cAliasQry := "TETQN"
+	nKm := nKmA - nKmB
+
+Return nKM
+
+//---------------------------------------------------------------------
+/*/{Protheus.doc} MNT900DT
+Valida o parametro ate data
+@author Marcos Wagner Junior
+@since 20/08/07
+@version undefined
+@type function
+@obs uso MNTR900
+/*/
+//---------------------------------------------------------------------
+Function MNT900DT()
+
+	If  MV_PAR02 < MV_PAR01
+		MsgStop(STR0039)  //"Data final não pode ser inferior à data inicial!"
+		Return .F.
+	EndIf
+
+Return .T.
+
+/*/{Protheus.doc} MNR900CC
+Valida os codigos De Motivo, Ate Motivo
+@author Marcos Wagner Junior
+@since 05/10/06
+@version undefined
+@param nOpc, numeric, descricao
+@param cParDe, characters, descricao
+@param cParAte, characters, descricao
+@param cTabela, characters, descricao
+@type function
+@obs uso MNTR900
+/*/
+Function MNR900CC(nOpc,cParDe,cParAte,cTabela)
+
+	If (Empty(cParDe) .AND. cParAte = 'ZZZZZZZZZZZZZZZZ' )
+		Return .T.
+	Else
+		If nOpc == 1
+			If Empty(cParDe)
+				Return .T.
+			Else
+				lRet := IIf(Empty(cParDe),.T.,ExistCpo(cTabela,cParDe))
+				If !lRet
+					Return .F.
+				EndIf
+			Endif
+		ElseIf nOpc == 2
+			If (cParAte == 'ZZZZZZZZZZZZZZZZ')
+				Return .T.
+			Else
+				lRet := IIF(ATECODIGO(cTabela,cParDe,cParAte,04),.T.,.F.)
+				If !lRet
+					Return .F.
+				EndIf
+			EndIf
+		EndIf
+	Endif
+
+Return .T.
+
+//---------------------------------------------------------------------
+/*/{Protheus.doc} MNR900FL
+Valida codigos de Filial, Ate Filial
+@author Marcos Wagner Junior
+@since 01/08/07
+@version undefined
+@param nOpc, numeric, descricao
+@param cParDe, characters, descricao
+@param cParAte, characters, descricao
+@type function
+@obs uso MNTR900
+/*/
+//---------------------------------------------------------------------
+Function MNR900FL(nOpc,cParDe,cParAte)
+	If Empty(cParDe) .AND. (cParAte == Replicate('Z',nSizeFil))
+		Return .T.
+	Else
+		If nOpc == 1
+			If Empty(cParDe)
+				Return .T.
+			Else
+				lRet := IIf(Empty(cParDe),.T.,ExistCpo('SM0',SM0->M0_CODIGO+cParDe))
+				If !lRet
+					Return .F.
+				EndIf
+			Endif
+		Elseif nOpc == 2
+			If (cParAte == Replicate('Z',nSizeFil))
+				Return .T.
+			Else
+				lRet := IIF(ATECODIGO('SM0',SM0->M0_CODIGO+cParDe,SM0->M0_CODIGO+cParAte,10),.T.,.F.)
+				If !lRet
+					Return .F.
+				EndIf
+			Endif
+		EndIf
+	EndIf
+Return .T.
+
+/*/{Protheus.doc} MenuDef
+Utilizacao de Menu Funcional
+@author Rafael Diogo Richter
+@since 02/02/2008
+@version undefined
+@type function
+@obs uso SIGAMNT
+@return array com as opcoes da rotina
+/*/
+Static Function MenuDef()
+
+	Local aRotina :=	{{STR0001 ,"MNR900PES", 0, 1},;  //"Pesquisar"
+	{STR0002 ,"MNR900VI",  0, 2},;  					 //"Visualizar"
+	{STR0003 ,"MNR900PA",  0, 3,0},;					 //"Parametros"
+	{STR0004 ,"MNR900IM",  0, 3,0}} 					 //"Imprimir"
+
+	//+----------------------------------------------------------+
+	//|	Parametros do array a Rotina:                 	         |
+	//| 1. Nome a aparecer no cabecalho                          |
+	//| 2. Nome da Rotina associada                              |
+	//| 3. Reservado                                             |
+	//| 4. Tipo de Transa‡„o a ser efetuada:                     |
+	//|    1 - Pesquisa e Posiciona em um Banco de Dados         |
+	//|    2 - Simplesmente Mostra os Campos                     |
+	//|    3 - Inclui registros no Bancos de Dados               |
+	//|    4 - Altera o registro corrente                        |
+	//|    5 - Remove o registro corrente do Banco de Dados      |
+	//| 5. Nivel de acesso                                       |
+	//| 6. Habilita Menu Funcional                 		         |
+	//+----------------------------------------------------------+
+Return aRotina
+
+//---------------------------------------------------------------------
+/*/{Protheus.doc} fTempTable
+Criação da tabela temporária
+@author douglas.constancio
+@since 21/11/2016
+@version undefined
+@type function
+@obs uso MNTR900
+/*/
+//---------------------------------------------------------------------
+Static Function fTempTable()
+
+	If Type("oTempTable") <> "U"
+		oTempTable:Delete() //Deleta Tabela Temporaria
+	EndIf
+
+	oTempTable  := FWTemporaryTable():New( cTRBB, aDBFB ) //Instancia classe FWTemporaryTable
+
+	//Cria os indices
+	If NGSX2MODO("ST9") == "E"
+		If MV_PAR07 == 2
+			oTempTable:AddIndex( "Ind01" , {"FILIAL","VEIC","DATABA","HRAABA","CNPJ"})
+			//Cria Array para montar a chave de pesquisa
+			aAdd( aPesq, {STR0074 + " + " + STR0013 + " + " + STR0016 + " + " + STR0075 + " + " + STR0073, {{"", "C", 255, 0, "", "@!"}}})
+		Else
+			oTempTable:AddIndex( "Ind01" , {"ORDEM","VEIC","DATABA","HRAABA","CNPJ"} )
+			//Cria Array para montar a chave de pesquisa
+			aAdd( aPesq, {STR0076 + " + " + STR0013 + " + " + STR0016 + " + " + STR0075 + " + " + STR0073, {{"", "C", 255, 0, "", "@!"}}})
+		EndIf
+	Else
+		If MV_PAR07 == 2
+			oTempTable:AddIndex( "Ind01" , {"VEIC","DATABA","HRAABA","CNPJ"})
+			//Cria Array para montar a chave de pesquisa
+			aAdd( aPesq, {STR0013 + " + " + STR0016 + " + " + STR0075 + " + " + STR0073, {{"", "C", 255, 0, "", "@!"}}})
+		Else
+			oTempTable:AddIndex( "Ind01" , {"FILIAL","VEIC","DATABA","HRAABA","CNPJ"})
+			//Cria Array para montar a chave de pesquisa
+			aAdd( aPesq, {STR0074 + " + " + STR0013 + " + " + STR0016 + " + " + STR0075 + " + " + STR0073, {{"", "C", 255, 0, "", "@!"}}})
+		EndIf
+	EndIf
+	oTempTable:AddIndex( "Ind02" , {"VEIC", "NOMBEM"})
+
+	//Cria Array para montar a chave de pesquisa
+	aAdd( aPesq, {STR0013, {{"", "C", 255, 0, "", "@!"}}})
+
+	oTempTable:Create()
+
+Return

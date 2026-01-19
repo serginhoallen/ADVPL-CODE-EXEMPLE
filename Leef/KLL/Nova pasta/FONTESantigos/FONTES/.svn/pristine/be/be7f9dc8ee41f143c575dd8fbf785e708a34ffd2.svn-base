@@ -1,0 +1,132 @@
+#include 'protheus.ch'
+#include 'parmtype.ch'
+#INCLUDE "TOTVS.CH"
+#INCLUDE "TOPCONN.CH"
+#INCLUDE "TBICONN.CH"
+#INCLUDE "PARMTYPE.CH"
+#INCLUDE "FILEIO.CH"
+#INCLUDE "FWCOMMAND.CH"
+
+
+/*/{Protheus.doc} xPDFUpl
+Função que fará a inclusão do PDF EM LOCAL ESPECÍFICO
+- Remove da origem?! SIM
+- Gera novo numero de registo para função Inclui do Cadastro
+
+@type function
+@author Rafael Scheibler
+@since 20/07/2021
+@version P12.1.25
+
+@return char
+/*/
+
+User Function xPDFUpl()
+
+Local lExecuta := .f.
+Local nOpcao   := 0
+
+Private oDlg
+Private oSay
+Private oGet
+Private cGet
+Private oButton1
+Private oButton2
+Private oButton3
+
+
+Private _lReturn	:= .F. //Usada na validação de senha
+Private	oTButton1 	:= Nil
+Private	oTButton2 	:= Nil
+Private cNovaNota   := ""
+
+IF "Administrador" $ cUserName
+	lExecuta := .t.
+ENDIF
+
+if lExecuta
+
+	DEFINE MSDIALOG oDlg TITLE "Importando - Notas Fiscais" FROM 000, 000  TO 200, 420 COLORS 0, 16777215 PIXEL
+
+	@ 028, 011 SAY oSay PROMPT "Caminho Arq:" SIZE 104, 011 OF oDlg COLORS 0, 16777215 PIXEL
+	@ 025, 060 MSGET oGet VAR cGet SIZE 097, 012 OF oDlg COLORS 0, 16777215 PIXEL
+	@ 028, 160 BUTTON oButton1 PROMPT "..." SIZE 019, 010 OF oDlg PIXEL action PesqArq()
+	@ 074, 045 BUTTON oButton2 PROMPT "Processar" SIZE 050, 015 OF oDlg PIXEL Action (oDlg:End(), nOpcao:= 1)
+	@ 074, 118 BUTTON oButton3 PROMPT "Limpar Campo" SIZE 050, 015 OF oDlg PIXEL Action (_Limpa())
+
+	ACTIVATE MSDIALOG oDlg CENTERED
+
+	if nOpcao == 1
+		Processa( {|| cNovaNota := xImport() }, "Aguarde...", "Carregando arquivo de Nota Fiscal...",.F.)
+
+		if !EMPTY(cGet) //APAGO ARQUIVO PARA EVITAR LIXO
+			If FERASE(cGet) == -1
+				MsgStop('Falha na deleção do Arquivo')
+			Else
+				//MsgStop('Arquivo deletado com sucesso.')
+			Endif
+		Endif
+
+	endif
+
+else
+	Alert("Esta rotina somente pode ser executada pelo Administrador.")
+endif
+
+Return cNovaNota
+
+//PESQUISA ARQUIVO
+Static Function PesqArq()
+
+Private cNomArq:= ""
+
+cNomArq := tFileDialog( "All files (*.*) | All Text files (*.PDF) ",'Selecao de Arquivos',, "C:\", .F., GETF_MULTISELECT )
+cGet:=Alltrim(cNomArq)
+
+Return .T.
+
+//LIMPA CAMPO
+Static Function _Limpa()
+
+	cGet := Space(130)
+
+Return()
+
+//Rotina que importa o arquivo PDF
+Static Function xImport()
+
+Local lRet        := .f.
+Local cDirServer  := "\NF_PDF\"
+Local cFile       := ""
+Local cNovoNome   := SOMA1(ALLTRIM(GETMV("ES_FILENF")))
+
+Local aFile
+
+//Classe FW para leitura de CSV
+//Antiga classe possui limitação de 1022bytes por linha
+if EMPTY(cGet)
+	Alert("Não há arquivo para ler ...")
+	RETURN
+endif
+
+    aFile:= StrTokArr( cGet,"\" ) //Guarda caminho inteiro no array
+    lRet := CpyT2S( cGet , cDirServer )
+
+    if lRet
+        cFile := aFile[len(aFile)]
+
+        nStatus := frename(cDirServer+cFile , cDirServer+cNovoNome+".pdf" )
+
+        //Renomeia o arquivo para sequencial especial
+        IF nStatus == -1
+            MsgStop('Falha na operação 1 : FError '+str(ferror(),4))
+        ELSE
+            PUTMV( "ES_FILENF", cNovoNome )
+            cRet := cNovoNome
+        ENDIF
+ 
+    else
+        Alert("Erro ao importar arquivo PDF!")
+    endif
+
+Return cNovoNome

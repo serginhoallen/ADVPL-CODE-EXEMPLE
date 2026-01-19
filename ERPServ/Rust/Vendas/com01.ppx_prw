@@ -1,0 +1,351 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 19 "e:\protheus12\rdmake\compras\com01.prw"
+Function U_COM01()
+
+SetPrvt("CSAVCUR1,CSAVROW1,CSAVCOL1,CSAVCOR1,CSAVSCR1,CBTXT")
+SetPrvt("CBCONT,CABEC1,CABEC2,NCOL,NCONTADOR,WNREL")
+SetPrvt("TAMANHO,J,CCODALTER,CDESC1,CDESC2,CDESC3")
+SetPrvt("AMESES,AORDEM,CMESES,NANO,NMES,CMES")
+SetPrvt("CCAMPOS,CDESCRI,I,CPERG,ARETURN,ALINHA,CCOMPL")
+SetPrvt("NOMEPROG,NLASTKEY,CSTRING,LIMITE,LI,M_PAG")
+SetPrvt("TITULO,NTIPO,TREGS,M_MULT,P_ANT,P_ATU")
+SetPrvt("P_CNT,M_SAV20,M_SAV7,WSCNUM,WCC,MV_PAR08")
+SetPrvt("WNUM,WSOLIC,NK,C_CLIENTE")
+
+c_cliente 	:= SM0->M0_NOMECOM
+CbTxt    		:= " "
+CbCont   	    := " "
+cabec1         	:= " "
+cabec2      	:= " "
+nCol     		:= 0
+nContador   	:= 0
+wnrel    		:= 0
+tamanho	    	:=" "
+j				:=" "
+cCodAlter	    :=" "
+cDesc1		    :=oemtoansi("Solicitação de Compra de Materiais")
+cDesc2		    :=""
+cDesc3		    :=""
+aMeses		    := {"Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"}
+aOrdem		    :={}
+cMeses		    :=" "
+nAno  			:= 0
+nMes  			:= 0
+cMes  			:=" "
+cCampos 	    :=" "
+cDescri 		:=" "
+cCompl	    	:=" "
+i				:=" "
+cabec1		    :=" "
+cabec2		    := ""
+cPerg  		    :="MTR140"
+aReturn 		:= { "Zebrado", 1,"Administracao", 1, 2, 1, "",0 }
+aLinha			:= { }
+nomeprog	    :="COM01"
+nLastKey 	    := 0
+cString  		:= "SC1"
+Titulo          := OemToAnsi("Solicitação de Compra de Materiais")
+
+
+
+
+cbtxt    	    := SPACE(10)
+cbcont   	    := 0
+wnrel    	    := "COM01"
+limite   	    := 115
+li       		:= 80
+m_pag           := 1
+
+
+
+
+pergunte("MTR140", .F. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+wnrel:=SetPrint(cString,wnrel,cPerg,Titulo,cDesc1,cDesc2,cDesc3, .F. )
+
+SetDefault(aReturn,cString)
+
+If LastKey() == 27 .Or.  nLastKey == 27
+	Return
+Endif
+
+nTipo := IIF(aReturn[4]==1,15,18)
+
+tregs := RECCOUNT()
+m_mult:=1
+IF tregs>0
+	m_mult:=70/tregs
+ENDIF
+p_ant:=4
+p_atu:=4
+p_cnt:=0
+
+
+RptStatus({|| C110PC()},titulo)
+
+
+
+
+
+Static function C110PC()
+
+dbSelectArea("SC1")
+Set( 9,"ON" )
+dbSeek( XFILIAL()+mv_par01, if(.F., .T. , NIL ), if(.F., .T. , NIL ) )
+Set( 9,"OFF" )
+
+dbSelectArea("SC1")
+dbSeek( XFILIAL()+mv_par01, if(.F., .T. , NIL ), if(.F., .T. , NIL ) )
+While !EOF() .And.  C1_FILIAL==XFILIAL() .And.  C1_NUM>=mv_par01 .And.  C1_NUM<=mv_par02
+
+	p_cnt:=p_cnt+1
+	p_atu := 3+INT(p_cnt*m_mult)
+	If p_atu <> p_ant
+		p_ant := p_atu
+
+
+
+
+	EndIf
+
+	dbSelectArea("SA5")
+	dbSetOrder(2)
+	dbSeek( (XFILIAL()+SC1->C1_PRODUTO), if(.F., .T. , NIL ), if(.F., .T. , NIL ) )
+	WCC := SC1->C1_CC
+	dbSelectArea("SB1")
+	dbSeek( (XFILIAL()+SC1->C1_PRODUTO), if(.F., .T. , NIL ), if(.F., .T. , NIL ) )
+	dbSelectArea("SB2")
+	dbSeek( (XFILIAL()+SC1->C1_PRODUTO+SC1->C1_LOCAL), if(.F., .T. , NIL ), if(.F., .T. , NIL ) )
+	dbSelectArea("SB3")
+	dbSeek( (XFILIAL()+SC1->C1_PRODUTO), if(.F., .T. , NIL ), if(.F., .T. , NIL ) )
+	dbSelectArea("SD4")
+	dbSeek( (XFILIAL()+SC1->C1_PRODUTO), if(.F., .T. , NIL ), if(.F., .T. , NIL ) )
+	dbSelectArea("SI3")
+	dbSeek( (XFILIAL()+SC1->C1_CC), if(.F., .T. , NIL ), if(.F., .T. , NIL ) )
+	dbSelectArea("SC1")
+	dbSetOrder(1)
+	dbSeek( (XFILIAL()+SC1->C1_NUM+SC1->C1_ITEM), if(.F., .T. , NIL ), if(.F., .T. , NIL ) )
+
+	dbSelectArea("SA5")
+	dbSetOrder(2)
+	dbSelectArea("SB5")
+	dbSetOrder(1)
+	dbSeek(XFILIAL()+SC1->C1_PRODUTO)
+	dbSelectArea("SB1")
+	dbSeek(XFILIAL()+SC1->C1_PRODUTO)
+	dbSelectArea("SB2")
+	dbSeek(XFILIAL()+SC1->C1_PRODUTO+SC1->C1_LOCAL)
+	dbSelectArea("SB3")
+	dbSeek(XFILIAL()+SC1->C1_PRODUTO)
+	dbSelectArea("SD4")
+	dbSeek(XFILIAL()+SC1->C1_PRODUTO)
+	dbSelectArea("SI3")
+	dbSeek(XFILIAL()+SC1->C1_CC)
+
+	cDescri := " "
+	If Empty(mv_par08)
+		cDescri := "B1_DESC"
+	EndIf
+
+	If AllTrim(mv_par08) == "C1_DESCRI"
+		cDescri := SC1->C1_DESCRI
+	EndIf
+
+	If AllTrim(mv_par08) == "B5_CEME"
+		dbSelectArea("SB5")
+		dbSetOrder(1)
+		dbSeek( XFILIAL()+SC1->C1_PRODUTO )
+		If Found()
+			cDescri := B5_CEME
+		EndIf
+	EndIf
+
+	If Empty(cDescri)
+		dbSelectArea("SB1")
+		dbSeek( XFILIAL()+SC1->C1_PRODUTO )
+		cDescri := SB1->B1_DESC
+	EndIf
+
+
+
+
+
+	If mv_par03 == 2
+		If sc1->C1_QUJE == 0
+			dbSkip()
+			Loop
+		Endif
+	Endif
+
+
+
+
+
+	dbSelectArea("SC1")
+	If C1_EMISSAO < mv_par04 .Or.  C1_EMISSAO > mv_par05
+		dbSkip()
+		Loop
+	EndIf
+
+	If C1_ITEM < mv_par06 .Or.  C1_ITEM > mv_par07
+		dbSkip()
+		Loop
+	EndIf
+
+	_obs := .f. 
+
+	If li > 55
+		titulo += oemtoansi(" - Número: ")  + SC1->C1_NUM
+		cabec(titulo,cabec1,cabec2,nomeprog,tamanho,nTipo)
+		li:= 6
+		If SM0->M0_CODIGO == "01"
+			DbSelectArea("SZ6")
+			DbSetOrder(1)
+			If DbSeek(xfilial("SZ6")+SC1->C1_NUM)
+				_cProjeto := SZ6->Z6_PROJETO
+				_cLocentr := SZ6->Z6_LOCENTR
+				_dDtEntOb := dtoc(SZ6->Z6_DTENTOB)
+				_cTipVend := iif(SZ6->Z6_TIPVEND="1","RUST","RESINAR")
+				_cTransp  := SZ6->Z6_TRANSP
+				_cTipoSC  := iif(SZ6->Z6_TIPOSC="T","TOTAL",iif(SZ6->Z6_TIPOSC="P","PARCIAL","ADICIONAL"))
+				_cObserv  := MSMM(SZ6->Z6_OBSERV,,,,3)
+				_obs := .t. 
+				li++
+				PrintOut(li,000,"Empresa Vendedora: "+_cTipVend,)
+				PrintOut(li,050,"Tipo de Solic.Compra: "+_cTipoSC,)
+				PrintOut(li,100,"Data de Entrega: "+_dDtEntOb,)
+				li++
+				PrintOut(li,000,"Obra/Projeto ....: "+_cProjeto,)
+				li++
+				PrintOut(li,000,"Local de Entrega : "+_cLocentr,)
+				li++
+				PrintOut(li,000,"Transportadora ..: "+_cTransp,)
+				li++
+	        Endif
+		Endif
+		li++
+		PrintOut(li,000,Replicate("*",132),)
+		li++
+		PrintOut(li,000,"Item    Codigo    Descrição                       UM      QTDE      CENTRO    DESCRICAO          Observações",)
+		li++
+		PrintOut(li,000,"        Produto                                                     CUSTO        C.C",)
+		li++
+		PrintOut(li,000,Replicate("*",132),)
+		li++
+	Endif
+	dbSelectArea("SC1")
+	dbSetOrder(1)
+	dbSeek( (XFILIAL()+SC1->C1_NUM+SC1->C1_ITEM), if(.F., .T. , NIL ), if(.F., .T. , NIL ) )
+
+	PrintOut(li,000,SC1->C1_ITEM,"9999")
+	PrintOut(li,006,alltrim(SC1->C1_PRODUTO),)
+	PrintOut(li,019,SubStr(cDescri,1,30),)
+	PrintOut(li,050,SC1->C1_UM,)
+	PrintOut(li,052,SC1->C1_QUANT,"9999,999.99")
+	PrintOut(li,070,subs(SC1->C1_CC,1,10),)
+	PrintOut(li,077,SUBS(SI3->I3_DESC,1,10),)
+
+	PrintOut(li,089,SC1->C1_OBS,)
+	li := li + 1
+
+	WNUM := SC1->C1_NUM
+	WSOLIC := SC1->C1_SOLICIT
+	dbSelectArea("SC1")
+	dbSkip()
+
+	if li > 35 .or.  eof() .OR.  WNUM <> SC1->C1_NUM
+
+		nk := 1
+		if li < 35
+			PrintOut(li,000,REPLICATE("-",132),)
+			li:=li+1
+		endif
+		While li<35
+			PrintOut(li,000,"|",)
+			PrintOut(li,004,"|",)
+			PrintOut(li,020,"|",)
+			PrintOut(li,020+nk,"*",)
+			nk := IIf( nk == 32 , 1 , nk + 1 )
+			PrintOut(li,052,"|",)
+			PrintOut(li,055,"|",)
+			PrintOut(li,069,"|",)
+			PrintOut(li,084,"|",)
+			PrintOut(li,101,"|",)
+			PrintOut(li,110,"|",)
+			PrintOut(li,131,"|",)
+			li := li + 1
+		End
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		dbSelectArea("SC1")
+		PrintOut(li,000,REPLICATE("-",132),)
+		li:=li+1
+		PrintOut(li,000,"|               REQUISITANTE                  |                  COMPRADOR                 |                                       |",)
+		li:=li+1
+		PrintOut(li,000,"|                                             |                                            |                                       |",)
+		li:=li+1
+		PrintOut(li,000,"|   ---------------------------------------   |   --------------------------------------   |                                       |",)
+		li:=li+1
+		PrintOut(li,000,"|",)
+		PrintOut(li,016,WSOLIC,)
+		PrintOut(li,046,"|                                            |                                       |",)
+		li:=li+1
+		PrintOut(li,000,REPLICATE("-",132),)
+		If _obs
+			li := li + 2
+			PrintOut(li,000,OEMTOANSI("Observações: "),)
+			li:=li+1
+			PrintOut(li,000,OEMTOANSI("-----------"),)
+			li := li + 2
+			For _ni := 1 to MlCount(_cObserv,130)
+				_cLine := Memoline(_cObserv,130,_ni,, .T. )
+				PrintOut(li,000,_cLine,)
+				li++
+			next
+		Endif
+		li:=80
+	endif
+End
+
+
+PrintOut(00,00," ",)
+Set( 20, "SCREEN" )
+
+If aReturn[5] == 1
+	Set( 24, "" )
+	dbCommitAll()
+	OurSpool(wnrel)
+Endif
+
+FT_PFLUSH()
+return

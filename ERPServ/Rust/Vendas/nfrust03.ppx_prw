@@ -1,0 +1,1518 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 2 "e:\protheus12\rdmake\faturamento\nfrust03.prw"
+
+
+
+
+Function U_NFRUST03()
+
+SetPrvt("CBTXT,CBCONT,NORDEM,ALFA,Z,M")
+SetPrvt("TAMANHO,LIMITE,TITULO,CDESC1,CDESC2,CDESC3")
+SetPrvt("CNATUREZA,ARETURN,NOMEPROG,CPERG,NLASTKEY,LCONTINUA")
+SetPrvt("NLIN,WNREL,NTAMNF,CSTRING,CPEDANT,NLININI")
+SetPrvt("XNUM_NF,XSERIE,XEMISSAO,XTOT_FAT,XLOJA,XFRETE")
+SetPrvt("XSEGURO,XBASE_ICMS,XBASE_IPI,XVALOR_ICMS,XICMS_RET,XVALOR_IPI")
+SetPrvt("XVALOR_MERC,XNUM_DUPLIC,XCOND_PAG,XPBRUTO,XPLIQUI,XTIPO")
+SetPrvt("XESPECIE,XVOLUME,CPEDATU,CITEMATU,XPED_VEND,XITEM_PED")
+SetPrvt("XNUM_NFDV,XPREF_DV,XICMS,XCOD_PRO,XQTD_PRO,XPRE_UNI")
+SetPrvt("XPRE_TAB,XIPI,XVAL_IPI,XDESC,XVAL_DESC,XVAL_MERC")
+SetPrvt("XTES,XCF,XICMSOL,XICM_PROD,XPESO_PRO,XPESO_UNIT")
+SetPrvt("XDESCRICAO,XUNID_PRO,XCOD_TRIB,XMEN_TRIB,XCOD_FIS,XCLAS_FIS,XNCM")
+SetPrvt("XMEN_POS,XISS,XTIPO_PRO,XLUCRO,XCLFISCAL,XPESO_LIQ")
+SetPrvt("I,NPELEM,_CLASFIS,NPTESTE,XPESO_LIQUID,XPED")
+SetPrvt("XPESO_BRUTO,XP_LIQ_PED,XCLIENTE,XTIPO_CLI,XCOD_MENS,XMENSAGEM")
+SetPrvt("XTPFRETE,XCONDPAG,XCOD_VEND,XDESC_NF,XDESC_PAG,XPED_CLI")
+SetPrvt("XDESC_PRO,J,XCOD_CLI,XNOME_CLI,XEND_CLI,XBAIRRO")
+SetPrvt("XCEP_CLI,XCOB_CLI,XREC_CLI,XMUN_CLI,XEST_CLI,XCGC_CLI")
+SetPrvt("XINSC_CLI,XTRAN_CLI,XTEL_CLI,XFAX_CLI,XSUFRAMA,XCALCSUF")
+SetPrvt("ZFRANCA,XVENDEDOR,XBSICMRET,XNOME_TRANSP,XEND_TRANSP,XMUN_TRANSP")
+SetPrvt("XEST_TRANSP,XVIA_TRANSP,XCGC_TRANSP,XTEL_TRANSP,XPARC_DUP,XVENC_DUP")
+SetPrvt("XVALOR_DUP,XDUPLICATAS,XNATUREZA,XFORNECE,XNFORI,XPEDIDO")
+SetPrvt("XPESOPROD,XFAX,NOPC,CCOR,NTAMDET,XB_ICMS_SOL")
+SetPrvt("XV_ICMS_SOL,NCONT,NCOL,NTAMOBS,NAJUSTE,BB,xINS_TRANSP,xSITTRIB")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CbTxt:=""
+CbCont:=""
+nOrdem :=0
+Alfa := 0
+Z:=0
+M:=0
+tamanho:="M"
+limite:=220
+titulo :=PADC("Nota Fiscal - Nfiscal",74)
+cDesc1 :=PADC("Este programa ira emitir a Nota Fiscal de Entrada/Saida/Servicos",74)
+cDesc2 :=""
+cDesc3 :=PADC("da Nfiscal",74)
+cNatureza:=""
+aReturn := { "Especial", 1,"Administracao", 1, 2, 1,"",1 }
+nomeprog:="nfiscal"
+cPerg:="NFSIGW"
+nLastKey:= 0
+lContinua := .T. 
+nLin:=0
+wnrel    := "siganf"
+
+
+
+
+
+nTamNf:=132
+
+
+
+
+
+Pergunte(cPerg, .F. )
+
+cString:="SF2"
+
+
+
+
+
+wnrel:=SetPrint(cString,wnrel,cPerg,Titulo,cDesc1,cDesc2,cDesc3, .T. )
+
+If nLastKey == 27
+	Return
+Endif
+
+
+
+
+SetDefault(aReturn,cString)
+
+If nLastKey == 27
+	Return
+Endif
+
+VerImp()
+
+
+
+
+
+
+
+	RptStatus({|| RptDetail()})
+	Return
+
+	Static Function RptDetail()
+
+
+If mv_par04 == 2
+	dbSelectArea("SF2")
+	dbSetOrder(1)
+	dbSeek(xFilial()+mv_par01+mv_par03, .t. )
+
+	dbSelectArea("SD2")
+	dbSetOrder(3)
+	dbSeek(xFilial()+mv_par01+mv_par03)
+	cPedant := SD2->D2_PEDIDO
+Elseif mv_par04 == 1
+	dbSelectArea("SF1")
+	DbSetOrder(1)
+	dbSeek(xFilial()+mv_par01+mv_par03, .t. )
+
+	dbSelectArea("SD1")
+	dbSetOrder(3)
+Else
+	dbSelectArea("SF2")
+	dbSetOrder(1)
+	dbSeek(xFilial()+mv_par01+mv_par03, .t. )
+
+	dbSelectArea("SD2")
+	dbSetOrder(3)
+	dbSeek(xFilial()+mv_par01+mv_par03)
+	cPedant := SD2->D2_PEDIDO
+Endif
+
+
+
+
+SetRegua(Val(mv_par02)-Val(mv_par01))
+If mv_par04 == 2
+	dbSelectArea("SF2")
+	While !eof() .and.  SF2->F2_DOC    <= mv_par02 .and.  lContinua
+
+		If SF2->F2_SERIE #mv_par03
+			DbSkip()
+			Loop
+		Endif
+
+
+
+
+
+
+
+
+			IF lAbortPrint
+				PrintOut(00,01,"** CANCELADO PELO OPERADOR **",)
+				lContinua := .F. 
+				Exit
+			Endif
+
+
+		nLinIni:=nLin
+
+
+
+
+
+
+		xNUM_NF     :=SF2->F2_DOC
+		xSERIE      :=SF2->F2_SERIE
+		xEMISSAO    :=SF2->F2_EMISSAO
+		xTOT_FAT    :=SF2->F2_VALFAT
+		if xTOT_FAT == 0
+			xTOT_FAT := SF2->F2_VALMERC+SF2->F2_VALIPI+SF2->F2_SEGURO+SF2->F2_FRETE
+		endif
+		xLOJA       :=SF2->F2_LOJA
+		xFRETE      :=SF2->F2_FRETE
+		xSEGURO     :=SF2->F2_SEGURO
+		xBASE_ICMS  :=SF2->F2_BASEICM
+		xBASE_IPI   :=SF2->F2_BASEIPI
+		xVALOR_ICMS :=SF2->F2_VALICM
+		xICMS_RET   :=SF2->F2_ICMSRET
+		xVALOR_IPI  :=SF2->F2_VALIPI
+		xVALOR_MERC :=SF2->F2_VALMERC
+		xNUM_DUPLIC :=SF2->F2_DUPL
+		xCOND_PAG   :=SF2->F2_COND
+		xPBRUTO     :=SF2->F2_PBRUTO
+		xPLIQUI     :=SF2->F2_PLIQUI
+		xTIPO       :=SF2->F2_TIPO
+		xESPECIE    :=SF2->F2_ESPECI1
+		xVOLUME     :=SF2->F2_VOLUME1
+
+		dbSelectArea("SD2")
+		dbSetOrder(3)
+		dbSeek(xFilial()+xNUM_NF+xSERIE)
+
+		cPedAtu := SD2->D2_PEDIDO
+		cItemAtu := SD2->D2_ITEMPV
+
+		xPED_VEND:={}
+		xITEM_PED:={}
+		xNUM_NFDV:={}
+		xPREF_DV :={}
+		xICMS    :={}
+		xCOD_PRO :={}
+		xQTD_PRO :={}
+		xPRE_UNI :={}
+		xPRE_TAB :={}
+		xIPI     :={}
+		xVAL_IPI :={}
+		xDESC    :={}
+		xVAL_DESC:={}
+		xVAL_MERC:={}
+		xTES     :={}
+		xCF      :={}
+		xICMSOL  :={}
+		xICM_PROD:={}
+		xUNID_PRO:={}
+		while !eof() .and.  SD2->D2_DOC==xNUM_NF .and.  SD2->D2_SERIE==xSERIE
+			If SD2->D2_SERIE #mv_par03
+				DbSkip()
+				Loop
+			Endif
+			AADD(xPED_VEND ,SD2->D2_PEDIDO)
+			AADD(xITEM_PED ,SD2->D2_ITEMPV)
+			AADD(xNUM_NFDV ,IIF(Empty(SD2->D2_NFORI),"",SD2->D2_NFORI))
+			AADD(xPREF_DV  ,SD2->D2_SERIORI)
+			AADD(xICMS     ,IIf(Empty(SD2->D2_PICM),0,SD2->D2_PICM))
+			AADD(xCOD_PRO  ,SD2->D2_COD)
+			AADD(xQTD_PRO  ,SD2->D2_QUANT)
+			AADD(xPRE_UNI  ,SD2->D2_PRCVEN)
+			AADD(xPRE_TAB  ,SD2->D2_PRUNIT)
+			AADD(xIPI      ,IIF(Empty(SD2->D2_IPI),0,SD2->D2_IPI))
+			AADD(xVAL_IPI  ,SD2->D2_VALIPI)
+			AADD(xDESC     ,SD2->D2_DESC)
+			AADD(xVAL_MERC ,SD2->D2_TOTAL)
+			AADD(xTES      ,SD2->D2_TES)
+			AADD(xCF       ,SD2->D2_CF)
+			AADD(xUNID_PRO ,SD2->D2_UM)
+			AADD(xICM_PROD ,IIf(Empty(SD2->D2_PICM),0,SD2->D2_PICM))
+			dbskip()
+		End
+
+		dbSelectArea("SB1")
+		dbSetOrder(1)
+		xPESO_PRO:={}
+		xPESO_UNIT :={}
+		xDESCRICAO :={}
+		xCOD_TRIB:={}
+		xMEN_TRIB:={}
+		xCOD_FIS :={}
+		xCLAS_FIS:={}
+		xNCM     :={}
+		xMEN_POS :={}
+		xISS     :={}
+		xTIPO_PRO:={}
+		xLUCRO   :={}
+		xCLFISCAL   :={}
+		xPESO_LIQ := 0
+		I:=1
+
+		For I:=1 to Len(xCOD_PRO)
+
+			dbSeek(xFilial()+xCOD_PRO[I])
+			AADD(xPESO_PRO ,SB1->B1_PESO * xQTD_PRO[I])
+			xPESO_LIQ  := xPESO_LIQ + xPESO_PRO[I]
+			AADD(xPESO_UNIT , SB1->B1_PESO)
+			AADD(xDESCRICAO ,SB1->B1_DESC)
+			AADD(xCOD_TRIB ,SB1->B1_ORIGEM)
+			If Ascan(xMEN_TRIB, SB1->B1_ORIGEM)==0
+				AADD(xMEN_TRIB ,SB1->B1_ORIGEM)
+			Endif
+
+			AADD(xCLAS_FIS,SB1->B1_POSIPI)
+			AADD(xNCM,SB1->B1_POSIPI)
+
+			If SB1->B1_ALIQISS > 0
+				AADD(xISS ,SB1->B1_ALIQISS)
+			Endif
+			AADD(xTIPO_PRO ,SB1->B1_TIPO)
+			AADD(xLUCRO    ,SB1->B1_PICMRET)
+
+
+
+			xPESO_LIQUID:=0
+			For j:=1 to Len(xPESO_PRO)
+				xPESO_LIQUID:=xPESO_LIQUID+xPESO_PRO[j]
+			Next
+
+		Next
+
+		dbSelectArea("SC5")
+		dbSetOrder(1)
+
+		xPED        := {}
+		xPESO_BRUTO := 0
+		xP_LIQ_PED  := 0
+		xC5ESPECIE  := ""
+
+		For I:=1 to Len(xPED_VEND)
+
+			dbSeek(xFilial()+xPED_VEND[I])
+
+			If ASCAN(xPED,xPED_VEND[I])==0
+				dbSeek(xFilial()+xPED_VEND[I])
+				xCLIENTE    :=SC5->C5_CLIENTE
+				xTIPO_CLI   :=SC5->C5_TIPOCLI
+				xCOD_MENS   :=SC5->C5_MENPAD
+				xMENSAGEM   :=SC5->C5_MENNOTA
+				xTPFRETE    :=SC5->C5_TPFRETE
+				xCONDPAG    :=SC5->C5_CONDPAG
+				xPESO_BRUTO :=SC5->C5_PBRUTO
+				xP_LIQ_PED  :=SC5->C5_PESOL
+				xC5ESPECIE  :=SC5->C5_ESPECI1
+
+
+
+
+				xCOD_VEND:= {SC5->C5_VEND1,				SC5->C5_VEND2,				SC5->C5_VEND3,				SC5->C5_VEND4,				SC5->C5_VEND5}
+
+
+
+				xDESC_NF := {SC5->C5_DESC1,				SC5->C5_DESC2,				SC5->C5_DESC3,				SC5->C5_DESC4}
+				AADD(xPED,xPED_VEND[I])
+			Endif
+
+			If xP_LIQ_PED >0
+				xPESO_LIQ := xP_LIQ_PED
+			Endif
+
+		Next
+
+
+
+
+
+		dbSelectArea("SE4")
+		dbSetOrder(1)
+		dbSeek(xFilial("SE4")+xCONDPAG)
+		xDESC_PAG := SE4->E4_DESCRI
+
+		dbSelectArea("SC6")
+		dbSetOrder(1)
+		xPED_CLI :={}
+		xDESC_PRO:={}
+		J:=Len(xPED_VEND)
+		For I:=1 to J
+			dbSeek(xFilial()+xPED_VEND[I]+xITEM_PED[I])
+			AADD(xPED_CLI ,SC6->C6_PEDCLI)
+			AADD(xDESC_PRO,SC6->C6_DESCRI)
+			AADD(xVAL_DESC,SC6->C6_VALDESC)
+		Next
+
+		If xTIPO=="N" .OR.  xTIPO=="C" .OR.  xTIPO=="P" .OR.  xTIPO=="I" .OR.  xTIPO=="S" .OR.  xTIPO=="T" .OR.  xTIPO=="O"
+
+			dbSelectArea("SA1")
+			dbSetOrder(1)
+			dbSeek(xFilial()+xCLIENTE+xLOJA)
+			xCOD_CLI :=SA1->A1_COD
+			xNOME_CLI:=SA1->A1_NOME
+			xEND_CLI :=SA1->A1_END
+			xBAIRRO  :=SA1->A1_BAIRRO
+			xCEP_CLI :=SA1->A1_CEP
+			xCOB_CLI :=SA1->A1_ENDCOB
+			xREC_CLI :=SA1->A1_ENDENT
+			xMUN_CLI :=SA1->A1_MUN
+			xEST_CLI :=SA1->A1_EST
+			xCGC_CLI :=SA1->A1_CGC
+			xINSC_CLI:=SA1->A1_INSCR
+			xTRAN_CLI:=SA1->A1_TRANSP
+			xTEL_CLI :=SA1->A1_TEL
+			xFAX_CLI :=SA1->A1_FAX
+			xSUFRAMA :=SA1->A1_SUFRAMA
+			xCALCSUF :=SA1->A1_CALCSUF
+
+			if !empty(xSUFRAMA) .and.  xCALCSUF =="S"
+				IF XTIPO == "D" .OR.  XTIPO == "B"
+					zFranca := .F. 
+				else
+					zFranca := .T. 
+				endif
+			Else
+				zfranca:= .F. 
+			endif
+
+		Else
+			zFranca:= .F. 
+			dbSelectArea("SA2")
+			dbSetOrder(1)
+			dbSeek(xFilial()+xCLIENTE+xLOJA)
+			xCOD_CLI :=SA2->A2_COD
+			xNOME_CLI:=SA2->A2_NOME
+			xEND_CLI :=SA2->A2_END
+			xBAIRRO  :=SA2->A2_BAIRRO
+			xCEP_CLI :=SA2->A2_CEP
+			xCOB_CLI :=""
+			xREC_CLI :=""
+			xMUN_CLI :=SA2->A2_MUN
+			xEST_CLI :=SA2->A2_EST
+			xCGC_CLI :=SA2->A2_CGC
+			xINSC_CLI:=SA2->A2_INSCR
+			xTRAN_CLI:=SA2->A2_TRANSP
+			xTEL_CLI :=SA2->A2_TEL
+			xFAX_CLI :=SA2->A2_FAX
+		Endif
+		dbSelectArea("SA3")
+		dbSetOrder(1)
+		xVENDEDOR:={}
+		I:=1
+		J:=Len(xCOD_VEND)
+		For I:=1 to J
+			dbSeek(xFilial()+xCOD_VEND[I])
+			Aadd(xVENDEDOR,SA3->A3_NREDUZ)
+		Next
+
+		If xICMS_RET >0
+			dbSelectArea("SF3")
+			dbSetOrder(4)
+			dbSeek(xFilial()+SA1->A1_COD+SA1->A1_LOJA+SF2->F2_DOC+SF2->F2_SERIE)
+			If Found()
+				xBSICMRET:=F3_VALOBSE
+			Else
+				xBSICMRET:=0
+			Endif
+		Else
+			xBSICMRET:=0
+		Endif
+		dbSelectArea("SA4")
+		dbSetOrder(1)
+		dbSeek(xFilial()+SF2->F2_TRANSP)
+		xNOME_TRANSP :=SA4->A4_NOME
+		xEND_TRANSP  :=SA4->A4_END
+		xMUN_TRANSP  :=SA4->A4_MUN
+		xEST_TRANSP  :=SA4->A4_EST
+		xVIA_TRANSP  :=SA4->A4_VIA
+		xCGC_TRANSP  :=SA4->A4_CGC
+		xINS_TRANSP  :=SA4->A4_INSEST
+		xTEL_TRANSP  :=SA4->A4_TEL
+
+		dbSelectArea("SE1")
+		dbSetOrder(1)
+		xPARC_DUP  :={}
+		xVENC_DUP  :={}
+		xVALOR_DUP :={}
+		xDUPLICATAS:=IIF(dbSeek(xFilial()+xSERIE+xNUM_DUPLIC, .T. ), .T. , .F. )
+
+		while !eof() .and.  SE1->E1_NUM==xNUM_DUPLIC .and.  xDUPLICATAS== .T. 
+			If !("NF" $ SE1->E1_TIPO)
+				dbSkip()
+				Loop
+			Endif
+			AADD(xPARC_DUP ,SE1->E1_PARCELA)
+			AADD(xVENC_DUP ,SE1->E1_VENCTO)
+			AADD(xVALOR_DUP,SE1->E1_VALOR)
+			dbSkip()
+		EndDo
+
+		dbSelectArea("SF4")
+		DbSetOrder(1)
+
+
+		dbSeek(xFilial()+xTES[1])
+		xNATUREZA:=SF4->F4_TEXTO
+		xSITTRIB :=SF4->F4_SITTRIB
+		Imprime()
+
+
+
+
+
+		IncRegua()
+
+		nLin:=0
+		dbSelectArea("SF2")
+		dbSkip()
+
+	EndDo
+Elseif MV_PAR04 == 1
+
+	dbSelectArea("SF1")
+
+	dbSeek(xFilial()+mv_par01+mv_par03, .t. )
+
+	While !eof() .and.  SF1->F1_DOC <= mv_par02 .and.  SF1->F1_SERIE == mv_par03 .and.  lContinua
+
+		If SF1->F1_SERIE #mv_par03
+			DbSkip()
+			Loop
+		Endif
+
+
+
+		SetRegua(Val(mv_par02)-Val(mv_par01))
+
+
+
+
+
+
+
+
+			IF lAbortPrint
+				PrintOut(00,01,"** CANCELADO PELO OPERADOR **",)
+				lContinua := .F. 
+				Exit
+			Endif
+
+
+		nLinIni:=nLin
+
+
+
+
+
+		xNUM_NF     :=SF1->F1_DOC
+		xSERIE      :=SF1->F1_SERIE
+		xFORNECE    :=SF1->F1_FORNECE
+		xEMISSAO    :=SF1->F1_EMISSAO
+		xTOT_FAT    :=SF1->F1_VALBRUT
+		xLOJA       :=SF1->F1_LOJA
+		xFRETE      :=SF1->F1_FRETE
+		xSEGURO     :=SF1->F1_DESPESA
+		xBASE_ICMS  :=SF1->F1_BASEICM
+		xBASE_IPI   :=SF1->F1_BASEIPI
+		xBSICMRET   :=SF1->F1_BRICMS
+		xVALOR_ICMS :=SF1->F1_VALICM
+		xICMS_RET   :=SF1->F1_ICMSRET
+		xVALOR_IPI  :=SF1->F1_VALIPI
+		xVALOR_MERC :=SF1->F1_VALMERC
+		xNUM_DUPLIC :=SF1->F1_DUPL
+		xCOND_PAG   :=SF1->F1_COND
+		xTIPO       :=SF1->F1_TIPO
+		xNFORI      :=SF1->F1_NFORI
+		xPREF_DV    :=SF1->F1_SERIORI
+
+		dbSelectArea("SD1")
+		dbSetOrder(1)
+		dbSeek(xFilial()+xNUM_NF+xSERIE+xFORNECE+xLOJA)
+
+		cPedAtu := SD1->D1_PEDIDO
+		cItemAtu:= SD1->D1_ITEMPC
+
+		xPEDIDO  :={}
+		xITEM_PED:={}
+		xNUM_NFDV:={}
+		xPREF_DV :={}
+		xICMS    :={}
+		xCOD_PRO :={}
+		xQTD_PRO :={}
+		xPRE_UNI :={}
+		xIPI     :={}
+		xPESOPROD:={}
+		xVAL_IPI :={}
+		xDESC    :={}
+		xVAL_DESC:={}
+		xVAL_MERC:={}
+		xTES     :={}
+		xCF      :={}
+		xICMSOL  :={}
+		xICM_PROD:={}
+		xUNID_PRO:={}
+
+		while !eof() .and.  SD1->D1_DOC==xNUM_NF
+			If SD1->D1_SERIE #mv_par03
+				DbSkip()
+				Loop
+			Endif
+
+			AADD(xPEDIDO ,SD1->D1_PEDIDO)
+			AADD(xITEM_PED ,SD1->D1_ITEMPC)
+			AADD(xNUM_NFDV ,IIF(Empty(SD1->D1_NFORI),"",SD1->D1_NFORI))
+			AADD(xPREF_DV  ,SD1->D1_SERIORI)
+			AADD(xICMS     ,IIf(Empty(SD1->D1_PICM),0,SD1->D1_PICM))
+			AADD(xCOD_PRO  ,SD1->D1_COD)
+			AADD(xQTD_PRO  ,SD1->D1_QUANT)
+			AADD(xPRE_UNI  ,SD1->D1_VUNIT)
+			AADD(xIPI      ,SD1->D1_IPI)
+			AADD(xVAL_IPI  ,SD1->D1_VALIPI)
+			AADD(xPESOPROD ,SD1->D1_PESO)
+			AADD(xDESC     ,SD1->D1_DESC)
+			AADD(xVAL_MERC ,SD1->D1_TOTAL)
+			AADD(xTES      ,SD1->D1_TES)
+			AADD(xCF       ,SD1->D1_CF)
+			AADD(xUNID_PRO ,SD1->D1_UM)
+			AADD(xICM_PROD ,IIf(Empty(SD1->D1_PICM),0,SD1->D1_PICM))
+			dbskip()
+		End
+
+		dbSelectArea("SB1")
+		dbSetOrder(1)
+
+		xMEN_POS :={}
+		xDESCRICAO :={}
+		xCOD_TRIB:={}
+		xMEN_TRIB:={}
+		xCOD_FIS :={}
+		xCLAS_FIS:={}
+		xNCM     :={}
+		xISS     :={}
+		xTIPO_PRO:={}
+		xLUCRO   :={}
+		xCLFISCAL   :={}
+		xSUFRAMA :=""
+		xCALCSUF :=""
+
+		I:=1
+		For I:=1 to Len(xCOD_PRO)
+
+			dbSeek(xFilial()+xCOD_PRO[I])
+			dbSelectArea("SB1")
+
+
+			AADD(xCOD_TRIB ,SB1->B1_ORIGEM)
+			If Ascan(xMEN_TRIB, SB1->B1_ORIGEM)==0
+				AADD(xMEN_TRIB ,SB1->B1_ORIGEM)
+			Endif
+			AADD(xDESCRICAO ,SB1->B1_DESC)
+			AADD(xMEN_POS  ,SB1->B1_POSIPI)
+			AADD(xNCM,SB1->B1_POSIPI)
+			If SB1->B1_ALIQISS > 0
+				AADD(xISS,SB1->B1_ALIQISS)
+			Endif
+			AADD(xTIPO_PRO ,SB1->B1_TIPO)
+		 	AADD(xLUCRO    ,SB1->B1_PICMRET)
+			AADD(xCLAS_FIS,SB1->B1_CLAFISC)
+		Next
+
+
+
+
+
+		dbSelectArea("SE4")
+		dbSetOrder(1)
+		dbSeek(xFilial("SE4")+xCOND_PAG)
+		xDESC_PAG := SE4->E4_DESCRI
+
+		If xTIPO == "D"
+
+			dbSelectArea("SA1")
+			dbSetOrder(1)
+			dbSeek(xFilial()+xFORNECE)
+			xCOD_CLI :=SA1->A1_COD
+			xNOME_CLI:=SA1->A1_NOME
+			xEND_CLI :=SA1->A1_END
+			xBAIRRO  :=SA1->A1_BAIRRO
+			xCEP_CLI :=SA1->A1_CEP
+			xCOB_CLI :=SA1->A1_ENDCOB
+			xREC_CLI :=SA1->A1_ENDENT
+			xMUN_CLI :=SA1->A1_MUN
+			xEST_CLI :=SA1->A1_EST
+			xCGC_CLI :=SA1->A1_CGC
+			xINSC_CLI:=SA1->A1_INSCR
+			xTRAN_CLI:=SA1->A1_TRANSP
+			xTEL_CLI :=SA1->A1_TEL
+			xFAX_CLI :=SA1->A1_FAX
+		Else
+			dbSelectArea("SA2")
+			dbSetOrder(1)
+			dbSeek(xFilial()+xFORNECE+xLOJA)
+			xCOD_CLI :=SA2->A2_COD
+			xNOME_CLI:=SA2->A2_NOME
+			xEND_CLI :=SA2->A2_END
+			xBAIRRO  :=SA2->A2_BAIRRO
+			xCEP_CLI :=SA2->A2_CEP
+			xCOB_CLI :=""
+			xREC_CLI :=""
+			xMUN_CLI :=SA2->A2_MUN
+			xEST_CLI :=SA2->A2_EST
+			xCGC_CLI :=SA2->A2_CGC
+			xINSC_CLI:=SA2->A2_INSCR
+			xTRAN_CLI:=SA2->A2_TRANSP
+			xTEL_CLI :=SA2->A2_TEL
+			xFAX     :=SA2->A2_FAX
+		EndIf
+
+		dbSelectArea("SE1")
+		dbSetOrder(1)
+		xPARC_DUP  :={}
+		xVENC_DUP  :={}
+		xVALOR_DUP :={}
+		xDUPLICATAS:=IIF(dbSeek(xFilial()+xSERIE+xNUM_DUPLIC, .T. ), .T. , .F. )
+
+		while !eof() .and.  SE1->E1_NUM==xNUM_DUPLIC .and.  xDUPLICATAS== .T. 
+			AADD(xPARC_DUP ,SE1->E1_PARCELA)
+			AADD(xVENC_DUP ,SE1->E1_VENCTO)
+			AADD(xVALOR_DUP,SE1->E1_VALOR)
+			dbSkip()
+		EndDo
+
+		dbSelectArea("SF4")
+		dbSetOrder(1)
+		dbSeek(xFilial()+SD1->D1_TES)
+		xNATUREZA:=SF4->F4_TEXTO
+		xSITTRIB :=SF4->F4_SITTRIB
+
+		xNOME_TRANSP :=" "
+		xEND_TRANSP  :=" "
+		xMUN_TRANSP  :=" "
+		xEST_TRANSP  :=" "
+		xVIA_TRANSP  :=" "
+		xCGC_TRANSP  :=" "
+		xTEL_TRANSP  :=" "
+		xTPFRETE     :=" "
+		xVOLUME      := 0
+		xESPECIE     :=" "
+		xPESO_LIQ    := 0
+		xPESO_BRUTO  := 0
+		xCOD_MENS    :=" "
+		xMENSAGEM    :=" "
+		xPESO_LIQUID :=" "
+
+		Imprime()
+
+
+
+
+
+		IncRegua()
+
+		nLin:=0
+		dbSelectArea("SF1")
+		dbSkip()
+
+	EndDo
+
+ELSE
+	dbSelectArea("SF2")
+	While !eof() .and.  SF2->F2_DOC    <= mv_par02 .and.  lContinua
+
+		If SF2->F2_SERIE #mv_par03
+			DbSkip()
+			Loop
+		Endif
+
+
+
+
+
+
+
+
+			IF lAbortPrint
+				PrintOut(00,01,"** CANCELADO PELO OPERADOR **",)
+				lContinua := .F. 
+				Exit
+			Endif
+
+
+		nLinIni:=nLin
+
+
+
+
+
+
+
+
+		xNUM_NF     :=SF2->F2_DOC
+		xSERIE      :=SF2->F2_SERIE
+		xEMISSAO    :=SF2->F2_EMISSAO
+		xTOT_FAT    :=SF2->F2_VALFAT
+		if xTOT_FAT == 0
+			xTOT_FAT := SF2->F2_VALMERC+SF2->F2_VALIPI+SF2->F2_SEGURO+SF2->F2_FRETE
+		endif
+		xLOJA       :=SF2->F2_LOJA
+		xFRETE      :=SF2->F2_FRETE
+		xSEGURO     :=SF2->F2_SEGURO
+		xBASE_ICMS  :=SF2->F2_BASEICM
+		xBASE_IPI   :=SF2->F2_BASEIPI
+		xVALOR_ICMS :=SF2->F2_VALICM
+		xICMS_RET   :=SF2->F2_ICMSRET
+		xVALOR_IPI  :=SF2->F2_VALIPI
+		xVALOR_MERC :=SF2->F2_VALMERC
+		xNUM_DUPLIC :=SF2->F2_DUPL
+		xCOND_PAG   :=SF2->F2_COND
+		xPBRUTO     :=SF2->F2_PBRUTO
+		xPLIQUI     :=SF2->F2_PLIQUI
+		xTIPO       :=SF2->F2_TIPO
+		xESPECIE    :=SF2->F2_ESPECI1
+		xVOLUME     :=SF2->F2_VOLUME1
+
+		dbSelectArea("SD2")
+		dbSetOrder(3)
+		dbSeek(xFilial()+xNUM_NF+xSERIE)
+
+		cPedAtu := SD2->D2_PEDIDO
+		cItemAtu := SD2->D2_ITEMPV
+
+		xPED_VEND:={}
+		xITEM_PED:={}
+		xNUM_NFDV:={}
+		xPREF_DV :={}
+		xICMS    :={}
+		xCOD_PRO :={}
+		xQTD_PRO :={}
+		xPRE_UNI :={}
+		xPRE_TAB :={}
+		xIPI     :={}
+		xVAL_IPI :={}
+		xDESC    :={}
+		xVAL_DESC:={}
+		xVAL_MERC:={}
+		xTES     :={}
+		xCF      :={}
+		xICMSOL  :={}
+		xICM_PROD:={}
+		xUNID_PRO:={}
+
+		while !eof() .and.  SD2->D2_DOC==xNUM_NF .and.  SD2->D2_SERIE==xSERIE
+			If SD2->D2_SERIE #mv_par03
+				DbSkip()
+				Loop
+			Endif
+			AADD(xPED_VEND ,SD2->D2_PEDIDO)
+			AADD(xITEM_PED ,SD2->D2_ITEMPV)
+			AADD(xNUM_NFDV ,IIF(Empty(SD2->D2_NFORI),"",SD2->D2_NFORI))
+			AADD(xPREF_DV  ,SD2->D2_SERIORI)
+			AADD(xICMS     ,IIf(Empty(SD2->D2_PICM),0,SD2->D2_PICM))
+			AADD(xCOD_PRO  ,SD2->D2_COD)
+			AADD(xQTD_PRO  ,SD2->D2_QUANT)
+			AADD(xPRE_UNI  ,SD2->D2_PRCVEN)
+			AADD(xPRE_TAB  ,SD2->D2_PRUNIT)
+			AADD(xIPI      ,IIF(Empty(SD2->D2_IPI),0,SD2->D2_IPI))
+			AADD(xVAL_IPI  ,SD2->D2_VALIPI)
+			AADD(xDESC     ,SD2->D2_DESC)
+			AADD(xVAL_MERC ,SD2->D2_TOTAL)
+			AADD(xTES      ,SD2->D2_TES)
+			AADD(xCF       ,SD2->D2_CF)
+			AADD(xUNID_PRO ,SD2->D2_UM)
+			AADD(xICM_PROD ,IIf(Empty(SD2->D2_PICM),0,SD2->D2_PICM))
+			dbskip()
+		End
+
+		dbSelectArea("SB1")
+		dbSetOrder(1)
+		xPESO_PRO:={}
+		xPESO_UNIT :={}
+		xDESCRICAO :={}
+		xCOD_TRIB:={}
+		xMEN_TRIB:={}
+		xCOD_FIS :={}
+		xCLAS_FIS:={}
+		xNCM     :={}
+		xMEN_POS :={}
+		xISS     :={}
+		xTIPO_PRO:={}
+		xLUCRO   :={}
+		xCLFISCAL   :={}
+		xPESO_LIQ := 0
+		I:=1
+
+		For I:=1 to Len(xCOD_PRO)
+
+			dbSeek(xFilial()+xCOD_PRO[I])
+			AADD(xPESO_PRO ,SB1->B1_PESO * xQTD_PRO[I])
+			xPESO_LIQ  := xPESO_LIQ + xPESO_PRO[I]
+			AADD(xPESO_UNIT , SB1->B1_PESO)
+			AADD(xDESCRICAO ,SB1->B1_DESC)
+			AADD(xCOD_TRIB ,SB1->B1_ORIGEM)
+			If Ascan(xMEN_TRIB, SB1->B1_ORIGEM)==0
+				AADD(xMEN_TRIB ,SB1->B1_ORIGEM)
+			Endif
+
+			AADD(xCLAS_FIS, SB1->B1_CLAFISC)
+
+			AADD(xNCM, SB1->B1_POSIPI)
+
+     		If SB1->B1_ALIQISS > 0
+				AADD(xISS ,SB1->B1_ALIQISS)
+			Endif
+			AADD(xTIPO_PRO ,SB1->B1_TIPO)
+			AADD(xLUCRO    ,SB1->B1_PICMRET)
+
+
+
+			xPESO_LIQUID:=0
+			For j:=1 to Len(xPESO_PRO)
+				xPESO_LIQUID:=xPESO_LIQUID+xPESO_PRO[j]
+			Next
+
+		Next
+
+		dbSelectArea("SC5")
+		dbSetOrder(1)
+
+		xPED        := {}
+		xPESO_BRUTO := 0
+		xP_LIQ_PED  := 0
+		xC5ESPECIE  := ""
+
+		For I:=1 to Len(xPED_VEND)
+
+			dbSeek(xFilial()+xPED_VEND[I])
+
+			If ASCAN(xPED,xPED_VEND[I])==0
+				dbSeek(xFilial()+xPED_VEND[I])
+				xCLIENTE    :=SC5->C5_CLIENTE
+				xTIPO_CLI   :=SC5->C5_TIPOCLI
+				xCOD_MENS   :=SC5->C5_MENPAD
+				xMENSAGEM   :=SC5->C5_MENNOTA
+				xTPFRETE    :=SC5->C5_TPFRETE
+				xCONDPAG    :=SC5->C5_CONDPAG
+				xPESO_BRUTO :=SC5->C5_PBRUTO
+				xP_LIQ_PED  :=SC5->C5_PESOL
+				xC5ESPECIE  :=SC5->C5_ESPECI1
+
+
+
+
+				xCOD_VEND:= {SC5->C5_VEND1,				SC5->C5_VEND2,				SC5->C5_VEND3,				SC5->C5_VEND4,				SC5->C5_VEND5}
+
+
+
+				xDESC_NF := {SC5->C5_DESC1,				SC5->C5_DESC2,				SC5->C5_DESC3,				SC5->C5_DESC4}
+				AADD(xPED,xPED_VEND[I])
+			Endif
+
+			If xP_LIQ_PED >0
+				xPESO_LIQ := xP_LIQ_PED
+			Endif
+
+		Next
+
+
+
+
+
+		dbSelectArea("SE4")
+		dbSetOrder(1)
+		dbSeek(xFilial("SE4")+xCONDPAG)
+		xDESC_PAG := SE4->E4_DESCRI
+
+		dbSelectArea("SC6")
+		dbSetOrder(1)
+		xPED_CLI :={}
+		xDESC_PRO:={}
+		J:=Len(xPED_VEND)
+		For I:=1 to J
+			dbSeek(xFilial()+xPED_VEND[I]+xITEM_PED[I])
+			AADD(xPED_CLI ,SC6->C6_PEDCLI)
+			AADD(xDESC_PRO,SC6->C6_DESCRI)
+			AADD(xVAL_DESC,SC6->C6_VALDESC)
+		Next
+
+		If xTIPO=="N" .OR.  xTIPO=="C" .OR.  xTIPO=="P" .OR.  xTIPO=="I" .OR.  xTIPO=="S" .OR.  xTIPO=="T" .OR.  xTIPO=="O"
+
+			dbSelectArea("SA1")
+			dbSetOrder(1)
+			dbSeek(xFilial()+xCLIENTE+xLOJA)
+			xCOD_CLI :=SA1->A1_COD
+			xNOME_CLI:=SA1->A1_NOME
+			xEND_CLI :=SA1->A1_END
+			xBAIRRO  :=SA1->A1_BAIRRO
+			xCEP_CLI :=SA1->A1_CEP
+			xCOB_CLI :=SA1->A1_ENDCOB
+			xREC_CLI :=SA1->A1_ENDENT
+			xMUN_CLI :=SA1->A1_MUN
+			xEST_CLI :=SA1->A1_EST
+			xCGC_CLI :=SA1->A1_CGC
+			xINSC_CLI:=SA1->A1_INSCR
+			xTRAN_CLI:=SA1->A1_TRANSP
+			xTEL_CLI :=SA1->A1_TEL
+			xFAX_CLI :=SA1->A1_FAX
+			xSUFRAMA :=SA1->A1_SUFRAMA
+			xCALCSUF :=SA1->A1_CALCSUF
+
+			if !empty(xSUFRAMA) .and.  xCALCSUF =="S"
+				IF XTIPO == "D" .OR.  XTIPO == "B"
+					zFranca := .F. 
+				else
+					zFranca := .T. 
+				endif
+			Else
+				zfranca:= .F. 
+			endif
+
+		Else
+			zFranca:= .F. 
+			dbSelectArea("SA2")
+			dbSetOrder(1)
+			dbSeek(xFilial()+xCLIENTE+xLOJA)
+			xCOD_CLI :=SA2->A2_COD
+			xNOME_CLI:=SA2->A2_NOME
+			xEND_CLI :=SA2->A2_END
+			xBAIRRO  :=SA2->A2_BAIRRO
+			xCEP_CLI :=SA2->A2_CEP
+			xCOB_CLI :=""
+			xREC_CLI :=""
+			xMUN_CLI :=SA2->A2_MUN
+			xEST_CLI :=SA2->A2_EST
+			xCGC_CLI :=SA2->A2_CGC
+			xINSC_CLI:=SA2->A2_INSCR
+			xTRAN_CLI:=SA2->A2_TRANSP
+			xTEL_CLI :=SA2->A2_TEL
+			xFAX_CLI :=SA2->A2_FAX
+		Endif
+		dbSelectArea("SA3")
+		dbSetOrder(1)
+		xVENDEDOR:={}
+		I:=1
+		J:=Len(xCOD_VEND)
+		For I:=1 to J
+			dbSeek(xFilial()+xCOD_VEND[I])
+			Aadd(xVENDEDOR,SA3->A3_NREDUZ)
+		Next
+
+		If xICMS_RET >0
+			dbSelectArea("SF3")
+			dbSetOrder(4)
+			dbSeek(xFilial()+SA1->A1_COD+SA1->A1_LOJA+SF2->F2_DOC+SF2->F2_SERIE)
+			If Found()
+				xBSICMRET:=F3_VALOBSE
+			Else
+				xBSICMRET:=0
+			Endif
+		Else
+			xBSICMRET:=0
+		Endif
+		dbSelectArea("SA4")
+		dbSetOrder(1)
+		dbSeek(xFilial()+SF2->F2_TRANSP)
+		xNOME_TRANSP :=SA4->A4_NOME
+		xEND_TRANSP  :=SA4->A4_END
+		xMUN_TRANSP  :=SA4->A4_MUN
+		xEST_TRANSP  :=SA4->A4_EST
+		xVIA_TRANSP  :=SA4->A4_VIA
+		xCGC_TRANSP  :=SA4->A4_CGC
+		xINS_TRANSP  :=SA4->A4_INSEST
+		xTEL_TRANSP  :=SA4->A4_TEL
+
+		dbSelectArea("SE1")
+		dbSetOrder(1)
+		xPARC_DUP  :={}
+		xVENC_DUP  :={}
+		xVALOR_DUP :={}
+		xDUPLICATAS:=IIF(dbSeek(xFilial()+xSERIE+xNUM_DUPLIC, .T. ), .T. , .F. )
+
+		while !eof() .and.  SE1->E1_NUM==xNUM_DUPLIC .and.  xDUPLICATAS== .T. 
+			If !("NF" $ SE1->E1_TIPO)
+				dbSkip()
+				Loop
+			Endif
+			AADD(xPARC_DUP ,SE1->E1_PARCELA)
+			AADD(xVENC_DUP ,SE1->E1_VENCTO)
+			AADD(xVALOR_DUP,SE1->E1_VALOR)
+			dbSkip()
+		EndDo
+
+		dbSelectArea("SF4")
+		DbSetOrder(1)
+		dbSeek(xFilial()+xTES[1])
+		xNATUREZA:=SF4->F4_TEXTO
+		xSITTRIB :=SF4->F4_SITTRIB
+
+		Imprime()
+
+
+
+
+
+		IncRegua()
+
+		nLin:=0
+		dbSelectArea("SF2")
+		dbSkip()
+
+	EndDo
+Endif
+
+
+
+
+
+
+
+
+dbSelectArea("SF2")
+Retindex("SF2")
+dbSelectArea("SF1")
+Retindex("SF1")
+dbSelectArea("SD2")
+Retindex("SD2")
+dbSelectArea("SD1")
+Retindex("SD1")
+Set( 20, "SCREEN" )
+
+If aReturn[5] == 1
+	Set( 24, "" )
+	dbcommitAll()
+	ourspool(wnrel)
+Endif
+
+MS_FLUSH()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function VerImp()
+
+nLin:= 0
+nLinIni:=0
+If aReturn[5]==2
+
+	nOpc       := 1
+
+
+
+	While .T. 
+
+		SetPrc(0,0)
+		dbCommitAll()
+
+		PrintOut(nLin,000," ",)
+		PrintOut(nLin,004,"*",)
+		PrintOut(nLin,022,".",)
+
+
+
+
+
+
+
+
+			IF MsgYesNo("Fomulario esta posicionado ? ")
+				nOpc := 1
+			ElseIF MsgYesNo("Tenta Novamente ? ")
+				nOpc := 2
+			Else
+				nOpc := 3
+			Endif
+
+
+		Do Case
+			Case nOpc==1
+				lContinua:= .T. 
+				Exit
+			Case nOpc==2
+				Loop
+			Case nOpc==3
+				lContinua:= .F. 
+				Return
+		EndCase
+	End
+Endif
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function IMPDET()
+
+nTamDet :=18
+
+I:=1
+J:=1
+
+xB_ICMS_SOL:=0
+xV_ICMS_SOL:=0
+
+For I:=1 to nTamDet
+
+	If I<= Len(xCOD_PRO)
+
+		PrintOut(nLin,006,XDESC_PRO[I],)
+		PrintOut(nLin,049,"NCM:"+xNCM[I],)
+		PrintOut(nLin,076,xCOD_TRIB[I]+xSITTRIB,)
+		PrintOut(nLin,086,xUNID_PRO[I],)
+		PrintOut(nLin,089,xQTD_PRO[I],"@E 99,999.99")
+		PrintOut(nLin,098,xPRE_UNI[I],"@E 9,999,999.99")
+	    PrintOut(nLin,114,xVAL_MERC[I],"@E 9,999,999.99")
+	  	PrintOut(nLin,136,xICM_PROD[I],"99")
+	    J:=J+1
+	Endif
+	nLin :=nLin+1
+
+Next
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function CLASFIS()
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function IMPMENP()
+
+nCol:= 05
+
+If !Empty(xCOD_MENS)
+	PrintOut(nLin,NCol,FORMULA(xCOD_MENS),)
+Endif
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function MENSOBS()
+
+nTamObs:=130
+nCol:=05
+PrintOut(nLin,nCol,UPPER(SUBSTR(xMENSAGEM,1,nTamObs)),)
+nlin:=nlin+1
+PrintOut(nLin,nCol,UPPER(SUBSTR(xMENSAGEM,131,nTamObs)),)
+nlin:=nlin+1
+PrintOut(nLin,nCol,UPPER(SUBSTR(xMENSAGEM,261,nTamObs)),)
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function DUPLIC()
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function Imprime()
+
+
+
+
+
+
+
+
+
+
+PrintOut(02,000,Chr(15),)
+
+If mv_par04 == 1
+	PrintOut(02,106,"X",)
+Else
+	PrintOut(02,076,"X",)
+Endif
+
+PrintOut(10,006,UPPER(xNATUREZA),)
+If mv_par04 == 1
+	PrintOut(10,047,xCF[1],PESQPICT("SD1","D1_CF"))
+Else
+	PrintOut(10,047,xCF[1],PESQPICT("SD2","D2_CF"))
+EndIf
+
+
+
+
+
+PrintOut(13,129,xEMISSAO,)
+
+PrintOut(14,006,SM0->M0_NOMECOM,)
+
+If !EMPTY(SM0->M0_CGC)
+	PrintOut(14,089,SM0->M0_CGC,"@R 99.999.999/9999-99")
+Else
+	PrintOut(14,089," ",)
+Endif
+
+PrintOut(16,006,SM0->M0_ENDENT,)
+PrintOut(16,076,SM0->M0_BAIRENT,)
+PrintOut(16,106,SM0->M0_CEPENT,"@R 99999-999")
+PrintOut(16,121," ",)
+
+PrintOut(18,006,SM0->M0_CIDENT,)
+PrintOut(18,053,SM0->M0_TEL,)
+PrintOut(18,075,SM0->M0_ESTENT,)
+PrintOut(18,089,SM0->M0_INSC,)
+PrintOut(18,123," ",)
+
+
+
+
+
+nLin := 23
+ImpDet()
+
+If mv_par04 == 2 .and.  Len(xISS) == 0
+
+	nLin:=44
+	MensObs()
+	nLin:=48
+	ImpMenp()
+
+Endif
+
+
+
+
+
+If Len(xISS) > 0
+
+	nLin := 36
+	Impmenp()
+
+	nLin :=37
+	MensObs()
+
+	PrintOut(47,112,xTOT_FAT,"@E@Z 999,999,999.99")
+Endif
+
+
+
+
+PrintOut(47,006,xBASE_ICMS,"@E@Z 999,999,999.99")
+PrintOut(47,028,xVALOR_ICMS,"@E@Z 999,999,999.99")
+PrintOut(47,067,xBSICMRET,"@E@Z 999,999,999.99")
+PrintOut(47,096,xICMS_RET,"@E@Z 999,999,999.99")
+PrintOut(47,112,xVALOR_MERC,"@E@Z 999,999,999.99")
+
+PrintOut(49,006,xFRETE,"@E@Z 999,999,999.99")
+PrintOut(49,028,xSEGURO,"@E@Z 999,999,999.99")
+PrintOut(49,096,xVALOR_IPI,"@E@Z 999,999,999.99")
+PrintOut(49,112,xTOT_FAT,"@E@Z 999,999,999.99")
+
+
+
+
+
+PrintOut(52,006,xNOME_TRANSP,)
+
+If xTPFRETE=="C"
+	PrintOut(52,071,"1",)
+Else
+	PrintOut(52,071,"2",)
+Endif
+
+
+
+
+If !EMPTY(xCGC_TRANSP)
+	PrintOut(52,118,xCGC_TRANSP,"@R 99.999.999/9999-99")
+Else
+	PrintOut(52,118," ",)
+Endif
+
+PrintOut(54,006,xEND_TRANSP,)
+PrintOut(54,062,xMUN_TRANSP,)
+PrintOut(54,103,xEST_TRANSP,)
+PrintOut(54,118,xINS_TRANSP,)
+
+PrintOut(56,006,xVOLUME,"@E@Z 999,999.99")
+PrintOut(56,023,xC5ESPECIE,"@!")
+PrintOut(56,052," ",)
+PrintOut(56,075," ",)
+PrintOut(56,088,xPESO_BRUTO,"@E@Z 999,999.99")
+PrintOut(56,118,xP_LIQ_PED,"@E@Z 999,999.99")
+
+PrintOut(59,043,"PROCEDENCIA: DIADEMA/SP",)
+PrintOut(60,043,"RUST ENGENHARIA LTDA",)
+PrintOut(61,043,"DESTINO: "+xNOME_CLI,)
+PrintOut(62,043,xEND_CLI,)
+PrintOut(63,043,xMUN_CLI+"/ "+xEST_CLI,)
+
+If !EMPTY(xCGC_CLI)
+PrintOut(64,043,"CNPJ:",)
+PrintOut(64,049,xCGC_CLI,"@R 99.999.999/9999-99")
+Else
+	PrintOut(64,043," ",)
+Endif
+PrintOut(65,043,"IE: "+xINSC_CLI,)
+
+SetPrc(0,0)
+
+Return .t. 

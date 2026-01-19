@@ -1,0 +1,62 @@
+Codigo Registro001001 0                                                           
+Codigo Remessa 002002 1                                                           
+Literal Remessa003009 "REMESSA"                                                   
+Codigo Servico 010011 01                                                          
+Literal Servico012026 "COBRANCA"                                                  
+Codigo Empresa 027046 "00000000000000059989"                                      
+Nome da Empresa047076 "DM TRANSPORTE E LOGISTICA I.SA"                            
+Codigo do Banco077079 237                                                         
+Nome do Banco  080094 "BRADESCO"                                                  
+Data Gravacao  095100 GravaData(dDataBase,.F.)                                    
+Branco         101108                                                             
+Ident.Sistema  109110 "MX"                                                        
+N.Rem.Crescente111111 0                                                           
+N.Rem.Crescente112117 SEE->EE_ULTDSK                                              
+Branco         118394                                                             
+N.Seq.Registro 395400 000001                                                      
+Codigo Registro001001 1                                                           
+Ag. Debito     002006 00000                                                       
+Dig. Ag. Debito007007 "0"                                                         
+Razao Cta.Corre008012 00000                                                       
+Cta.Corrente   013019 0000000                                                     
+Dig.Cta.Corrent020020 "0"                                                         
+Ident. Emp. Bco021037 "00090370800090506"                                         
+N.Cont.Particip038062 Se1->e1_Prefixo+Se1->e1_num+ Se1->e1_Parcela + "01"         
+Cod.Bco Compens063065 237                                                         
+Zeros          066070 00000                                                       
+Numero Banco   071082 EXECBLOCK("NOSSONUM",.F.)                                   
+Desc.Bonif.Dia 083092 0000000000                                                  
+Bloqueto Cobran093093 2                                                           
+Emis.Bloq.Db.Au094094                                                             
+Ident.Op.Bco   095104 space(11)                                                   
+Branco         105105                                                             
+End.Cob.Db.Auto106106                                                             
+Branco         107108                                                             
+Ident.Ocorrenci109110 SE1->E1_OCORREN                                             
+Num.Titulo     111120 SE1->E1_PREFIXO+SE1->E1_NUM + SE1->E1_PARCELA               
+Data Vencto Tit121126 GravaData(SE1->E1_VENCTO,.F.)                               
+Valor Titulo   1271392ExecBlock("DMP117",.F.)                                     
+Bco Encar.Cobra140142 237                                                         
+Ag.Depositaria 143147 00000                                                       
+Especie Titulo 148149 IIF(SubStr(SE1->E1_TIPO,1,2)="DP","01","99")                
+Identificacao  150150 "N"                                                         
+Dt.Emis.Titulo 151156 GravaData(SE1->E1_EMISSAO,.F.)                              
+1a. Instrucao  157158 SE1->E1_INSTR1                                              
+2a. Instrucao  159160 SE1->E1_INSTR2                                              
+Vr Cob p/Dia At161173 STRZERO((SE1->E1_SALDO * GetMV("MV_TXDM") / 30 )*100,13)    
+Dt.Lim.p/Descon174179 000000                                                      
+Valor Desconto 180192 0000000000000                                               
+Valor IOF      193205 0000000000000                                               
+Vr. Ab. Con/Can206218 0000000000000                                               
+Tipo Inscricao 219220 IIF(SA1->A1_TIPO="F","01",IIF(SA1->A1_TIPO="R","02","99"))  
+No.Insc.Sacado 221234 IIF(SA1->A1_TIPO="R",SA1->A1_CGC,"000"+SA1->A1_CGC)         
+Nome do Sacado 235274 SA1->A1_NOME                                                
+Endereco Sacado275314 SA1->A1_END                                                 
+1a.Mensagem    315326 space(12)                                                   
+Cep do Sacado  327331 SubStr(SA1->A1_CEP,1,5)                                     
+Sufixo CEP     332334 SubStr(SA1->A1_CEP,6,3)                                     
+Sacador/Avalist335394 SE1->E1_OBS                                                 
+No.Seq.Registro395400 incrementa()                                                
+Codigo Registro001001 9                                                           
+Brancos        002394                                                             
+Numero Sequenc 395400 Incrementa()                                                

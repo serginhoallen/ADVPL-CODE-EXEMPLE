@@ -1,0 +1,52 @@
+12/04
+    Atualização Totvs: 
+        Atualização Pix da base Prd
+        21-02-12_ATUALIZACAO_12.1.23_FIN_EXPEDICAO_CONTINUA
+    
+    Fontes:
+        Pix: 
+            BAIXA_PIXBB
+            BANCOBRASIL
+            BCO_BRASIL_APIS
+            BOL_BRASIL_ZENVIA
+            Cria_ZZC
+            F040ADLE
+            F040URET
+            FINALEG
+            PE_FA740BRW
+        
+        Implementação de Renegociação e Substituição:
+            EnvArquis
+            ArqSubs
+            ArqReneg
+            ArquiCRM
+            PE_M460FIM
+            MA410MNU
+
+        Correção de arquivo CNAB
+            ACERTORET - arquivos C:\Skyline\inbox
+
+    SIGACFG:
+        E1_ZPIX
+        C5_SUBS
+        C5_NFSUBS
+        Pergunte PEDEMSUBS
+
+    Cliente para testes PIX:    
+        Lembrar de ajustar cadastro do cliente para pix
+        Z1_COD = ZN-049233-019-20 
+        A1_NOME = ZENVIA - SISTEMAS CO 
+        A1_COD = 011670
+    
+    Validar:
+        Impressão manual do boleto pix pelo menu contas a receber
+            Cliente com pix no cadastro
+            Cliente sem pix no cadastro 
+        
+        Impressão manual da fatura com boleto pelo menu contas a receber 
+            Cliente com pix no cadastro
+            Cliente sem pix no cadastro 
+        
+        Teste de Impressão de boleto automático pela SZX
+
+        Preencher com idcnab para não gerar borderô os títulos com pix 

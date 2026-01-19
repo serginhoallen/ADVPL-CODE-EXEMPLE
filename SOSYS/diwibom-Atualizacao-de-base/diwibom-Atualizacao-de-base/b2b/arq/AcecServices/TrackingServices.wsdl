@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<wsdl:definitions name="TrackingServices"
+	targetNamespace="http://www.accurate.com/acec/TrackingServices"
+	xmlns:client="http://www.accurate.com/acec/TrackingServices"
+	xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+	xmlns:err="http://www.accurate.com/acec/ErrorLog"
+	xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/">
+	<wsdl:types>
+		<xsd:schema>
+			<xsd:import namespace="http://www.accurate.com/acec/TrackingServices" schemaLocation="schemas/TrackingServices.xsd" />
+			<xsd:import namespace="http://www.accurate.com/acec/ErrorLog" schemaLocation="schemas/ErrorLog.xsd" />
+		</xsd:schema>
+	</wsdl:types>
+	<wsdl:message name="CaptureTrackingRequestMessage">
+		<wsdl:part name="payload" element="client:captureTrackingRequest" />
+	</wsdl:message>
+	<wsdl:message name="CaptureTrackingResponseMessage">
+		<wsdl:part name="payload" element="client:captureTrackingResponse" />
+	</wsdl:message>
+	<wsdl:message name="CaptureTrackingFaultMessage">
+		<wsdl:part name="payload" element="err:error" />
+	</wsdl:message>
+	<wsdl:portType name="TrackingServices">
+		<wsdl:operation name="captureTracking">
+			<wsdl:input message="client:CaptureTrackingRequestMessage" />
+			<wsdl:output message="client:CaptureTrackingResponseMessage" />
+			<wsdl:fault name="captureTrackingFault" message="client:CaptureTrackingFaultMessage" />
+		</wsdl:operation>
+	</wsdl:portType>
+	<wsdl:binding name="TrackingServicesBinding" type="client:TrackingServices">
+		<soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+		<wsdl:operation name="captureTracking">
+			<soap:operation style="document" soapAction="captureTracking" />
+			<wsdl:input>
+				<soap:body use="literal" />
+			</wsdl:input>
+			<wsdl:output>
+				<soap:body use="literal" />
+			</wsdl:output>
+			<wsdl:fault name="captureTrackingFault">
+				<soap:fault name="captureTrackingFault" use="literal" />
+			</wsdl:fault>
+		</wsdl:operation>
+	</wsdl:binding>
+	<wsdl:service name="TrackingServicesMediator_ep">
+		<wsdl:port name="TrackingServices_pt" binding="client:TrackingServicesBinding">
+			<soap:address
+				location="http://comp300.acc.br:11110/soa-infra/services/default/TrackingServices/TrackingServices" />
+		</wsdl:port>
+	</wsdl:service>
+</wsdl:definitions>

@@ -1,0 +1,9 @@
+18/02/2022 - Eduardo e Guilherme
+    Fontes:
+        WS_CreditCard.PRW - Adição da taxa
+        A103BRCC.prw - AMBIENTE DEVELOP - Alteração para verificar se item contabil existe na CTD
+        XMLMEXLEITURA.PRW - AMBIENTE DEVELOP - ALTERAÇÃO PARA aceitar se o cliente for estrangeiro e alteração do vencimento para +20dias
+    SIGACFG:
+        A6_BANCOCC - Banco de Cartão de Crédito
+    Patch:
+        expedicao_continua_12_1_27_fis_tttp120_lg

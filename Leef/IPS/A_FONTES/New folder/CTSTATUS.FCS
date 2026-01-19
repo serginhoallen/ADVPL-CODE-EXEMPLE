@@ -1,0 +1,1037 @@
+Mon Jan 29 09:31:43 2018
+ - User# 00001	Process ID: 14768
+Mon Jan 29 09:31:43 2018
+ - User# 00001	Alternative server name...
+Mon Jan 29 09:31:43 2018
+ - User# 00001	BOUNDSERVER
+Mon Jan 29 09:31:43 2018
+ - User# 00001	Compatibility bit maps: 00000000 00020000 00002010x
+Mon Jan 29 09:31:43 2018
+ - User# 00001	   Diagnostic bit maps: 00000000 00000000x
+Mon Jan 29 09:31:43 2018
+ - User# 00001	64-bit File Address Support
+Mon Jan 29 09:31:43 2018
+ - User# 00001	6 Byte Transaction Numbers
+Mon Jan 29 09:31:43 2018
+ - User# 00001	Commit Read Lock Support
+Mon Jan 29 09:31:43 2018
+ - User# 00001	NOWAIT usrsema enabled
+Mon Jan 29 09:31:43 2018
+ - User# 00001	Smart File Sync Support
+Mon Jan 29 09:31:43 2018
+ - User# 00001	ctIOSEMA I/O semaphore optimization is enabled
+Mon Jan 29 09:31:43 2018
+ - User# 00001	ctIOSEMAmemfile I/O semaphore optimization is enabled
+Mon Jan 29 09:31:43 2018
+ - User# 00001	ctFeatGNSEMAhsh index cache mutex optimization is enabled
+Mon Jan 29 09:31:43 2018
+ - User# 00001	ctFeatDBSEMAhsh data cache mutex optimization is enabled
+Mon Jan 29 09:31:43 2018
+ - User# 00001	Memory suballocator allocation unit: 16
+Mon Jan 29 09:31:43 2018
+ - User# 00001	Startup c-tree(R) Server - V9.5.59684(Build-140521)            
+Mon Jan 29 09:31:43 2018
+ - User# 00001	For Windows 32bit Operating System
+Mon Jan 29 09:31:43 2018
+ - User# 00001	Using c-tree Database Engine: Microsiga Performance Edition
+Mon Jan 29 09:31:43 2018
+ - User# 00001	Index reorganization log entries forced on.
+Mon Jan 29 09:31:43 2018
+ - User# 00001	Flexible File Limit enabled.
+Mon Jan 29 09:31:43 2018
+ - User# 00001	Server Name: BOUNDSERVER
+Mon Jan 29 09:31:43 2018
+ - User# 00001	Windows native reader/writer lock support enabled
+Mon Jan 29 09:31:43 2018
+ - User# 00001	Transaction logs using synchronous I/O.
+Mon Jan 29 09:31:43 2018
+ - User# 00001	Using transaction log buffer page size of 8KB.
+Mon Jan 29 09:31:43 2018
+ - User# 00001	Transaction log file size approx 22.8 MBs.
+Mon Jan 29 09:31:43 2018
+ - User# 00001	Checkpoint interval approx 2.0 MBs.
+Mon Jan 29 09:31:43 2018
+ - User# 00001	Using 4 index node LRU lists with 795 buffers per list
+Mon Jan 29 09:31:43 2018
+ - User# 00001	Using 4 data cache LRU lists with 1002 pages per list
+Mon Jan 29 09:31:45 2018
+ - User# 00001	Checking recovery log.
+Mon Jan 29 09:31:45 2018
+ - User# 00001	Scanning transaction logs
+Mon Jan 29 09:31:45 2018
+ - User# 00001	idltfil: File <I0000000.FCS> unlink failed with error={2}
+Mon Jan 29 09:31:45 2018
+ - User# 00001	Transaction scan time:     0 second(s).
+Mon Jan 29 09:31:46 2018
+ - User# 00002	Thread Start: ctdnode
+Mon Jan 29 09:31:46 2018
+ - User# 00003	Thread Start: ctqchkp
+Mon Jan 29 09:31:46 2018
+ - User# 00004	Thread Start: Idle transaction buffer flush
+Mon Jan 29 09:31:46 2018
+ - User# 00005	Thread Start: Idle non-transaction buffer flush
+Mon Jan 29 09:31:46 2018
+ - User# 00006	Thread Start: ctKEEPOPENclosethrd
+Mon Jan 29 09:31:46 2018
+ - User# 00001	Created User/Group Information
+Mon Jan 29 09:31:47 2018
+ - User# 00007	Thread Start: ctsyslog
+Mon Jan 29 09:31:47 2018
+ - User# 00008	Thread Start: ctrspac
+Mon Jan 29 09:31:47 2018
+ - User# 00001	Default path name for temporary files ...
+Mon Jan 29 09:31:47 2018
+ - User# 00001	
+Mon Jan 29 09:31:47 2018
+ - User# 00001	c-tree Server communication subsystem is disabled.
+Mon Jan 29 09:31:47 2018
+ - User# 00001	System memory in use: 91805338
+Mon Jan 29 09:31:47 2018
+ - User# 00001	Server Version Bit Map 0000644ax
+Mon Jan 29 09:31:47 2018
+ - User# 00001	c-tree(R) V9.5.59684 Server Is Operational       -SN 22013960
+
+Mon Jan 29 09:31:47 2018
+ - User# 00001	WARNING: w/o COMPATIBILITY WTHRU_UPDFLG and WRITETHRU files, an improper shutdown can lead to FCRP_ERRs on file opens...
+Mon Jan 29 09:31:47 2018
+ - User# 00001	c:\windows\temp\_aptmp_14768_12176_fisa0082901201834303526.dtc
+Thu Feb 15 10:37:38 2018
+ - User# 00001	Process ID: 7096
+Thu Feb 15 10:37:38 2018
+ - User# 00001	Alternative server name...
+Thu Feb 15 10:37:38 2018
+ - User# 00001	BOUNDSERVER
+Thu Feb 15 10:37:38 2018
+ - User# 00001	Compatibility bit maps: 00000000 00020000 00002010x
+Thu Feb 15 10:37:38 2018
+ - User# 00001	   Diagnostic bit maps: 00000000 00000000x
+Thu Feb 15 10:37:38 2018
+ - User# 00001	64-bit File Address Support
+Thu Feb 15 10:37:38 2018
+ - User# 00001	6 Byte Transaction Numbers
+Thu Feb 15 10:37:38 2018
+ - User# 00001	Commit Read Lock Support
+Thu Feb 15 10:37:38 2018
+ - User# 00001	NOWAIT usrsema enabled
+Thu Feb 15 10:37:38 2018
+ - User# 00001	Smart File Sync Support
+Thu Feb 15 10:37:38 2018
+ - User# 00001	ctIOSEMA I/O semaphore optimization is enabled
+Thu Feb 15 10:37:38 2018
+ - User# 00001	ctIOSEMAmemfile I/O semaphore optimization is enabled
+Thu Feb 15 10:37:38 2018
+ - User# 00001	ctFeatGNSEMAhsh index cache mutex optimization is enabled
+Thu Feb 15 10:37:38 2018
+ - User# 00001	ctFeatDBSEMAhsh data cache mutex optimization is enabled
+Thu Feb 15 10:37:38 2018
+ - User# 00001	Memory suballocator allocation unit: 16
+Thu Feb 15 10:37:38 2018
+ - User# 00001	Startup c-tree(R) Server - V9.5.59684(Build-140521)            
+Thu Feb 15 10:37:38 2018
+ - User# 00001	For Windows 32bit Operating System
+Thu Feb 15 10:37:38 2018
+ - User# 00001	Using c-tree Database Engine: Microsiga Performance Edition
+Thu Feb 15 10:37:38 2018
+ - User# 00001	Index reorganization log entries forced on.
+Thu Feb 15 10:37:38 2018
+ - User# 00001	Flexible File Limit enabled.
+Thu Feb 15 10:37:38 2018
+ - User# 00001	Server Name: BOUNDSERVER
+Thu Feb 15 10:37:38 2018
+ - User# 00001	Windows native reader/writer lock support enabled
+Thu Feb 15 10:37:38 2018
+ - User# 00001	Transaction logs using synchronous I/O.
+Thu Feb 15 10:37:38 2018
+ - User# 00001	Using transaction log buffer page size of 8KB.
+Thu Feb 15 10:37:38 2018
+ - User# 00001	Transaction log file size approx 22.8 MBs.
+Thu Feb 15 10:37:38 2018
+ - User# 00001	Checkpoint interval approx 2.0 MBs.
+Thu Feb 15 10:37:38 2018
+ - User# 00001	Using 4 index node LRU lists with 795 buffers per list
+Thu Feb 15 10:37:38 2018
+ - User# 00001	Using 4 data cache LRU lists with 1002 pages per list
+Thu Feb 15 10:37:38 2018
+ - User# 00001	Checking recovery log.
+Thu Feb 15 10:37:38 2018
+ - User# 00001	Scanning transaction logs
+Thu Feb 15 10:37:38 2018
+ - User# 00001	idltfil: File <I0000000.FCS> unlink failed with error={2}
+Thu Feb 15 10:37:38 2018
+ - User# 00001	Server was not shutdown properly.
+
+Thu Feb 15 10:37:38 2018
+ - User# 00001	Transaction scan time:     0 second(s).
+Thu Feb 15 10:37:38 2018
+ - User# 00001	Checkpoint without recovery
+Thu Feb 15 10:37:38 2018
+ - User# 00002	Thread Start: ctdnode
+Thu Feb 15 10:37:38 2018
+ - User# 00003	Thread Start: ctqchkp
+Thu Feb 15 10:37:38 2018
+ - User# 00004	Thread Start: Idle transaction buffer flush
+Thu Feb 15 10:37:38 2018
+ - User# 00005	Thread Start: Idle non-transaction buffer flush
+Thu Feb 15 10:37:38 2018
+ - User# 00006	Thread Start: ctKEEPOPENclosethrd
+Thu Feb 15 10:37:38 2018
+ - User# 00007	Thread Start: ctsyslog
+Thu Feb 15 10:37:38 2018
+ - User# 00008	Thread Start: ctrspac
+Thu Feb 15 10:37:38 2018
+ - User# 00001	Default path name for temporary files ...
+Thu Feb 15 10:37:38 2018
+ - User# 00001	
+Thu Feb 15 10:37:38 2018
+ - User# 00001	c-tree Server communication subsystem is disabled.
+Thu Feb 15 10:37:38 2018
+ - User# 00001	System memory in use: 91690650
+Thu Feb 15 10:37:38 2018
+ - User# 00001	Server Version Bit Map 0000644ax
+Thu Feb 15 10:37:38 2018
+ - User# 00001	c-tree(R) V9.5.59684 Server Is Operational       -SN 22013960
+
+Thu Feb 15 10:37:39 2018
+ - User# 00001	WARNING: w/o COMPATIBILITY WTHRU_UPDFLG and WRITETHRU files, an improper shutdown can lead to FCRP_ERRs on file opens...
+Thu Feb 15 10:37:39 2018
+ - User# 00001	c:\windows\temp\_aptmp_7096_7532_fisa0081502183825788.dtc
+Thu Feb 22 09:47:23 2018
+ - User# 00001	Process ID: 8268
+Thu Feb 22 09:47:23 2018
+ - User# 00001	Alternative server name...
+Thu Feb 22 09:47:23 2018
+ - User# 00001	BOUNDSERVER
+Thu Feb 22 09:47:23 2018
+ - User# 00001	Compatibility bit maps: 00000000 00020000 00002010x
+Thu Feb 22 09:47:23 2018
+ - User# 00001	   Diagnostic bit maps: 00000000 00000000x
+Thu Feb 22 09:47:23 2018
+ - User# 00001	64-bit File Address Support
+Thu Feb 22 09:47:23 2018
+ - User# 00001	6 Byte Transaction Numbers
+Thu Feb 22 09:47:23 2018
+ - User# 00001	Commit Read Lock Support
+Thu Feb 22 09:47:23 2018
+ - User# 00001	NOWAIT usrsema enabled
+Thu Feb 22 09:47:23 2018
+ - User# 00001	Smart File Sync Support
+Thu Feb 22 09:47:23 2018
+ - User# 00001	ctIOSEMA I/O semaphore optimization is enabled
+Thu Feb 22 09:47:23 2018
+ - User# 00001	ctIOSEMAmemfile I/O semaphore optimization is enabled
+Thu Feb 22 09:47:23 2018
+ - User# 00001	ctFeatGNSEMAhsh index cache mutex optimization is enabled
+Thu Feb 22 09:47:23 2018
+ - User# 00001	ctFeatDBSEMAhsh data cache mutex optimization is enabled
+Thu Feb 22 09:47:23 2018
+ - User# 00001	Memory suballocator allocation unit: 16
+Thu Feb 22 09:47:23 2018
+ - User# 00001	Startup c-tree(R) Server - V9.5.59684(Build-140521)            
+Thu Feb 22 09:47:23 2018
+ - User# 00001	For Windows 32bit Operating System
+Thu Feb 22 09:47:23 2018
+ - User# 00001	Using c-tree Database Engine: Microsiga Performance Edition
+Thu Feb 22 09:47:23 2018
+ - User# 00001	Index reorganization log entries forced on.
+Thu Feb 22 09:47:23 2018
+ - User# 00001	Flexible File Limit enabled.
+Thu Feb 22 09:47:23 2018
+ - User# 00001	Server Name: BOUNDSERVER
+Thu Feb 22 09:47:23 2018
+ - User# 00001	Windows native reader/writer lock support enabled
+Thu Feb 22 09:47:23 2018
+ - User# 00001	Transaction logs using synchronous I/O.
+Thu Feb 22 09:47:23 2018
+ - User# 00001	Using transaction log buffer page size of 8KB.
+Thu Feb 22 09:47:23 2018
+ - User# 00001	Transaction log file size approx 22.8 MBs.
+Thu Feb 22 09:47:23 2018
+ - User# 00001	Checkpoint interval approx 2.0 MBs.
+Thu Feb 22 09:47:23 2018
+ - User# 00001	Using 4 index node LRU lists with 795 buffers per list
+Thu Feb 22 09:47:23 2018
+ - User# 00001	Using 4 data cache LRU lists with 1002 pages per list
+Thu Feb 22 09:47:23 2018
+ - User# 00001	Checking recovery log.
+Thu Feb 22 09:47:23 2018
+ - User# 00001	Scanning transaction logs
+Thu Feb 22 09:47:23 2018
+ - User# 00001	idltfil: File <I0000000.FCS> unlink failed with error={2}
+Thu Feb 22 09:47:23 2018
+ - User# 00001	Transaction scan time:     0 second(s).
+Thu Feb 22 09:47:23 2018
+ - User# 00004	Thread Start: Idle transaction buffer flush
+Thu Feb 22 09:47:23 2018
+ - User# 00003	Thread Start: ctqchkp
+Thu Feb 22 09:47:23 2018
+ - User# 00002	Thread Start: ctdnode
+Thu Feb 22 09:47:23 2018
+ - User# 00005	Thread Start: Idle non-transaction buffer flush
+Thu Feb 22 09:47:23 2018
+ - User# 00006	Thread Start: ctKEEPOPENclosethrd
+Thu Feb 22 09:47:23 2018
+ - User# 00007	Thread Start: ctsyslog
+Thu Feb 22 09:47:23 2018
+ - User# 00008	Thread Start: ctrspac
+Thu Feb 22 09:47:23 2018
+ - User# 00001	Default path name for temporary files ...
+Thu Feb 22 09:47:23 2018
+ - User# 00001	
+Thu Feb 22 09:47:23 2018
+ - User# 00001	c-tree Server communication subsystem is disabled.
+Thu Feb 22 09:47:23 2018
+ - User# 00001	System memory in use: 91690650
+Thu Feb 22 09:47:23 2018
+ - User# 00001	Server Version Bit Map 0000644ax
+Thu Feb 22 09:47:23 2018
+ - User# 00001	c-tree(R) V9.5.59684 Server Is Operational       -SN 22013960
+
+Thu Feb 22 09:47:24 2018
+ - User# 00001	WARNING: w/o COMPATIBILITY WTHRU_UPDFLG and WRITETHRU files, an improper shutdown can lead to FCRP_ERRs on file opens...
+Thu Feb 22 09:47:24 2018
+ - User# 00001	c:\windows\temp\_aptmp_8268_6432_fisa00822021835243302.dtc
+Fri Mar 09 08:14:35 2018
+ - User# 00001	Process ID: 7824
+Fri Mar 09 08:14:35 2018
+ - User# 00001	Alternative server name...
+Fri Mar 09 08:14:35 2018
+ - User# 00001	BOUNDSERVER
+Fri Mar 09 08:14:35 2018
+ - User# 00001	Compatibility bit maps: 00000000 00020000 00002010x
+Fri Mar 09 08:14:35 2018
+ - User# 00001	   Diagnostic bit maps: 00000000 00000000x
+Fri Mar 09 08:14:35 2018
+ - User# 00001	64-bit File Address Support
+Fri Mar 09 08:14:35 2018
+ - User# 00001	6 Byte Transaction Numbers
+Fri Mar 09 08:14:35 2018
+ - User# 00001	Commit Read Lock Support
+Fri Mar 09 08:14:35 2018
+ - User# 00001	NOWAIT usrsema enabled
+Fri Mar 09 08:14:35 2018
+ - User# 00001	Smart File Sync Support
+Fri Mar 09 08:14:35 2018
+ - User# 00001	ctIOSEMA I/O semaphore optimization is enabled
+Fri Mar 09 08:14:35 2018
+ - User# 00001	ctIOSEMAmemfile I/O semaphore optimization is enabled
+Fri Mar 09 08:14:35 2018
+ - User# 00001	ctFeatGNSEMAhsh index cache mutex optimization is enabled
+Fri Mar 09 08:14:35 2018
+ - User# 00001	ctFeatDBSEMAhsh data cache mutex optimization is enabled
+Fri Mar 09 08:14:35 2018
+ - User# 00001	Memory suballocator allocation unit: 16
+Fri Mar 09 08:14:35 2018
+ - User# 00001	Startup c-tree(R) Server - V9.5.59684(Build-140521)            
+Fri Mar 09 08:14:35 2018
+ - User# 00001	For Windows 32bit Operating System
+Fri Mar 09 08:14:35 2018
+ - User# 00001	Using c-tree Database Engine: Microsiga Performance Edition
+Fri Mar 09 08:14:35 2018
+ - User# 00001	Index reorganization log entries forced on.
+Fri Mar 09 08:14:35 2018
+ - User# 00001	Flexible File Limit enabled.
+Fri Mar 09 08:14:35 2018
+ - User# 00001	Server Name: BOUNDSERVER
+Fri Mar 09 08:14:35 2018
+ - User# 00001	Windows native reader/writer lock support enabled
+Fri Mar 09 08:14:35 2018
+ - User# 00001	Transaction logs using synchronous I/O.
+Fri Mar 09 08:14:35 2018
+ - User# 00001	Using transaction log buffer page size of 8KB.
+Fri Mar 09 08:14:35 2018
+ - User# 00001	Transaction log file size approx 22.8 MBs.
+Fri Mar 09 08:14:35 2018
+ - User# 00001	Checkpoint interval approx 2.0 MBs.
+Fri Mar 09 08:14:35 2018
+ - User# 00001	Using 4 index node LRU lists with 795 buffers per list
+Fri Mar 09 08:14:35 2018
+ - User# 00001	Using 4 data cache LRU lists with 1002 pages per list
+Fri Mar 09 08:14:35 2018
+ - User# 00001	Checking recovery log.
+Fri Mar 09 08:14:35 2018
+ - User# 00001	Scanning transaction logs
+Fri Mar 09 08:14:35 2018
+ - User# 00001	idltfil: File <I0000000.FCS> unlink failed with error={2}
+Fri Mar 09 08:14:35 2018
+ - User# 00001	Transaction scan time:     0 second(s).
+Fri Mar 09 08:14:35 2018
+ - User# 00003	Thread Start: ctqchkp
+Fri Mar 09 08:14:35 2018
+ - User# 00004	Thread Start: Idle transaction buffer flush
+Fri Mar 09 08:14:35 2018
+ - User# 00002	Thread Start: ctdnode
+Fri Mar 09 08:14:35 2018
+ - User# 00005	Thread Start: Idle non-transaction buffer flush
+Fri Mar 09 08:14:35 2018
+ - User# 00006	Thread Start: ctKEEPOPENclosethrd
+Fri Mar 09 08:14:35 2018
+ - User# 00007	Thread Start: ctsyslog
+Fri Mar 09 08:14:35 2018
+ - User# 00008	Thread Start: ctrspac
+Fri Mar 09 08:14:35 2018
+ - User# 00001	Default path name for temporary files ...
+Fri Mar 09 08:14:35 2018
+ - User# 00001	
+Fri Mar 09 08:14:35 2018
+ - User# 00001	c-tree Server communication subsystem is disabled.
+Fri Mar 09 08:14:35 2018
+ - User# 00001	System memory in use: 91690650
+Fri Mar 09 08:14:35 2018
+ - User# 00001	Server Version Bit Map 0000644ax
+Fri Mar 09 08:14:35 2018
+ - User# 00001	c-tree(R) V9.5.59684 Server Is Operational       -SN 22013960
+
+Fri Mar 09 08:14:35 2018
+ - User# 00001	WARNING: w/o COMPATIBILITY WTHRU_UPDFLG and WRITETHRU files, an improper shutdown can lead to FCRP_ERRs on file opens...
+Fri Mar 09 08:14:35 2018
+ - User# 00001	c:\windows\temp\_aptmp_7824_4272_sc214150.dtc
+Wed Mar 14 14:10:29 2018
+ - User# 00001	Process ID: 2540
+Wed Mar 14 14:10:29 2018
+ - User# 00001	Alternative server name...
+Wed Mar 14 14:10:29 2018
+ - User# 00001	BOUNDSERVER
+Wed Mar 14 14:10:29 2018
+ - User# 00001	Compatibility bit maps: 00000000 00020000 00002010x
+Wed Mar 14 14:10:29 2018
+ - User# 00001	   Diagnostic bit maps: 00000000 00000000x
+Wed Mar 14 14:10:29 2018
+ - User# 00001	64-bit File Address Support
+Wed Mar 14 14:10:29 2018
+ - User# 00001	6 Byte Transaction Numbers
+Wed Mar 14 14:10:29 2018
+ - User# 00001	Commit Read Lock Support
+Wed Mar 14 14:10:29 2018
+ - User# 00001	NOWAIT usrsema enabled
+Wed Mar 14 14:10:29 2018
+ - User# 00001	Smart File Sync Support
+Wed Mar 14 14:10:29 2018
+ - User# 00001	ctIOSEMA I/O semaphore optimization is enabled
+Wed Mar 14 14:10:29 2018
+ - User# 00001	ctIOSEMAmemfile I/O semaphore optimization is enabled
+Wed Mar 14 14:10:29 2018
+ - User# 00001	ctFeatGNSEMAhsh index cache mutex optimization is enabled
+Wed Mar 14 14:10:29 2018
+ - User# 00001	ctFeatDBSEMAhsh data cache mutex optimization is enabled
+Wed Mar 14 14:10:29 2018
+ - User# 00001	Memory suballocator allocation unit: 16
+Wed Mar 14 14:10:29 2018
+ - User# 00001	Startup c-tree(R) Server - V9.5.59684(Build-140521)            
+Wed Mar 14 14:10:29 2018
+ - User# 00001	For Windows 32bit Operating System
+Wed Mar 14 14:10:29 2018
+ - User# 00001	Using c-tree Database Engine: Microsiga Performance Edition
+Wed Mar 14 14:10:29 2018
+ - User# 00001	Index reorganization log entries forced on.
+Wed Mar 14 14:10:29 2018
+ - User# 00001	Flexible File Limit enabled.
+Wed Mar 14 14:10:29 2018
+ - User# 00001	Server Name: BOUNDSERVER
+Wed Mar 14 14:10:29 2018
+ - User# 00001	Windows native reader/writer lock support enabled
+Wed Mar 14 14:10:29 2018
+ - User# 00001	Transaction logs using synchronous I/O.
+Wed Mar 14 14:10:29 2018
+ - User# 00001	Using transaction log buffer page size of 8KB.
+Wed Mar 14 14:10:29 2018
+ - User# 00001	Transaction log file size approx 22.8 MBs.
+Wed Mar 14 14:10:29 2018
+ - User# 00001	Checkpoint interval approx 2.0 MBs.
+Wed Mar 14 14:10:29 2018
+ - User# 00001	Using 4 index node LRU lists with 795 buffers per list
+Wed Mar 14 14:10:29 2018
+ - User# 00001	Using 4 data cache LRU lists with 1002 pages per list
+Wed Mar 14 14:10:29 2018
+ - User# 00001	Checking recovery log.
+Wed Mar 14 14:10:29 2018
+ - User# 00001	Scanning transaction logs
+Wed Mar 14 14:10:29 2018
+ - User# 00001	idltfil: File <I0000000.FCS> unlink failed with error={2}
+Wed Mar 14 14:10:29 2018
+ - User# 00001	Transaction scan time:     0 second(s).
+Wed Mar 14 14:10:29 2018
+ - User# 00003	Thread Start: ctqchkp
+Wed Mar 14 14:10:29 2018
+ - User# 00004	Thread Start: Idle transaction buffer flush
+Wed Mar 14 14:10:29 2018
+ - User# 00002	Thread Start: ctdnode
+Wed Mar 14 14:10:29 2018
+ - User# 00005	Thread Start: Idle non-transaction buffer flush
+Wed Mar 14 14:10:29 2018
+ - User# 00006	Thread Start: ctKEEPOPENclosethrd
+Wed Mar 14 14:10:29 2018
+ - User# 00007	Thread Start: ctsyslog
+Wed Mar 14 14:10:29 2018
+ - User# 00008	Thread Start: ctrspac
+Wed Mar 14 14:10:29 2018
+ - User# 00001	Default path name for temporary files ...
+Wed Mar 14 14:10:29 2018
+ - User# 00001	
+Wed Mar 14 14:10:29 2018
+ - User# 00001	c-tree Server communication subsystem is disabled.
+Wed Mar 14 14:10:29 2018
+ - User# 00001	System memory in use: 91690650
+Wed Mar 14 14:10:29 2018
+ - User# 00001	Server Version Bit Map 0000644ax
+Wed Mar 14 14:10:29 2018
+ - User# 00001	c-tree(R) V9.5.59684 Server Is Operational       -SN 22013960
+
+Wed Mar 14 14:10:29 2018
+ - User# 00001	WARNING: w/o COMPATIBILITY WTHRU_UPDFLG and WRITETHRU files, an improper shutdown can lead to FCRP_ERRs on file opens...
+Wed Mar 14 14:10:29 2018
+ - User# 00001	c:\windows\temp\_aptmp_2540_8704_fisa00814031851029165.dtc
+Fri Mar 16 14:12:48 2018
+ - User# 00009	Server shutdown initiated
+Fri Mar 16 14:12:48 2018
+ - User# 00009	Communications terminated
+Fri Mar 16 14:12:48 2018
+ - User# 00009	Perform system checkpoint
+Fri Mar 16 14:12:48 2018
+ - User# 00009	Server shutdown completed
+Fri Mar 16 14:12:48 2018
+ - User# 00009	Maximum memory used was 102108631 bytes
+Fri Mar 16 14:12:48 2018
+ - User# 00009	Maximum number of lock hash bins for a file was 16
+Fri Mar 16 14:12:48 2018
+ - User# 00009	Maximum number of lock hash bins for a user was 16
+Fri Mar 16 14:12:48 2018
+ - User# 00009	Maximum number of preimg hash bins for a user was 128
+Tue Apr 10 13:34:20 2018
+ - User# 00001	Process ID: 6368
+Tue Apr 10 13:34:20 2018
+ - User# 00001	Alternative server name...
+Tue Apr 10 13:34:20 2018
+ - User# 00001	BOUNDSERVER
+Tue Apr 10 13:34:20 2018
+ - User# 00001	Compatibility bit maps: 00000000 00020000 00002010x
+Tue Apr 10 13:34:20 2018
+ - User# 00001	   Diagnostic bit maps: 00000000 00000000x
+Tue Apr 10 13:34:20 2018
+ - User# 00001	64-bit File Address Support
+Tue Apr 10 13:34:20 2018
+ - User# 00001	6 Byte Transaction Numbers
+Tue Apr 10 13:34:20 2018
+ - User# 00001	Commit Read Lock Support
+Tue Apr 10 13:34:20 2018
+ - User# 00001	NOWAIT usrsema enabled
+Tue Apr 10 13:34:20 2018
+ - User# 00001	Smart File Sync Support
+Tue Apr 10 13:34:20 2018
+ - User# 00001	ctIOSEMA I/O semaphore optimization is enabled
+Tue Apr 10 13:34:20 2018
+ - User# 00001	ctIOSEMAmemfile I/O semaphore optimization is enabled
+Tue Apr 10 13:34:20 2018
+ - User# 00001	ctFeatGNSEMAhsh index cache mutex optimization is enabled
+Tue Apr 10 13:34:20 2018
+ - User# 00001	ctFeatDBSEMAhsh data cache mutex optimization is enabled
+Tue Apr 10 13:34:20 2018
+ - User# 00001	Memory suballocator allocation unit: 16
+Tue Apr 10 13:34:20 2018
+ - User# 00001	Startup c-tree(R) Server - V9.5.59684(Build-140521)            
+Tue Apr 10 13:34:20 2018
+ - User# 00001	For Windows 32bit Operating System
+Tue Apr 10 13:34:20 2018
+ - User# 00001	Using c-tree Database Engine: Microsiga Performance Edition
+Tue Apr 10 13:34:20 2018
+ - User# 00001	Index reorganization log entries forced on.
+Tue Apr 10 13:34:20 2018
+ - User# 00001	Flexible File Limit enabled.
+Tue Apr 10 13:34:20 2018
+ - User# 00001	Server Name: BOUNDSERVER
+Tue Apr 10 13:34:20 2018
+ - User# 00001	Windows native reader/writer lock support enabled
+Tue Apr 10 13:34:20 2018
+ - User# 00001	Transaction logs using synchronous I/O.
+Tue Apr 10 13:34:20 2018
+ - User# 00001	Using transaction log buffer page size of 8KB.
+Tue Apr 10 13:34:20 2018
+ - User# 00001	Transaction log file size approx 22.8 MBs.
+Tue Apr 10 13:34:20 2018
+ - User# 00001	Checkpoint interval approx 2.0 MBs.
+Tue Apr 10 13:34:20 2018
+ - User# 00001	Using 4 index node LRU lists with 795 buffers per list
+Tue Apr 10 13:34:20 2018
+ - User# 00001	Using 4 data cache LRU lists with 1002 pages per list
+Tue Apr 10 13:34:20 2018
+ - User# 00001	Checking recovery log.
+Tue Apr 10 13:34:20 2018
+ - User# 00001	Scanning transaction logs
+Tue Apr 10 13:34:20 2018
+ - User# 00001	idltfil: File <I0000000.FCS> unlink failed with error={2}
+Tue Apr 10 13:34:20 2018
+ - User# 00001	Transaction scan time:     0 second(s).
+Tue Apr 10 13:34:20 2018
+ - User# 00003	Thread Start: ctqchkp
+Tue Apr 10 13:34:20 2018
+ - User# 00002	Thread Start: ctdnode
+Tue Apr 10 13:34:20 2018
+ - User# 00004	Thread Start: Idle transaction buffer flush
+Tue Apr 10 13:34:20 2018
+ - User# 00005	Thread Start: Idle non-transaction buffer flush
+Tue Apr 10 13:34:20 2018
+ - User# 00006	Thread Start: ctKEEPOPENclosethrd
+Tue Apr 10 13:34:20 2018
+ - User# 00007	Thread Start: ctsyslog
+Tue Apr 10 13:34:20 2018
+ - User# 00008	Thread Start: ctrspac
+Tue Apr 10 13:34:20 2018
+ - User# 00001	Default path name for temporary files ...
+Tue Apr 10 13:34:20 2018
+ - User# 00001	
+Tue Apr 10 13:34:20 2018
+ - User# 00001	c-tree Server communication subsystem is disabled.
+Tue Apr 10 13:34:20 2018
+ - User# 00001	System memory in use: 91690650
+Tue Apr 10 13:34:20 2018
+ - User# 00001	Server Version Bit Map 0000644ax
+Tue Apr 10 13:34:20 2018
+ - User# 00001	c-tree(R) V9.5.59684 Server Is Operational       -SN 22013960
+
+Tue Apr 10 13:34:20 2018
+ - User# 00001	WARNING: w/o COMPATIBILITY WTHRU_UPDFLG and WRITETHRU files, an improper shutdown can lead to FCRP_ERRs on file opens...
+Tue Apr 10 13:34:20 2018
+ - User# 00001	c:\windows\temp\_aptmp_6368_5292_fisa00810041848859969.dtc
+Sat Apr 21 10:51:55 2018
+ - User# 00009	Server shutdown initiated
+Sat Apr 21 10:51:55 2018
+ - User# 00009	Communications terminated
+Sat Apr 21 10:51:55 2018
+ - User# 00009	Perform system checkpoint
+Sat Apr 21 10:51:56 2018
+ - User# 00009	Server shutdown completed
+Sat Apr 21 10:51:56 2018
+ - User# 00009	Maximum memory used was 102108631 bytes
+Sat Apr 21 10:51:56 2018
+ - User# 00009	Maximum number of lock hash bins for a file was 16
+Sat Apr 21 10:51:56 2018
+ - User# 00009	Maximum number of lock hash bins for a user was 16
+Sat Apr 21 10:51:56 2018
+ - User# 00009	Maximum number of preimg hash bins for a user was 128
+Tue Jun 05 16:43:48 2018
+ - User# 00001	Process ID: 2740
+Tue Jun 05 16:43:48 2018
+ - User# 00001	Alternative server name...
+Tue Jun 05 16:43:48 2018
+ - User# 00001	BOUNDSERVER
+Tue Jun 05 16:43:48 2018
+ - User# 00001	Compatibility bit maps: 00000000 00020000 00002010x
+Tue Jun 05 16:43:48 2018
+ - User# 00001	   Diagnostic bit maps: 00000000 00000000x
+Tue Jun 05 16:43:48 2018
+ - User# 00001	64-bit File Address Support
+Tue Jun 05 16:43:48 2018
+ - User# 00001	6 Byte Transaction Numbers
+Tue Jun 05 16:43:48 2018
+ - User# 00001	Commit Read Lock Support
+Tue Jun 05 16:43:48 2018
+ - User# 00001	NOWAIT usrsema enabled
+Tue Jun 05 16:43:48 2018
+ - User# 00001	Smart File Sync Support
+Tue Jun 05 16:43:48 2018
+ - User# 00001	ctIOSEMA I/O semaphore optimization is enabled
+Tue Jun 05 16:43:48 2018
+ - User# 00001	ctIOSEMAmemfile I/O semaphore optimization is enabled
+Tue Jun 05 16:43:48 2018
+ - User# 00001	ctFeatGNSEMAhsh index cache mutex optimization is enabled
+Tue Jun 05 16:43:48 2018
+ - User# 00001	ctFeatDBSEMAhsh data cache mutex optimization is enabled
+Tue Jun 05 16:43:48 2018
+ - User# 00001	Memory suballocator allocation unit: 16
+Tue Jun 05 16:43:48 2018
+ - User# 00001	Startup c-tree(R) Server - V9.5.59684(Build-140521)            
+Tue Jun 05 16:43:48 2018
+ - User# 00001	For Windows 32bit Operating System
+Tue Jun 05 16:43:48 2018
+ - User# 00001	Using c-tree Database Engine: Microsiga Performance Edition
+Tue Jun 05 16:43:48 2018
+ - User# 00001	Index reorganization log entries forced on.
+Tue Jun 05 16:43:48 2018
+ - User# 00001	Flexible File Limit enabled.
+Tue Jun 05 16:43:48 2018
+ - User# 00001	Server Name: BOUNDSERVER
+Tue Jun 05 16:43:48 2018
+ - User# 00001	Windows native reader/writer lock support enabled
+Tue Jun 05 16:43:48 2018
+ - User# 00001	Transaction logs using synchronous I/O.
+Tue Jun 05 16:43:48 2018
+ - User# 00001	Using transaction log buffer page size of 8KB.
+Tue Jun 05 16:43:48 2018
+ - User# 00001	Transaction log file size approx 22.8 MBs.
+Tue Jun 05 16:43:48 2018
+ - User# 00001	Checkpoint interval approx 2.0 MBs.
+Tue Jun 05 16:43:48 2018
+ - User# 00001	Using 4 index node LRU lists with 795 buffers per list
+Tue Jun 05 16:43:48 2018
+ - User# 00001	Using 4 data cache LRU lists with 1002 pages per list
+Tue Jun 05 16:43:48 2018
+ - User# 00001	Checking recovery log.
+Tue Jun 05 16:43:48 2018
+ - User# 00001	Scanning transaction logs
+Tue Jun 05 16:43:48 2018
+ - User# 00001	idltfil: File <I0000000.FCS> unlink failed with error={2}
+Tue Jun 05 16:43:48 2018
+ - User# 00001	Transaction scan time:     0 second(s).
+Tue Jun 05 16:43:48 2018
+ - User# 00003	Thread Start: ctqchkp
+Tue Jun 05 16:43:48 2018
+ - User# 00004	Thread Start: Idle transaction buffer flush
+Tue Jun 05 16:43:48 2018
+ - User# 00002	Thread Start: ctdnode
+Tue Jun 05 16:43:48 2018
+ - User# 00005	Thread Start: Idle non-transaction buffer flush
+Tue Jun 05 16:43:48 2018
+ - User# 00006	Thread Start: ctKEEPOPENclosethrd
+Tue Jun 05 16:43:48 2018
+ - User# 00007	Thread Start: ctsyslog
+Tue Jun 05 16:43:48 2018
+ - User# 00008	Thread Start: ctrspac
+Tue Jun 05 16:43:49 2018
+ - User# 00001	Default path name for temporary files ...
+Tue Jun 05 16:43:49 2018
+ - User# 00001	
+Tue Jun 05 16:43:49 2018
+ - User# 00001	c-tree Server communication subsystem is disabled.
+Tue Jun 05 16:43:49 2018
+ - User# 00001	System memory in use: 91690650
+Tue Jun 05 16:43:49 2018
+ - User# 00001	Server Version Bit Map 0000644ax
+Tue Jun 05 16:43:49 2018
+ - User# 00001	c-tree(R) V9.5.59684 Server Is Operational       -SN 22013960
+
+Tue Jun 05 16:43:50 2018
+ - User# 00001	WARNING: w/o COMPATIBILITY WTHRU_UPDFLG and WRITETHRU files, an improper shutdown can lead to FCRP_ERRs on file opens...
+Tue Jun 05 16:43:50 2018
+ - User# 00001	c:\windows\temp\_aptmp_2740_13544_fisa00805061860228389.dtc
+Wed Jul 04 18:04:38 2018
+ - User# 00009	Server shutdown initiated
+Wed Jul 04 18:04:38 2018
+ - User# 00009	Communications terminated
+Wed Jul 04 18:04:38 2018
+ - User# 00009	Perform system checkpoint
+Wed Jul 04 18:04:38 2018
+ - User# 00009	Server shutdown completed
+Wed Jul 04 18:04:39 2018
+ - User# 00009	Maximum memory used was 102108631 bytes
+Wed Jul 04 18:04:39 2018
+ - User# 00009	Maximum number of lock hash bins for a file was 16
+Wed Jul 04 18:04:39 2018
+ - User# 00009	Maximum number of lock hash bins for a user was 16
+Wed Jul 04 18:04:39 2018
+ - User# 00009	Maximum number of preimg hash bins for a user was 128
+Fri Jul 13 14:33:55 2018
+ - User# 00001	Process ID: 8944
+Fri Jul 13 14:33:55 2018
+ - User# 00001	Alternative server name...
+Fri Jul 13 14:33:55 2018
+ - User# 00001	BOUNDSERVER
+Fri Jul 13 14:33:55 2018
+ - User# 00001	Compatibility bit maps: 00000000 00020000 00002010x
+Fri Jul 13 14:33:55 2018
+ - User# 00001	   Diagnostic bit maps: 00000000 00000000x
+Fri Jul 13 14:33:55 2018
+ - User# 00001	64-bit File Address Support
+Fri Jul 13 14:33:55 2018
+ - User# 00001	6 Byte Transaction Numbers
+Fri Jul 13 14:33:55 2018
+ - User# 00001	Commit Read Lock Support
+Fri Jul 13 14:33:55 2018
+ - User# 00001	NOWAIT usrsema enabled
+Fri Jul 13 14:33:55 2018
+ - User# 00001	Smart File Sync Support
+Fri Jul 13 14:33:55 2018
+ - User# 00001	ctIOSEMA I/O semaphore optimization is enabled
+Fri Jul 13 14:33:55 2018
+ - User# 00001	ctIOSEMAmemfile I/O semaphore optimization is enabled
+Fri Jul 13 14:33:55 2018
+ - User# 00001	ctFeatGNSEMAhsh index cache mutex optimization is enabled
+Fri Jul 13 14:33:55 2018
+ - User# 00001	ctFeatDBSEMAhsh data cache mutex optimization is enabled
+Fri Jul 13 14:33:55 2018
+ - User# 00001	Memory suballocator allocation unit: 16
+Fri Jul 13 14:33:55 2018
+ - User# 00001	Startup c-tree(R) Server - V9.5.59684(Build-140521)            
+Fri Jul 13 14:33:55 2018
+ - User# 00001	For Windows 32bit Operating System
+Fri Jul 13 14:33:55 2018
+ - User# 00001	Using c-tree Database Engine: Microsiga Performance Edition
+Fri Jul 13 14:33:55 2018
+ - User# 00001	Index reorganization log entries forced on.
+Fri Jul 13 14:33:55 2018
+ - User# 00001	Flexible File Limit enabled.
+Fri Jul 13 14:33:55 2018
+ - User# 00001	Server Name: BOUNDSERVER
+Fri Jul 13 14:33:55 2018
+ - User# 00001	Windows native reader/writer lock support enabled
+Fri Jul 13 14:33:55 2018
+ - User# 00001	Transaction logs using synchronous I/O.
+Fri Jul 13 14:33:55 2018
+ - User# 00001	Using transaction log buffer page size of 8KB.
+Fri Jul 13 14:33:55 2018
+ - User# 00001	Transaction log file size approx 22.8 MBs.
+Fri Jul 13 14:33:55 2018
+ - User# 00001	Checkpoint interval approx 2.0 MBs.
+Fri Jul 13 14:33:55 2018
+ - User# 00001	Using 4 index node LRU lists with 795 buffers per list
+Fri Jul 13 14:33:55 2018
+ - User# 00001	Using 4 data cache LRU lists with 1002 pages per list
+Fri Jul 13 14:33:55 2018
+ - User# 00001	Checking recovery log.
+Fri Jul 13 14:33:55 2018
+ - User# 00001	Scanning transaction logs
+Fri Jul 13 14:33:55 2018
+ - User# 00001	idltfil: File <I0000000.FCS> unlink failed with error={2}
+Fri Jul 13 14:33:55 2018
+ - User# 00001	Transaction scan time:     0 second(s).
+Fri Jul 13 14:33:55 2018
+ - User# 00002	Thread Start: ctdnode
+Fri Jul 13 14:33:56 2018
+ - User# 00003	Thread Start: ctqchkp
+Fri Jul 13 14:33:56 2018
+ - User# 00004	Thread Start: Idle transaction buffer flush
+Fri Jul 13 14:33:56 2018
+ - User# 00005	Thread Start: Idle non-transaction buffer flush
+Fri Jul 13 14:33:56 2018
+ - User# 00006	Thread Start: ctKEEPOPENclosethrd
+Fri Jul 13 14:33:56 2018
+ - User# 00007	Thread Start: ctsyslog
+Fri Jul 13 14:33:56 2018
+ - User# 00008	Thread Start: ctrspac
+Fri Jul 13 14:33:56 2018
+ - User# 00001	Default path name for temporary files ...
+Fri Jul 13 14:33:56 2018
+ - User# 00001	
+Fri Jul 13 14:33:56 2018
+ - User# 00001	c-tree Server communication subsystem is disabled.
+Fri Jul 13 14:33:56 2018
+ - User# 00001	System memory in use: 91690650
+Fri Jul 13 14:33:56 2018
+ - User# 00001	Server Version Bit Map 0000644ax
+Fri Jul 13 14:33:56 2018
+ - User# 00001	c-tree(R) V9.5.59684 Server Is Operational       -SN 22013960
+
+Fri Jul 13 14:33:56 2018
+ - User# 00001	WARNING: w/o COMPATIBILITY WTHRU_UPDFLG and WRITETHRU files, an improper shutdown can lead to FCRP_ERRs on file opens...
+Fri Jul 13 14:33:56 2018
+ - User# 00001	c:\windows\temp\_aptmp_8944_2440_fisa00813071852435507.dtc
+Tue Jul 17 09:07:05 2018
+ - User# 00001	Process ID: 7980
+Tue Jul 17 09:07:05 2018
+ - User# 00001	Alternative server name...
+Tue Jul 17 09:07:05 2018
+ - User# 00001	BOUNDSERVER
+Tue Jul 17 09:07:05 2018
+ - User# 00001	Compatibility bit maps: 00000000 00020000 00002010x
+Tue Jul 17 09:07:05 2018
+ - User# 00001	   Diagnostic bit maps: 00000000 00000000x
+Tue Jul 17 09:07:05 2018
+ - User# 00001	64-bit File Address Support
+Tue Jul 17 09:07:05 2018
+ - User# 00001	6 Byte Transaction Numbers
+Tue Jul 17 09:07:05 2018
+ - User# 00001	Commit Read Lock Support
+Tue Jul 17 09:07:05 2018
+ - User# 00001	NOWAIT usrsema enabled
+Tue Jul 17 09:07:05 2018
+ - User# 00001	Smart File Sync Support
+Tue Jul 17 09:07:05 2018
+ - User# 00001	ctIOSEMA I/O semaphore optimization is enabled
+Tue Jul 17 09:07:05 2018
+ - User# 00001	ctIOSEMAmemfile I/O semaphore optimization is enabled
+Tue Jul 17 09:07:05 2018
+ - User# 00001	ctFeatGNSEMAhsh index cache mutex optimization is enabled
+Tue Jul 17 09:07:05 2018
+ - User# 00001	ctFeatDBSEMAhsh data cache mutex optimization is enabled
+Tue Jul 17 09:07:05 2018
+ - User# 00001	Memory suballocator allocation unit: 16
+Tue Jul 17 09:07:05 2018
+ - User# 00001	Startup c-tree(R) Server - V9.5.59684(Build-140521)            
+Tue Jul 17 09:07:05 2018
+ - User# 00001	For Windows 32bit Operating System
+Tue Jul 17 09:07:05 2018
+ - User# 00001	Using c-tree Database Engine: Microsiga Performance Edition
+Tue Jul 17 09:07:05 2018
+ - User# 00001	Index reorganization log entries forced on.
+Tue Jul 17 09:07:05 2018
+ - User# 00001	Flexible File Limit enabled.
+Tue Jul 17 09:07:05 2018
+ - User# 00001	Server Name: BOUNDSERVER
+Tue Jul 17 09:07:05 2018
+ - User# 00001	Windows native reader/writer lock support enabled
+Tue Jul 17 09:07:05 2018
+ - User# 00001	Transaction logs using synchronous I/O.
+Tue Jul 17 09:07:05 2018
+ - User# 00001	Using transaction log buffer page size of 8KB.
+Tue Jul 17 09:07:05 2018
+ - User# 00001	Transaction log file size approx 22.8 MBs.
+Tue Jul 17 09:07:05 2018
+ - User# 00001	Checkpoint interval approx 2.0 MBs.
+Tue Jul 17 09:07:05 2018
+ - User# 00001	Using 4 index node LRU lists with 795 buffers per list
+Tue Jul 17 09:07:05 2018
+ - User# 00001	Using 4 data cache LRU lists with 1002 pages per list
+Tue Jul 17 09:07:05 2018
+ - User# 00001	Checking recovery log.
+Tue Jul 17 09:07:05 2018
+ - User# 00001	Scanning transaction logs
+Tue Jul 17 09:07:05 2018
+ - User# 00001	idltfil: File <I0000000.FCS> unlink failed with error={2}
+Tue Jul 17 09:07:05 2018
+ - User# 00001	Transaction scan time:     0 second(s).
+Tue Jul 17 09:07:05 2018
+ - User# 00003	Thread Start: ctqchkp
+Tue Jul 17 09:07:05 2018
+ - User# 00004	Thread Start: Idle transaction buffer flush
+Tue Jul 17 09:07:05 2018
+ - User# 00005	Thread Start: Idle non-transaction buffer flush
+Tue Jul 17 09:07:05 2018
+ - User# 00006	Thread Start: ctKEEPOPENclosethrd
+Tue Jul 17 09:07:05 2018
+ - User# 00002	Thread Start: ctdnode
+Tue Jul 17 09:07:05 2018
+ - User# 00007	Thread Start: ctsyslog
+Tue Jul 17 09:07:06 2018
+ - User# 00008	Thread Start: ctrspac
+Tue Jul 17 09:07:06 2018
+ - User# 00001	Default path name for temporary files ...
+Tue Jul 17 09:07:06 2018
+ - User# 00001	
+Tue Jul 17 09:07:06 2018
+ - User# 00001	c-tree Server communication subsystem is disabled.
+Tue Jul 17 09:07:06 2018
+ - User# 00001	System memory in use: 91690650
+Tue Jul 17 09:07:06 2018
+ - User# 00001	Server Version Bit Map 0000644ax
+Tue Jul 17 09:07:06 2018
+ - User# 00001	c-tree(R) V9.5.59684 Server Is Operational       -SN 22013960
+
+Tue Jul 17 09:07:06 2018
+ - User# 00001	WARNING: w/o COMPATIBILITY WTHRU_UPDFLG and WRITETHRU files, an improper shutdown can lead to FCRP_ERRs on file opens...
+Tue Jul 17 09:07:06 2018
+ - User# 00001	c:\windows\temp\_aptmp_7980_1972_fisa00817071832825219.dtc
+Tue Jul 17 12:21:54 2018
+ - User# 00009	Server shutdown initiated
+Tue Jul 17 12:21:54 2018
+ - User# 00009	Communications terminated
+Tue Jul 17 12:21:54 2018
+ - User# 00009	Perform system checkpoint
+Tue Jul 17 12:21:55 2018
+ - User# 00009	Server shutdown completed
+Tue Jul 17 12:21:55 2018
+ - User# 00009	Maximum memory used was 102108631 bytes
+Tue Jul 17 12:21:55 2018
+ - User# 00009	Maximum number of lock hash bins for a file was 16
+Tue Jul 17 12:21:55 2018
+ - User# 00009	Maximum number of lock hash bins for a user was 16
+Tue Jul 17 12:21:55 2018
+ - User# 00009	Maximum number of preimg hash bins for a user was 128
+Tue Aug 21 08:06:36 2018
+ - User# 00001	Process ID: 8748
+Tue Aug 21 08:06:36 2018
+ - User# 00001	Alternative server name...
+Tue Aug 21 08:06:36 2018
+ - User# 00001	BOUNDSERVER
+Tue Aug 21 08:06:36 2018
+ - User# 00001	Compatibility bit maps: 00000000 00020000 00002010x
+Tue Aug 21 08:06:36 2018
+ - User# 00001	   Diagnostic bit maps: 00000000 00000000x
+Tue Aug 21 08:06:36 2018
+ - User# 00001	64-bit File Address Support
+Tue Aug 21 08:06:36 2018
+ - User# 00001	6 Byte Transaction Numbers
+Tue Aug 21 08:06:36 2018
+ - User# 00001	Commit Read Lock Support
+Tue Aug 21 08:06:36 2018
+ - User# 00001	NOWAIT usrsema enabled
+Tue Aug 21 08:06:36 2018
+ - User# 00001	Smart File Sync Support
+Tue Aug 21 08:06:36 2018
+ - User# 00001	ctIOSEMA I/O semaphore optimization is enabled
+Tue Aug 21 08:06:36 2018
+ - User# 00001	ctIOSEMAmemfile I/O semaphore optimization is enabled
+Tue Aug 21 08:06:36 2018
+ - User# 00001	ctFeatGNSEMAhsh index cache mutex optimization is enabled
+Tue Aug 21 08:06:36 2018
+ - User# 00001	ctFeatDBSEMAhsh data cache mutex optimization is enabled
+Tue Aug 21 08:06:36 2018
+ - User# 00001	Memory suballocator allocation unit: 16
+Tue Aug 21 08:06:36 2018
+ - User# 00001	Startup c-tree(R) Server - V9.5.59684(Build-140521)            
+Tue Aug 21 08:06:36 2018
+ - User# 00001	For Windows 32bit Operating System
+Tue Aug 21 08:06:36 2018
+ - User# 00001	Using c-tree Database Engine: Microsiga Performance Edition
+Tue Aug 21 08:06:36 2018
+ - User# 00001	Index reorganization log entries forced on.
+Tue Aug 21 08:06:36 2018
+ - User# 00001	Flexible File Limit enabled.
+Tue Aug 21 08:06:36 2018
+ - User# 00001	Server Name: BOUNDSERVER
+Tue Aug 21 08:06:36 2018
+ - User# 00001	Windows native reader/writer lock support enabled
+Tue Aug 21 08:06:36 2018
+ - User# 00001	Transaction logs using synchronous I/O.
+Tue Aug 21 08:06:36 2018
+ - User# 00001	Using transaction log buffer page size of 8KB.
+Tue Aug 21 08:06:36 2018
+ - User# 00001	Transaction log file size approx 22.8 MBs.
+Tue Aug 21 08:06:36 2018
+ - User# 00001	Checkpoint interval approx 2.0 MBs.
+Tue Aug 21 08:06:36 2018
+ - User# 00001	Using 4 index node LRU lists with 795 buffers per list
+Tue Aug 21 08:06:36 2018
+ - User# 00001	Using 4 data cache LRU lists with 1002 pages per list
+Tue Aug 21 08:06:36 2018
+ - User# 00001	Checking recovery log.
+Tue Aug 21 08:06:36 2018
+ - User# 00001	Scanning transaction logs
+Tue Aug 21 08:06:36 2018
+ - User# 00001	idltfil: File <I0000000.FCS> unlink failed with error={2}
+Tue Aug 21 08:06:36 2018
+ - User# 00001	Transaction scan time:     0 second(s).
+Tue Aug 21 08:06:36 2018
+ - User# 00003	Thread Start: ctqchkp
+Tue Aug 21 08:06:36 2018
+ - User# 00004	Thread Start: Idle transaction buffer flush
+Tue Aug 21 08:06:36 2018
+ - User# 00002	Thread Start: ctdnode
+Tue Aug 21 08:06:36 2018
+ - User# 00005	Thread Start: Idle non-transaction buffer flush
+Tue Aug 21 08:06:36 2018
+ - User# 00006	Thread Start: ctKEEPOPENclosethrd
+Tue Aug 21 08:06:36 2018
+ - User# 00007	Thread Start: ctsyslog
+Tue Aug 21 08:06:36 2018
+ - User# 00008	Thread Start: ctrspac
+Tue Aug 21 08:06:36 2018
+ - User# 00001	Default path name for temporary files ...
+Tue Aug 21 08:06:36 2018
+ - User# 00001	
+Tue Aug 21 08:06:36 2018
+ - User# 00001	c-tree Server communication subsystem is disabled.
+Tue Aug 21 08:06:36 2018
+ - User# 00001	System memory in use: 91690650
+Tue Aug 21 08:06:36 2018
+ - User# 00001	Server Version Bit Map 0000644ax
+Tue Aug 21 08:06:36 2018
+ - User# 00001	c-tree(R) V9.5.59684 Server Is Operational       -SN 22013960
+
+Tue Aug 21 08:06:37 2018
+ - User# 00001	WARNING: w/o COMPATIBILITY WTHRU_UPDFLG and WRITETHRU files, an improper shutdown can lead to FCRP_ERRs on file opens...
+Tue Aug 21 08:06:37 2018
+ - User# 00001	c:\windows\temp\_aptmp_8748_4992_sc298720.dtc
+Wed Aug 29 19:17:49 2018
+ - User# 00009	Server shutdown initiated
+Wed Aug 29 19:17:49 2018
+ - User# 00009	Communications terminated
+Wed Aug 29 19:17:49 2018
+ - User# 00009	Perform system checkpoint
+Wed Aug 29 19:17:50 2018
+ - User# 00009	Server shutdown completed
+Wed Aug 29 19:17:51 2018
+ - User# 00009	Maximum memory used was 102141502 bytes
+Wed Aug 29 19:17:51 2018
+ - User# 00009	Maximum number of lock hash bins for a file was 16
+Wed Aug 29 19:17:51 2018
+ - User# 00009	Maximum number of lock hash bins for a user was 16
+Wed Aug 29 19:17:51 2018
+ - User# 00009	Maximum number of preimg hash bins for a user was 128

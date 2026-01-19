@@ -1,0 +1,230 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 2 "e:\protheus12\rdmake\faturamento\resfat01.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\topconn.ch"
+#line 19 "e:\protheus12\rdmake\faturamento\resfat01.prw"
+Function U_RESFAT01()
+
+
+
+LOCAL wnrel
+LOCAL Tamanho  := "M"
+LOCAL cDesc1   := "Este relatorio imprime o Faturamento por produto "
+LOCAL cDesc2   := "Considera Devolução e Bonificação."
+LOCAL cDesc3   := ""
+
+
+
+PRIVATE nomeprog := "RESFAT01"
+PRIVATE aReturn := { OemToAnsi("Zebrado"), 1,OemToAnsi("Administracao"), 1, 2, 1, "",1 }
+PRIVATE nLastKey := 0
+
+cString := "SD2"
+
+
+
+
+
+totn3vorig1 := totn3vrdacm1 := totn3amplia1:= 0
+
+PRIVATE li := 80 ,m_pag := 1
+PRIVATE cPerg	:= "RESFAT"
+
+AjustaSx1()
+If ! Pergunte(cPerg, .T. )
+	Return
+Endif
+PRIVATE titulo   := "Faturamento por Produto"
+
+
+
+wnrel:=SetPrint(cString,NomeProg,cPerg,@titulo,cDesc1,cDesc2,cDesc3, .F. ,"", .F. ,Tamanho)
+
+If nLastKey = 27
+	dbClearFilter()
+	Return
+Endif
+
+SetDefault(aReturn,cString)
+
+If nLastKey = 27
+	dbClearFilter()
+	Return
+Endif
+
+RptStatus({|lEnd| R440Imp(@lEnd,tamanho,wnrel,cString)},Titulo)
+
+Return .T. 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function R440Imp(lEnd,tamanho,wnrel,cString)
+LOCAL nCntImpr 	:= 0
+LOCAL cRodaTxt 	:= ""
+LOCAL nTipo    	:= 0
+LOCAL cabec1,cabec2,cabec3
+LOCAL cQUERY 	:= cALIASTOP := ""
+LOCAL _tBruto 	:= 0
+LOCAL _TotalIPI	:= 0
+LOCAL _Total 	:= 0
+Local _TotQtd 	:= 0
+
+
+
+
+nTipo  := IIF(aReturn[4]==1,15,18)
+
+
+
+
+
+
+cabec1  := "Periodo de:  "+dtoc(mv_par01)+ " até: "+dtoc(mv_par02)+ "          Produto de:  "+(mv_par03)+ "  até:  " +(mv_par04)
+cabec2  := "Produto     Descrição                                 Quant   1.UM         Quant   2.UM          Total         Tot+IPI       NCM"
+
+
+
+
+
+cAliasTop1 := GetNextAlias()
+
+cQuery1 := "SELECT D2_COD, B1_DESC, B1_POSIPI, D2_UM, D2_SEGUM, SUM(D2_QUANT) D2_QUANT, SUM(D2_QTSEGUM) D2_QTSEGUM, "
+cQuery1 += "SUM(D2_TOTAL) D2_TOTAL, SUM((D2_TOTAL+D2_VALIPI)) VLCIPI "
+cQuery1 += "FROM " + retsqlname("SD2") + " SD2 INNER JOIN " + retsqlname("SB1")+ " SB1 ON D2_COD = B1_COD "
+cQuery1 += "WHERE SD2.D_E_L_E_T_ <> '*' AND SB1.D_E_L_E_T_ <> '*'"
+cQuery1 += " AND D2_FILIAL BETWEEN '"+ MV_PAR09 +"' AND '"+ MV_PAR10 +"' "
+cQuery1 += " AND D2_EMISSAO BETWEEN '"+DTOS(MV_PAR01)+"' AND '"+DTOS(MV_PAR02)+"' "
+cQuery1 += " AND D2_COD BETWEEN '"+(MV_PAR03)+"' AND '"+(MV_PAR04)+"' "
+cQuery1 += " AND D2_GRUPO BETWEEN '"+(MV_PAR05)+"' AND '"+(MV_PAR06)+"' "
+cQuery1 += " AND D2_TIPO <> 'B' AND SD2.D2_TIPO <> 'D' "
+IF SM0->M0_CODIGO <> "04"
+   cQuery1 += " AND D2_TES IN (SELECT F4_CODIGO FROM SF4010 "
+ELSE
+   cQuery1 += " AND D2_TES IN (SELECT F4_CODIGO FROM "+retsqlname("SF4")
+ENDIF
+DO CASE
+  CASE MV_PAR07 = 1
+      cQuery1 += " WHERE F4_DUPLIC = 'S')"
+  CASE MV_PAR07 = 2
+      cQuery1 += " WHERE F4_ESTOQUE = 'S')"
+  OTHERWISE
+      cQuery1 += " WHERE F4_DUPLIC = 'S' OR F4_ESTOQUE = 'S' )"
+ENDCASE
+cQuery1 += "GROUP BY D2_COD, B1_DESC, B1_POSIPI, D2_UM, D2_SEGUM "
+
+IF MV_PAR08 = 1
+	cQuery1 += "ORDER BY D2_COD "
+ELSE
+	cQuery1 += "ORDER BY D2_TOTAL DESC"
+ENDIF
+
+memowrite("SD2R.SQL",cQuery1)
+dbUseArea( .T. ,"TOPCONN",TcGenQry(,,cQuery1),cAliasTop1, .T. , .T. )
+
+dbSelectArea(cAliasTop1)
+
+SETREGUA(RecCount())
+DBGOTOP()
+
+While !Eof()
+
+	_Total    := (cALIASTOP1)->D2_TOTAL + _Total
+	_TotalIPI := (cALIASTOP1)->VLCIPI + _TotalIPI
+	_TotQtd   := (cALIASTOP1)->D2_QUANT + _TotQtd
+
+	If lEnd
+		PrintOut(_PROW()+1,001,"CANCELADO PELO OPERADOR",)
+		Exit
+	Endif
+
+	IncRegua()
+
+	If li > 68
+		Cabec(titulo,cabec1,cabec2,nomeprog,Tamanho,nTipo)
+	EndIf
+
+
+
+
+	nCntImpr++
+    PrintOut(li,0000,(cALIASTOP1)->D2_COD,"XX.XX.XXXXX")
+	PrintOut(li,0013,(cALIASTOP1)->B1_DESC,"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX")
+	PrintOut(li,0049,(cALIASTOP1)->D2_QUANT,"@E 9999,999.99")
+	PrintOut(li,0063,(cALIASTOP1)->D2_UM,)
+	PrintOut(li,0070,(cALIASTOP1)->D2_QTSEGUM,"@E 9999,999.99")
+	PrintOut(li,0084,(cALIASTOP1)->D2_SEGUM,)
+	PrintOut(li,0091,(cALIASTOP1)->D2_TOTAL,"@E 9999,999.99")
+	PrintOut(li,0107,(cALIASTOP1)->VLCIPI,"@E 9999,999.99")
+	PrintOut(li,0120,(cALIASTOP1)->B1_POSIPI,"99999999")
+	li++
+
+	dbSelectArea(cALIASTOP1)
+	dbSkip()
+
+EndDo
+li++
+
+If li > 68
+	Cabec(titulo,cabec1,cabec2,nomeprog,Tamanho,nTipo)
+EndIf
+
+PrintOut(li,00,REPLICATE("_",132),)
+PrintOut(li,005,"Total --> ",)
+PrintOut(li,047,_TotQtd,"@E 999,999,999.99")
+PrintOut(li,089,_Total,"@E 999,999,999.99")
+PrintOut(li,105,_TotaLIPI,"@E 999,999,999.99")
+
+DbSelectArea(cAliasTOP1)
+DbCloseArea(cAliasTOP1)
+
+
+
+
+
+dbSelectArea(cString)
+
+
+
+If aReturn[5] = 1
+	Set( 24, "" )
+	dbCommitAll()
+	OurSpool(wnrel)
+Endif
+
+MS_FLUSH()
+
+Return .T. 
+
+Static Function AjustaSX1()
+Local aArea := GetArea()
+
+PutSx1(cPerg,"01","Data de:    " ," "," ","mv_ch1","D",15,00,00,"G","naovazio()",""   ,"","","mv_par01","","","","","","","","","","","","","","","","",""   ,"","","")
+PutSx1(cPerg,"02","Data até:   " ," "," ","mv_ch2","D",15,00,00,"G","naovazio()",""   ,"","","mv_par02","","","","","","","","","","","","","","","","",""   ,"","","")
+PutSx1(cPerg,"03","Produto de: " ," "," ","mv_ch3","C",11,00,00,"G",""          ,"SB1","","","mv_par03","","","","","","","","","","","","","","","","",{"Informe Produto Inicial"}   ,"","","")
+PutSx1(cPerg,"04","Produto até:" ," "," ","mv_ch4","C",11,00,00,"G",""          ,"SB1","","","mv_par04","","","","","","","","","","","","","","","","",{"Informe Produto Inicial"}   ,"","","")
+PutSx1(cPerg,"05","Grupo de:   " ," "," ","mv_ch5","C",06,00,00,"G",""          ,"SBM","","","mv_par05","","","","","","","","","","","","","","","","",{"Informe Grupo Inicial"},"","","")
+PutSx1(cPerg,"06","Grupo até:  " ," "," ","mv_ch6","C",06,00,00,"G",""          ,"SBM","","","mv_par06","","","","","","","","","","","","","","","","",{"Informe Grupo Final"}  ,"","","")
+PutSx1(cPerg,"07","TES         " ," "," ","mv_ch7","N",01,00,01,"C",""          ,""   ,"","","mv_par07","Gera Financeiro","Gera Financeiro","Gera Financeiro","","Gera Estoque","Gera Estoque","Gera Estoque","Considera Ambos","Considera Ambos","Considera Ambos","","","","","","","","","")
+PutSx1(cPerg,"08","Ordenar por " ," "," ","mv_ch8","N",01,00,01,"C",""          ,""   ,"","","mv_par08","Código","Código","Código","","Por Valor","Por Valor","Por Valor","","","","","","","","","","","","")
+PutSx1(cPerg,"09","Filial     ?" ," "," ","mv_ch9","C",02,00,00,"G","" 			,""	  ,"","","mv_par09"," "	    ,""		 ,""	  ,""," "		 ," "		 ," "		 ,"","","","","","","","","",{""},{""},{""})
+PutSx1(cPerg,"10","Filial     ?" ," "," ","mv_chA","C",02,00,00,"G","" 			,""	  ,"","","mv_par10"," "     ,""		 ,""	  ,""," "		 ," "		 ," "		 ,"","","","","","","","","",{""},{""},{""})
+
+
+
+
+
+RestArea(aArea)
+
+Return

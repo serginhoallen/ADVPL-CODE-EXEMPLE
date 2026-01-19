@@ -1,0 +1,15 @@
+25/05/2021 - Guilherme Barrios
+    Fontes:
+        M070INFC - Quando for incluído um novo Banco, deverá ser enviado um email de aviso aos emails constantes na variável ZEN_EBANC 
+        AtuMoeda - Ajuste para buscar a moeda nova Peso Colombiano
+        CLMoedas - Ajuste para buscar a moeda nova Peso Colombiano
+        FA070TIT - Correção para baixas RDE não serem enviadas ao cliente
+    SIGACFG:
+        Criação do parâmetro ZEN_EBANC. Essa variável recebe os emails que devem ser notificados.
+        
+25/05/2021 - Harald Hans Löschenkohl
+    Fonte:
+        CONS_PED_COMPRA.PRW - Programa que permite usuário consultar pedidos de compra por status e renviar work flow
+
+        Criar chamada de menu desse programa no Módulo 02 - Compras abaixo da opção Pedido de venda
+             #Consulta pedidos

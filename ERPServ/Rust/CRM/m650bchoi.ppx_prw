@@ -1,0 +1,142 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Dialog.ch"
+#line 28 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Font.ch"
+#line 29 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PTMenu.ch"
+#line 31 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Print.ch"
+#line 33 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Colors.ch"
+#line 35 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Folder.ch"
+#line 37 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\msobject.ch"
+#line 38 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\VKey.ch"
+#line 42 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\WinApi.ch"
+#line 44 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCommand.ch"
+#line 47 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCSS.CH"
+#line 50 "Protheus.ch"
+#line 11 "e:\protheus12\rdmake\ponto de entrada\m650bchoi.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\RwMake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "RwMake.ch"
+#line 12 "e:\protheus12\rdmake\ponto de entrada\m650bchoi.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\TopConn.ch"
+#line 14 "e:\protheus12\rdmake\ponto de entrada\m650bchoi.prw"
+Function U_M650BCHOI()
+
+Local aButtons
+
+Begin Sequence
+
+   If SM0->M0_CODIGO <> "02" .and.  SM0->M0_CODIGO <> "04" .AND.  SM0->M0_CODIGO <> "05"
+      Break
+   EndIf
+
+
+   aButtons := {{"COLINC", {|| U_RsnLotes()}, "Mostra Lotes de Produção", "Visualiza Lotes"}, {"COLINC", {|| U_geralote()}, "Inclui Lotes de Produção", "Gera Lotes Man"}}
+
+
+
+
+   WorkSZ2->(__dbZap())
+
+
+
+
+   If !Inclui
+      Processa({|| WorkLoad()}, "Aguarde", "Carregando Lotes", .F. )
+   EndIf
+
+end
+
+Return(aButtons)
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function WorkLoad()
+
+Local cSQL
+Local nRowCount
+
+Begin Sequence
+
+
+
+
+   cSQL := "SELECT "
+   cSQL += "COUNT(*) AS _ROWCOUNT "
+
+   cSQL += "FROM "
+   cSQL += RetSQLName("SZ2") + " AS SZ2 "
+
+   cSQL += "WHERE "
+   cSQL += "SZ2.Z2_FILIAL = '"+xFilial("SZ2")+"' AND "
+   cSQL += "SZ2.Z2_NUM = '"+SC2->C2_NUM+"' AND "
+   cSQL += "SZ2.Z2_ITEM = '"+SC2->C2_ITEM+"' AND "
+   cSQL += "SZ2.Z2_SEQUEN = '"+SC2->C2_SEQUEN+"' AND "
+   cSQL += "SZ2.Z2_PRODUTO = '"+SC2->C2_PRODUTO+"' AND "
+   cSQL += "SZ2.D_E_L_E_T_ <> '*'"
+
+   dbUseArea(.T., "TOPCONN", TCGENQRY(,,cSQL), "RecordSet" , .F. , .T. )
+
+   nRowCount := RecordSet->_ROWCOUNT
+
+   RecordSet->(dbCloseArea())
+
+
+
+
+   If nRowCount > 0
+
+      cSQL := "SELECT "
+      cSQL += "SZ2.Z2_LOTE, "
+      cSQL += "SZ2.Z2_QUANT "
+
+      cSQL += "FROM "
+      cSQL += RetSQLName("SZ2") + " AS SZ2 "
+
+      cSQL += "WHERE "
+      cSQL += "SZ2.Z2_FILIAL = '"+xFilial("SZ2")+"' AND "
+      cSQL += "SZ2.Z2_NUM = '"+SC2->C2_NUM+"' AND "
+      cSQL += "SZ2.Z2_ITEM = '"+SC2->C2_ITEM+"' AND "
+      cSQL += "SZ2.Z2_SEQUEN = '"+SC2->C2_SEQUEN+"' AND "
+      cSQL += "SZ2.Z2_PRODUTO = '"+SC2->C2_PRODUTO+"' AND "
+      cSQL += "SZ2.D_E_L_E_T_ <> '*'"
+
+      dbUseArea(.T., "TOPCONN", TCGENQRY(,,cSQL), "RecordSet" , .F. , .T. )
+
+      TCSetField("RecordSet", "Z2_QUANT", "N", 12, 2)
+
+      While RecordSet->(!Eof())
+
+         WorkSZ2->(dbAppend())
+
+         WorkSZ2->Z2_LOTE  := RecordSet->Z2_LOTE
+         WorkSZ2->Z2_QUANT := RecordSet->Z2_QUANT
+
+         RecordSet->(dbSkip())
+
+      End
+
+      RecordSet->(dbCloseArea())
+
+   EndIf
+
+end
+
+Return(Nil)

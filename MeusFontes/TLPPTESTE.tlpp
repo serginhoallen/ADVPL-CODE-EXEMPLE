@@ -1,0 +1,55 @@
+#include 'tlpp-core.th'
+#INCLUDE "PROTHEUS.CH"
+#INCLUDE "TBICONN.CH"
+#INCLUDE "TOPCONN.CH"
+#Include "Totvs.ch"
+
+User Function tlppestude()
+
+	Local cCaracter As Character
+	Local nNumerico As numeric
+	Local aArray    As Array
+	Local oObjeto   As Object
+
+	conout("aham")
+
+
+
+
+return
+
+user function sampleIsProbat()
+
+	local jModule
+
+	if ( tlpp.module( 'PROBAT', @jModule ) )
+		conout( 'Ferramenta: ' + jModule['module'] )
+		conout( 'Instalado?: ' + if( jModule['linked'], 'sim', 'não' ) )
+		conout( 'Versão....: ' + jModule['version'] )
+	else
+		conout( ' >> Ferramenta não instalada <<' )
+	endif
+
+return Nil
+//
+//	Class ClassificaCliente
+//
+//		Data cCliente     AS Character
+//		Data cRisco       AS Character
+//		Data cLoja        AS Character
+//		Data nMediaGer    AS numeric
+//		Data nFaturados   AS numeric
+//		Data cFatRegraCai AS numeric
+//		Data cFatRegraSob AS numeric
+//		Data lOk          AS logical
+//
+//		method new() CONSTRUCTOR
+//		method AvaliaCliente()
+//
+//	EndClass
+//
+//
+//method new(cCliente, cLoja) class TipoCliente
+//
+//
+//return

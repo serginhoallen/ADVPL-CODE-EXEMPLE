@@ -1,0 +1,116 @@
+Group rh II
+   Version=7.0
+   VSSDB=
+   HasProperties=1
+   Properties
+      BeforeApply=
+      AfterApply=
+      Icon=
+      ID=
+      Version=
+      PalmName=
+      OutPut=
+   End
+   ProjectsCount=1
+   Project Novo Projeto
+      FoldersCount=2
+      Folder Fontes
+         VSSPath=Fontes
+         FilesCount=30
+         File \Protheus12\Protheus_data\fontes\rh\_TotDUEq.prw
+             Type=T
+         End
+         File \Protheus12\Protheus_data\fontes\rh\dzgper400.PRW
+             Type=T
+         End
+         File \Protheus12\Protheus_data\fontes\rh\ev_rps.prw
+             Type=T
+         End
+         File \Protheus12\Protheus_data\fontes\rh\GPEXCALC.PRW
+             Type=T
+         End
+         File \Protheus12\Protheus_data\fontes\rh\Help.prw
+             Type=T
+         End
+         File \Protheus12\Protheus_data\fontes\rh\ML_SRArea.prw
+             Type=T
+         End
+         File \Protheus12\Protheus_data\fontes\rh\RH_190.prw
+             Type=T
+         End
+         File \Protheus12\Protheus_data\fontes\rh\RH_Geraadto.prw
+             Type=T
+         End
+         File \Protheus12\Protheus_data\fontes\rh\RH_IMPEX.prw
+             Type=T
+         End
+         File \Protheus12\Protheus_data\fontes\rh\RH_RPS.prw
+             Type=T
+         End
+         File \Protheus12\Protheus_data\fontes\rh\rh_ticket.prw
+             Type=T
+         End
+         File \Protheus12\Protheus_data\fontes\rh\SalvaAmb.prw
+             Type=T
+         End
+         File \Protheus12\Protheus_data\fontes\rh\SendMail.prw
+             Type=T
+         End
+         File \Protheus12\Protheus_data\fontes\rh\VA_RPS.PRW
+             Type=T
+         End
+         File \Protheus12\Protheus_data\fontes\rh\VERFERIAS.prw
+             Type=T
+         End
+         File \Protheus12\Protheus_data\fontes\rh\MD_120.prw
+             Type=T
+         End
+         File \Protheus12\Protheus_data\fontes\rh\mdtr465.prw
+             Type=T
+         End
+         File \Protheus12\Protheus_data\fontes\rh\MDTR4653.prw
+             Type=T
+         End
+         File \Protheus12\Protheus_data\fontes\rh\GP010FIMPE.prw
+             Type=T
+         End
+         File \Protheus12\Protheus_data\fontes\rh\Lan001.prw
+             Type=T
+         End
+         File \Protheus12\Protheus_data\fontes\rh\md_920.PRW
+             Type=T
+         End
+         File \Protheus12\Protheus_data\fontes\rh\MDTR4652.PRW
+             Type=T
+         End
+         File \Protheus12\Protheus_data\fontes\rh\MDTA1603.prw
+             Type=T
+         End
+         File \Protheus12\Protheus_data\fontes\rh\_chamasrl.prw
+             Type=T
+         End
+         File \TOTVS\ERP\Protheus12\Protheus_data\fontes\rh\_RH_ADTO.prw
+             Type=T
+         End
+         File \TOTVS\ERP\Protheus12\Protheus_data\fontes\rh\RH_Geraadto.prw
+             Type=T
+         End
+         File \Protheus12\Protheus_data\fontes\rh\dz_enmail.PRW
+             Type=T
+         End
+         File \TOTVS\ERP\Protheus12\Protheus_data\fontes\rh\GP010FIMPE.prw
+             Type=T
+         End
+         File \Protheus12\Protheus_data\fontes\rh\MD_EPI.prw
+             Type=T
+         End
+         File \Protheus12\Protheus_data\fontes\rh\MD_UNI.prw
+             Type=T
+         End
+      End
+      Folder Definições
+         VSSPath=Definições
+         FilesCount=0
+      End
+   End
+End

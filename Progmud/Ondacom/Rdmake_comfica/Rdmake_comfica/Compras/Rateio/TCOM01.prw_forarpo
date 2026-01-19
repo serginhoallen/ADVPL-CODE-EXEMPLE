@@ -1,0 +1,15 @@
+#INCLUDE "PROTHEUS.CH"
+#INCLUDE "rwmake.ch"
+
+User Function TCOM01()
+
+	Local nPerc 	:= 0 
+	Local nPosRat   := aScan(aOrigHeader,{|x| AllTrim(x[2]) == "C7_TOTAL"})
+
+	If M->CH_XRATEIO > aOrigaCols[nOrign][nPosRat]
+		MsgInfo("Valor do rateio maior que o valor total do Pedido","Atenção")  
+	Else 
+		nPerc := (M->CH_XRATEIO / aOrigaCols[nOrign][nPosRat]) * 100
+	EndIf
+
+Return (nPerc)

@@ -1,0 +1,26 @@
+program HTPortaria2020;
+
+uses
+  Vcl.Forms,
+  Portaria in '..\HT002Portaria2020 - 20200123\Portaria.pas' {Form1},
+  CaptureUtils in '..\HT002Portaria2020 - 20200123\CaptureUtils.pas',
+  webcam in '..\HT002Portaria2020 - 20200123\webcam.pas' {Form2},
+  Vcl.Themes,
+  Vcl.Styles,
+  Saida in '..\HT002Portaria2020 - 20200123\Saida.pas' {Form4},
+  Ticket in '..\HT002Portaria2020 - 20200123\Ticket.pas' {frmPopUp},
+  VCap in '..\HT002Portaria2020 - 20200123\VCap.pas',
+  uSenha in '..\HTLIB\uSenha.pas' {htusu};
+
+{$R *.res}
+
+begin
+  Application.Initialize;
+  Application.MainFormOnTaskbar := True;
+  Application.CreateForm(TForm1, Form1);
+  Application.CreateForm(TForm2, Form2);
+  Application.CreateForm(TForm4, Form4);
+  Application.CreateForm(TfrmPopUp, frmPopUp);
+  Application.CreateForm(Thtusu, htusu);
+  Application.Run;
+end.

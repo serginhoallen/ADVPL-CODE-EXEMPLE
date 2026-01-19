@@ -1,0 +1,98 @@
+#include 'protheus.ch'
+#include 'TOTVS.CH'
+#include 'parmtype.ch'
+
+
+/*/{Protheus.doc} KLLX003
+Rotina que enviará e-mail para o Solicitante
+- NF x PEDIDO x SC  
+
+@type function
+@author Rafael Scheibler
+@since 26/02/2021 
+@version P12.1.25
+
+@return null
+/*/
+User Function MT103FIM()
+
+Local nPosPed   := aScan( aHeader,{|x| AllTrim( x[2] ) == "D1_PEDIDO"} )
+Local nPosProd  := aScan( aHeader,{|x| AllTrim( x[2] ) == "D1_COD"} )
+Local nPosDoc   := aScan( aHeader,{|x| AllTrim( x[2] ) == "D1_DOC"} )
+Local nPosSerie := aScan( aHeader,{|x| AllTrim( x[2] ) == "D1_SERIE"} )
+Local nPosForn  := aScan{ aHeader,{|x| AllTrim( x[2] ) == "D1_FORNECE"}}
+Local nPosLoja  := aScan{ aHeader,{|x| AllTrim( x[2] ) == "D1_LOJA"}}
+
+Local i 
+
+For i:=1 to len(aCols)
+
+    if !empty(aCols[i,nPosPed]) .AND. !acols[i,len(acols[i])]
+
+        _cPedido  := aCols[i,nPosPed]   //PEDIDO
+        _cProduto := aCols[i,nPosProd]  //PRODUTO
+        _cNota    := aCols[i,nPosDoc]   //NOTA FISCAL
+        _cSerie   := aCols[i,nPosSerie] //SERIE
+        _cFornece := aCols[i,nPosForn]  //FORNECEDOR
+        _cLojaFor := aCols[i,nPosLoja]  //LOJA
+
+        _cNomeFornece := Posicione("SA2",1,xFilial("SA2")+_cFornece+_cLojaFor,"SA2->A2_NREDUZ")
+
+        DbSelectArea("SC7")
+        DBSetOrder(1) //C7_FILIAL+C7_NUM+C7_ITEM+C7_SEQUEN
+        IF DBSeek(xFilial("SC7")+_cPedido)
+
+            While SC7->(!eof()) .and. SC7->C7_NUM == _cPedido
+                
+                IF SC7->SC7_PRODUTO == _cProduto .and. !EMPTY(SC7->C7_NUMSC)
+
+                    DbSelectArea("SC1")
+                    DBSetOrder(2) //C1_FILIAL+C1_PRODUTO+C1_NUM+C1_ITEM+C1_FORNECE+C1_LOJA
+                    IF DBSeek(xFilial("SC1")+SC7->C7_PRODUTO+SC7->C7_NUMSC)
+
+                        _cSolicit  := SC1->C1_USER
+                        _cMailDest := "rafael.scheibler@safholland.com.br"//Alltrim(UsrRetMail(_cSolicit))
+                        _cNome     := UPPER(SC1->C1_SOLICIT)       
+
+                        xMailSC(_cNome,_cMailDest,_cProduto,SC1->C1_NUM,_cPedido,_cNota,_cSerie,_cNomeFornece)
+
+                    ENDIF
+
+                ENDIF
+
+            EndDo
+
+        Endif 
+
+    endif
+
+
+Next I
+
+Return
+
+
+//Rotina que envia o e-mail para o usuário
+Static Funcion xMailSC(_cNome,_cMailDest,_cProduto,SC1->C1_NUM,_cPedido,_cNota,_cSerie,_cNomeFornece)
+
+Local oServer
+Local oMessage
+Local cPopAddr  := SuperGetMv( "MV_RELSERV", .F., "mail.solutio.inf.br")      // Endereco do servidor POP3
+Local cSMTPAddr := SuperGetMv( "MV_RELSERV", .F., "mail.solutio.inf.br")      // Endereco do servidor SMTP
+Local cPOPPort  := SuperGetMv( "MV_PORPOP3", .F., 110)                        // Porta do servidor POP
+Local cSMTPPort := SuperGetMv( "MV_PORSMTP", .F., 587)                        // Porta do servidor SMTP
+Local cUser     := SuperGetMv( "MV_RELACNT", .F., "workflow@solutio.inf.br")  // Usuario da conta
+Local cPass     := SuperGetMv( "MV_RELPSW" , .F., 102030)              	      // Senha do usuario
+Local lSSL      := SuperGetMv( "MV_RELTLS" , .F., .F.)                        // Usa SSL
+Local lAuth     := SuperGetMv( "MV_RELAUTH", .F., .T.)                        // Precisa Autenticacao
+Local cRemetente:= SuperGetMv( "MV_RELFROM", .F., "workflow@solutio.inf.br" ) // Remetente
+Local nSMTPTime := SuperGetMv( "MV_RELTIME", .F., 60)                         // TimeOut do envio
+Local cAssunto	:= "CHEGADA DE MATERIAL"
+Local cDestin	:= ""
+Local cCopia	:= "rafael.scheibler@safholland.com.br"
+Local cBcc		:= ""
+
+
+
+
+Return

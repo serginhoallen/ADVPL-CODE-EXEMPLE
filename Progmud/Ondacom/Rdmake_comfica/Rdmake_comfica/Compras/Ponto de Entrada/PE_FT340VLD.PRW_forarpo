@@ -1,0 +1,17 @@
+User Function FT340VLD 
+
+    Local nOpcX := PARAMIXB[1]
+    
+    Local cZZUSRVSBC := AllTrim(SuperGetMV("ZZ_USRVSBC", .F., "000000"))
+    Local cUserIACB := Substr(Embaralha(ACB->ACB_USERGI, 1), 3, 6)
+    Local cUserIAC9 := Substr(Embaralha(AC9->AC9_USERGI, 1), 3, 6)
+    Local cCodigos := cUserIACB + "|" + cUserIAC9 + "|" + cZZUSRVSBC
+
+    Local lRet := .T.
+
+    If (nOpcX == 4 .Or. nOpcX == 5) .And. !(__cUserId $ cCodigos)
+        lRet := .F.
+        Help(" ", 1,"FT340VLD",, "Usuário não pode alterar/excluir o objeto!", 3, 1)
+    EndIf
+
+Return lRet

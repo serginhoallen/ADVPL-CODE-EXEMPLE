@@ -1,0 +1,739 @@
+Central de Monitoramento
+	
+
+	Log de integrações - Pedido de venda, cliente, envio de emails, pagamentos
+		Select Z0_ID, Z0_ROTINA, Z0_DATA, Z0_HORA, Z0_DESC,
+		CONVERT(VARCHAR(8000),CONVERT(BINARY(8000),Z0_OBS)) as OBS,
+		CONVERT(VARCHAR(8000),CONVERT(BINARY(8000),Z0_JSONREC)) as JSON
+		from SZ0010 
+		Where (
+		Z0_ROTINA = 'PEDVENCHAR' or
+		Z0_ROTINA = 'PEDVENCRM' or
+		Z0_ROTINA = 'CLIENTE' or
+		Z0_ROTINA = 'CLIENTEC' or
+		Z0_ROTINA = 'RECEBER' or
+		Z0_ROTINA = 'CONTRATO' or
+		Z0_ROTINA = 'CONTRATOC' or
+		Z0_ROTINA = 'DETECTAPAG' or
+		Z0_ROTINA = 'ARQUICRM' or
+		Z0_ROTINA = 'ARQSUBST' or
+		Z0_ROTINA = 'ARQRENEG' or 
+		Z0_ROTINA = 'ARQCHARGI' )
+		Z0_TIPO = 'POST'
+		AND Z0_DATA = (getdate()-2) 
+	
+	Verifica nosso número duplicado
+		SELECT E1_PORTADO,E1_NUMBCO, Count(*)  FROM SE1010
+		where E1_EMISSAO >= (getdate() -30)  
+		AND D_E_L_E_T_ = '' 
+		AND E1_PORTADO in ('001','104','341','033')
+		AND E1_NUMBCO <> ''
+		AND E1_BAIXA = ''
+		GROUP BY E1_NUMBCO , E1_PORTADO
+		HAVING Count(*) > 1
+	
+	Verificar pedidos zerados
+		select C6_NUM,C6_VALOR,C5_EMISSAO,C5_CLIENT, C5_ZENCTRO 
+		from SC6010 C6 inner join SC5010 C5 on C5_FILIAL = C6_FILIAL and C5_NUM = C6_NUM
+		where C6.D_E_L_E_T_ = '' and C5.D_E_L_E_T_ = '' and C5_EMISSAO >= (getdate()-30)  and C6_VALOR = 0
+
+==============================================================================================================================================================================================================================================
+
+	Exemplos de Querys:
+		Criando campos em query com resultado 
+			select D2_DOC as Nota, D2_QUANT as Quantidade, D2_PRCVEN as Preco_de_Venda, D2_TOTAL as Total, D2_CLIENTE as Cod_Cliente,
+			A1_NOME as Nome_Cliente, C5_ZENCTRO as Contrato, B1_DESC as Produto,
+			CASE
+			WHEN 0.0353 > D2.D2_PRCVEN then ROUND((0.01 * D2.D2_PRCVEN)*D2.D2_QUANT , 2)
+			WHEN 0.0353 < D2.D2_PRCVEN then ROUND((D2_PRCVEN - 0.0353)*D2.D2_QUANT , 2) 
+			END as Valor_Licenca,
+			CASE
+			WHEN 0.0353 > D2.D2_PRCVEN then ROUND((D2.D2_PRCVEN - (0.01 * D2.D2_PRCVEN))*D2.D2_QUANT , 2)
+			WHEN 0.0353 < D2.D2_PRCVEN then ROUND(0.0353*D2.D2_QUANT , 2) 
+			END as Valor_FaturaJ
+			From SD2010 D2 Inner oin SC6010 C6 on D2.D2_PEDIDO = C6.C6_NUM AND D2.D2_ITEM = C6.C6_ITEM
+			 Join SC5010 C5 on D2.D2_PEDIDO = C5.C5_NUM
+			 Join SB1010 B1 on D2.D2_COD = B1.B1_COD
+			 Join SA1010 A1 on D2.D2_CLIENTE = A1.A1_COD
+			where
+			D2.D_E_L_E_T_ <> '*' AND C5.D_E_L_E_T_ <> '*' AND C6.D_E_L_E_T_ <> '*' AND B1.D_E_L_E_T_ <> '*' AND A1.D_E_L_E_T_ <> '*' AND
+			D2.D2_QUANT > 1 AND
+			(
+			D2.D2_DOC = '000269230' or
+			D2.D2_DOC = '000252053'
+			)
+		
+		Buscando info de contrato 
+			select Z1_CODIGO as Contrato, Z1_CLIENTE as Cliente,
+			Z1_SVA as Valor_SVA,
+			CASE 
+			WHEN Z1_BANCO = '033' THEN 'SANTANDER'
+			WHEN Z1_BANCO = '341' THEN 'ITAU'
+			WHEN Z1_BANCO = '104' THEN 'CAIXA'
+			WHEN Z1_BANCO = '001' THEN 'BANCO DO BRASIL'
+			WHEN Z1_BANCO = '655' THEN 'VOTORANTIM'
+			END as Banco,
+			CASE 
+			WHEN Z1_MODALID = '1' THEN 'POS' 
+			WHEN Z1_MODALID = '2' THEN 'PRE'
+			ELSE 'VAZIO'
+			END as PRE_POS,
+			CASE 
+			WHEN Z1_FORMPAG = '1' THEN 'BOLETO' 
+			WHEN Z1_FORMPAG = '2' THEN 'CARTAO'
+			WHEN Z1_FORMPAG = '5' THEN 'DEPOSITO'
+			END as Forma_De_Pagamento
+			from SZ1010 where
+			Z1_CODIGO <> ''
+			and Z1_SVA = 0
+			
+		Exemplo de convert Memo (busca logs na SZ0)
+			Select Z0_ID, Z0_ROTINA, Z0_DATA, Z0_DESC, Z0_HORA,
+			CONVERT(VARCHAR(8000),CONVERT(BINARY(8000),Z0_OBS)) as OBS,
+			CONVERT(VARCHAR(8000),CONVERT(BINARY(8000),Z0_JSONREC)) as JSON
+			from SZ0010 
+			Where 
+			Z0_ID = 'ZN-063187-002-21'
+			and Z0_ROTINA = 'WSCONTRACT'
+		
+		Exemplo de Inner Join 
+			SELECT L.Nome_Livro AS Livro,
+			A.Nome_autor AS Autor,
+			E.Nome_Editora AS Editora,
+			L.Preco_Livro AS 'Preço do Livro'
+			FROM tbl_Livro AS L
+			INNER JOIN tbl_autores AS A
+			ON L.ID_autor = A.ID_autor
+			INNER JOIN tbl_editoras AS E
+			ON L.ID_editora = E.ID_editora
+			WHERE E.Nome_Editora LIKE 'O%'
+			ORDER BY L.Preco_Livro DESC;
+		
+		Exemplo de Update
+			Update SE5010 
+			Set E5_DTDISPO = '20210104'
+			Where (
+			E5_NUMERO = '000254155' or
+			E5_NUMERO = '000260705'
+			
+		Update para envio de notas 
+			update SF3010 
+			set F3_CODRSEF = '' , F3_CODRET = ''
+			From SF3010 Where
+			F3_CODRET = 'T'
+			and F3_CODRSEF = 'T'
+			and F3_EMISSAO = '20210304'
+			and F3_SERIE = 'RSP'
+		
+		Exemplo de Update com Inner join (múltiplos on ajudam na performance)
+			Update SE1010 
+			Set E1_ZENCHVU = C5_ZENCHVU
+			FROM SE1010 E1 inner join SC5010 C5 
+			on E1_NUM = C5_NOTA
+			and E1_PEDIDO = C5_NUM
+			and E1_PREFIXO = C5_SERIE
+			where E1.D_E_L_E_T_ <> '*'
+			and C5.D_E_L_E_T_ <> '*'
+			and E1.E1_EMISSAO > '20210131'
+			and E1.E1_PREFIXO in ('SVA', 'RSP')
+			and E1.E1_TIPO = 'NF'
+			and C5.C5_INVOICE = ''
+			and E1.E1_ZENCHVU = 0
+
+		Querys Pino SC5 e SE1 
+			SC5 
+				SELECT SC5.C5_FILIAL,SC5.C5_NUM,SC5.C5_TIPO,SC5.C5_CLIENTE,SC5.C5_LOJACLI,SC5.C5_EMISSAO,SC5.C5_TIPOCLI,SC5.C5_CONDPAG,SC5.C5_MOEDA,SC5.C5_NATUREZ,SC5.C5_MOEDTIT,SC5.C5_ZENIMP,SC5.C5_ZENINTE,SC5.C5_ZENCTRO,SC5.C5_ZENCHVU,SC5.C5_ZENINCL,SC5.C5_BANCO,SC5.C5_ZENDTCM,SC5.C5_ZENDTHR,SC5.C5_ZENFPGT,SC5.C5_NOTA,SC5.C5_SERIE,SC5.C5_NFSUBST,SC5.C5_SERSUBS,SC5.D_E_L_E_T_ AS DELETED,SC6.C6_FILIAL,SC6.C6_ITEM,SC6.C6_NUM,SC6.C6_PRODUTO,SC6.C6_DESCRI,SC6.C6_QTDVEN,SC6.C6_PRCVEN,SC6.C6_QTDLIB,SC6.C6_VALDESC,SC6.C6_VALOR,SC6.C6_TES,SC6.C6_UM,SC6.C6_NOTA,SC6.C6_SERIE,SC6.C6_DATFAT,SC5.C5_ZENPINO FROM SC5010 SC5 , SC6010 SC6 WHERE  SC5.C5_FILIAL = '0101  ' AND SC5.C5_ZENDTHR BETWEEN '1993-01-01 ' AND '2021-01-04 13:55:26' AND RTRIM(SC5.C5_ZENPINO ) = 'FALSE' AND (SC5.C5_ZENCTRO NOT LIKE 'ZS_%' OR SC5.C5_INVOICE = ' ') AND SC6.C6_FILIAL = SC5.C5_FILIAL AND SC6.C6_NUM = SC5.C5_NUM  ORDER BY  SC5.C5_NUM
+			SE1 
+				SELECT E1_FILIAL,E1_PREFIXO,E1_NUM,E1_PARCELA,E1_TIPO,E1_NATUREZ,E1_CLIENTE,E1_LOJA,E1_EMISSAO,E1_VENCTO,E1_VENCREA,E1_HIST,E1_MOEDA,E1_VLCRUZ,E1_VALOR,E1_PORTADO,E1_MULTA,E1_JUROS,E1_ZENIMP,E1_ZENINTE,E1_ZENINCL,E1_ZENCTRO,E1_ZENCHVU,E1_EMIS1,E1_VALLIQ,E1_FATURA,E1_PEDIDO,E1_ORIGEM,E1_NFELETR,E1_FATPREF,E1_FATURA,E1_NUMLIQ,E1_TIPOFAT,E1_TIPOLIQ,E1_FLAGFAT,E1_ACRESC,E1_ZENJUR,E1_ZENMULT,E1_VENCREN,E1_ZENOUAC,E1_ZENBLOQ,E1_ZENENVB,E1_ZENCOB,E1_ZENFMRC,E1_BAIXA,E1_SALDO,E1_STATUS,E1_ZENMTBX,E1_TIPOLIQ,E1_ZENPINO,E1_ZENDTHR,D_E_L_E_T_ AS DELETED FROM SE1010 WHERE  E1_FILIAL = '01    ' AND E1_ZENDTHR BETWEEN '1993-01-01 ' AND '2021-01-04 13:58:20' AND RTRIM(E1_ZENPINO ) = 'FALSE' AND E1_TIPO <> 'RA' AND E1_TIPO <> 'IR-' AND E1_TIPO <> 'CF-' AND E1_TIPO <> 'PI-' AND E1_TIPO <> 'CS-'
+
+		Query Gera Borderô 
+			SELECT R_E_C_N_O_ RECNO,E1_NUM, E1_PARCELA, E1_PREFIXO, E1_SITUACA, E1_TIPO, E1_FILORIG, E1_PORTADO, E1_AGEDEP, E1_CONTA FROM SE1010 SE1  WHERE E1_FILIAL = '01    ' AND E1_TIPO IN ('NF','BOL') AND LTRIM(E1_NUMBOR) = '' AND LTRIM(E1_IDCNAB) = '' AND E1_EMISSAO >= '20200101' AND E1_VENCREA between '20200101' AND '20211228' AND LTRIM(E1_NUMBCO) <> '' AND E1_SALDO > 0 AND E1_MOEDA = '1' AND E1_PORTADO = '033' AND D_E_L_E_T_ <> '*'
+			
+		Query FATCHAR
+			SELECT C5.C5_NUM FROM SC5010 C5 INNER JOIN SC9010 C9 ON C5.C5_NUM = C9.C9_PEDIDO AND C5.C5_FILIAL=C9.C9_FILIALWHERE  C5.C5_LIBEROK='S' AND C5.D_E_L_E_T_<>'*' AND C9.D_E_L_E_T_<>'*' AND C5.C5_NOTA=' ' AND C5.C5_FILIAL='0101  ' AND C5.C5_EMISSAO>='20201227' GROUP BY C5.C5_NUM
+			
+		Query FATCRM
+			SELECT C5.C5_NUM FROM SC5010 C5 INNER JOIN SC9010 C9 ON C5.C5_NUM = C9.C9_PEDIDO AND C5.C5_FILIAL=C9.C9_FILIAL WHERE  C5.C5_LIBEROK='S' AND C5.D_E_L_E_T_<>'*' AND C9.D_E_L_E_T_<>'*' AND C5.C5_NOTA = ' ' AND C5.C5_NFSUBST = ' ' AND C5.C5_FILIAL = '0101  ' AND C5.C5_EMISSAO >= '20210618' AND C5.C5_INVOICE = ' ' GROUP BY C5.C5_NUM
+		
+		Query EnvArquis 
+			SELECT * FROM SZX010 WHERE D_E_L_E_T_ <> '*' AND ZX_FILIAL   = '01' AND ZX_ENVIADO  = '0' ORDER BY CASE ZX_PREFIXO WHEN 'SVA' THEN 0	ELSE 999 END
+		
+		Query mensalidade CRM 
+			from contrato
+			select cntr_id, cntr_numero, cntr_valor_fixo, protheus_codigo
+			
+		Query FK7	
+			SELECT FK7.FK7_FILIAL,FK7.FK7_ALIAS ,RTRIM(LTRIM(FK7.FK7_CHAVE)),FK7.FK7_MSEMP ,FK7.FK7_MSFIL ,FK7.FK7_FILTIT,FK7.FK7_PREFIX,FK7.FK7_NUM,FK7.FK7_PARCEL,FK7.FK7_TIPO  ,FK7.FK7_CLIFOR,FK7.FK7_LOJA  ,SE1.E1_ZPIX, LTRIM(SE1.E1_FILIAL  + '|' + SE1.E1_PREFIXO + '|' +SE1.E1_NUM  + '|' + SE1.E1_PARCELA + '|' + SE1.E1_TIPO + '|' + SE1.E1_CLIENTE + '|' + SE1.E1_LOJA) AS CHAVE, ISNULL(CAST(CAST(SE1.E1_ZPIX AS VARBINARY(8000)) AS VARCHAR(8000)),'') AS E1_ZPIX,  	FK7.R_E_C_N_O_ AS REGFK7 FROM  FK7010  FK7 LEFT JOIN  SE1010  SE1 on LTRIM(SE1.E1_FILIAL  + '|' + SE1.E1_PREFIXO + '|' +SE1.E1_NUM  + '|' +  SE1.E1_PARCELA + '|' +	  SE1.E1_TIPO + '|' +	  SE1.E1_CLIENTE + '|' +  	  SE1.E1_LOJA) = RTRIM(LTRIM(FK7.FK7_CHAVE)) 								AND SE1.D_E_L_E_T_ = '' WHERE FK7.FK7_FILIAL <> 'LLLL'AND FK7.FK7_ALIAS= 'SE1' AND FK7.D_E_L_E_T_  = '' AND SE1.E1_EMISSAO >= '20210501'AND ISNULL(CAST(CAST(SE1.E1_ZPIX AS VARBINARY(8000)) AS VARCHAR(8000)),'') = ''
+			
+		Query de boletos
+			select E1_NUM as TITULO, E1_PREFIXO as PREFIXO, E1_CLIENTE as COD_CLIENTE, E1_NOMCLI as CLIENTE,E1_ZENCTRO as CONTRATO,E1_ZENCHVU as FATURA_CRM
+			From SE1010 E1 Inner Join SF2010 F2 
+			on E1_NUM = F2_DOC and E1_NUM = F2_DUPL and E1_PREFIXO = F2_PREFIXO
+			where E1.E1_FILIAL = '01'
+			and F2.F2_FILIAL = '0101'
+			and E1.E1_PREFIXO = 'RSP'
+			and E1.E1_ZENFMRC = '1'
+			and E1.E1_LINKBOL = ''
+			and E1.D_E_L_E_T_ = ' '
+			and F2.D_E_L_E_T_ = ' '
+			
+		Query de Faturas
+			select E1_NUM as TITULO, E1_PREFIXO as PREFIXO, E1_CLIENTE as COD_CLIENTE, E1_NOMCLI as CLIENTE,E1_ZENCTRO as CONTRATO,E1_ZENCHVU as FATURA_CRM
+			From SE1010 where 
+			E1_PREFIXO = 'SVA' 
+			and E1_FILIAL = '01'
+			and E1_LINKFAT = '' 
+			and D_E_L_E_T_ = ' ' 
+			
+		Query SFT  
+			SELECT FT_FILIAL  as Filial,
+			FT_ENTRADA as Data_Entrada        ,
+			FT_EMISSAO as Data_Emissao        ,
+			FT_NFISCAL as Documento_Fiscal    ,
+			FT_CLIEFOR as Fornecedor          ,
+			A2_NOME    as Nome_Fornecedor     ,
+			FT_ESTADO  as Estado_Ref          ,
+			FT_VALCONT as Valor_Contabil      ,
+			FT_ESPECIE as Especie_NF          ,
+			FT_CONTA   as Conta_Contabil      ,
+			FT_PRODUTO as Produto             ,
+			B1_DESC    as Nome_Produto        ,
+			FT_TIPOMOV as Tipo_de_Movimentacao,
+			FT_QUANT   as Quantidade          ,
+			FT_PRCUNIT as Preco_Unitario      ,
+			FT_DESCONT as Valor_de_Desconto   ,
+			FT_TOTAL   as Valor_Total         ,
+			D1_CC      as Centro_de_Custo     ,
+			D1_ITEMCTA as Item_Contabil       ,
+			D1_PEDIDO  as Pedido_de_Venda      
+			FROM SFT010 FT 
+			LEFT JOIN SD1010 D1 on D1_FILIAL = FT.FT_FILIAL 
+			AND D1_DOC          = FT.FT_NFISCAL
+			AND D1.D1_FORNECE   = FT.FT_CLIEFOR
+			AND D1.D1_LOJA      = FT.FT_LOJA   
+			AND D1.D_E_L_E_T_    = ''
+			INNER JOIN SA2010 A2 ON FT.FT_CLIEFOR = A2.A2_COD 
+			AND FT.FT_LOJA    = A2.A2_LOJA
+			AND A2.D_E_L_E_T_ = ''        
+			INNER JOIN SB1010 B1 ON D1.D1_COD = B1.B1_COD
+			AND B1.D_E_L_E_T_   = ''
+			WHERE FT.D_E_L_E_T_ <> '*'
+			AND FT.FT_ENTRADA >= '20210401'
+			AND FT.FT_ENTRADA <= '20210430'   
+			AND FT.FT_TIPOMOV  = 'E'
+			ORDER BY FT_ENTRADA
+			
+		Query da Sped051 
+			Status diferente de 6 e 7
+			
+		Excel:
+		=SEERRO(PROCV(A3;I$2:I$40;1;0);"ERRO")
+		=IFERROR(VLOOKUP(E2;K$2:K$20000;1;0);"ERRO")
+		
+		INSERT 
+			insert into FI2010 (FI2_FILIAL,FI2_OCORR,FI2_DESCOC,FI2_PREFIX,FI2_TITULO,FI2_PARCEL,FI2_TIPO,FI2_CODCLI,FI2_LOJCLI,FI2_GERADO,FI2_NUMBOR,FI2_CARTEI,FI2_DTOCOR,FI2_MSFIL,FI2_MSEMP,R_E_C_N_O_) VALUES('01','10','INSTRUCAO PARA SUSTA','SVA','000001223','01','NF','023249','01','2' ,'010015','1','20210502','0101','01',(SELECT MAX(R_E_C_N_O_)+1 from FI2010 where D_E_L_E_T_ = ' '))
+			
+			Insert into SE1010 (E1_FILIAL,E1_PREFIXO,E1_TIPO,E1_CLIENTE,E1_LOJA,E1_NOMCLI,E1_PARCELA,E1_NUM,E1_VALOR,E1_EMISSAO,E1_VENCTO,E1_VENCREA,E1_NATUREZ,E1_EMIS1,E1_LA,E1_SITUACA,E1_SALDO,E1_VENCORI,E1_OCORREN,E1_SERIE,E1_VLCRUZ,E1_MOEDA,E1_STATUS,E1_ORIGEM,E1_FLUXO,E1_FILORIG,E1_MSFIL,E1_MSEMP,E1_FRETISS,E1_RELATO,E1_TPDESC,E1_VLMINIS,E1_APLVLMN,E1_SDOC,R_E_C_N_O_) Values( '07','MEX','NF','030751','01','PLATAFORMA DE OPORTU','01','000000053',522.12   ,20210524,20210731,20210731,'1000',20210222,'S','0',522.12   ,20210630,'01','MEX',2008.17  ,7,'A','MATA460','S','0701','0501','01','1','2','C','2','1','MEX',(SELECT MAX(R_E_C_N_O_)+1 from SE1010 where D_E_L_E_T_ = ' '))
+
+		Encontrar as TV com erro de item
+			select * from SD2010 where
+			D2_FILIAL = '0601'
+			and D2_EMISSAO > '20210201'
+			and F2_DOC like '0%'
+			
+		Busca Boleto Pré
+			http://protheus-prd.zenvia360.com:15440/rest/zendownload?E1_LOJA=01&E1_TIPDOC=BOLETO&E1_NUM=598374&E1_PREFIXO=BOL&E1_CLIENTE=011670&E1_EMISSAO=29/04/2021&E1_CODIGO=001&E1_AGENCIA=4121&E1_CONTA=5269&E1_SUBCTA=001&E1_PARCELA=00
+			
+		-- Querys CT2
+			Update CT2010 
+			--set D_E_L_E_T_ = '*'
+			--set R_E_C_D_E_L_ = R_E_C_N_O_
+			set CT2_DATA = '20210227'
+			--select * from CT2010
+			where
+			CT2_FILIAL = '0601' and D_E_L_E_T_ = ' '
+			and 
+			(
+			CT2_KEY like '0601  60849    RSC%'
+			)
+		
+		Apagando CT2 
+			Update CT2010 
+			set D_E_L_E_T_ = '*',
+			 R_E_C_D_E_L_ = R_E_C_N_O_
+			--set CT2_DATA = '20210227'
+			--select * from CT2010
+			where
+			CT2_FILIAL = '0101' and D_E_L_E_T_ = ' ' and CT2_DATA >= '20210701' and CT2_ROTINA = 'FINA430'
+			and 	
+			(
+			R_E_C_N_O_ = 6021593 )
+			
+		Contando nosso número 
+			SELECT E1_PORTADO,E1_NUMBCO, Count(*)  FROM SE1010
+			where E1_EMISSAO >= (getdate() -120)  
+			AND D_E_L_E_T_ = '' 
+			AND E1_PORTADO in ('001','104','341','033')
+			and E1_BAIXA = ''
+			GROUP BY E1_NUMBCO , E1_PORTADO
+			HAVING Count(*) > 1
+			
+		Retransmitir Notas (Feitiço Fernanda)
+			--update SF3010
+			--set F3_CODRSEF = ''
+			--set F3_CODRET = ''
+			--select F3_CODRSEF,  F3_CODRET from SF3010
+			where F3_SERIE = 'RSP' and (
+			F3_NFISCAL = '000028704' or
+			F3_NFISCAL = '000028705' or
+			F3_NFISCAL = '000028707' or
+			F3_NFISCAL = '000028708' or
+			F3_NFISCAL = '000028734' or
+			F3_NFISCAL = '000028735' )
+			
+		Query WS_CONTRACT 
+			SELECT * FROM SE1010 WHERE D_E_L_E_T_<>'*' AND E1_ZENCTRO = 'ZS_XOERYTG' AND 
+			E1_PREFIXO IN ('RPS','FAT','SUB','RSP','SVA') AND E1_TIPOLIQ = '' AND E1_EMISSAO BETWEEN '20210330' AND '20210101' AND E1_MOEDA = '1' and E1_VENCREA < '20300101'
+			
+		Query Faturamento Zenvia 
+			select C5_ZENCHVU as Fatura,C5_ZENCTRO as Contrato, C5_PREFPED as Prefixo_Protheus, C6_VALOR as Valor, C5_ZENDTHR as Horario
+			from SC5010 C5 inner join SC6010 C6 
+			on C6_NUM = C5_NUM and C5_FILIAL = C6_FILIAL 
+			where
+			C5_FILIAL = '0101'
+			and C5_EMISSAO = '20210504'
+			and C5.D_E_L_E_T_ = ' '
+			and C6.D_E_L_E_T_ = ' '
+			Order By C5_ZENDTHR
+			
+		--Query monitoramento de envio de emails CRM
+			--Monitora as faturas pendentes de envio
+				select E1_ZENCHVU from SE1010 E1 inner join SZX010 ZX on ZX_NUM = E1_NUM and E1_PREFIXO = ZX_PREFIXO and E1_ZENCTRO = ZX_ZENCTRO
+				where ZX_ENVIADO = 0
+				and E1.D_E_L_E_T_ =  ' '
+				and ZX.D_E_L_E_T_ =  ' '
+				and ZX_DATE = getdate()
+				and E1_ZENCHVU <> 0
+				GROUP BY E1_ZENCHVU
+				ORDER BY E1_ZENCHVU
+			
+			--Monitora quantos títulos faltam gerar pdf's
+				select 
+				SUM(CASE WHEN ZX_PREFIXO = 'SVA' THEN 1 ELSE 0 END) AS SVA_Pendentes,
+				SUM(CASE WHEN ZX_PREFIXO = 'RSP' THEN 1 ELSE 0 END) AS RSP_Pendentes
+				from SZX010 where
+				ZX_ENVIADO = '0'
+				and ZX_DATE >= '20210903'
+				and D_E_L_E_T_ = ' '
+				and (ZX_PREFIXO = 'SVA' or ZX_PREFIXO = 'RSP')
+				
+			--Monitora pedidos pendentes de faturamento SVA
+				Select C5_ZENCHVU as Fatura, C5_PREFPED as Prefixo_Ped, C5_ZENCTRO as Contrato, C5_EMISSAO as Emissao, C6_VALOR as Valor, C5_ZENDTHR as Horario
+				from SC5010 C5 inner join SC6010 C6 
+				on C6_NUM = C5_NUM and C5_FILIAL = C6_FILIAL 
+				Where 
+				C5_FILIAL = '0101'
+				and C5.D_E_L_E_T_ = ' '
+				and C6.D_E_L_E_T_ = ' '
+				and C5.C5_NOTA = ''
+				and C5.C5_PREFPED <> ''
+				and C5.C5_LIBEROK = 'S'
+				and C5.C5_PREFPED = 'RSP'
+				and C5.C5_EMISSAO = '20210903'
+				order by C5_ZENCHVU
+			  
+			--Monitora pedidos pendentes de faturamento SVA
+				Select C5_ZENCHVU as Fatura, C5_PREFPED as Prefixo_Ped, C5_ZENCTRO as Contrato, C5_EMISSAO as Emissao, C6_VALOR as Valor, C5_ZENDTHR as Horario
+				from SC5010 C5 inner join SC6010 C6 
+				on C6_NUM = C5_NUM and C5_FILIAL = C6_FILIAL 
+				Where 
+				C5_FILIAL = '0101'
+				and C5.D_E_L_E_T_ = ' '
+				and C6.D_E_L_E_T_ = ' '
+				and C5.C5_NOTA = ''
+				and C5.C5_PREFPED <> ''
+				and C5.C5_LIBEROK = 'S'
+				and C5.C5_PREFPED = 'SVA'
+				and C5.C5_EMISSAO = '20210903'
+				order by C5_ZENCHVU
+				
+			--Monitora os emails enviados
+				Select Z0_ID, Z0_ROTINA, Z0_DATA, Z0_DESC, Z0_HORA,
+				CONVERT(VARCHAR(8000),CONVERT(BINARY(8000),Z0_OBS)) as OBS,
+				CONVERT(VARCHAR(8000),CONVERT(BINARY(8000),Z0_JSONREC)) as JSON
+				from SZ0010 
+				Where 
+				Z0_ROTINA = 'ARQUICRM'
+				and Z0_DATA >= '20210904'
+			
+			--Monitora pedidos recebidos pelo protheus 
+				select C5_NUM,C5_ZENCHVU,C5_INVOICE,C5_ZENDTHR,C6_VALOR,C5.D_E_L_E_T_  from SC5010 C5 inner join SC6010 C6
+				on C5.C5_FILIAL = C6.C6_FILIAL and C5.C5_NUM = C6.C6_NUM 
+				where  C5.C5_EMISSAO = '20210903'
+				and C5_INVOICE = ''
+				and C5.D_E_L_E_T_ = ' ' and C6.D_E_L_E_T_ = ' '
+				--Group by C5.C5_ZENCHVU
+				Order by C5.C5_ZENDTHR
+				
+			Update de faturamento 
+				update SE1010 SET E1_NUM = '17243' where E1_NUM = '17188' and E1_PREFIXO = 'SU1'
+				update SE1010 SET E1_NFELETR = '28019' where E1_NUM = '17188' and E1_PREFIXO = 'SU1'
+
+			Update de Substituição em todas as tabelas 
+				UPDATE SE1010 SET E1_NUM     = '7590' select * FROM SE1010 WHERE E1_NUM     = '60849' AND E1_PREFIXO = 'RSC' AND E1_CLIENTE = '026913' AND D_E_L_E_T_ = ''
+				UPDATE SE5010 SET E5_NUMERO  = '7590' select * FROM SE5010 WHERE E5_NUMERO  = '60849' AND E5_PREFIXO = 'RSC' AND E5_CLIENTE = '026913' AND D_E_L_E_T_ = ''		
+				UPDATE SF2010 SET F2_DOC     = '7590' select * FROM SF2010 WHERE F2_DOC     = '60849' AND F2_SERIE   = 'RSC' AND F2_CLIENTE = '026913' AND D_E_L_E_T_ = ''		
+				UPDATE SF3010 SET F3_NFISCAL = '7590' select * FROM SF3010 WHERE F3_NFISCAL = '60849' AND F3_SERIE   = 'RSC' AND F3_CLIEFOR = '026913' AND D_E_L_E_T_ = ''		
+				UPDATE SFT010 SET FT_NFISCAL = '7590' select * FROM SFT010 WHERE FT_NFISCAL = '60849' AND FT_SERIE   = 'RSC' AND FT_CLIEFOR = '026913' AND D_E_L_E_T_ = ''		
+				UPDATE SD2010 SET D2_DOC     = '7590' select * FROM SD2010 WHERE D2_DOC     = '60849' AND D2_SERIE   = 'RSC' AND D2_CLIENTE = '026913' AND D_E_L_E_T_ = ''		
+				UPDATE SC5010 SET C5_NOTA    = '7590' select * FROM SC5010 WHERE C5_NOTA    = '60849' AND C5_SERIE   = 'RSC' AND C5_CLIENTE = '026913' AND D_E_L_E_T_ = ''		
+				UPDATE SC6010 SET C6_NOTA    = '7590' select * FROM SC6010 WHERE C6_NOTA    = '60849' AND C6_SERIE   = 'RSC' AND C6_CLI     = '026913' AND D_E_L_E_T_ = ''		
+				UPDATE SC9010 SET C9_NFISCAL = '7590' select * FROM SC9010 WHERE C9_NFISCAL = '60849' AND C9_SERIENF = 'RSC' AND C9_CLIENTE = '026913' AND D_E_L_E_T_ = ''		
+				update CT2010 set R_E_C_D_E_L_ = R_E_C_N_O_ where CT2_KEY like '01    CPSU17590     01NF%'
+			
+			Query de usuário e hora de modificação
+				SELECT C5_NOTA,
+				SUBSTRING(C5_USERLGA, 3, 1)+SUBSTRING(C5_USERLGA, 7, 1)+
+				SUBSTRING(C5_USERLGA, 11,1)+SUBSTRING(C5_USERLGA, 15,1)+
+				SUBSTRING(C5_USERLGA, 2, 1)+SUBSTRING(C5_USERLGA, 6, 1)+
+				SUBSTRING(C5_USERLGA, 10,1)+SUBSTRING(C5_USERLGA, 14,1)+
+				SUBSTRING(C5_USERLGA, 1, 1)+SUBSTRING(C5_USERLGA, 5, 1)+
+				SUBSTRING(C5_USERLGA, 9, 1)+SUBSTRING(C5_USERLGA, 13,1)+
+				SUBSTRING(C5_USERLGA, 17,1)+SUBSTRING(C5_USERLGA, 4, 1)+
+				SUBSTRING(C5_USERLGA, 8, 1) Usuario_ALTERAÇÃO
+				FROM SC5010
+				where 374913
+				(C5_NOTA = '000048787' and C5_SERIE = 'RSP')
+				ORDER BY R_E_C_N_O_ DESC
+				
+				SELECT C5_NOTA,
+				CONVERT(VARCHAR,
+				DATEADD(DAY,
+				((ASCII(SUBSTRING(C5_USERLGA,12,1)) - 50) * 100 + (ASCII(SUBSTRING(C5_USERLGA,16,1)) - 50)),
+				'19960101'),
+				112)
+				FROM SC5010
+				where 
+				(C5_NOTA = '000048787' and C5_SERIE = 'RSP')
+				ORDER BY R_E_C_N_O_ DESC
+
+
+				Query de Substituição de numeros da SU1
+
+				UPDATE SE1010 SET E1_NUM     = '000089013' WHERE E1_NUM     = '099856' AND E1_PREFIXO = 'SU1' AND D_E_L_E_T_ = ''
+				UPDATE SE5010 SET E5_NUMERO  = '000089013' WHERE E5_NUMERO  = '099856' AND E5_PREFIXO = 'SU1' AND D_E_L_E_T_ = ''		
+				UPDATE SF2010 SET F2_DOC     = '000089013' WHERE F2_DOC     = '099856' AND F2_SERIE   = 'SU1' AND D_E_L_E_T_ = ''		
+				UPDATE SF3010 SET F3_NFISCAL = '000089013' WHERE F3_NFISCAL = '099856' AND F3_SERIE   = 'SU1' AND D_E_L_E_T_ = ''		
+				UPDATE SFT010 SET FT_NFISCAL = '000089013' WHERE FT_NFISCAL = '099856' AND FT_SERIE   = 'SU1' AND D_E_L_E_T_ = ''		
+				UPDATE SD2010 SET D2_DOC     = '000089013' WHERE D2_DOC     = '099856' AND D2_SERIE   = 'SU1' AND D_E_L_E_T_ = ''		
+				UPDATE SC5010 SET C5_NOTA    = '000089013' WHERE C5_NOTA    = '099856' AND C5_SERIE   = 'SU1' AND D_E_L_E_T_ = ''		
+				UPDATE SC6010 SET C6_NOTA    = '000089013' WHERE C6_NOTA    = '099856' AND C6_SERIE   = 'SU1' AND D_E_L_E_T_ = ''		
+				UPDATE SC9010 SET C9_NFISCAL = '000089013' WHERE C9_NFISCAL = '099856' AND C9_SERIENF = 'SU1' AND D_E_L_E_T_ = ''
+
+==============================================================================================================================================================================================================================================
+
+Query antiga do Cesar:
+	SELECT 
+	(SELECT       E1_ZENCHVU FROM SE1010 WHERE E1_ZENCHVU = E1.E1_ZENCHVU AND E1_FILIAL = E1.E1_FILIAL AND D_E_L_E_T_ = ' ' Group by E1_ZENCHVU)                                                      as Id_Fatura,
+	(SELECT TOP 1 C5_ZENDTCM FROM SC5010 WHERE C5_SERIE IN ('RSP','SU1','BOL','SVA') AND C5_ZENCHVU = E1.E1_ZENCHVU AND D_E_L_E_T_ = ' ' AND E1_FILIAL = E1.E1_FILIAL)                                as Mes_Referencia,
+	              E1_ZENCTRO                                                                                                                                                                          as Fatura_CONTRATO,
+	(SELECT       E1_NUM     FROM SE1010 WHERE E1_PREFIXO IN ('RSP','SU1','BOL') AND E1_ZENCHVU = E1.E1_ZENCHVU AND D_E_L_E_T_ = ' ' AND E1_FILIAL = E1.E1_FILIAL )                                   as Numero_RSP,
+	(SELECT       E1_NUM     FROM SE1010 WHERE E1_PREFIXO IN ('SVA','BOL') AND E1_ZENCHVU = E1.E1_ZENCHVU AND D_E_L_E_T_ = ' '  AND E1_FILIAL = E1.E1_FILIAL )                                        as Numero_SVA,
+	(SELECT       C5_NOTA    FROM SC5010 WHERE C5_SERIE IN ('SVA') AND C5_ZENCHVU = E1.E1_ZENCHVU AND D_E_L_E_T_ = ' ' AND E1_FILIAL = E1.E1_FILIAL AND C5_ZENMODL = '2')                             as Numero_SVA_Pre,
+	(SELECT       C5_NOTA    FROM SC5010 WHERE C5_SERIE IN ('RSP') AND C5_ZENCHVU = E1.E1_ZENCHVU AND D_E_L_E_T_ = ' ' AND E1_FILIAL = E1.E1_FILIAL AND C5_ZENMODL = '2')                             as Numero_RSP_Pre,
+	(SELECT       E1_BAIXA   FROM SE1010 WHERE E1_PREFIXO IN ('RSP','SU1','BOL') AND E1_ZENCHVU = E1.E1_ZENCHVU AND D_E_L_E_T_ = ' ' AND E1_FILIAL = E1.E1_FILIAL)                                    as Baixa_RSP,
+	(SELECT       E1_BAIXA   FROM SE1010 WHERE E1_PREFIXO IN ('SVA','BOL') AND E1_ZENCHVU = E1.E1_ZENCHVU AND D_E_L_E_T_ = ' ' AND E1_FILIAL = E1.E1_FILIAL)                                          as Baixa_SVA,
+	(SELECT       E1_VENCREA FROM SE1010 WHERE E1_PREFIXO IN ('RSP','SU1','BOL') AND E1_ZENCHVU = E1.E1_ZENCHVU AND D_E_L_E_T_ = ' ' AND E1_FILIAL = E1.E1_FILIAL)                                    as Vencimento_RSP,
+	(SELECT       E1_VENCREA FROM SE1010 WHERE E1_PREFIXO IN ('SVA','BOL') AND E1_ZENCHVU = E1.E1_ZENCHVU AND D_E_L_E_T_ = ' ' AND E1_FILIAL = E1.E1_FILIAL)                                          as Vencimento_SVA,
+	(SELECT   sum(E1_VALOR)  FROM SE1010 WHERE E1_ZENCHVU = E1.E1_ZENCHVU AND D_E_L_E_T_ = ' ' AND E1_FILIAL = E1.E1_FILIAL)                                                                          as Valor_Fatura,
+	(SELECT   sum(C6_VALOR)  FROM SC6010 C6 INNER JOIN SC5010 C5 on C5_NUM = C6_NUM WHERE C5_ZENCHVU = E1.E1_ZENCHVU AND C5.D_E_L_E_T_ = ' ' AND E1_FILIAL = E1.E1_FILIAL AND C5_FILIAL = C6_FILIAL ) as Valor_Pedido
+	From       SE1010 E1
+	--inner join SC5010 C5 
+	--	 on E1_NUM = C5_NOTA AND E1_PREFIXO = C5_SERIE
+	Where E1.E1_EMISSAO BETWEEN '20210915' and '20210922'
+	and E1.E1_ZENCHVU <> 0
+	AND D_E_L_E_T_ = ' '
+	and E1.E1_PREFIXO <> 'BOL'
+	Group by E1.E1_ZENCHVU,E1_ZENCTRO, E1_FILIAL
+	order by E1.E1_ZENCHVU
+
+Query nova: 
+
+SELECT 
+--PEDIDOS==============================================================================================================================================================================================================================================================
+	E1_ZENCHVU  as ID_CRM,
+	C5_SERIE    as Prefixo_Pedido,
+	E1_CLIENTE  as Cliente_do_Pedido,
+	E1_NOMCLI   as Nome_do_Cliente,
+	E1_ZENCTRO  as Contrato,
+	C5_EMISSAO  as Data_da_Emissao_do_Pedido,
+	C5_ZENDTCM  as Competencia_do_Trafego,
+	C5_NUM      as Numero_Pedido,
+	C6_QTDVEN   as Volume_do_Pedid,
+	C6_PRCVEN   as Preco_de_Venda,
+	C6_VALOR    as Valor_do_Pedido,
+    (SELECT Sum(C6_VALOR) FROM SC6010 WHERE C6_FILIAL = C5.C5_FILIAL AND C6_ZENCHVU = E1.E1_ZENCHVU) as Valor_Total_do_Pedido,
+--CONTAS A RECEBER==============================================================================================================================================================================================================================================================
+	E1_CLIENTE  as Cliente_do_Pedido,
+	E1_EMISSAO  as Data_Emissao_Doc_Emitido,
+	C5_NOTA     as Numer_do_Doc_Emitido,
+	(SELECT Sum(E1_VALOR) FROM SE1010 WHERE E1_FILIAL = E1.E1_FILIAL AND E1_ZENCHVU = E1.E1_ZENCHVU)    as Valor_Total_Fatura
+--==============================================================================================================================================================================================================================================================
+	from SE1010 E1 left join SC5010 C5 on E1_ZENCHVU = C5_ZENCHVU AND E1_PREFIXO = C5_SERIE
+	inner join SC6010 C6 on C5.C5_FILIAL = C6.C6_FILIAL AND C5.C5_NUM = C6.C6_NUM
+	where E1_ZENCHVU <> 0
+	ORDER BY E1_ZENCHVU
+
+--==============================================================================================================================================================================================================================================================
+
+	--Query dos inadimplentes 09/11
+	SELECT 
+
+SE1.E1_FILORIG AS COD_EMPRESA,
+CASE 
+WHEN SUBSTRING(E1_FILORIG,1,2) = '01' OR SUBSTRING(E1_FILORIG,1,2) = '01' THEN 'ZENVIA MOBILE SERVIÇOS DIGITAIS SA'
+WHEN SUBSTRING(E1_FILORIG,1,2) = '02' THEN 'ZENVIA FILIAL SP'
+WHEN SUBSTRING(E1_FILORIG,1,2) = '03' THEN 'ZENVIA FILIAL PALHOCA'
+WHEN SUBSTRING(E1_FILORIG,1,2) = '05' THEN 'MKMB SOLUÇÕES TÉCNOLÓGICAS'
+WHEN SUBSTRING(E1_FILORIG,1,2) = '06' THEN 'TOTAL VOICE TELECOM S/A'
+WHEN SUBSTRING(E1_FILORIG,1,2) = '07' THEN 'ZENVIA MOBILE'
+END EMPRESA,
+
+
+
+SE1.E1_NFELETR AS NOTA,
+SE1.E1_NUM AS NUM_TIITULO,
+SE1.E1_PREFIXO AS PREFIXO,
+SE1.E1_PARCELA AS PARCELA, 
+SE1.E1_PORTADO AS PORTADOR, 
+SE1.E1_TIPO AS  TIPO,
+CONVERT(CHAR (4),YEAR(SE1.E1_EMISSAO)) +'-'+ CONVERT(CHAR (2),MONTH(SE1.E1_EMISSAO)) +'-'+ CONVERT(CHAR (2),DAY(SE1.E1_EMISSAO)) AS EMISSAO, 
+SE1.E1_CLIENTE AS COD_CLIENTE,
+SA1.A1_NREDUZ AS NOME_CLIENTE,    
+SA1.A1_CGC AS CPF_CNPJ,
+SE1.E1_NATUREZ AS NATUREZA,
+SED.ED_DESCRIC AS DESCRICAO_NATUREZA,
+CASE 
+	WHEN E1_ZENCHVU <> 0 OR E1_PREFIXO='SVA'  THEN 'SMS'
+	WHEN E1_PREFIXO='SU1' THEN 'SUBSTITUICAO'
+	ELSE 'OUTROS SERVICOS'
+
+END PRODUTO,
+CASE
+WHEN SA1.A1_TIPO = 'X' THEN 'INTERNACIONAL'
+ELSE 'NACIONAL'
+END AS TIPO_CLIENTE,
+SE1.E1_ZENCTRO AS CONTRATO_CRM,
+CASE   
+       WHEN SE1.E1_MOEDA = '1' THEN 'REAL'
+  WHEN SE1.E1_MOEDA = '2' THEN 'DOLAR'
+  WHEN SE1.E1_MOEDA = '3' THEN 'U FIR'
+  WHEN SE1.E1_MOEDA = '4' THEN 'EURO'
+  WHEN SE1.E1_MOEDA = '5' THEN 'IENE'
+  WHEN SE1.E1_MOEDA = '6' THEN 'LIBRA'
+  ELSE 'N/A '
+END AS MOEDA, 
+CASE   
+       WHEN SE1.E1_MOEDA = '1' THEN '0'
+  WHEN SE1.E1_MOEDA = '2' THEN ROUND(SM2.M2_MOEDA2, 4)
+  WHEN SE1.E1_MOEDA = '3' THEN ROUND(SM2.M2_MOEDA3, 4)
+  WHEN SE1.E1_MOEDA = '4' THEN ROUND(SM2.M2_MOEDA4, 4)
+  WHEN SE1.E1_MOEDA = '5' THEN ROUND(SM2.M2_MOEDA5, 4)
+  WHEN SE1.E1_MOEDA = '6' THEN ROUND(SM2.M2_MOEDA6, 4)
+  ELSE 'N/A '
+END AS COTACAO,
+CASE   
+       WHEN SE1.E1_MOEDA = '1' THEN '0'
+ELSE ROUND(SE1.E1_VALOR,2)
+END AS VALOR_COTATO, 
+CASE 
+WHEN SE1.E1_MOEDA = '1' THEN  '0'
+ELSE  ROUND((SE1.E1_SALDO) , 2)
+END AS SALDO_COTATO,  
+ROUND(SE1.E1_VLCRUZ,2) AS VALOR_EM_REIAS,  
+CASE
+       WHEN SE1.E1_MOEDA = '1' THEN ROUND(SE1.E1_SALDO , 2)
+  WHEN SE1.E1_MOEDA = '2' THEN ROUND(SE1.E1_SALDO * SM2.M2_MOEDA2, 2)
+  WHEN SE1.E1_MOEDA = '3' THEN ROUND(SE1.E1_SALDO * SM2.M2_MOEDA3, 2)
+  WHEN SE1.E1_MOEDA = '4' THEN ROUND(SE1.E1_SALDO * SM2.M2_MOEDA4, 2)
+  WHEN SE1.E1_MOEDA = '5' THEN ROUND(SE1.E1_SALDO * SM2.M2_MOEDA5, 2) 
+  WHEN SE1.E1_MOEDA = '6' THEN ROUND(SE1.E1_SALDO * SM2.M2_MOEDA6, 2)
+END  AS SALDO_EM_REIAS,   
+SE1.E1_ACRESC AS ACRECIMO,
+CONVERT(CHAR (4),YEAR(SE1.E1_VENCORI)) +'-'+ CONVERT(CHAR (2),MONTH(SE1.E1_VENCORI)) +'-'+ CONVERT(CHAR (2),DAY(SE1.E1_VENCORI)) AS VENCIMENTO_ORIGINAL,
+CONVERT(CHAR (4),YEAR(SE1.E1_VENCTO)) +'-'+ CONVERT(CHAR (2),MONTH(SE1.E1_VENCTO)) +'-'+ CONVERT(CHAR (2),DAY(SE1.E1_VENCTO)) AS VENCIMENTO,
+CONVERT(CHAR (4),YEAR(SE1.E1_VENCREA)) +'-'+ CONVERT(CHAR (2),MONTH(SE1.E1_VENCREA)) +'-'+ CONVERT(CHAR (2),DAY(SE1.E1_VENCREA))  As VENCIMENTO_REAL,
+SE1.E1_ZENMTBX AS MOT_BAIXA,
+SE1.E1_HIST AS HISTORICO
+FROM SE1010 AS SE1
+INNER JOIN SA1010 AS SA1 ON
+       SA1.A1_COD = SE1.E1_CLIENTE AND
+       SA1.A1_LOJA = SE1.E1_LOJA
+INNER JOIN SM2010 AS  SM2 ON
+SM2.M2_DATA = SE1.E1_EMISSAO
+INNER JOIN SED010 AS SED ON
+SED.ED_CODIGO  = SA1.A1_NATUREZ
+LEFT JOIN SD2010 as D2
+on E1_NUM = D2_DOC AND E1_PREFIXO = D2_SERIE 
+WHERE  SM2.D_E_L_E_T_ = '' AND
+       SE1.D_E_L_E_T_ = '' AND
+       SA1.D_E_L_E_T_ = '' AND
+	   SE1.E1_SALDO > 0 AND
+	   SE1.E1_TIPO NOT IN ('CF-', 'CS-', 'IR-','PI-','RA') AND
+	   (SE1.E1_PREFIXO IN ('FAT','CRM','RPS','SUB','RSP','SVA','RSC','MAN','SU1') AND
+	   E1_TIPO = 'NF')
+	   AND E1_FILORIG LIKE '%06%'
+	
+UNION 
+SELECT
+SE1.E1_FILORIG AS COD_EMPRESA,
+CASE 
+	WHEN SUBSTRING(E1_FILORIG,1,2) = '01' OR SUBSTRING(E1_FILORIG,1,2) = '01' THEN 'ZENVIA MOBILE SERVIÇOS DIGITAIS SA'
+	WHEN SUBSTRING(E1_FILORIG,1,2) = '02' THEN 'ZENVIA FILIAL SP'
+	WHEN SUBSTRING(E1_FILORIG,1,2) = '03' THEN 'ZENVIA FILIAL PALHOCA'
+	WHEN SUBSTRING(E1_FILORIG,1,2) = '05' THEN 'MKMB SOLUÇÕES TÉCNOLÓGICAS'
+	WHEN SUBSTRING(E1_FILORIG,1,2) = '06' THEN 'TOTAL VOICE TELECOM S/A'
+	WHEN SUBSTRING(E1_FILORIG,1,2) = '07' THEN 'ZENVIA MOBILE'
+END EMPRESA,
+
+
+
+	SE1.E1_NFELETR AS NOTA,
+	SE1.E1_NUM AS NUM_TIITULO,
+	SE1.E1_PREFIXO AS PREFIXO,
+	SE1.E1_PARCELA AS PARCELA, 
+	SE1.E1_PORTADO AS PORTADOR,
+	SE1.E1_TIPO AS  TIPO,
+	CONVERT(CHAR (4),YEAR(SE1.E1_EMISSAO)) +'-'+ CONVERT(CHAR (2),MONTH(SE1.E1_EMISSAO)) +'-'+ CONVERT(CHAR (2),DAY(SE1.E1_EMISSAO)) AS EMISSAO, 
+	SE1.E1_CLIENTE AS COD_CLIENTE,
+	SA1.A1_NREDUZ AS NOME_CLIENTE,    
+	SA1.A1_CGC AS CPF_CNPJ,
+	SE1.E1_NATUREZ AS NATUREZA,
+	SED.ED_DESCRIC AS DESCRICAO_NATUREZA,
+CASE 
+	WHEN E1_ZENCHVU <> 0 OR E1_PREFIXO='SVA'  THEN 'SMS'
+	WHEN E1_PREFIXO='SU1' THEN 'SUBSTITUICAO'
+	ELSE 'OUTROS SERVICOS'
+
+END PRODUTO,
+CASE
+	WHEN SA1.A1_TIPO = 'X' THEN 'INTERNACIONAL'
+ELSE 'NACIONAL'
+END AS TIPO_CLIENTE,
+	SE1.E1_ZENCTRO AS CONTRATO_CRM,
+CASE   
+       WHEN SE1.E1_MOEDA = '1' THEN 'REAL'
+  WHEN SE1.E1_MOEDA = '2' THEN 'DOLAR'
+  WHEN SE1.E1_MOEDA = '3' THEN 'U FIR'
+  WHEN SE1.E1_MOEDA = '4' THEN 'EURO'
+  WHEN SE1.E1_MOEDA = '5' THEN 'IENE'
+  WHEN SE1.E1_MOEDA = '6' THEN 'LIBRA'
+  ELSE 'N/A '
+END AS MOEDA, 
+CASE   
+       WHEN SE1.E1_MOEDA = '1' THEN '0'
+  WHEN SE1.E1_MOEDA = '2' THEN ROUND(SM2.M2_MOEDA2, 4)
+  WHEN SE1.E1_MOEDA = '3' THEN ROUND(SM2.M2_MOEDA3, 4)
+  WHEN SE1.E1_MOEDA = '4' THEN ROUND(SM2.M2_MOEDA4, 4)
+  WHEN SE1.E1_MOEDA = '5' THEN ROUND(SM2.M2_MOEDA5, 4)
+  WHEN SE1.E1_MOEDA = '6' THEN ROUND(SM2.M2_MOEDA6, 4)
+  ELSE 'N/A '
+END AS COTACAO,
+CASE   
+       WHEN SE1.E1_MOEDA = '1' THEN '0'
+ELSE ROUND(SE1.E1_VALOR,2)
+END AS VALOR_COTATO, 
+CASE 
+	WHEN SE1.E1_MOEDA = '1' THEN  '0'
+ELSE  ROUND((SE1.E1_SALDO) , 2)
+END AS SALDO_COTATO,  
+ROUND(SE1.E1_VLCRUZ,2) AS VALOR_EM_REIAS,  
+CASE
+       WHEN SE1.E1_MOEDA = '1' THEN ROUND(SE1.E1_SALDO , 2)
+  WHEN SE1.E1_MOEDA = '2' THEN ROUND(SE1.E1_SALDO * SM2.M2_MOEDA2, 2)
+  WHEN SE1.E1_MOEDA = '3' THEN ROUND(SE1.E1_SALDO * SM2.M2_MOEDA3, 2)
+  WHEN SE1.E1_MOEDA = '4' THEN ROUND(SE1.E1_SALDO * SM2.M2_MOEDA4, 2)
+  WHEN SE1.E1_MOEDA = '5' THEN ROUND(SE1.E1_SALDO * SM2.M2_MOEDA5, 2) 
+  WHEN SE1.E1_MOEDA = '6' THEN ROUND(SE1.E1_SALDO * SM2.M2_MOEDA6, 2)
+END  AS SALDO_EM_REIAS,   
+	SE1.E1_ACRESC AS ACRECIMO,
+	CONVERT(CHAR (4),YEAR(SE1.E1_VENCORI)) +'-'+ CONVERT(CHAR (2),MONTH(SE1.E1_VENCORI)) +'-'+ CONVERT(CHAR (2),DAY(SE1.E1_VENCORI)) AS VENCIMENTO_ORIGINAL,
+	CONVERT(CHAR (4),YEAR(SE1.E1_VENCTO)) +'-'+ CONVERT(CHAR (2),MONTH(SE1.E1_VENCTO)) +'-'+ CONVERT(CHAR (2),DAY(SE1.E1_VENCTO)) AS VENCIMENTO,
+	CONVERT(CHAR (4),YEAR(SE1.E1_VENCREA)) +'-'+ CONVERT(CHAR (2),MONTH(SE1.E1_VENCREA)) +'-'+ CONVERT(CHAR (2),DAY(SE1.E1_VENCREA))  As VENCIMENTO_REAL,
+	SE1.E1_ZENMTBX AS MOT_BAIXA,
+	SE1.E1_HIST AS HISTORICO
+	FROM SE1010 AS SE1
+INNER JOIN SA1010 AS SA1 ON
+       SA1.A1_COD = SE1.E1_CLIENTE AND
+       SA1.A1_LOJA = SE1.E1_LOJA
+INNER JOIN SM2010 AS  SM2 ON
+SM2.M2_DATA = SE1.E1_EMISSAO
+INNER JOIN SED010 AS SED ON
+SED.ED_CODIGO  = SA1.A1_NATUREZ
+LEFT JOIN SD2010 as SD2 ON
+E1_NUM = D2_DOC AND E1_PREFIXO = D2_SERIE
+WHERE  SM2.D_E_L_E_T_ = '' AND
+       SE1.D_E_L_E_T_ = '' AND
+       SA1.D_E_L_E_T_ = '' AND
+       SE1.E1_SALDO > 0 AND
+	   SE1.E1_TIPO NOT IN ('CF-', 'CS-', 'IR-','PI-','RA') AND
+	   (((SE1.E1_TIPO = 'BOL') AND 
+	   (SE1.E1_NFELETR <> '')) OR 
+	   (SE1.E1_PREFIXO IN ('FAT','CRM','RPS','SUB','RSP','SVA','RSC','MAN','SU1') AND
+	   E1_TIPO = 'NF'))
+	   AND E1_FILORIG = '0101' 
+	
+
+GROUP BY
+E1_FILORIG, E1_FILIAL, E1_NFELETR, E1_NUM, E1_PREFIXO, E1_PARCELA, E1_PORTADO,
+E1_TIPO, E1_EMISSAO, E1_CLIENTE, A1_NREDUZ, A1_CGC, E1_NATUREZ, ED_DESCRIC, E1_ZENCHVU,
+A1_TIPO, E1_ZENCTRO, E1_MOEDA, M2_MOEDA2, M2_MOEDA3, M2_MOEDA4, 
+M2_MOEDA5, M2_MOEDA6, E1_VALOR, E1_SALDO, E1_VLCRUZ,E1_ACRESC, 
+E1_VENCORI, E1_VENCTO, E1_VENCREA, E1_ZENMTBX, E1_HIST 
+
+
+--RECUPERAR UMA NOTA
+
+Solução: SF2 retorno do registro deletado
+SD2 retorno do registro detetado
+SF3 atualização do campo F3_DTCANC e F3_OBSERV com vazio
+SFT atualização do campo F3_DTCANC e F3_OBSERV com vazio
+SE1 retorno do registro deletado
+DELETAR NA CT2 EXC
+
+
+UPDATE SF2010 
+SET D_E_L_E_T_= '',
+	R_E_C_D_E_L_ = ''
+ WHERE F2_DOC = '000106468' and F2_SERIE = 'SVA'
+
+ UPDATE SD2010 
+SET D_E_L_E_T_= '',
+	R_E_C_D_E_L_ = ''
+ WHERE D2_DOC = '000106468' and D2_SERIE = 'SVA'
+
+ UPDATE SE1010 SET D_E_L_E_T_= '',
+	R_E_C_D_E_L_ = ''
+	WHERE E1_NUM ='000106468' AND E1_PREFIXO ='SVA'
+
+	
+-- TIRAR BORDEROR DO PIX
+
+Update SE1010 
+			set
+			E1_NUMBOR = '',
+			E1_DATABOR = '',
+			E1_IDCNAB = '',
+			E1_SITUACA = '0'
+			Where (
+			E1_NUM = '000146722')
+			and E1_PREFIXO = 'RSP'
+			
+			Update FK7010 
+			set 
+			D_E_L_E_T_ = '*',
+			R_E_C_D_E_L_ = R_E_C_N_O_
+			where (
+			FK7_NUM= '000146722')
+			and FK7_PREFIX = 'RSP'
+

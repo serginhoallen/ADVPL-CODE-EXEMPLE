@@ -1,0 +1,8 @@
+16/11/2021 - Eduardo e Guilherme
+    Fontes:
+        ArqCntPag - Ajuste para gerar arquivo sem precisar de acesso ao servidor
+        A103BRCC - AMBIENTE DEVELOP - Importação de excel para rateio doc de entrada
+    SIGACFG:
+        
+    Patch:
+        --

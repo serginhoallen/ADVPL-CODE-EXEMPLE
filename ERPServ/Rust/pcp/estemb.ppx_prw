@@ -1,0 +1,145 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 2 "e:\protheus12\rdmake\estoque\estemb.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\TOPCONN.CH"
+#line 3 "e:\protheus12\rdmake\estoque\estemb.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\ap5mail.ch"
+#line 4 "e:\protheus12\rdmake\estoque\estemb.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Dialog.ch"
+#line 28 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Font.ch"
+#line 29 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PTMenu.ch"
+#line 31 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Print.ch"
+#line 33 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Colors.ch"
+#line 35 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Folder.ch"
+#line 37 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\msobject.ch"
+#line 38 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\VKey.ch"
+#line 42 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\WinApi.ch"
+#line 44 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCommand.ch"
+#line 47 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCSS.CH"
+#line 50 "PROTHEUS.CH"
+#line 6 "e:\protheus12\rdmake\estoque\estemb.prw"
+Function U_estemb()
+
+
+
+
+Private cQuery2 := ""
+Private cTitulo:="Producao - "
+Private cPerg := "ESTEMB"
+Private cQuery  := ""
+Private cArquivo := CriaTrab(, .F. )
+Private cDirDocs := MsDocPath()
+validPerg()
+If Pergunte("ESTEMB", .T. )
+
+	cQuery := " SELECT Z9_PRODUTO, B1_DESC,Z9_TPEMB, COUNT(*) AS QUANTIDADE FROM SZ9020 "
+	cQuery += " INNER JOIN SB1020 ON B1_COD = Z9_PRODUTO                  "
+	cQuery += " WHERE Z9_NFISCAL = ''                                     "
+	cQuery += " AND SZ9020.D_E_L_E_T_ = ' '                               "
+	cQuery += " GROUP BY B1_DESC, Z9_PRODUTO, Z9_TPEMB                    "
+	cQuery += " ORDER BY B1_DESC, Z9_PRODUTO, Z9_TPEMB                    "
+
+	cQuery := ChangeQuery(cQuery)
+	dbUseArea( .T. ,"TOPCONN",TCGenQry(,,cQuery),"ESTEMB", .F. , .F. )
+
+	IF Ma280FLock( "SZM" , .T.  , .F.  )
+		SZM->( __dbZap() )
+		SZM->( dbCloseArea() )
+		ChkFile( "SZM" )
+	EndIF
+
+	DBSELECTAREA("ESTEMB")
+	dbgotop()
+	while ! eof()
+		dbselectarea("SZM")
+		reclock("SZM", .T. )
+		zm_filial  := xfilial("SZM")
+		zm_produto := estemb->z9_produto
+		zm_desc    := estemb->b1_desc
+		zm_tpemb   := estemb->z9_tpemb
+		zm_saldo   := estemb->quantidade
+		msunlock()
+		dbcommit()
+		dbselectarea("ESTEMB")
+		DBSKIP()
+	end
+	DBSELECTAREA("SZM")
+
+	aCampos := {}
+	AADD(aCampos,{"ZM_PRODUTO","Produto"})
+	AADD(aCampos,{"ZM_DESC"   ,"Descricao"})
+	AADD(aCampos,{"ZM_TPEMB"  ,"Embalagem"})
+	AADD(aCampos,{"ZM_SALDO"  ,"Saldo"})
+
+	oDLG1 := MSDialog():New(001, 001, 600, 600, OemToAnsi("Estoque por Embalagem "),,,,,,,,, .t. ,,,)
+	 _oTeste := IW_Browse(005,005,270,280,"SZM",,,aCampos)
+	_oTeste:oBrowse:bLDblClick := {|| _MinhaFuncao()}
+
+	 TButton():New( 028, 010, "Exp Excel",,{||  (ExpExcel("SZM"))}, 50, 10,,,.F.,.F.,.F.,,.F.,,,.F. )
+
+	oDLG1:Activate( oDLG1:bLClicked, oDLG1:bMoved, oDLG1:bPainted,,,,, oDLG1:bRClicked, )
+
+
+	ESTEMB->(dbCloseArea())
+	SZM->(dbCloseArea())
+
+EndIf
+Return
+
+Static Function ValidPerg()
+Private i,j
+dbSelectArea("SX1")
+dbSetOrder(1)
+cPerg := PADR("ESTEMB",6)
+aRegs:={}
+
+AADD(aRegs,{cPerg,"01","Do Produto ?","","","mv_ch01","C",15,0,0,"G","","mv_par01","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+AADD(aRegs,{cPerg,"02","Ate o Produto ?","","","mv_ch02","C",15,0,0,"G","","mv_par02","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+For i:=1 to Len(aRegs)
+	If !dbSeek(cPerg+aRegs[i,2])
+		RecLock("SX1", .t. )
+		For j:=1 to len(aRegs[i])
+			FieldPut(j,aRegs[i,j])
+		Next
+		MsUnlock()
+		dbCommit()
+	Endif
+Next
+Return
+
+
+STATIC FUNCTION EXPEXCEL(AREA)
+Local cPath	   := AllTrim(GetTempPath())
+Local oExcelApp
+Local cArquivo := "OPS"
+dbSelectArea(AREA)
+X := cDirDocs+"\"+cArquivo+".DBF"
+__dbCopy(X , { },,,,,.F., "DBFCDXADS" )
+CpyS2T( cDirDocs+"\"+cArquivo+".DBF" , cPath, .T.  )
+
+If ! ApOleClient( "MsExcel" )
+  Iif(FindFunction("APMsgStop"), APMsgStop("MsExcel nao instalado",), MsgStop("MsExcel nao instalado",))
+  Return Nil
+EndIf
+oExcelApp := MsExcel():New()
+Iif(FindFunction("APMsgAlert"), APMsgAlert("Abrir Arquivo: "+cPath+cArquivo+".DBF",), MsgAlert("Abrir Arquivo: "+cPath+cArquivo+".DBF",))
+oExcelApp:WorkBooks:Open( cPath+cArquivo+".DBF" )
+oExcelApp:SetVisible( .T. )
+Return Nil
+
+
+STATIC FUNCTION _MinhaFuncao()
+
+return

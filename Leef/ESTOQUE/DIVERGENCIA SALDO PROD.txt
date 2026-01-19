@@ -1,0 +1,36 @@
+CHEGAR NA SOLUÇÃO 
+
+
+verifique na SB2 e SB9 pelo codigo do produto 
+
+Filtre na SB2 coloque na B2_COD = "codigo do produto"
+
+Verifique se o B2_QFIM estava com o saldo divergente ao kardex
+
+Na SB9 filtramos na B9_COD pod = 007050G1-1776
+
+
+
+
+
+SOLUÇÃO CORRETA 
+
+Reabrir o fechamento do mês e rodar a rotina custo médio -> (LEMBRANDO QUE ISSO PODE GERAR IMPACTO NO FATURAMENTO DA EMPRESA, ENTRAR EM CONTATO
+COM O RESPONSAVEL DO FINANCEIRO OU FATURAMENTO) 
+
+SEMPRE deve rodar o custo médio antes de fechar, pois ele pega o ultimo saldo do dia e faz o fechamento
+
+não deixa oh divergente (lembrando q o custo medio gera gastos)
+
+
+
+
+SOLUÇÃO NÃO CORRETA
+
+
+APSDU -> SB9
+
+Filtro -> COD = (codigo do produto)
+
+B9_QINI(Quantidade inicial) compare com o KARDEX e altere para o valor que esta no kardex
+

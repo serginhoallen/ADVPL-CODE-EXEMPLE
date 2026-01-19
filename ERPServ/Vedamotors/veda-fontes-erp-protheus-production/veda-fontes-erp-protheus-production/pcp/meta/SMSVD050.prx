@@ -1,0 +1,243 @@
+#INCLUDE "rwmake.ch"
+#INCLUDE "protheus.ch"
+
+User Function SMSVD050()
+
+
+Private cCadastro := "Cadastro de INDEFINIDO"
+
+Private aRotina := { 	{"Pesquisar"	,"U_SMSGRL",0,1} ,;
+             			{"Visualizar"	,"U_SMSGRL",0,2} ,;
+             			{"Incluir"		,"U_SMSGRL",0,3} ,;
+             			{"Alterar"		,"U_SMSGRL",0,4} ,;
+             			{"Excluir"		,"U_SMSGRL",0,5} }
+
+Private cDelFunc := ".T."
+Private cString := "Z07"
+dbSelectArea("Z07")
+dbSetOrder(1)
+
+dbSelectArea(cString)
+mBrowse( 6,1,22,75,cString)
+
+Return()
+
+//-------------------------------------------------------------------------------------------------------------------------------
+
+User Function SMSGRL(cAlias,nRecNo,nOpc)
+
+Local nI 		:= 0
+Local nCOLS 	:= 0
+Local nOpcA 	:= 0
+Local aSizeAut  := MsAdvSize( .F. )    // Array para redimensionamento da tela
+Local aObjects  := {}					// Array para redimensionamento da tela
+Local aPosObj   := {}					// Array para redimensionamento da tela
+//Local aRGB := {72,145,145}
+Local aArea 	:= GetArea()
+
+Local oDlg
+Local oGet
+Local oPane1
+Local oPane2
+
+Private cCodigo := CriaVar("Z07_DOC",.T.)
+Private cNome 	:= CriaVar("Z07_DESCRI",.T.)
+private cSequen	:= CriaVar("Z07_SEQUEN",.T.)
+Private aHeader := {}
+Private aCOLS 	:= {}
+
+dbSelectArea("SX3")
+dbSetOrder(1)
+dbSeek(cAlias)
+
+While !EOF() .And. X3_ARQUIVO == cAlias
+	if !alltrim(X3_CAMPO) $  "Z07_DOC,Z07_DESCRI,Z07_SEQUEN"
+		If X3Uso(X3_USADO) .And. cNivel >= X3_NIVEL
+			aAdd( aHeader, { Trim(X3Titulo()),;
+			X3_CAMPO,;
+			X3_PICTURE,;
+			X3_TAMANHO,;
+			X3_DECIMAL,;
+			X3_VALID,;
+			X3_USADO,;
+			X3_TIPO,;
+			X3_ARQUIVO,;
+			X3_CONTEXT})
+		Endif
+	endif
+	dbSkip()
+End
+
+If nOpc == 3
+
+	nCOLS := 0
+	aAdd( aCOLS, Array( Len( aHeader ) + 1 ) )
+	dbSeek(cAlias)
+
+	While !EOF() .And. X3_ARQUIVO == cAlias
+
+		if !alltrim(X3_CAMPO) $  "Z07_DOC,Z07_DESCRI,Z07_SEQUEN"
+
+			If X3Uso(X3_USADO) .And. cNivel >= X3_NIVEL
+				nCOLS++
+				aCOLS[1,nCOLS] := CriaVar(X3_CAMPO,.T.)
+			Endif
+
+		endif
+
+	dbSkip()
+
+	End
+
+	aCOLS[1,nCOLS+1] := .F.
+	aCOLS[1,GdFieldPos("Z07_ITEM")] := "0001"
+
+Else
+
+	cCodigo := Z07->Z07_DOC
+	cNome   := Z07->Z07_DESCRI
+	cSequen	:= Z07->Z07_SEQUEN
+
+	dbSelectArea(cAlias)
+	dbSetOrder(1)
+	dbSeek(xFilial(cAlias)+Z07->Z07_DOC)
+
+	While !EOF() .And. Z07->(Z07_FILIAL+Z07_DOC) == xFilial(cAlias) + cCodigo
+		aAdd( aCOLS, Array( Len( aHeader ) + 1 ) )
+		nCOLS++
+		For nI := 1 To Len( aHeader )
+			If aHeader[nI,10] == "V"
+				aCOLS[nCOLS,nI] := CriaVar( aHeader[nI,2], .T. )
+			Else
+				aCOLS[nCOLS,nI] := FieldGet( FieldPos( aHeader[nI,2] ) )
+			Endif
+		Next nI
+		aCOLS[ nCOLS, Len( aCOLS[ nCOLS ] ) ] := .F.
+		dbSkip()
+	End
+Endif
+
+DEFINE MSDIALOG oDlg TITLE cCadastro From aSizeAut[7],00 To aSizeAut[6],aSizeAut[5] OF oMainWnd PIXEL
+oDlg:lMaximized := .T.
+
+oTPane1 := TPanel():New(0,0,"",oDlg,NIL,.T.,.F.,NIL,NIL,0,16,.T.,.F.)
+oTPane1:Align := CONTROL_ALIGN_TOP
+//oTPane1:NCLRPANE := RGB(aRGB[1],aRGB[2],aRGB[3])
+
+@ 4, 006 SAY "Codigo:"  	SIZE 50,7 PIXEL OF oTPane1
+@ 4, 082 SAY "Sequencia:"   SIZE 50,7 PIXEL OF oTPane1
+@ 4, 200 SAY "Descrição:"   SIZE 70,7 PIXEL OF oTPane1
+
+@ 3, 026 MSGET cCodigo	 When nOpc==3 PICTURE "@!" 	SIZE 30,7 PIXEL OF oTPane1
+@ 3, 120 MSGET cSequen   When nOpc==3 PICTURE "999"	SIZE 30,7 PIXEL OF oTPane1
+@ 3, 250 MSGET cNome	 When nOpc==3 PICTURE "@!"  SIZE 78,7 PIXEL OF oTPane1
+
+oTPane2 := TPanel():New(0,0,"",oDlg,NIL,.T.,.F.,NIL,NIL,0,16,.T.,.F.)
+oTPane2:Align := CONTROL_ALIGN_BOTTOM
+//oTPane2:NCLRPANE := RGB(aRGB[1],aRGB[2],aRGB[3])
+
+oGet := MSGetDados():New(0,0,0,0,nOpc,"U_LINOK","U_TUDOK","+Z07_ITEM",.T.)
+oGet:oBrowse:Align := CONTROL_ALIGN_ALLCLIENT
+
+ACTIVATE MSDIALOG oDlg CENTER ON INIT ;
+EnchoiceBar(oDlg,;
+{|| iif((nOpc==2.Or.nOpc==5),(nOpcA:=1,oDlg:End()),;
+	 iif((nOpc==3.Or.nOpc==4),iif(MsgYesNo("Confirma a gravação",cCadastro),(nOpcA:=1,oDlg:End()),NIL),NIL))	 }, ;
+	{|| oDlg:End() },;
+	(nOpc==5))
+
+   // Se clicado em Ok
+	If nOpcA == 1 .And. (nOpc == 3 .Or. nOpc == 4 .Or. nOpc == 5)
+   	// Se a funcionalidade for incluir ou alterar
+		If nOpc == 3 .Or. nOpc == 4
+			Begin Transaction
+   				Mod2Grava(cAlias)
+			End Transaction
+  	// Se a funcionalidade for excluir
+
+      	Elseif nOpc == 5
+      		dbSelectArea(cAlias)
+      		dbSetOrder(1)
+      		dbSeek(xFilial(cAlias)+cCodigo+cSequen)
+
+      		Begin Transaction
+
+      		While !EOF() .And. Z07->(Z07_FILIAL+Z07_DOC+Z07_SEQUEN) == xFilial(cAlias)+cCodigo+cSequen
+      			RecLock(cAlias,.F.)
+      			dbDelete()
+      			MsUnLock()
+      			dbSkip()
+      		End
+
+      		End Transaction
+      	Endif
+   Endif
+
+	RestArea(aArea)
+Return
+
+//------------------------------------------------------------------------------------------------------------------------------
+Static Function Mod2Grava(cAlias)
+Local lRet := .T.
+Local nI := 0
+Local nY := 0
+Local cVar := ""
+Local lOk := .T.
+Local cMsg := ""
+
+dbSelectArea(cAlias)
+dbSetOrder(1)
+
+For nI := 1 To Len(aCols)
+   dbSeek( xFilial(cAlias) + cCodigo + cSequen + aCOLS[nI,GdFieldPos("Z07_ITEM")])
+
+   If !aCOLS[nI,Len(aHeader)+1]
+
+      If Found()
+         RecLock(cAlias,.F.)
+      Else
+         RecLock(cAlias,.T.)
+      Endif
+
+      Z07->Z07_FILIAL 	:= xFilial(cAlias)
+      Z07->Z07_DOC 		:= cCodigo
+      Z07->Z07_DESCRI   := cNome
+      Z07->Z07_SEQUEN	:= cSequen
+
+      For nY = 1 to Len(aHeader)
+         If aHeader[nY][10] # "V"
+            cVar := Trim(aHeader[nY][2])
+            Replace &cVar. With aCOLS[nI][nY]
+         Endif
+      Next nY
+      MsUnLock(cAlias)
+   Else
+      If !Found()
+         Loop
+      Endif
+      //Fazer pesquisa para saber se o item poderar ser deletado e
+      If lOk
+         RecLock(cAlias,.F.)
+            dbDelete()
+         MsUnLock(cAlias)
+      Else
+         cMsg := "Nao foi possivel deletar o item , o mesmo possui amarracao"
+         Help("",1,"","NAOPODE",cMsg,1,0)
+      Endif
+   Endif
+Next nI
+
+Return( lRet )
+
+//---------------------------------------------------------------------------------------------------------------------------
+
+User function LINOK()
+
+return(.T.)
+
+//---------------------------------------------------------------------------------------------------------------------------
+
+User function TUDOK()
+
+return(.T.)
+

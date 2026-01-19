@@ -1,0 +1,264 @@
+#INCLUDE "TOTVS.CH"
+
+/*/{Protheus.doc} AMCTBA02
+Importar o DE PARA
+
+@type		function
+@author		Eurai Rapelli
+@since 		2021.08.16
+
+@obs		Atualização 2021.08.16. Eurai Rapelli - #72047 - SPED TXT
+/*/
+User Function AMCTBA02()
+	Private oAMGENC01   := AMGENC01():New() as object
+	Private oProcess    := Nil as object
+
+	Private cCRLF       := CRLF as character
+	Private cPerg       	:= 'AMCTBA02' as character
+	Private cArquivo		:= '' as character //cGetFile( "Arquivo CSV | *.csv", "Selecione o arquivo", Nil, Nil, .T. ) as character
+	Private oRemovePonto	:= Nil as object
+	Private lRemovePonto	:= .T. as logical
+
+	Private lContinua       := .T. as logical
+
+	Begin Sequence
+
+
+
+
+		Do While lContinua
+			If !screenParam()
+				Break
+			Endif
+		EndDo
+
+		// If !File( cArquivo )
+		// 	MsgStop( "Arquivo " + cArquivo + " não encontrado", 'AMCTBA02' )
+		// 	Break
+		// Endif
+
+		oProcess := UDPRGTIMER():New({ | lEnd | CursorWait(), AMCTBA02(), CursorArrow() } , , , .T.)
+		oProcess:Activate()
+
+
+
+	End Sequence
+
+
+
+Return( Nil )
+
+
+
+/*/{Protheus.doc} AMCTBA02
+Importar o DE PARA
+
+@type		function
+@author		Eurai Rapelli
+@since 		2021.08.16
+
+@obs		Atualização 2021.08.16. Eurai Rapelli - #72047 - SPED TXT
+/*/
+Static Function AMCTBA02()
+	Local cLog          := '' as character
+	Local cLogErr       := '' as character
+	Local cLogOk        := '' as character
+	Local cFilialZZC    := xFilial('ZZC') as character
+	Local cFilialCT1    := xFilial('CT1') as character
+	Local nI            := 00 as numeric
+	
+
+	Local aLines        := {} as array
+	Local aFileLines    := {} as array
+
+	Local fDE        	:= 01 as numeric
+	Local fEMPPC       	:= 03 as numeric
+	Local fPARA       	:= 09 as numeric
+
+	Local lLock			:= .F. as logical
+
+	Local aZZCDE 		:= TamSX3('ZZC_DE') as array
+	Local aCT1CONTA 	:= TamSX3('CT1_CONTA') as array
+
+	Local oFile			:= Nil as object
+
+
+	oFile := FWFileReader():New(cArquivo)
+	If !oFile:Open()
+		MsgStop( "Problema em abrir o arquivo: " + cArquivo, 'AMCTBA02' )
+		Break
+	Endif
+	aFileLines := oFile:getAllLines()
+
+
+
+	nI 			:= 00
+	nTamArray 	:= Len(aFileLines)
+	oProcess:SetRegua( nTamArray )
+	For nI := 01 to nTamArray
+
+		If oProcess:lEnd
+			Exit
+		Endif
+
+		oProcess:IncRegua( 'Lendo Arquivo: ' + cValtoChar(nI) )
+		If !Empty(aFileLines[nI])
+			aLinha := StrToKarr2( aFileLines[nI], ";", .T. )
+			aAdd( aLines, aLinha )
+		Endif
+
+	Next nI
+	If Len(aLines) == 0
+		MsgStop( "Sem dados para serem importados", 'AMCTBA02' )
+		Break
+	Endif
+	aLinha := {}
+
+
+
+
+
+
+
+	ZZC->( dbSetOrder(01) )
+	CT1->( dbSetOrder(01) )
+
+
+	oProcess:SetRegua( Len(aLines) )
+	For nI := 01 to Len(aLines)
+
+		oProcess:IncRegua( Str(nI) )
+
+		If lRemovePonto
+			aLines[nI,fDE]			:= StrTran( aLines[nI,fDE], '.', '' )
+			aLines[nI,fEMPPC]		:= StrTran( aLines[nI,fEMPPC], '.', '' )
+			aLines[nI,fPARA]		:= StrTran( aLines[nI,fPARA], '.', '' )
+		Endif
+
+
+		aLines[nI,fDE]		:= Padr( aLines[nI,fDE], aZZCDE[01] )
+		aLines[nI,fPARA]	:= Padr( aLines[nI,fPARA], aCT1CONTA[01] )
+
+		If !CT1->( dbseek( cFilialCT1 + aLines[nI,fPARA] ) )
+			cLogErr	+= 'Conta não encontrada no CT1 [' + aLines[nI,fPARA] + ']' + cCRLF
+			Loop
+		Endif
+		If CT1->CT1_BLOQ == "1"
+			cLogErr	+= 'Conta bloqueada [' + aLines[nI,fPARA] + ']' + cCRLF
+			Loop
+		Endif
+ 
+
+
+		lLock := .T.
+		If ZZC->( dbSeek( xFilial('ZZC') + aLines[nI,fDE] ) )
+			lLock := .F.
+		Endif
+
+		If !RecLock('ZZC',lLock)
+			cLogErr	+= 'Conta de ['+aLines[nI,fDE]+'] não alterado. Registro travado o registro. Tente novamente' + cCRLF
+			Loop
+		Endif
+
+		
+		ZZC->ZZC_FILIAL	:= cFilialZZC
+		ZZC->ZZC_DE 	:= aLines[nI,fDE]
+		ZZC->ZZC_EMP 	:= aLines[nI,fEMPPC]
+		ZZC->ZZC_PARA 	:= aLines[nI,fPARA]
+
+		ZZC->( MsUnlock() )
+
+
+
+	Next nI
+
+
+
+	cLog := '--Concluído--' + cCRLF
+	cLog += '[ERROS]' + cCRLF
+	cLog += cLogErr + cCRLF
+	cLog += '[OK]' + cCRLF
+	cLog += cLogOk + cCRLF
+	oAMGENC01:ShowLogUA( cLog)
+
+
+
+
+Return( Nil )
+
+
+
+/*/{Protheus.doc} screenParam
+Tela de parâmetro
+
+@type		function
+@author		Eurai Rapelli
+@since 		2021.12.27
+/*/
+Static Function screenParam()
+	Local lRet              := .F. as logical
+
+	Local oDlg              := Nil as object
+	Local oSayArquivo       := Nil as object
+	Local oGetArquivo       := Nil as object
+	Local oBtnArquivo       := Nil as object
+
+	Local oBar01            := Nil as object
+	Local oBtnBmp01         := Nil as object
+	Local oBtnBmp02         := Nil as object
+
+	Local nLinha            := 025 as numeric
+
+
+	oDlg		        := MSDialog():New( 000,000,250,560,"Parâmetros",,,.F.,,,,,,.T.,,,.T. )
+
+
+	oSayArquivo		    := TSay():New( nLinha,020,{||"Arquivo"},oDlg,,,.F.,.F.,.F.,.T.,,,250,010)
+	oGetArquivo		    := TGet():New( nLinha,050,bSETGET(cArquivo),oDlg,200,010,"",,0,,/*oFont*/,.F.,,.T.,/*15*/,.F.,{||.F.}/*bWhen*/,.F.,.F.,,.F.,.F./*Pass22*/,,cArquivo,,,, )
+	oBtnArquivo		    := TButton():New( nLinha, 250, "...", oDlg, {|| cArquivo := AllTrim( cGetFile( "Arquivo CSV | *.CSV", "Selecione o arquivo", Nil, Nil, .T. ) ) }, 012, 012, , , .F., .T., .F., , .F., , , .F. )
+
+	nLinha              := nLinha + 020
+	oRemovePonto		:= tCheckBox():New(nLinha,020,"Remove Ponto?",  {|u| if(Pcount()>0,lRemovePonto:=u,lRemovePonto)} ,oDlg,100,10,,,,,,,,.T.)
+
+
+
+	oBar01		:= TBar():New( oDlg,25,35,.T.,,,'backgroundblack',.T. )
+	oBtnBmp01 	:= TBtnBmp2():New( 000, 000, 035, 070, 'OK' ,,,,			{|| lRet := .T., oDlg:End() }, oBar01,'Confirmar',,.F.,.F. )
+	oBtnBmp02 	:= TBtnBmp2():New( 000, 000, 035, 070, 'CANCEL' ,,,,		{|| oDlg:End() }, oBar01,'Cancelar',,.F.,.F. )
+
+	oDlg:Activate(,,,.T.)
+
+
+	Begin Sequence
+		If lRet
+
+			If Empty(cArquivo)
+				MsgInfo('Selecione o Arquivo','AMCTBA02')
+				Break
+			Endif
+
+			If !File(cArquivo)
+				MsgInfo('Arquivo não encontrado','AMCTBA02')
+				Break
+			Endif
+
+
+			lContinua   := .F.
+
+		Endif
+	End Sequence
+
+Return( lRet )
+
+
+
+
+
+
+
+
+
+
+
+
+

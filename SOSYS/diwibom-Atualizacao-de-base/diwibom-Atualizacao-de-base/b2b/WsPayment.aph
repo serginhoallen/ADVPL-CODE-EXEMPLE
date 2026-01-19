@@ -1,0 +1,30 @@
+<% 
+	ConOut(" <<<<<<<<<<<<<<< Tratando XML recebido WsPayment.aph >>>>>>>>>>>>>>> " + Time() )
+	
+	cRet	 := ""
+	_cHeadRet := ""
+	_aHeadOut:={}
+
+	cSendXML := HTTPOtherContent()
+	cSendXML := IIF( TYPE("cSendXML") != "U", cSendXML, "" )
+	
+	Aadd(_aHeadOut,"Authorization: "+HttpHeadIn->Authorization) 
+	Aadd(_aHeadOut,'Content-Type: application/xml')
+	
+	ConOut( " @@@@@ Aqui abaixo string que ser� passada por parametro @@@@@ WsPayment.aph ")
+	ConOut( " *******" + Alltrim(cSendXML))
+	ConOut( " @@@@@ Fim da string que ser� passada por parametro @@@@@ WsPayment.aph ")
+	
+	ConOut(" <<<<<<<<<<<<<<< Enviando XML recebido para [CONFIRMPAYMENT] >>>>>>>>>>>>>>> " + Time() )
+	//U_GravaLog("\Log_Integracao_B2B\B2B_XML_PAGAMENTOS_NOVOS.log",Alltrim(cSendXML))
+	U_GravaLog("\Log_Integracao_B2B","B2B_XML_PAGAMENTOS_NOVOS.log",Alltrim(cSendXML)+"-----------------------------------")
+	//cRet :=  HTTPSPost( "http://api.diwibom.com.br:9900/ws/PAYMENTSERVICES/CONFIRMPAYMENT", "", "", "", "", Alltrim(cSendXML), 120, _aHeadOut,@_cHeadRet)
+	cRet :=  HTTPSPost( "https://vms-diw-app-02:9900/ws/PAYMENTSERVICES/CONFIRMPAYMENT", "", "", "", "", Alltrim(cSendXML), 120, _aHeadOut,@_cHeadRet)
+	//cRet :=  HTTPSPost( "https://api.diwibom.com.br:9900/ws/PAYMENTSERVICES/CONFIRMPAYMENT", "", "", "", "", Alltrim(cSendXML), 120, _aHeadOut,@_cHeadRet)
+
+	Conout("<<<<<<<<<-------------- _cHeadRet = "+_cHeadRet+CHR(13)+CHR(10))
+	cRet := IIF( TYPE("cRet") != "U", cRet, "" )
+
+	Return cRet
+
+%>

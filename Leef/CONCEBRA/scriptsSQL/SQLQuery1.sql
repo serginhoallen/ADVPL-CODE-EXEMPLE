@@ -1,0 +1,30 @@
+
+
+	SELECT * FROM CT2010 WHERE
+		CT2_DATA = '20160331'
+		AND  ( CT2_CCD = '1102' OR CT2_CCC = '1102' )
+		 --AND CT2_HIST LIKE '%PRV%'
+		AND CT2_DOC = '000001'
+		AND CT2_LOTE = '008890'
+		AND D_E_L_E_T_ <> '*'
+	
+			
+		SELECT * FROM SRT010 WHERE
+		 RT_DATACAL = '20160331' AND
+		  D_E_L_E_T_ <> '*' 
+		  and RT_CC = '1102'
+			--AND RT_MAT >= '888880'
+			order by RT_DATACAL
+						
+
+		
+		SELECT RA_NOME, RA_CATFUNC FROM SRA010 WHERE RA_MAT = '999991'
+
+
+
+		 
+
+
+
+
+

@@ -1,0 +1,520 @@
+#include 'totvs.ch'
+#include "topconn.ch"
+#include "tlpp-core.th"
+#include "tlpp-rest.th"
+
+/*//#########################################################################################
+Projeto : APIs do RH
+Modulo  : SIGAGPE - Gestao de Pessoal
+Fonte   : RHGetSRA
+Objetivo: Tratar de todas operacoes no BackEnd para envio das informacoes.
+*///#########################################################################################
+
+/*/{Protheus.doc} RHGetSRA
+Disparador de todos os processos para geracao dos dados da API.
+@type user function
+@author Alexandre AS. - NGSI Informatica.
+@since 22/03/2025
+@version 12.1.2310
+@param param_name, param_type, param_descr
+@return return_var, return_type, return_description
+@example
+(examples)
+@see (links_or_references)
+/*/
+@GET('RHGetSRA')
+User Function RHGetSRA()
+	Local jBody         := jsonObject():New()
+	Local jRetorno      := JSonObject():New()
+    Local cBodyRequest  := ''
+
+    Local aSX3          := {}
+    Local lBody         := .T.
+    Local aSX3Virtu     := {}    
+    Local cRetorno      := ''
+    
+    Private oTable              //-> Objeto para instanciar a tabela temporaria.
+    Private cNamTempTbl := ''   //-> Alias da tabela para processamento.
+    Private cTableName	:= ''   //-> Nome real da tabela no BD.
+
+    Private cFilAte     := ''
+    Private cMatDe      := ''
+    Private cMatAte     := ''
+    Private cDtAdmDe    := ''
+    Private cDtAdmAte   := ''
+    Private cNormal     := ''
+    Private cAafsta     := ''
+    Private cDemiti     := ''
+    Private cFerias     := ''
+    Private cTransf     := ''
+
+    oRest:setKeyHeaderResponse("Content-Type", "application/json")
+
+	cBodyRequest    := oRest:GetBodyRequest()
+
+	    jBody:fromJson(cBodyRequest)
+	If  jBody == Nil		
+		oRest:setStatusCode(400)
+		oRest:setResponse('{"ERRO":"Body da requisicao vazio."}')
+        Return
+    Endif	
+
+    //-> Verifica a integridade do Body da requisicao.
+    lBody := If(jBody:GetJsonObject('filialDe')         == Nil, .F., lBody)
+    lBody := If(jBody:GetJsonObject('filialAte')        == Nil, .F., lBody)
+    lBody := If(jBody:GetJsonObject('matriculaDe')      == Nil, .F., lBody)
+    lBody := If(jBody:GetJsonObject('matriculaAte')     == Nil, .F., lBody)
+    lBody := If(jBody:GetJsonObject('dataAdmissaoDe')   == Nil, .F., lBody)
+    lBody := If(jBody:GetJsonObject('dataAdmissaoAte')  == Nil, .F., lBody)
+    lBody := If(jBody:GetJsonObject('normal')           == Nil, .F., lBody)
+    lBody := If(jBody:GetJsonObject('afastados')        == Nil, .F., lBody)
+    lBody := If(jBody:GetJsonObject('demitidos')        == Nil, .F., lBody)
+    lBody := If(jBody:GetJsonObject('emFerias')         == Nil, .F., lBody)
+    lBody := If(jBody:GetJsonObject('transferidos')     == Nil, .F., lBody)
+
+    If !lBody
+        oRest:setStatusCode(400)
+        oRest:setResponse('{"ERRO":"A estrutura do Body da requisicao esta incompleta. Reveja a documentacao da integracao"}')
+        Return
+    EndIf
+
+    //-> Atribbutos FilialDe / FilialAte sao obrigatorios.
+    cFilDe      := AllTrim( jBody['filialDe'] )
+    cFilAte     := AllTrim( jBody['filialAte'] )
+
+	If Empty(cFilDe) .or. Empty(cFilAte)
+		oRest:setStatusCode(400)
+		oRest:setResponse('{"ERRO":"Parametros filialDe e filialAte tem preenchimento obrigatorio."}')
+		Return
+	EndIf
+
+
+    cMatDe      := AllTrim( jBody['matriculaDe'] )
+    cMatAte     := AllTrim( jBody['matriculaAte'] )
+    cDtAdmDe    := AllTrim( jBody['dataAdmissaoDe'] )
+    cDtAdmAte   := AllTrim( jBody['dataAdmissaoAte'] )
+    cNormal     := AllTrim( jBody['normal'] )
+    cAafsta     := AllTrim( jBody['afastados'] )
+    cDemiti     := AllTrim( jBody['demitidos'] )
+    cFerias     := AllTrim( jBody['emFerias'] )
+    cTransf     := AllTrim( jBody['transferidos'] )
+
+    oTable      := FWTemporaryTable():New( /*cAlias*/, /*aFields*/) //-> Instancia tabela temporaria no objeto.
+    cNamTempTbl := ''                                               //-> Alias da tabela para processamento.
+    cTableName	:= ''                                               //-> Nome real da tabela no BD.
+
+    readX3DIC(@aSX3,@aSX3Virtu, "SRA") //-> Monta array com todos os campos da SRA, incluindo os virtuais.
+
+    bldTmpTbl(aSX3)         //-> Cria a estrutura da tabela temporaria com base nos campos da SRA.
+
+    chargeTbl2(aSX3Virtu,aSX3)  //-> Carrega a tabela temporaria com todos os registros da SRA.
+
+    //chargeTbl(aSX3)         //-> Carrega a tabela temporaria com todos os registros da SRA.
+ 
+    jRetorno['Funcionarios']    := bldGetApi(aSX3)
+
+	cRetorno := jRetorno:ToJson()
+
+    oRest:setStatusCode(200)
+	oRest:setResponse(cRetorno)
+
+    FreeObj(jRetorno)
+Return
+
+
+/*/{Protheus.doc} readX3DIC
+    Resgata a estrutura dos campos da tabela passada como parametro.
+    @type  Static Function
+    @author Alexandre AS. - NGSI Informatica.
+    @since 22/03/2025
+    @version 12.1.2310
+    @param aDICStrut, array, Array que deve conter a estrutura de todos os campos da SRA.
+    @param cTable, caracter, Nome da tabela que deve ter sua estrutura retornada.
+    @return return_var, return_type, return_description
+    @example
+    (examples)
+    @see (links_or_references)
+/*/
+Static Function readX3DIC(aDICStrut, aDicVirtu, cTable)
+    Local lRet      := .F.
+    Local cArqDIC   := GetNextAlias()
+
+    Default aDICStrut   := {}
+    Default cTable      := ''
+
+    If Empty(cTable)
+        Return(lRet)
+    EndIf
+    
+    BeginSql Alias cArqDIC
+        SELECT	X3_ORDEM	
+            ,	X3_CAMPO	
+            ,	X3_TIPO	
+            ,	X3_TAMANHO	
+            ,	X3_DECIMAL	
+            ,   X3_CONTEXT
+            ,   X3_RELACAO
+            ,   X3_VALID
+        FROM %table:SX3% SX3
+        WHERE   SX3.%notDel%
+        AND     X3_ARQUIVO = %exp:cTable%
+        ORDER BY X3_ARQUIVO, X3_ORDEM 
+    EndSql
+
+            (cArqDIC)->(dbGoTop())
+    While   (cArqDIC)->(!eof())
+
+        aaDD(aDICStrut,{    (cArqDIC)->(AllTrim(X3_ORDEM)),;
+                            (cArqDIC)->(AllTrim(X3_CAMPO)),;
+                            (cArqDIC)->(AllTrim(X3_TIPO)),;
+                            (cArqDIC)->X3_TAMANHO,;
+                            (cArqDIC)->X3_DECIMAL,;
+                            (cArqDIC)->(AllTrim(X3_CONTEXT)),;
+                            (cArqDIC)->(AllTrim(X3_RELACAO)),;                            
+                            (cArqDIC)->(AllTrim(X3_VALID));                            
+                        })
+
+        If (cArqDIC)->(AllTrim(X3_CONTEXT)) == 'V'
+            aaDD(aDicVirtu,{    (cArqDIC)->(AllTrim(X3_ORDEM)),;
+                                (cArqDIC)->(AllTrim(X3_CAMPO)),;
+                                (cArqDIC)->(AllTrim(X3_TIPO)),;
+                                (cArqDIC)->X3_TAMANHO,;
+                                (cArqDIC)->X3_DECIMAL,;
+                                (cArqDIC)->(AllTrim(X3_CONTEXT)),;
+                                (cArqDIC)->(AllTrim(X3_RELACAO)),;                            
+                                (cArqDIC)->(AllTrim(X3_VALID));                            
+                            })
+        EndIf
+
+        (cArqDIC)->(dbSkip())
+    EndDo
+
+    If Select(cArqDIC) > 0
+        (cArqDIC)->(dbCloseArea())
+    EndIf
+Return
+
+/*/{Protheus.doc} bldTmpTbl
+    Monta estrutura da tabela temporaria.
+    @type  Static Function
+    @author Alexandre AS. - NGSI Iformatica.
+    @since 23/03/2025
+    @version version
+    @param aCpos, array, Array com a estrutura de todos os campos da SRA, resgatados da X3.
+    @return return_var, return_type, return_description
+    @example
+    (examples)
+    @see (links_or_references)
+/*/
+Static Function bldTmpTbl(aCpos)
+    Local nX        := 0
+    Local aFields   := {}
+
+    /*-> Montan array de campos da tabela temporaria.
+            O array de campos segue o mesmo padrão do DBCreate:
+            1 - C - Nome do campo
+            2 - C - Tipo do campo
+            3 - N - Tamanho do campo
+            4 - N - Decimal do campo
+    */
+
+    For nX := 1 To Len(aCpos)
+        AADD(aFields, { aCpos[nX][2],   aCpos[nX][3],   aCpos[nX][4], aCpos[nX][5]} )
+    Next nX
+                    oTable:SetFields(aFields)
+                    oTable:Create()
+    cNamTempTbl :=  oTable:GetAlias()
+	cTableName	:=  oTable:GetRealName()
+Return
+
+/*/{Protheus.doc} chargeTbl
+    Realiza carga da tabela temporaria.
+    @type  Static Function
+    @author Alexandre AS. - NGSI Informatica.
+    @since 22/03/2025
+    @version 12.1.2310
+    @param aSX3, array, Array com a estrutura de todos os campos da SRA, resgatados da X3.
+    @return return_var, return_type, return_description
+    @example
+    (examples)
+    @see (links_or_references)
+/*/
+Static Function chargeTbl(aSX3)
+    Local nX        := 0
+    Local cSRA      := GetNextAlias()
+    Local nRAPos    := 0
+    Local nRAVar    := 0
+    Local nTpPos    := 0
+
+    BeginSql Alias cSRA
+        SELECT *
+        FROM %table:SRA% SRA
+        WHERE SRA.%notDel%
+    EndSql
+
+        (cSRA)->(dbGoTop())
+    If  (cSRA)->(EOF())
+        Return
+    EndIf
+
+    While   (cSRA)->(!EOF())
+
+        (cNamTempTbl)->(RecLock(cNamTempTbl, .T.))
+
+        For nX := 1 To Len(aSX3)
+
+            nRAPos := FieldPos((cSRA)->(aSX3[nX][2]))
+            nRAVar := FieldGet(nRAPos)
+            nTpPos := (cNamTempTbl)->(FieldPos(aSX3[nX][2]))
+
+            If aSX3[nX][6] == 'V'
+                (cNamTempTbl)->( FieldPut(nTpPos, loadVirtCp(aSX3[nX][2], cSRA)) )
+            ElseIf nRAPos <> 0
+                (cNamTempTbl)->( FieldPut(nTpPos, nRAVar) )
+            EndIf
+
+        Next nX
+        
+        (cNamTempTbl)->(MsUnLock())
+
+
+        (cSRA)->(dbSkip())
+    EndDo
+Return
+
+
+/*/{Protheus.doc} loadVirtCp
+    Carrega campos virtuais.
+    @type  Static Function
+    @author Alexandre AS. - NGSI Informatica.
+    @since 22/03/2025
+    @version 12.1.2310
+    @param cCampo, caracter, Campos virtual a ser recuperado.
+    @param cSRA, caracter, Alias do arquivo temporario.
+    @return cRetorno, caracter, Dado recuperado para o campo virtual.
+    @example
+    (examples)
+    @see (links_or_references)
+/*/
+Static Function loadVirtCp(cCampo, cSRA)
+    Local cRetorno := ''
+
+    Do  Case
+        Case cCampo = 'RA_PAISORI'
+            cRetorno    := fDesc("CCH", (cSRA)->RA_CPAISOR, 'CCH_PAIS', ,   (cSRA)->RA_FILIAL)
+        Case cCampo = 'RA_NACIONN'
+            cRetorno    := fDesc('CCH', (cSRA)->RA_NACIONC, 'CCH_PAIS', ,   (cSRA)->RA_FILIAL)
+        Case cCampo = 'RA_DESCGIN'
+            cRetorno    := fDesc('X26', '26' + (cSRA)->RA_GRINRAI,  'X5_DESCRI')
+        Case cCampo = 'RA_DESCCC'
+            cRetorno    := fDesc('CTT', (cSRA)->RA_CC,  'CTT_DESC01',   ,   (cSRA)->RA_FILIAL)
+        Case cCampo = 'RA_DESCTUR'
+            cRetorno    := fDesc('SR6', (cSRA)->RA_TNOTRAB, 'R6_DESC')
+        Case cCampo = 'RA_DESCFUN'
+            cRetorno    := fDesc('SRJ', (cSRA)->RA_CODFUNC, 'RJ_DESC',  TamSX3('RJ_DESC'),  (cSRA)->RA_FILIAL, NIL , .F.)
+        Case cCampo = 'RA_TIPOALT'
+            cRetorno    := ''
+        Case cCampo = 'RA_DATAALT'
+            cRetorno    := Ctod('//')
+        Case cCampo = 'RA_DESCSIN'
+            cRetorno    := fDesc("RCE", (cSRA)->RA_SINDICA, 'RCE_DESCRI',   ,   (cSRA)->RA_FILIAL)
+        Case cCampo = 'RA_CODCBO'
+            cRetorno    := fDesc('SRJ', (cSRA)->RA_CODFUNC, 'RJ_CODCBO')
+        Case cCampo = 'RA_DCARGO'
+            cRetorno    := DesCarCC()
+        Case cCampo = 'RA_DDEPTO'
+            cRetorno    := fDesc('SQB', (cSRA)->RA_DEPTO,   'QB_DESCRIC')
+        Case cCampo = 'RA_PAISEXN'
+            cRetorno    := fDesc('CCH', (cSRA)->RA_PAISEXT, 'CCH_PAIS', ,   (cSRA)->RA_FILIAL)
+        Case cCampo = 'RA_MEMOTCF'
+            cRetorno    := If( Empty((cSRA)->RA_TCFMSG),    '', MSMM((cSRA)->RA_TCFMSG, 80,,,,,,,,'RDY'))
+        Case cCampo = 'RA_LOGRTPD'
+            cRetorno    := fDescRCC('S054', (cSRA)->RA_LOGRTP,  1,  4,  5,  20)
+        Case cCampo = 'RA_CODMUNE'
+            cRetorno    := fDesc('CC2', (cSRA)->RA_ESTADO + (cSRA)->RA_CODMUN,  'CC2_MUN',  ,   (cSRA)->RA_FILIAL)
+        Case cCampo = 'RA_MUNCERT'
+            cRetorno    := fDesc('CC2', (cSRA)->RA_UFCERT + (cSRA)->RA_CDMUCER, 'CC2_MUN',  ,   (cSRA)->RA_FILIAL)
+        Case cCampo = 'RA_PAISPAS'
+            cRetorno    := fDesc('CCH', (cSRA)->RA_CODPAIS, 'CCH_PAIS', ,   (cSRA)->RA_FILIAL)
+        Case cCampo = 'RA_MUNIRIC'
+            cRetorno    := fDesc('CC2', (cSRA)->RA_UFRIC + (cSRA)->RA_CDMURIC,  'CC2_MUN',  ,   (cSRA)->RA_FILIAL)
+    EndCase
+
+Return(cRetorno)
+
+/*/{Protheus.doc} bldGetApi
+    Constroi estrutura do payload a ser retornado pela API.
+    @type  Static Function
+    @author Alexandre AS. - NGSI Informatica.
+    @since 28/03/2025
+    @version 12.1.23.10
+    @param aChamps, array, Contem a estrutura todos os campos da tabela SRA.
+    @return aEmployees, array, Contem toda estrutura do jSon a ser retornado.
+    @example
+    (examples)
+    @see (links_or_references)
+/*/
+Static Function bldGetApi(aChamps) 
+    Local nX        := 0
+    Local nPos      := 0
+    Local cQuery    := ''
+    Local cArqAPI   := GetNextAlias()
+    Local cCposQry  := ''
+    Local aEmployees:= {}
+
+    For nX := 1 To Len(aChamps)
+        If nX == 1
+            cCposQry += "   " + aChamps[nX][2] + " "+CRLF
+        Else
+            cCposQry += " , " + aChamps[nX][2] + " "+CRLF
+        EndIf
+    Next nX
+
+    /*
+    cQuery := "WITH RESULT_CONSULT AS "+CRLF
+    cQuery += "( "+CRLF
+    cQuery += "    SELECT ROW_NUMBER() OVER (ORDER BY RA_FILIAL, RA_MAT) AS ROWNUM, "+CRLF
+
+    cQuery += cCposQry
+
+    cQuery += "    FROM (	SELECT "+CRLF
+
+    cQuery += cCposQry
+
+    cQuery += "            FROM "+cTableName+" "+CRLF
+    cQuery += "        ) TABELA "+CRLF
+    cQuery += ") "+CRLF
+    cQuery += "SELECT *, (SELECT COUNT(*) FROM RESULT_CONSULT) AS TOTREG "+CRLF
+    cQuery += "FROM RESULT_CONSULT "+CRLF
+    cQuery += "WHERE ROWNUM BETWEEN "+cRegIni+" AND "+cRegFim+" "+CRLF
+    */
+
+    cQuery := "SELECT "+CRLF
+    cQuery += cCposQry + CRLF
+    cQuery += "FROM "+cTableName+" "+CRLF
+
+	TCQuery cQuery Alias (cArqAPI) New
+
+
+			(cArqAPI)->(dbGoTop())
+	While	(cArqAPI)->(!EOF())
+
+            nPos++
+            Aadd(aEmployees,JsonObject():new())
+
+            For nX := 1 To Len(aChamps)
+
+                nRAPos := FieldPos((cArqAPI)->(aChamps[nX][2]))
+                nRAVar := FieldGet(nRAPos)
+
+                aEmployees[nPos][aChamps[nX][2]] := If(aChamps[nX][3] $'C|M', If(Empty(nRAVar), " ", AllTrim(nRAVar)), nRAVar)
+
+            Next nX
+            (cArqAPI)->(dbSkip())
+    EndDo
+
+    If Select(cArqAPI) > 0
+        (cArqAPI)->(dbCloseArea())
+    EndIf
+
+Return(aEmployees)
+
+/*/{Protheus.doc} chargeTbl2
+    (long_description)
+    @type  Static Function
+    @author user
+    @since 07/04/2025
+    @version version
+    @param param_name, param_type, param_descr
+    @return return_var, return_type, return_description
+    @example
+    (examples)
+    @see (links_or_references)
+
+    aDICStrRst[xx][X3_ORDEM     ]
+    aDICStrRst[xx][X3_CAMPO     ]
+    aDICStrRst[xx][X3_TIPO      ]
+    aDICStrRst[xx][X3_TAMANHO   ]
+    aDICStrRst[xx][X3_DECIMAL   ]
+    aDICStrRst[xx][X3_CONTEXT   ]
+    aDICStrRst[xx][X3_RELACAO   ]
+    aDICStrRst[xx][X3_VALID     ]
+/*/
+Static Function chargeTbl2(aDicVirtu, aDicTotal) 
+    Local nX        := 0
+    Local aArea     := FWGetArea()
+    Local cQuery    := ''
+    Local cCamps    := ''
+    Local cWhere    := ''
+    Local nStart    := time()
+    Local nColuna   := 0
+    Local cColuna   := ''
+    Local nPosDic   := 0
+    Local cSituacao := ''
+
+    cSituacao += If(cNormal == 'sim', "' '", '')
+    cSituacao += If(cAafsta == 'sim', ",'A'",'')
+    cSituacao += If(cDemiti == 'sim', ",'D'",'')
+    cSituacao += If(cFerias == 'sim', ",'F'",'')
+    cSituacao += If(cTransf == 'sim', ",'T'",'')
+
+    For nX := 1 To Len(aDicTotal)
+        If aScan(aDicVirtu,{|x| x[2] == aDicTotal[nX][2]}) == 0
+            cCamps += If(nX == 1, aDicTotal[nX][2], ', '+aDicTotal[nX][2])
+            cCamps += If(nX <> Len(aDicTotal), CRLF, '')
+        EndIf
+    Next nX
+
+    cWhere := " RA_FILIAL BETWEEN '"+cFilDe+"' AND '"+cFilAte+"'"
+
+    If !Empty(cMatAte)
+        cWhere += " AND RA_MAT BETWEEN '"+cMatDe+"' AND '"+cMatAte+"'"
+    EndIf
+    If !Empty(cDtAdmAte)
+        cWhere += " AND RA_ADMISSA BETWEEN '"+If(Empty(cDtAdmDe), ' ', cDtAdmDe)+"' AND '"+cDtAdmAte+"'"
+    EndIf
+
+    If !(Len(AllTrim(cSituacao)) == 0)
+        cWhere += " AND RA_SITFOLH IN("+cSituacao+")"
+    EndIf
+
+    cQuery := "INSERT INTO "+cTableName+" "+CRLF
+    cQuery += "("+cCamps+") "+CRLF
+
+    cQuery += "("+CRLF
+
+    cQuery += " SELECT "+CRLF
+    cQuery += cCamps + CRLF
+    cQuery += " FROM "+retSqlTab('SRA')+""+CRLF
+    cQuery += " WHERE "+retSqlDel('SRA')+""+CRLF
+    cQuery += " AND "+cWhere+""+CRLF
+
+    cQuery += ")"+CRLF
+
+    If TCSqlExec(cQuery) < 0
+        FwLogMsg("WARNING", "LAST", "Integracao SRA - Retorno da query", procName(), "", "01", TCSqlError(), 0, (nStart - Seconds()), {})
+    EndIf
+
+
+    //-> Carrega campos Vistuais.
+    dbSelectArea(cNamTempTbl)
+    (cNamTempTbl)->(dbGoTop())
+
+    While (cNamTempTbl)->(!eof())
+
+        RecLock(cNamTempTbl, .F.)
+
+		For nColuna := 1 to (cNamTempTbl)->(fCount())
+			cColuna := (cNamTempTbl)->(fieldName(nColuna))
+
+            If(nPosDic := aScan(aDicVirtu,{|x| x[2] == cColuna}) ) > 0 
+                (cNamTempTbl)->( FieldPut(nColuna, loadVirtCp(aDicVirtu[nPosDic][2], cNamTempTbl)) )
+            EndIf
+        Next nColuna
+
+        (cNamTempTbl)->(MsUnLock())
+        (cNamTempTbl)->(dbSkip())
+    EndDo
+
+    FwRestArea(aArea)
+Return

@@ -1,0 +1,686 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\RwMake.Ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "RwMake.Ch"
+#line 2 "e:\protheus12\rdmake\crm\jornal.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\topconn.ch"
+#line 17 "e:\protheus12\rdmake\crm\jornal.prw"
+Function U_Jornal()
+
+
+
+LOCAL wnrel
+LOCAL Tamanho  := "P"
+LOCAL cDesc1   := "Jornal do Projeto"
+LOCAL cDesc2   := ""
+LOCAL cDesc3   := ""
+
+
+
+PRIVATE nomeprog := "JORNAL"
+PRIVATE aReturn  := { OemToAnsi("Zebrado"), 1,OemToAnsi("Administracao"), 1, 2, 1, "",1 }
+PRIVATE nLastKey := 0
+PRIVATE cPerg	:= "JORNAL"
+PRIVATE titulo   := "Jornal do Projeto"
+
+cString := "SZP"
+
+
+
+
+
+PRIVATE li := 70 ,m_pag := 1
+
+AjustaSx1()
+If ! Pergunte(cPerg, .T. )
+	Return
+Endif
+
+
+
+
+wnrel:=SetPrint(cString,NomeProg,cPerg,@titulo,cDesc1,cDesc2,cDesc3, .F. ,"", .F. ,Tamanho)
+
+If nLastKey = 27
+	dbClearFilter()
+	Return
+Endif
+
+SetDefault(aReturn,cString)
+
+If nLastKey = 27
+	dbClearFilter()
+	Return
+Endif
+
+RptStatus({|lEnd| R440Imp(@lEnd,tamanho,wnrel,cString)},Titulo)
+
+Return .T. 
+
+
+Static Function R440Imp(lEnd,tamanho,wnrel,cString)
+
+LOCAL nCntImpr := 0
+LOCAL cRodaTxt := ""
+LOCAL nTipo    := 0
+LOCAL cabec1,cabec2,cabec3
+LOCAL cQUERY := cALIASTOP := ""
+LOCAL _nLCCALC := 0
+
+
+
+
+nTipo  := IIF(aReturn[4]==1,15,18)
+
+
+
+
+
+
+
+
+
+cabec1 := ""
+
+cabec2 := ""
+
+cAliasTop1 := GetNextAlias()
+
+
+
+
+
+
+
+
+cQuery1 := " SELECT ZP_NUM, ZP_DTINCLU, ZP_NOME, ZP_UFPROJ, ZP_CLIENTE, ZP_LOJA, ZP_ORIGEM, ZP_DTINI, ZP_DTFIM, ZP_VALINV, ZP_VALPRJ, ZP_GERTE, ZP_DESCRIC,"
+cQuery1 += " ZP_STATUS, ZP_USER, ZP_DATAALT, ZP_HORAALT, ZP_PRIORID, ZP_GERTE1, ZP_GERTE2"
+cQuery1 += " FROM " +retsqlname("SZP")
+cQuery1 += " WHERE " +retsqlname("SZP")+".D_E_L_E_T_ <> '*' "
+cQuery1 += " AND ZP_NUM >= '"+(MV_PAR01)+"' AND ZP_NUM <= '"+(MV_PAR02)+"' "
+cQuery1 += " AND ZP_CLIENTE >= '"+(MV_PAR03)+"' AND ZP_CLIENTE <= '"+(MV_PAR05)+"' "
+cQuery1 += " AND ZP_LOJA >= '"+(MV_PAR04)+"' AND ZP_LOJA <= '"+(MV_PAR06)+"' "
+cQuery1 += " AND ((ZP_DTINI >= '"+DTOS(MV_PAR07)+"' AND ZP_DTINI <= '"+DTOS(MV_PAR08)+"') OR (ZP_DTINI = '')) "
+cQuery1 += " AND ((ZP_DTFIM >= '"+DTOS(MV_PAR09)+"' AND ZP_DTFIM <= '"+DTOS(MV_PAR10)+"') OR (ZP_DTFIM = '')) "
+If alltrim(MV_PAR11)<>""
+	cQuery1 += " AND (ZP_ORIGEM = '"+(MV_PAR11)+"' "
+	cQuery1 += " OR ZP_NUM = '"+(MV_PAR11)+"') "
+Endif
+If alltrim(MV_PAR12)<>""
+	cQuery1 += " AND ZP_GERTE = '"+(MV_PAR12)+"' "
+Endif
+If alltrim(MV_PAR12)<>""
+	cQuery1 += " AND ZP_GERTE1 = '"+(MV_PAR12)+"' "
+Endif
+If alltrim(MV_PAR12)<>""
+	cQuery1 += " AND ZP_GERTE2 = '"+(MV_PAR12)+"' "
+Endif
+If alltrim(MV_PAR13)<>""
+	cQuery1 += " AND ZP_UFPROJ = '"+(MV_PAR13)+"' "
+Endif
+If alltrim(MV_PAR14)<>""
+	cQuery1 += " AND ZP_STATUS = '"+(MV_PAR14)+"' "
+Endif
+cQuery1 += " ORDER BY ZP_NUM"
+
+
+
+
+
+
+
+
+
+
+
+
+
+cQuery := ChangeQuery(cQuery1)
+dbUseArea( .T. ,"TOPCONN",TCGenQry(,,cQuery),cAliasTop1, .T. , .T. )
+
+dbSelectArea(cAliasTop1)
+
+SETREGUA(RecCount())
+DBGOTOP()
+
+
+
+While !Eof()
+
+	If lEnd
+		PrintOut(_PROW()+1,001,"CANCELADO PELO OPERADOR",)
+		Exit
+	Endif
+
+	IncRegua()
+
+	If li > 35
+		li := 7
+		Cabec(titulo,cabec1,cabec2,nomeprog,Tamanho,nTipo)
+	EndIf
+
+	PrintOut(li,0000,"Projeto: "+(cALIASTOP1)->ZP_NUM+" - "+(cALIASTOP1)->ZP_NOME,)
+	li := li + 2
+	PrintOut(li,0000,oemtoansi("Data de Inclusão: "),)
+	PrintOut(li,0018,stod((cALIASTOP1)->ZP_DTINCLU),)
+	PrintOut(li,0034,"Estado: "+(cALIASTOP1)->ZP_UFPROJ,)
+	li := li + 2
+	PrintOut(li,0000,"Cod.Cliente: "+(cALIASTOP1)->ZP_CLIENTE+"/"+(cALIASTOP1)->ZP_LOJA+" - "+POSICIONE("SZQ",1,XFILIAL("SZQ")+(cALIASTOP1)->ZP_CLIENTE+(cALIASTOP1)->ZP_LOJA,"ZQ_NOME"),)
+	li := li + 2
+	PrintOut(li,0000,"Projeto Origem: "+(cALIASTOP1)->ZP_ORIGEM+" - "+POSICIONE("SZP",1,XFILIAL("SZP")+(cALIASTOP1)->ZP_ORIGEM,"ZP_NOME"),)
+	li := li + 2
+	PrintOut(li,0000,"Data Inicio Projeto: ",)
+	PrintOut(li,0021,stod((cALIASTOP1)->ZP_DTINI),)
+	PrintOut(li,0035,"Data Fim Projeto: ",)
+	PrintOut(li,0053,stod((cALIASTOP1)->ZP_DTFIM),)
+	li := li + 2
+	PrintOut(li,0000,"Valor Investimento: ",)
+	PrintOut(li,0024,(cALIASTOP1)->ZP_VALINV,"@E 999,999,999,999.99")
+	li := li + 2
+	PrintOut(li,0000,"Valor Projeto: ",)
+	PrintOut(li,0024,(cALIASTOP1)->ZP_VALPRJ,"@E 999,999,999,999.99")
+	li := li + 2
+	PrintOut(li,0000,"Diretor: "+rtrim((cALIASTOP1)->ZP_GERTE)+" - "+POSICIONE("SA3",1,XFILIAL("SA3")+(cALIASTOP1)->ZP_GERTE,"A3_NOME"),)
+	li := li + 2
+	PrintOut(li,0000,"Gerente 1: "+rtrim((cALIASTOP1)->ZP_GERTE1)+" - "+POSICIONE("SA3",1,XFILIAL("SA3")+(cALIASTOP1)->ZP_GERTE1,"A3_NOME"),)
+	li := li + 2
+	PrintOut(li,0000,"Gerente 2: "+rtrim((cALIASTOP1)->ZP_GERTE2)+" - "+POSICIONE("SA3",1,XFILIAL("SA3")+(cALIASTOP1)->ZP_GERTE2,"A3_NOME"),)
+	li := li + 2
+	Do Case
+	case (cALIASTOP1)->ZP_PRIORID = "B"
+		cPriorid := "Baixa"
+	case (cALIASTOP1)->ZP_PRIORID = "M"
+		cPriorid := "Média"
+	case (cALIASTOP1)->ZP_PRIORID = "A"
+		cPriorid := "Alta"
+	otherwise
+		cPriorid := ""
+	EndCase
+	PrintOut(li,0000,"Prioridade do Projeto: "+oemtoansi(cPriorid),)
+	li := li + 2
+	Do Case
+	case (cALIASTOP1)->ZP_STATUS = "1"
+		cStatus := "Início de Projeto (0-20%)"
+	case (cALIASTOP1)->ZP_STATUS = "2"
+		cStatus := "Proj.em Desenvolvimento (21-50%)"
+	case (cALIASTOP1)->ZP_STATUS = "3"
+		cStatus := "Proj.em Desenvolvimento (51-70%)"
+	case (cALIASTOP1)->ZP_STATUS = "4"
+		cStatus := "Proj.em Desenvolvimento (71-99%)"
+	case (cALIASTOP1)->ZP_STATUS = "E"
+		cStatus := "Projeto Efetivado"
+	case (cALIASTOP1)->ZP_STATUS = "P"
+		cStatus := "Projeto Perdido"
+	case (cALIASTOP1)->ZP_STATUS = "C"
+		cStatus := "Projeto Cancelado"
+	EndCase
+	PrintOut(li,0000,"Status do Projeto: "+oemtoansi(cStatus),)
+	li := li + 2
+
+	PrintOut(li,0000,oemtoansi("Descrição do Projeto: "),)
+	li++
+	DBSELECTAREA("SZP")
+	DBSETORDER(1)
+	DBSEEK(XFILIAL("SZP")+(cALIASTOP1)->ZP_NUM)
+	_cDescric  := SZP->ZP_DESCRIC
+	For _ni := 1 to MlCount(_cDescric,80)
+		_cLine := Memoline(_cDescric,80,_ni,, .T. )
+		PrintOut(li,0000,oemtoansi(_cLine),)
+		li++
+		If li > 58
+			li := 7
+			Cabec(titulo,cabec1,cabec2,nomeprog,Tamanho,nTipo)
+		EndIf
+	next
+
+	li++
+	PrintOut(li,0000,oemtoansi("Última alteração: ")+RTRIM((cALIASTOP1)->ZP_USER)+" - Em: "+dtoc(stod((cALIASTOP1)->ZP_DATAALT))+" As: "+(cALIASTOP1)->ZP_HORAALT+" hs",)
+	li := li + 2
+	PrintOut(li,0000,REPL("_",80),)
+	li := li + 2
+
+
+
+	cAliasTop2 := GetNextAlias()
+
+	cQuery2 := " SELECT ZR_COD, ZR_TIPO, ZR_DATA, ZR_CODPRJ, ZR_CODCONT, ZR_LOCAL, ZR_ASSUNTO, ZR_DESCRIC, ZR_USER, ZR_DATAALT, ZR_HORAALT, ZR_COD,"
+	cQuery2 += " ZR_TIPO, ZR_DATA, ZR_CODPRJ, ZR_CODCLI, ZR_LOJCLI, ZR_CODCONT, ZR_LOCAL, ZR_ASSUNTO, ZR_DESCRIC, ZR_USER, ZR_DATAALT, ZR_HORAALT"
+	cQuery2 += " FROM " +retsqlname("SZR")
+	cQuery2 += " WHERE " +retsqlname("SZR")+".D_E_L_E_T_ <> '*' "
+	cQuery2 += " AND ZR_CODPRJ = '"+(cALIASTOP1)->ZP_NUM+"' "
+	cQuery2 += " ORDER BY ZR_COD"
+
+
+
+
+
+
+
+
+	cQuery := ChangeQuery(cQuery2)
+	dbUseArea( .T. ,"TOPCONN",TCGenQry(,,cQuery),cAliasTop2, .T. , .T. )
+
+	dbSelectArea(cAliasTop2)
+	DBGOTOP()
+
+	While !Eof()
+
+		If li > 35
+			li := 7
+			Cabec(titulo,cabec1,cabec2,nomeprog,Tamanho,nTipo)
+		EndIf
+
+		PrintOut(li,0000,OEMTOANSI("--- EVENTO ---"),)
+		li := li + 2
+		PrintOut(li,0000,"Projeto: "+(cALIASTOP2)->ZR_CODPRJ+" - "+(cALIASTOP1)->ZP_NOME,)
+		li := li + 2
+		PrintOut(li,0000,oemtoansi("Data do Evento: "),)
+		PrintOut(li,0018,stod((cALIASTOP2)->ZR_DATA),)
+		Do Case
+		case (cALIASTOP2)->ZR_TIPO = "1"
+			cTipo := "Reunião"
+		case (cALIASTOP2)->ZR_TIPO = "2"
+			cTipo := "Telefonema"
+		case (cALIASTOP2)->ZR_TIPO = "3"
+			cTipo := "E-mail"
+		EndCase
+		PrintOut(li,0034,oemtoansi("Tipo do Evento: ")+oemtoansi(cTipo),)
+		li := li + 2
+		PrintOut(li,0000,"Cod.Cliente: "+(cALIASTOP2)->ZR_CODCLI+"/"+(cALIASTOP2)->ZR_LOJCLI+" - "+POSICIONE("SZQ",1,XFILIAL("SZQ")+(cALIASTOP2)->ZR_CODCLI+(cALIASTOP2)->ZR_LOJCLI,"ZQ_NOME"),)
+		li := li + 2
+		PrintOut(li,0000,oemtoansi("Data do Evento: "),)
+		PrintOut(li,0021,stod((cALIASTOP2)->ZR_DATA),)
+		li := li + 2
+		PrintOut(li,0000,"Contato: "+rtrim((cALIASTOP2)->ZR_CODCONT)+" - "+POSICIONE("SZS",3,XFILIAL("SZS")+(cALIASTOP2)->ZR_CODCONT,"ZS_CONTATO"),)
+		li := li + 2
+		PrintOut(li,0000,"Cargo do Contato: "+POSICIONE("SZS",1,XFILIAL("SZS")+(cALIASTOP2)->ZR_CODCONT,"ZS_CARGO"),)
+		li := li + 2
+		PrintOut(li,0000,oemtoansi("Assunto do Evento: ")+(cALIASTOP2)->ZR_ASSUNTO,)
+		li := li + 2
+		PrintOut(li,0000,oemtoansi("Local do Evento: ")+(cALIASTOP2)->ZR_LOCAL,)
+		li := li + 2
+
+		PrintOut(li,0000,oemtoansi("Descrição do Evento: "),)
+		li++
+		DBSELECTAREA("SZR")
+		DBSETORDER(1)
+		DBSEEK(XFILIAL("SZR")+(cALIASTOP2)->ZR_COD)
+		_cDescric  := SZR->ZR_DESCRIC
+		For _ni := 1 to MlCount(_cDescric,80)
+			_cLine := Memoline(_cDescric,80,_ni,, .T. )
+			PrintOut(li,0000,oemtoansi(_cLine),)
+			li++
+			If li > 58
+				li := 7
+				Cabec(titulo,cabec1,cabec2,nomeprog,Tamanho,nTipo)
+			EndIf
+		next
+
+		li++
+		PrintOut(li,0000,oemtoansi("Última alteração: ")+RTRIM((cALIASTOP2)->ZR_USER)+" - Em: "+dtoc(stod((cALIASTOP2)->ZR_DATAALT))+" As: "+(cALIASTOP2)->ZR_HORAALT+" hs",)
+		li := li + 2
+		PrintOut(li,0000,REPL("_",80),)
+		li := li + 2
+
+		dbSelectArea(cALIASTOP2)
+		dbSkip()
+
+	End
+
+
+
+	cAliasTop3 := GetNextAlias()
+
+	cQuery3 := " SELECT ZT_COD, ZT_PROJETO, ZT_CODCLI, ZT_LOJACLI, ZT_INFORMA, ZT_OBSERV, ZT_PENDENC, ZT_DTLIMIT, ZT_STATUS, ZT_USER, ZT_DATAALT, ZT_HORAALT"
+	cQuery3 += " FROM " +retsqlname("SZT")
+	cQuery3 += " WHERE " +retsqlname("SZT")+".D_E_L_E_T_ <> '*' "
+	cQuery3 += " AND ZT_PROJETO = '"+(cALIASTOP1)->ZP_NUM+"' "
+	cQuery3 += " ORDER BY ZT_COD"
+
+
+
+
+
+
+
+
+	cQuery := ChangeQuery(cQuery3)
+	dbUseArea( .T. ,"TOPCONN",TCGenQry(,,cQuery),cAliasTop3, .T. , .T. )
+
+	dbSelectArea(cAliasTop3)
+	DBGOTOP()
+
+	While !Eof()
+
+		If li > 35
+			li := 7
+			Cabec(titulo,cabec1,cabec2,nomeprog,Tamanho,nTipo)
+		EndIf
+
+		PrintOut(li,0000,OEMTOANSI("--- PENDÊNCIA ---"),)
+		li := li + 2
+		PrintOut(li,0000,"Projeto: "+(cALIASTOP3)->ZT_PROJETO+" - "+(cALIASTOP1)->ZP_NOME,)
+		li := li + 2
+		PrintOut(li,0000,oemtoansi("Data Limite da Pendência: "),)
+		PrintOut(li,0028,stod((cALIASTOP3)->ZT_DTLIMIT),)
+		li := li + 2
+		PrintOut(li,0000,"Cod.Cliente: "+(cALIASTOP3)->ZT_CODCLI+"/"+(cALIASTOP3)->ZT_LOJACLI+" - "+POSICIONE("SZQ",1,XFILIAL("SZQ")+(cALIASTOP3)->ZT_CODCLI+(cALIASTOP3)->ZT_LOJACLI,"ZQ_NOME"),)
+		li := li + 2
+
+
+		PrintOut(li,0000,oemtoansi("Informações da Pendência: "),)
+		li++
+		DBSELECTAREA("SZT")
+		DBSETORDER(1)
+		DBSEEK(XFILIAL("SZT")+(cALIASTOP3)->ZT_COD)
+		_cInforma  := SZT->ZT_INFORMA
+		For _ni := 1 to MlCount(_cInforma,80)
+			_cLine := Memoline(_cInforma,80,_ni,, .T. )
+			PrintOut(li,0000,oemtoansi(_cLine),)
+			li++
+			If li > 58
+				li := 7
+				Cabec(titulo,cabec1,cabec2,nomeprog,Tamanho,nTipo)
+			EndIf
+		next
+
+		li := li + 2
+
+
+		PrintOut(li,0000,oemtoansi("Observações da Pendência: "),)
+		li++
+		DBSELECTAREA("SZT")
+		DBSETORDER(1)
+		DBSEEK(XFILIAL("SZT")+(cALIASTOP3)->ZT_COD)
+		_cObserv  := SZT->ZT_OBSERV
+		For _ni := 1 to MlCount(_cObserv,80)
+			_cLine := Memoline(_cObserv,80,_ni,, .T. )
+			PrintOut(li,0000,oemtoansi(_cLine),)
+			li++
+			If li > 58
+				li := 7
+				Cabec(titulo,cabec1,cabec2,nomeprog,Tamanho,nTipo)
+			EndIf
+		next
+
+		li := li + 2
+
+
+		PrintOut(li,0000,oemtoansi("Dados da Pendência: "),)
+		li++
+		DBSELECTAREA("SZT")
+		DBSETORDER(1)
+		DBSEEK(XFILIAL("SZT")+(cALIASTOP3)->ZT_COD)
+		_cPendenc  := SZT->ZT_PENDENC
+		For _ni := 1 to MlCount(_cPendenc,80)
+			_cLine := Memoline(_cPendenc,80,_ni,, .T. )
+			PrintOut(li,0000,oemtoansi(_cLine),)
+			li++
+			If li > 58
+				li := 7
+				Cabec(titulo,cabec1,cabec2,nomeprog,Tamanho,nTipo)
+			EndIf
+		next
+
+		li++
+		Do Case
+		case (cALIASTOP3)->ZT_STATUS = "A"
+			cStatus := "Aberta"
+		case (cALIASTOP3)->ZT_STATUS = "F"
+			cStatus := "Fechada"
+		EndCase
+		PrintOut(li,0000,oemtoansi("Status da Pendência: ")+oemtoansi(cStatus),)
+		li := li + 2
+		PrintOut(li,0000,oemtoansi("Última alteração: ")+RTRIM((cALIASTOP3)->ZT_USER)+" - Em: "+dtoc(stod((cALIASTOP3)->ZT_DATAALT))+" As: "+(cALIASTOP3)->ZT_HORAALT+" hs",)
+		li := li + 2
+		PrintOut(li,0000,REPL("_",80),)
+		li := li + 2
+
+		dbSelectArea(cAliasTop3)
+		dbSkip()
+
+	End
+
+
+
+	cAliasTop4 := GetNextAlias()
+
+	cQuery4 := " SELECT ZV_COD, ZV_CODPROJ, ZV_NOME, ZV_CONTATO, ZV_CARGO, ZV_FONE, ZV_CELULAR, ZV_NEXTEL, ZV_FAX, ZV_EMAIL, ZV_SITE, ZV_OBSERV, ZV_CIDADE, ZV_UF, ZV_USER, ZV_DATAALT, ZV_HORAALT"
+	cQuery4 += " FROM " +retsqlname("SZV")
+	cQuery4 += " WHERE " +retsqlname("SZV")+".D_E_L_E_T_ <> '*' "
+	cQuery4 += " AND ZV_CODPROJ = '"+(cALIASTOP1)->ZP_NUM+"' "
+	cQuery4 += " ORDER BY ZV_COD"
+
+
+
+
+
+
+
+
+	cQuery := ChangeQuery(cQuery4)
+	dbUseArea( .T. ,"TOPCONN",TCGenQry(,,cQuery),cAliasTop4, .T. , .T. )
+
+	dbSelectArea(cAliasTop4)
+	DBGOTOP()
+
+	While !Eof()
+
+		If li > 35
+			li := 7
+			Cabec(titulo,cabec1,cabec2,nomeprog,Tamanho,nTipo)
+		EndIf
+
+		PrintOut(li,0000,OEMTOANSI("--- CONCORRENTE ---"),)
+		li := li + 2
+		PrintOut(li,0000,"Projeto: "+(cALIASTOP4)->ZV_CODPROJ+" - "+(cALIASTOP1)->ZP_NOME,)
+		li := li + 2
+		PrintOut(li,0000,"Cod.Cliente: "+(cALIASTOP1)->ZP_CLIENTE+"/"+(cALIASTOP1)->ZP_LOJA+" - "+POSICIONE("SZQ",1,XFILIAL("SZQ")+(cALIASTOP1)->ZP_CLIENTE+(cALIASTOP1)->ZP_LOJA,"ZQ_NOME"),)
+		li := li + 2
+		PrintOut(li,0000,"Concorrente: "+(cALIASTOP4)->ZV_NOME,)
+		li := li + 2
+		PrintOut(li,0000,"Contato: "+(cALIASTOP4)->ZV_CONTATO,)
+		PrintOut(li,0050,"Cargo: "+(cALIASTOP4)->ZV_CARGO,)
+		li := li + 2
+		PrintOut(li,0000,"Fone: "+(cALIASTOP4)->ZV_FONE,)
+		PrintOut(li,0050,"Celular: "+(cALIASTOP4)->ZV_CELULAR,)
+		li := li + 2
+		PrintOut(li,0000,"Nextel: "+(cALIASTOP4)->ZV_NEXTEL,)
+		PrintOut(li,0050,"Fax: "+(cALIASTOP4)->ZV_FAX,)
+		li := li + 2
+		PrintOut(li,0000,"E-mail: "+(cALIASTOP4)->ZV_EMAIL,)
+		li := li + 2
+		PrintOut(li,0000,"Site: "+(cALIASTOP4)->ZV_SITE,)
+		li := li + 2
+		PrintOut(li,0000,"Cidade: "+(cALIASTOP4)->ZV_CIDADE,)
+		PrintOut(li,0050,"Estado: "+(cALIASTOP4)->ZV_UF,)
+		li := li + 2
+
+
+		PrintOut(li,0000,oemtoansi("Observações do Concorrente: "),)
+		li++
+		DBSELECTAREA("SZV")
+		DBSETORDER(1)
+		DBSEEK(XFILIAL("SZV")+(cALIASTOP4)->ZV_COD)
+		_cObserv  := SZV->ZV_OBSERV
+		For _ni := 1 to MlCount(_cObserv,80)
+			_cLine := Memoline(_cObserv,80,_ni,, .T. )
+			PrintOut(li,0000,oemtoansi(_cLine),)
+			li++
+			If li > 58
+				li := 7
+				Cabec(titulo,cabec1,cabec2,nomeprog,Tamanho,nTipo)
+			EndIf
+		next
+		li := li + 2
+		PrintOut(li,0000,oemtoansi("Última alteração: ")+RTRIM((cALIASTOP4)->ZV_USER)+" - Em: "+dtoc(stod((cALIASTOP4)->ZV_DATAALT))+" As: "+(cALIASTOP4)->ZV_HORAALT+" hs",)
+		li := li + 2
+		PrintOut(li,0000,REPL("_",80),)
+		li := li + 2
+
+		dbSelectArea(cALIASTOP4)
+		dbSkip()
+
+	End
+
+
+
+	cAliasTop5 := GetNextAlias()
+
+	cQuery5 := " SELECT ZS_COD, ZS_CONTATO, ZS_CODCLI, ZS_LOJACLI, ZS_CARGO, ZS_LOCALIZ, ZS_FONE, ZS_CEL, ZS_NEXTEL, ZS_FAX, ZS_EMAIL, ZS_INFLUI, ZS_OBSERV, ZS_USER, ZS_DATAALT, ZS_HORAALT"
+	cQuery5 += " FROM " +retsqlname("SZS")
+	cQuery5 += " WHERE " +retsqlname("SZS")+".D_E_L_E_T_ <> '*' "
+	cQuery5 += " AND ZS_CODCLI = '"+(cALIASTOP1)->ZP_CLIENTE+"' "
+	cQuery5 += " AND ZS_LOJACLI = '"+(cALIASTOP1)->ZP_LOJA+"' "
+	cQuery5 += " ORDER BY ZS_COD"
+
+
+
+
+
+
+
+
+	cQuery := ChangeQuery(cQuery5)
+	dbUseArea( .T. ,"TOPCONN",TCGenQry(,,cQuery),cAliasTop5, .T. , .T. )
+
+	dbSelectArea(cAliasTop5)
+	DBGOTOP()
+
+	While !Eof()
+
+		If li > 35
+			li := 7
+			Cabec(titulo,cabec1,cabec2,nomeprog,Tamanho,nTipo)
+		EndIf
+
+		PrintOut(li,0000,OEMTOANSI("--- CONTATO ---"),)
+		li := li + 2
+		PrintOut(li,0000,"Cod.Cliente: "+(cALIASTOP5)->ZS_CODCLI+"/"+(cALIASTOP5)->ZS_LOJACLI+" - "+POSICIONE("SZQ",1,XFILIAL("SZQ")+(cALIASTOP5)->ZS_CODCLI+(cALIASTOP5)->ZS_LOJACLI,"ZQ_NOME"),)
+		li := li + 2
+		PrintOut(li,0000,"Contato: "+(cAliasTop5)->ZS_CONTATO,)
+		PrintOut(li,0050,"Cargo: "+(cAliasTop5)->ZS_CARGO,)
+		li := li + 2
+		PrintOut(li,0000,oemtoansi("Localização: ")+(cAliasTop5)->ZS_LOCALIZ,)
+		li := li + 2
+		PrintOut(li,0000,"Fone: "+(cAliasTop5)->ZS_FONE,)
+		PrintOut(li,0050,"Celular: "+(cAliasTop5)->ZS_CEL,)
+		li := li + 2
+		PrintOut(li,0000,"Nextel: "+(cAliasTop5)->ZS_NEXTEL,)
+		PrintOut(li,0050,"Fax: "+(cAliasTop5)->ZS_FAX,)
+		li := li + 2
+		PrintOut(li,0000,"E-mail: "+(cAliasTop5)->ZS_EMAIL,)
+		li := li + 2
+		Do Case
+		case (cALIASTOP5)->ZS_INFLUI = "1"
+			cStatus := "Decisor"
+		case (cALIASTOP5)->ZS_INFLUI = "2"
+			cStatus := "Informante"
+		case (cALIASTOP5)->ZS_INFLUI = "3"
+			cStatus := "Especificador"
+		case (cALIASTOP5)->ZS_INFLUI = "4"
+			cStatus := "Sugere Investimento"
+		EndCase
+		PrintOut(li,0000,oemtoansi("Influência do Contato: ")+oemtoansi(cStatus),)
+		li := li + 2
+
+
+		PrintOut(li,0000,oemtoansi("Observações do Contato: "),)
+		li++
+		DBSELECTAREA("SZS")
+		DBSETORDER(1)
+		DBSEEK(XFILIAL("SZS")+(cAliasTop5)->ZS_COD)
+		_cObserv  := SZS->ZS_OBSERV
+		For _ni := 1 to MlCount(_cObserv,80)
+			_cLine := Memoline(_cObserv,80,_ni,, .T. )
+			PrintOut(li,0000,oemtoansi(_cLine),)
+			li++
+			If li > 58
+				li := 7
+				Cabec(titulo,cabec1,cabec2,nomeprog,Tamanho,nTipo)
+			EndIf
+		next
+		li := li + 2
+		PrintOut(li,0000,oemtoansi("Última alteração: ")+RTRIM((cAliasTop5)->ZS_USER)+" - Em: "+dtoc(stod((cAliasTop5)->ZS_DATAALT))+" As: "+(cAliasTop5)->ZS_HORAALT+" hs",)
+		li := li + 2
+		PrintOut(li,0000,REPL("_",80),)
+		li := li + 2
+
+		dbSelectArea(cALIASTOP5)
+		dbSkip()
+
+	End
+
+	dbSelectArea(cALIASTOP1)
+	dbSkip()
+
+EndDo
+li++
+
+DbSelectArea(cAliasTOP1)
+DbCloseArea()
+
+
+
+
+
+
+
+
+
+
+
+
+
+If li > 70
+	Cabec(titulo,cabec1,cabec2,nomeprog,Tamanho,nTipo)
+EndIf
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+dbSelectArea(cString)
+dbClearFilter()
+ordSetFocus( 1 )
+
+If aReturn[5] = 1
+	Set( 24, "" )
+	dbCommitAll()
+	OurSpool(wnrel)
+Endif
+
+MS_FLUSH()
+
+Return .T. 
+
+Static Function AjustaSX1()
+
+Local aArea := GetArea()
+PutSx1(cPerg,"01","Data de:    "," "," ","mv_ch1","D",08,0,0,"G","","","","","mv_par01","","","","","","","","","","","","",""," ",	" "," ",{"Data Inicial"},{"Data Inicial"},{"Data Inicial"})
+PutSx1(cPerg,"02","Data até:   "," "," ","mv_ch2","D",08,0,0,"G","","","","","mv_par02","","","","","","","","","","","","",""," ",	" "," ",{"Data Final"},{"Data Final"},{"Data Final"})
+PutSx1(cPerg,"03","Cliente de: "," "," ","mv_ch3","C",06,0,0,"G","","","","","mv_par03","","","","","","","","","","","","",""," ",	" "," ",{"Cliente Inicial"},{""},{""})
+PutSx1(cPerg,"04","Cliente até:"," "," ","mv_ch4","C",06,0,0,"G","","","","","mv_par04","","","","","","","","","","","","",""," ",	" "," ",{"Cliente Final"},{""},{""})
+PutSx1(cPerg,"05","Prod de:    "," "," ","mv_ch5","C",09,0,0,"G","","","","","mv_par05","","","","","","","","","","","","",""," ",	" "," ",{"Prod Inicial"},{""},{""})
+PutSx1(cPerg,"06","Prod até:   "," "," ","mv_ch6","C",09,0,0,"G","","","","","mv_par06","","","","","","","","","","","","",""," ",	" "," ",{"Prod Final"},{""},{""})
+PutSx1(cPerg,"06","Tipo Venda: "," "," ","mv_ch7","C",02,0,0,"G","","","","","mv_par06","","","","","","","","","","","","",""," ",	" "," ",{"Prod Final"},{""},{""})
+PutSx1(cPerg,"06","Estado ?: "," "," ","mv_ch7","C",02,0,0,"G","","","","","mv_par06","","","","","","","","","","","","",""," ",   " "," ",{"Informe Estado ou Vazio para Todos"},{""},{""})
+
+RestArea(aArea)
+
+Return

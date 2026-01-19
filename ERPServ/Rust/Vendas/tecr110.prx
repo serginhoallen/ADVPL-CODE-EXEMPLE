@@ -1,0 +1,1185 @@
+#INCLUDE "TECR110.CH"
+#INCLUDE "PROTHEUS.CH"
+#include "report.ch"
+#DEFINE CHRCOMP If(aReturn[4]==1,15,18)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Programa  ³ TECR110  ³ Autor ³ Cleber Martinez       ³ Data ³29.06.2006³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡Æo ³Relat¢rio de Plano de Movimenta‡Æo.                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³Nenhum                                                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³Nenhum                                                      ³±±
+±±³          ³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³   DATA   ³ Programador   ³Manutencao efetuada                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³          ³               ³                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Function TECR110()
+Local oReport				//Objeto do relatorio personalizavel
+Local aArea := GetArea()	//Guarda a area atual
+
+If !FindFunction("TRepInUse") .OR. !TRepInUse()
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Executa versao anterior do fonte³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	TECR110R3()
+Else
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ PARAMETROS                                                             ³
+	//³ MV_PAR01 : Cliente de     ?                                            ³
+	//³ MV_PAR02 : Cliente ate    ?                                            ³
+	//³ MV_PAR03 : Produto de     ?                                            ³
+	//³ MV_PAR04 : Produto ate    ?                                            ³
+	//³ MV_PAR05 : Data de        ?                                            ³
+	//³ MV_PAR06 : Data ate       ?                                            ³
+	//³ MV_PAR07 : Plano de       ?                                            ³
+	//³ MV_PAR08 : Plano ate      ?                                            ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	Pergunte("ATR110",.F.)
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Interface de impressao³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	oReport := Tcr110RptDef()
+	oReport:PrintDialog()
+EndIf
+
+RestArea( aArea )
+Return
+
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Programa  ³ TECR110R3³ Autor ³ Edimar Martins        ³ Data ³21.10.1999³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡Æo ³Relat¢rio de Plano de Movimenta‡Æo.                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³Nenhum                                                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³Nenhum                                                      ³±±
+±±³          ³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³   DATA   ³ Programador   ³Manutencao efetuada                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³          ³               ³                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+
+Function TECR110R3()
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Define Vari veis                                                        ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+#IFDEF WINDOWS
+	Local Titulo  := OemToAnsi(STR0001) //"Movimentacao de Planos de Manuten‡Æo"  // Titulo do Relatorio
+	Local cDesc1  := OemToAnsi(STR0002) //"Este relatorio ira imprimir a relacao de movimentacao"  // Descricao 1
+	Local cDesc2  := OemToAnsi(STR0003) //"do plano de manuten‡Æo conforme os parametros solicitados"  // Descricao 2
+	Local cDesc3  := OemToAnsi(STR0004) //""  // Descricao 3
+#ELSE
+	Local Titulo  := STR0001 //"Movimentacao de Planos de Manuten‡Æo"  // Titulo do Relatorio
+	Local cDesc1  := STR0002 //"Este relatorio ira imprimir a relacao de movimentacao"  // Descricao 1 
+	Local cDesc2  := STR0003 //"do plano de manuten‡Æo conforme os parametros solicitados"  // Descricao 2
+	Local cDesc3  := STR0004 //""  // Descricao 3
+#ENDIF
+Local cString := "AA3"  // Alias utilizado na Filtragem
+Local lDic    := .F. // Habilita/Desabilita Dicionario
+Local lComp   := .T. // Habilita/Desabilita o Formato Comprimido/Expandido
+Local lFiltro := .T. // Habilita/Desabilita o Filtro
+Local wnrel   := "TECR110"  // Nome do Arquivo utilizado no Spool
+Local nomeprog:= "TECR110"  // nome do programa
+
+
+Private Tamanho := "M" // P/M/G
+Private Limite  := 132 // 80/132/220
+Private aOrdem  := { STR0012, STR0013, STR0014, STR0015 } // Ordem do Relatorio
+Private cPerg   := "ATR110"  // Pergunta do Relatorio
+Private aReturn := { STR0005, 1,STR0006, 1, 2, 1, "",1 } //"Zebrado"###"Administracao"
+						//[1] Reservado para Formulario
+						//[2] Reservado para N§ de Vias
+						//[3] Destinatario
+						//[4] Formato => 1-Comprimido 2-Normal
+						//[5] Midia   => 1-Disco 2-Impressora
+						//[6] Porta ou Arquivo 1-LPT1... 4-COM1...
+						//[7] Expressao do Filtro
+						//[8] Ordem a ser selecionada
+						//[9]..[10]..[n] Campos a Processar (se houver)
+
+Private lEnd    := .F.// Controle de cancelamento do relatorio
+Private m_pag   := 1  // Contador de Paginas
+Private nLastKey:= 0  // Controla o cancelamento da SetPrint e SetDefault
+
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Verifica as Perguntas Seleciondas                                       ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ PARAMETROS                                                             ³
+//³ MV_PAR01 : Cliente de     ?                                            ³
+//³ MV_PAR02 : Cliente ate    ?                                            ³
+//³ MV_PAR03 : Produto de     ?                                            ³
+//³ MV_PAR04 : Produto ate    ?                                            ³
+//³ MV_PAR05 : Data de        ?                                            ³
+//³ MV_PAR06 : Data ate       ?                                            ³
+//³ MV_PAR07 : Plano de       ?                                            ³
+//³ MV_PAR08 : Plano ate      ?                                            ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+Pergunte(cPerg,.F.)
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Envia para a SetPrinter                                                 ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+wnrel:=SetPrint(cString,wnrel,cPerg,@titulo,cDesc1,cDesc2,cDesc3,lDic,aOrdem,lComp,Tamanho,lFiltro)
+If ( nLastKey==27 )
+	dbSelectArea(cString)
+	dbSetOrder(1)
+	Set Filter to
+	Return
+Endif
+SetDefault(aReturn,cString)
+If ( nLastKey==27 )
+	dbSelectArea(cString)
+	dbSetOrder(1)
+	Set Filter to
+	Return
+Endif
+#IFDEF WINDOWS
+	RptStatus({|lEnd| ImpDet(@lEnd,wnRel,cString,nomeprog,Titulo)},Titulo)
+#ELSE
+	ImpDet(.F.,wnrel,cString,nomeprog,Titulo)
+#ENDIF
+
+Return(.T.)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Program   ³ ImpDet   ³ Autor ³ Edimar Martins        ³ Data ³21.10.1999³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡Æo ³Faz filtragem de Dados acumulando na  rea de trabalho (TRAB)³±±
+±±³          ³e faz o Controle de Fluxo do Relatorio.                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³Nenhum                                                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³Nenhum                                                      ³±±
+±±³          ³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³   DATA   ³ Programador   ³Manutencao efetuada                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³          ³               ³                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+
+Static Function ImpDet(lEnd,wnrel,cString,nomeprog,Titulo)
+Local cTit1      :=""            //Titulo da 1.o Quebra recebe o valor de um campo
+Local cTit2      :=""            //Titulo da 2.o Quebra recebe o valor de um campo
+Local cTitulo1   := ""       //Titulo descritivo em formato texto
+Local cTitulo2   := ""       //Titulo descritivo em formato texto
+Local cCodCliAnt :=""      //Guarda o valor do campo para comparar com o mesmo apos o skip, verif. se o anterior ‚ igual ao corrente para fazer a quebra
+Local cCodProAnt :=""      //Guarda o valor do campo para comparar com o mesmo apos o skip, verif. se o anterior ‚ igual ao corrente para fazer a quebra
+Local dDataAnt   :=CtoD("")  //Guarda o valor do campo para comparar com o mesmo apos o skip, verif. se o anterior ‚ igual ao corrente para fazer a quebra
+Local li         := 100 // Contador de Linhas
+Local lImp       := .F. // Indica se algo foi impresso
+
+Local lQuery     := .F. 
+
+Local cbCont     := 0   // Numero de Registros Processados
+Local cbText     := ""  // Mensagem do Rodape
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ VARIAVEIS DE COLUNAS                                                   ³
+//³ As variaveis abaixo nCol???, guardam valores das colunas que serÆo     ³
+//³ usadas na impressao, pois como tem 4 formas de quebra, a cada forma de ³
+//³ um cabecalho diferente as colunas irÆo mudar.                          ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Local nColCCl   := 0
+Local nColNCl   := 0
+Local nColFab   := 0
+Local nColCPr   := 0
+Local nColNpr   := 0
+Local nColLoj   := 0
+Local nColPla   := 0
+Local nColIte   := 0
+Local nColDat   := 0
+Local nColDto   := 0
+Local nColSeq   := 0
+Local nColNOs   := 0 
+Local nColNSr   := 0 
+
+Local nOrdem    := aReturn[ 8 ] 
+
+//                          1         2         3         4         5         6         7         8         9        10        11        12        13        14        15        16        17        18        19        20        21        22
+//                01234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890
+//O cCabec1 podera valer STR008, STR0009 e STR0010 (Tipos de Cabe‡alho) dependendo da escolha do nOrdem
+Local cCabec1 :=STR0008 //"                    PLANO     ITEM    DATA      DTORIGIN   SEQUENCIA"
+            //:=STR0009   "                    PLANO     ITEM    DATA      DTORIGIN   SEQUENCIA    COD.CLIENTE       NOME CLIENTE"
+            //:=STR0010   "                 COD.EQUIP        NOME EQUIPAMENTO              FABRICANTE          LOJA FABR  PLANO     ITEM  DTORIGIN   SEQUENCIA"
+
+Local cCabec2 :=""
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Array aChaves, a primeira dimensÆo define o tipo de indexacao do campo ³
+//³ de acordo com o parƒmetro nOrdem. A segunda dimensÆo ‚ o subt¡tulo     ³
+//³ utilizado para mostrar qual foi o crit‚rio de quebra, a terceira       ³
+//³ define qual o tipo de ordena‡Æo a ser utilizado pelo ORDER BY do SQL   ³   
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Local aChaves := { {"CODCLI + CODPRO+CODFAB+LOJAFA+NUMSER",  STR0012 },;
+						 {"CODCLI + DToS( DTMOV )", STR0013 },;
+						 {"DToS( DTMOV ) + CODCLI", STR0014 },; 
+						 {"DToS( DTMOV ) + CODPRO+CODFAB+LOJAFA+NUMSER", STR0015 } }
+
+dbSelectArea(cString)
+SetRegua(LastRec())
+dbSetOrder(1)
+MsSeek(xFilial())
+aStruct := {}
+
+AAdd( aStruct, { "CODFAB", "C", Len( CriaVar( "A1_COD"  ) ),  0 } ) 
+AAdd( aStruct, { "LOJAFA", "C", Len( CriaVar( "A1_LOJA" ) ),  0 } ) 
+AAdd( aStruct, { "CODPRO", "C", 15, 0 } ) 
+AAdd( aStruct, { "NUMSER", "C", 20, 0 } ) 
+AAdd( aStruct, { "PLANO",  "C", 6,  0 } ) 
+AAdd( aStruct, { "ITEM",   "C", 2,  0 } ) 
+AAdd( aStruct, { "DTMOV",   "D", 8,  0 } ) 
+AAdd( aStruct, { "DTORIG", "D", 8,  0 } ) 
+AAdd( aStruct, { "CODCLI", "C", Len( CriaVar( "A1_COD"  ) ),  0 } ) 
+AAdd( aStruct, { "LOJA"  , "C", Len( CriaVar( "A1_LOJA" ) ),  0 } ) 
+AAdd( aStruct, { "NOMEPRO","C", 30, 0 } )
+AAdd( aStruct, { "FABRPRO","C", 20, 0 } )
+AAdd( aStruct, { "NOMECLI","C", 20, 0 } )
+AAdd( aStruct, { "SEQUEN", "N", 4,  0 } ) 
+
+AAdd( aStruct, { "NUMOS" , "C", 6,  0 } )  
+
+#IFDEF TOP
+
+	If (TcSrvType()#'AS/400')
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Query para SQL ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	
+		cQuery := "SELECT "
+		cQuery += "AA3_CODFAB CODFAB,AA3_LOJAFA LOJAFA,"
+		cQuery += "AA3_NUMSER NUMSER,AA3_CODPRO CODPRO,"
+		cQuery += "AA3_CODCLI CODCLI," 
+		cQuery += "AA3_LOJA LOJA," 
+		cQuery += "ABE_PLANO PLANO,ABE_ITEM ITEM,"
+		cQuery += "ABE_DATA DTMOV,ABE_DTORIG DTORIG,"
+		cQuery += "ABE_SEQUEN SEQUEN,"
+		cQuery += "ABE_NUMOS NUMOS,"		
+		cQuery += "A1_NREDUZ NOMECLI,"
+		cQuery += "B1_DESC NOMEPRO,B1_FABRIC FABRPRO "
+
+		cQuery += "FROM "	+ RetSqlName( "SB1" ) + " SB1," + RetSqlName( "AA3" ) + " AA3,"
+		cQuery += RetSqlName( "ABE" ) + " ABE,"+RetSqlName("SA1")+" SA1"
+
+		cQuery += " WHERE "
+
+		cQuery += "AA3_FILIAL='"  + xFilial( "AA3" ) + "' AND "
+		cQuery += "AA3_CODCLI>='" + MV_PAR01         + "' AND "
+		cQuery += "AA3_CODCLI<='" + MV_PAR02         + "' AND "
+		cQuery += "AA3_CODPRO>='" + MV_PAR03         + "' AND "
+		cQuery += "AA3_CODPRO<='" + MV_PAR04         + "' AND "
+		cQuery += "ABE_FILIAL='"  + xFilial( "ABE" ) + "' AND "
+		cQuery += "ABE_PLANO>=' " + MV_PAR07         + "' AND "
+		cQuery += "ABE_PLANO<='"  + MV_PAR08         + "' AND "
+		cQuery += "ABE_DATA>='"   + DToS( MV_PAR05 ) + "' AND "
+		cQuery += "ABE_DATA<='"   + DToS( MV_PAR06 ) + "' AND "
+		cQuery += "B1_FILIAL='"   + xFilial( "SB1" ) + "' AND "
+
+		cQuery += "AA3_CODFAB=ABE_CODFAB AND "
+		cQuery += "AA3_LOJAFA=ABE_LOJAFA AND "
+		cQuery += "AA3_CODPRO=ABE_CODPRO AND "
+		cQuery += "AA3_NUMSER=ABE_NUMSER AND "
+		cQuery += "AA3_CODPRO=B1_COD AND " 
+		cQuery += "AA3_CODCLI=A1_COD AND AA3_LOJA=A1_LOJA AND " 
+
+		cQuery += "AA3.D_E_L_E_T_<>'*' AND ABE.D_E_L_E_T_<>'*' AND "
+		cQuery += "SB1.D_E_L_E_T_<>'*' "
+		
+		cQuery += "ORDER BY " + SqlOrder( aChaves[ aReturn[ 8 ], 1 ] ) 
+
+		cQuery := ChangeQuery(cQuery)
+
+		dbUseArea( .T., 'TOPCONN', TCGENQRY(,,cQuery), 'TRAB', .F., .T.)
+
+		AEval(aStruct,{|x| If( x[2] <> "C", TcSetField("TRAB",AllTrim(x[1]),x[2],x[3],x[4]), )})
+
+		lQuery := .T. 
+
+	Else
+
+#ENDIF
+
+	cArqInd   := CriaTrab( , .f. )
+	cIndexKey := 'AA3_CODPRO+AA3_CODFAB+AA3_LOJAFA+AA3_NUMSER' //Index utilizado para filtrar o AA3
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Condi‡Æo de filtragem do AA3   ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	cCond   := ''
+	cCond   += 'AA3_FILIAL == "' + xFilial( "AA3" ) + '" .And. '
+	cCond   += 'AA3_CODCLI >= "' + MV_PAR01 + '" .And. '
+	cCond   += 'AA3_CODCLI <= "' + MV_PAR02 + '" .And. '
+	cCond   += 'AA3_CODPRO >= "' + MV_PAR03 + '" .And. '
+	cCond   += 'AA3_CODPRO <= "' + MV_PAR04 + '"'
+	 
+	IndRegua( "AA3", cArqInd, cIndexKey, , cCond ) 
+
+	nIndice := RetIndex( "AA3" ) + 1 
+
+	dbSelectArea( "AA3" ) 
+	AA3->( dbSetIndex( cArqInd + OrdBagExt() ) )
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Cria estrutura do arquivo de trabalho ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	
+	cArqTrab  := CriaTrab( aStruct, .t. )  //Cria Arquivo de Trabalho
+	cIndTrab  := cArqTrab  
+	
+	cIndexKey := aChaves[ aReturn[ 8 ],1 ] // Armazena o ¡ndice de quebra.
+
+	dbUseArea( .T., , cArqTrab, "TRAB", .F. )  // Usa µrea de trabalho
+	IndRegua( "TRAB", cIndTrab, cIndexKey )  // Filtra  rea de trabalho
+	
+	#IFDEF TOP
+		EndIf
+	#ENDIF
+	
+#IFNDEF TOP
+	dbSelectArea( "TRAB" ) 
+	dbSetIndex( cIndTrab + OrdBagExt() ) 
+#ENDIF 	
+
+If !lQuery 
+
+	dbSelectArea("SB1")
+	dbSetOrder(1)
+
+	dbSelectArea("SA1")
+	dbSetOrder(1)
+
+	dbSelectArea("AA3")
+	AA3->(dbSetOrder(nIndice))
+
+	While ( !AA3->( Eof() ) .And. (xFilial()==xFilial("AA3")))
+		lImp := .T.
+		#IFNDEF WINDOWS
+			If LastKey() = 286
+				lEnd := .T.
+			EndIf
+		#ENDIF
+		If lEnd
+			@ Prow()+1,001 PSAY STR0007 //"CANCELADO PELO OPERADOR"
+			Exit
+		EndIf
+		dbSelectArea( "ABE" )
+		dbSetOrder(1)
+		cSeekABE := xFilial("ABE")+AA3->AA3_CODFAB+AA3->AA3_LOJAFA+AA3->AA3_CODPRO+;
+					AA3->AA3_NUMSERI	
+
+		ABE->( MsSeek( cSeekABE + MV_PAR07, .T. ) )
+
+		While !ABE->( Eof() ) .And. cSeekABE == ABE->ABE_FILIAL + ABE->ABE_CODFAB + ;
+			ABE->ABE_LOJAFA + ABE->ABE_CODPRO + ABE->ABE_NUMSERI .And. ;
+			ABE->ABE_PLANO >= MV_PAR07 .And. ABE->ABE_PLANO <= MV_PAR08
+
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³ Alimenta o Arquivo de Trabalho (TRAB) com os dados filtrados  ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			If ( ( ABE->ABE_DATA>=MV_PAR05 ) .And. ( ABE->ABE_DATA<=MV_PAR06) )
+				RecLock( "TRAB", .T. ) //Equivale ao insert blank, se for .F. trava o registro
+				TRAB->CODCLI := AA3->AA3_CODCLI
+				TRAB->LOJAFA := AA3->AA3_LOJAFA
+				TRAB->LOJA   := AA3->AA3_LOJA 
+				TRAB->CODFAB := ABE->ABE_CODFAB
+				TRAB->CODPRO := ABE->ABE_CODPRO
+				TRAB->NUMSER := ABE->ABE_NUMSER
+				TRAB->PLANO  := ABE->ABE_PLANO
+				TRAB->ITEM   := ABE->ABE_ITEM
+				TRAB->DTMOV  := ABE->ABE_DATA 
+				TRAB->DTORIG := ABE->ABE_DTORIG
+				TRAB->SEQUEN := ABE->ABE_SEQUEN
+				TRAB->NUMOS  := ABE->ABE_NUMOS 				
+				
+				If ( SB1->(MsSeek(xFilial() +  AA3->AA3_CODPRO) )) // Encontra o codigo do produto associado para armazenar a DESCRICAO E FABRICANTE
+					TRAB->NOMEPRO:=( SB1->B1_DESC )
+				EndIf
+				If ( SA1->(MsSeek(xFilial() + AA3->AA3_CODCLI )))  // Encontra o codigo do cliente associado para armazenar o NOME REDUZIDO
+					TRAB->NOMECLI:=( SA1->A1_NREDUZ )
+				EndIf  
+				TRAB->( MsUnLock() )
+			EndIf
+			ABE->(dbSkip())
+
+		End
+		dbSelectArea( "AA3" )
+		dbSkip()
+		cbCont++
+		IncRegua()
+	End
+
+EndIf
+
+SetRegua( TRAB->( LastRec() ) ) 
+
+dbSelectArea("TRAB")
+dbGoTop()
+While (!eof())
+	cCodCliAnt :=CODCLI + LOJA
+	cCodProAnt :=CODPRO+CODFAB+LOJAFA+NUMSER
+	dDataAnt   :=DTMOV
+	If (nOrdem==1) // Se for .T. atribuir  os valores para as devidas colunas de acordo com o cabec da STR0008
+		cCabec1 := STR0008
+		nColPla := 20
+		nColIte := 30
+		nColDat := 38
+		nColDto := 48
+		nColSeq := 64 
+		nColNOs := 70 
+		
+		cTit1:=CODCLI+"-"+LOJA+" / "+trim(NOMECLI)
+		cTitulo1:="Cliente => "
+		bBlockC1 := { || CODCLI + LOJA == cCodCliAnt } // CodBlock utilizado pelo while
+		bBlockC2 := { || CODPRO+CODFAB+LOJAFA+NUMSER==cCodProAnt }  // CodBlock utilizado pelo while
+		
+		Li += 2 
+		
+		// Li:=100
+	endif
+	If ((nOrdem==2) .or. (nOrdem==3)) // Se for .T. atribuir  os valores para as devidas colunas de acordo com o cabec da STR0009/STR0010
+		cCabec1 := STR0010
+		nColCPr := 09
+		nColNPr := 25
+		nColFab := 55  
+		nColNSr := 69  
+		nColPla := 91
+		nColIte := 99
+		nColDto := 104
+		nColSeq := 118
+		nColNOs := 124  
+		
+		if (nOrdem==2) //Se for .T. definir  qual a condi‡Æo a ser usada pelo While (bBlock)
+			cTit1:=CODCLI+"-"+LOJA + " / " +trim(NOMECLI)
+			cTitulo1 := "Cliente => "
+			bBlockC1 := { || CODCLI + LOJA == cCodCliAnt } 
+			bBlockC2 := { || DTMOV==dDataAnt } 
+		Endif
+		If (nOrdem==3) //Se for .T. definir  qual a condi‡Æo a ser usada pelo While (bBlock)
+			cTit1:=Dtoc(DTMOV)
+			cTitulo1 := "Data => "
+			bBlockC1 := { || DTMOV==dDataAnt } 
+			bBlockC2 := { || DTMOV==dDataAnt .And. CODCLI + LOJA==cCodCliAnt } 
+		Endif   
+		
+		Li += 2 
+		
+		// Li:=100
+	Endif
+	If (nOrdem==4)
+		cCabec1 := STR0009
+		nColPla := 20
+		nColIte := 30
+		nColDat := 38
+		nColDto := 48
+		nColSeq := 64
+		nColCCl := 72
+		nColNCl := 88 
+		nColNOs := 120  
+		
+		cTit1:=DtoC(DTMOV)
+		cTitulo1 := "Data => "
+		bBlockC1 := { || DTMOV == dDataAnt } 
+		bBlockC2 := { || DTMOV == dDataAnt .And. CODPRO+CODFAB+LOJAFA+NUMSER==cCodProAnt } 		
+
+		Li += 2 
+		
+		// Li:=100
+	endif
+	If ( Li > 60 )
+		li:=0
+		cabec(Titulo,cCabec1,cCabec2,nomeprog,Tamanho,CHRCOMP)
+		li:=7			
+		@ li,000 PSAY "Movimentacao de Planos  -  Quebra por "+aChaves[nOrdem,2]
+		li:=9
+	Endif
+	@ Li,000 PSAY cTitulo1+cTit1
+	Li++
+	While (!eof() .and. Eval( bBlockC1 ) ) //Primeira quebra
+		cCodCliAnt :=CODCLI + LOJA
+		cCodProAnt :=CODPRO+CODFAB+LOJAFA+NUMSER
+		dDataAnt   :=DTMOV
+		if (nOrdem==1)
+			cTitulo2 := "Equipamento => "
+			cTit2    := trim(CODPRO)+" "+trim(NOMEPRO)+"-"+trim(FABRPRO)+" - Loja Fabr: "+trim(LOJAFA)+"- Num. Serie: "+trim(NUMSER)
+		endif
+		if (nOrdem==2)
+			cTitulo2 := "Data => "
+			cTit2    := DtoC(DTMOV)
+		endif
+		if (nOrdem==3)
+			cTitulo2 := "Cliente => "
+			cTit2    := CODCLI+"-"+LOJA+" / "+trim(NOMECLI)
+		endif
+		if (nOrdem==4)
+			cTitulo2 := "Equipamento => "
+			cTit2 :=trim(CODPRO)+" "+trim(NOMEPRO)+"-"+trim(FABRPRO)+" - Loja Fabr: "+trim(LOJAFA)+"- Num. Serie: "+trim(NUMSER)
+		endif
+		@ Li,005 PSAY cTitulo2+cTit2
+		Li++
+		While (!eof() .and. Eval( bBlockC2 ) ) //Segunda Quebra
+			if ((nOrdem==1) .or. (nOrdem==4))
+				@ Li,nColPla PSAY PLANO
+				@ Li,nColIte PSAY ITEM
+				@ Li,nColDat PSAY DTMOV
+				@ Li,nColDto PSAY DTORIG
+				@ Li,nColSeq PSAY Transform(SEQUEN,"9999")
+				if (nOrdem==4)
+					@Li,nColCCl PSAY trim(CODCLI) + "-" + LOJA 
+					@Li,nColNCl PSAY trim(NOMECLI)
+				endif 
+				@ Li,nColNOs PSAY NUMOS 
+			else
+				@ Li,nColCPr PSAY CODPRO
+				@ Li,nColNPr PSAY NOMEPRO
+				@ Li,nColFab PSAY CODFAB + "-" + LOJAFA
+				@ Li,nColNSr PSAY NUMSER 				
+				@ Li,nColPla PSAY PLANO
+				@ Li,nColIte PSAY ITEM
+				@ Li,nColDto PSAY DTORIG
+				@ Li,nColSeq PSAY Transform(SEQUEN,"9999")					
+				@ Li,nColNOs PSAY NUMOS 				
+			endif	
+			li++
+			cCodCliAnt :=CODCLI + LOJA
+			cCodProAnt :=CODPRO+CODFAB+LOJAFA+NUMSER
+			dDataAnt   :=DTMOV
+			TRAB->( dbSkip() )
+			IncRegua()
+			If (( li > 60 )) 
+ 				li:=0
+				cabec(Titulo,cCabec1,cCabec2,nomeprog,Tamanho,CHRCOMP)
+				li:=7
+				@ li,000 PSAY "Movimentacao de Planos  -  Quebra por "+aChaves[nOrdem,2]
+				li:=9
+			Endif
+		End
+		Li++
+	End
+End
+
+If ( lImp )
+	Roda(cbCont,cbText,Tamanho)
+EndIf
+
+Set Device To Screen
+Set Printer To
+If ( aReturn[5] = 1 )
+	dbCommitAll()
+	OurSpool(wnrel)
+Endif
+MS_FLUSH()
+TRAB->(dbCloseArea())
+
+#IFNDEF TOP
+	FErase(cArqTrab + GetDBExtension())
+	FErase(cArqTrab + OrdBagExt() )
+#ENDIF 
+
+dbSelectArea( "AA3" ) 
+RetIndex("AA3")
+Return(.T.)
+
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºFuncao    ³Tcr110RptDef ºAutor  ³Cleber Martinez     º Data ³  29/06/06   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³Funcao para informar as celulas que serao utilizadas no rela-  º±±
+±±º          ³latorio                                                        º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ TECR110 R4                                                    º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function Tcr110RptDef()
+Local oReport							// Objeto do relatorio
+Local oSection1							// Objeto da secao 1
+Local oSection2							// Objeto da secao 2
+Local cAlias1	:= GetNextAlias()		// Pega o proximo Alias Disponivel
+Local aOrdem	:= {}					// Ordens disponiveis para escolha do usuario
+Local aChaves	:= {}					// Define as chaves de indexacao do arq. temporario
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Define as ordens disponiveis para o usuario escolher³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Aadd( aOrdem, STR0012 ) // Cliente e Equipamento
+Aadd( aOrdem, STR0013 ) // Cliente e Data
+Aadd( aOrdem, STR0014 ) // Data e Cliente
+Aadd( aOrdem, STR0015 ) // Data e Equipamento
+
+aChaves := {	{"CODCLI+CODPRO+CODFAB+LOJAFA+NUMSER",  STR0012 },;
+				{"CODCLI+DToS(DTMOV)", STR0013 },;
+				{"DToS(DTMOV)+CODCLI", STR0014 },; 
+				{"DToS(DTMOV)+CODPRO+CODFAB+LOJAFA+NUMSER", STR0015 } 	}
+						 
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Define a criacao do objeto oReport  ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+//"Movimentacao de Planos de Manuten‡Æo"  
+//"Este relatorio ira imprimir a relacao de movimentacao"  
+//"do plano de manuten‡Æo conforme os parametros solicitados"  
+DEFINE REPORT oReport NAME "TECR110" TITLE STR0001 PARAMETER "ATR110" ACTION {|oReport| Tcr110PrtRpt(oReport, aChaves, cAlias1)} DESCRIPTION STR0002 + STR0003 + STR0004
+    
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Define a secao1 do relatorio  ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	DEFINE SECTION oSection1 OF oReport TITLE STR0017 TABLES "AA3","ABE","SA1" ORDERS aOrdem	//"Cliente"
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Define as celulas que irao aparecer na secao1  ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ	            
+		DEFINE CELL NAME "CODCLI" 	OF oSection1 ALIAS cAlias1 
+		DEFINE CELL NAME "LOJA" 	OF oSection1 ALIAS cAlias1 
+		DEFINE CELL NAME "NOMECLI" 	OF oSection1 ALIAS cAlias1 
+		DEFINE CELL NAME "DTMOV" 	OF oSection1 ALIAS cAlias1 
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Define a secao2 do relatorio  ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ		
+		DEFINE SECTION oSection2 OF oSection1 TITLE STR0018 TABLE "AA3","ABE","SB1"		//"Equipamento"
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³ Define as celulas que irao aparecer na secao2  ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			DEFINE CELL NAME "CODPRO" 	OF oSection2 ALIAS cAlias1 
+			DEFINE CELL NAME "NOMEPRO" 	OF oSection2 ALIAS cAlias1 
+			DEFINE CELL NAME "FABRPRO" 	OF oSection2 ALIAS cAlias1 
+			DEFINE CELL NAME "LOJAFA" 	OF oSection2 ALIAS cAlias1 
+			DEFINE CELL NAME "NUMSER" 	OF oSection2 ALIAS cAlias1 
+			DEFINE CELL NAME "DTMOV" 	OF oSection2 ALIAS cAlias1 
+			DEFINE CELL NAME "CODCLI" 	OF oSection2 ALIAS cAlias1 
+			DEFINE CELL NAME "LOJA" 	OF oSection2 ALIAS cAlias1 
+			DEFINE CELL NAME "NOMECLI" 	OF oSection2 ALIAS cAlias1 
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Define a secao3 do relatorio  ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ		
+		DEFINE SECTION oSection3 OF oSection2 TITLE STR0019 TABLE "ABE","AA3"	//"Plano"
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³ Define as celulas que irao aparecer na secao3  ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			//Ordem 2 ou 3			             
+			DEFINE CELL NAME "CODPRO" 	OF oSection3 ALIAS cAlias1 
+			DEFINE CELL NAME "NOMEPRO" 	OF oSection3 ALIAS cAlias1 
+			DEFINE CELL NAME "CODFAB" 	OF oSection3 ALIAS cAlias1 
+			DEFINE CELL NAME "LOJAFA" 	OF oSection3 ALIAS cAlias1 
+			DEFINE CELL NAME "NUMSER" 	OF oSection3 ALIAS cAlias1 
+			// Ordem 1 ou 4
+			DEFINE CELL NAME "PLANO" 	OF oSection3 ALIAS cAlias1 
+			DEFINE CELL NAME "ITEM" 	OF oSection3 ALIAS cAlias1 
+			DEFINE CELL NAME "DTMOV" 	OF oSection3 ALIAS cAlias1
+			DEFINE CELL NAME "DTORIG" 	OF oSection3 ALIAS cAlias1 
+			DEFINE CELL NAME "SEQUEN" 	OF oSection3 ALIAS cAlias1 
+			DEFINE CELL NAME "CODCLI" 	OF oSection3 ALIAS cAlias1 
+			DEFINE CELL NAME "LOJA"  	OF oSection3 ALIAS cAlias1 
+			DEFINE CELL NAME "NOMECLI" 	OF oSection3 ALIAS cAlias1 
+			DEFINE CELL NAME "NUMOS" 	OF oSection3 ALIAS cAlias1 
+
+Return oReport
+
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºFuncao    ³Tcr110PrtRptºAutor  ³Cleber Martinez     º Data ³  30/06/06   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³Funcao para impressao do relatorio personalizavel             º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºRetorno   ³Nenhum                                                      	º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºParametros³oReport: Objeto TReport do relatorio personalizavel        	º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ TECR100 R4                                                   º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function Tcr110PrtRpt( oReport, aChaves, cAlias1 )
+Local oSection1 := oReport:Section(1)							// Define a secao 1 do relatorio
+Local oSection2 := oSection1:Section(1)							// Define que a secao 2 sera filha da secao 1
+Local oSection3 := oReport:Section(1):Section(1):Section(1)	// Define que a secao 2 sera filha da secao 1
+Local cOrderBy	:= ""											// Ordem da query
+Local nOrdem	:= 1											// Ordem definida pelo usuario
+Local aStruct 	:= {}											// Estrutura do arq. de trabalho
+Local oBreak													// Obj. para definir quebra do relatorio
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Pega a ordem escolhida pelo usuario ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+nOrdem := oSection1:GetOrder() 
+If nOrdem <= 0
+	nOrdem := 1
+EndIf
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Configura as celulas de acordo com os campos do SX3 ³
+//³ e habilita/desabilita celulas conforme a ordem      ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Tcr110SetCells(oSection1, oSection2, oSection3, nOrdem)
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Cria quebra na secao1 ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+If nOrdem == 1 .OR. nOrdem == 2
+	oBreak := TRBreak():New(oSection1,oSection1:Cell("CODCLI"),STR0012,.F.) //"Cliente"
+ElseIf nOrdem == 3 .OR. nOrdem == 4
+	oBreak := TRBreak():New(oSection1,oSection1:Cell("DTMOV"),STR0014,.F.) //"Data"
+EndIf
+
+#IFDEF TOP
+	DbSelectArea("AA3")
+	DbSetOrder(1)
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Transforma parametros do tipo Range em expressao SQL para ser utilizada na query ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	MakeSqlExpr("ATR110")
+
+	If nOrdem == 1
+		cOrderBy := "% CODCLI, CODPRO, CODFAB, LOJAFA, NUMSER %"
+	ElseIf nOrdem == 2
+		cOrderBy := "% CODCLI, DTMOV %"		
+	ElseIf nOrdem == 3
+		cOrderBy := "% DTMOV, CODCLI %"
+	ElseIf nOrdem == 4   
+		cOrderBy := "% DTMOV, CODPRO, CODFAB, LOJAFA, NUMSER %"
+	EndIf
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Inicializa a secao 1³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	BEGIN REPORT QUERY oSection1
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Query da secao 1³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	BeginSql alias cAlias1
+		SELECT	AA3_CODFAB CODFAB,	AA3_LOJAFA LOJAFA,	AA3_NUMSER NUMSER,	AA3_CODPRO CODPRO,
+	 			AA3_CODCLI CODCLI,	AA3_LOJA LOJA,		ABE_PLANO PLANO,	ABE_ITEM ITEM,
+	 			ABE_DATA DTMOV,		ABE_DTORIG DTORIG,	ABE_SEQUEN SEQUEN,	ABE_NUMOS NUMOS,
+				A1_NREDUZ NOMECLI,	B1_DESC NOMEPRO,	B1_FABRIC FABRPRO 	
+		
+		FROM %table:AA3% AA3, %table:ABE% ABE, %table:SB1% SB1, %table:SA1% SA1
+
+		WHERE	AA3_FILIAL =  %xfilial:AA3%		AND
+				AA3_CODCLI >= %exp:mv_par01%	AND  
+				AA3_CODCLI <= %exp:mv_par02%	AND
+				AA3_CODPRO >= %exp:mv_par03%	AND
+				AA3_CODPRO <= %exp:mv_par04%	AND
+				ABE_FILIAL =  %xfilial:ABE%		AND
+				ABE_PLANO >= %exp:mv_par07%	  	AND
+				ABE_PLANO <= %exp:mv_par08%   	AND
+				ABE_DATA >= %exp:DToS(mv_par05)%   	AND
+				ABE_DATA <= %exp:DToS(mv_par06)%   	AND
+				AA3_CODFAB = ABE_CODFAB 		AND 
+				AA3_LOJAFA = ABE_LOJAFA 		AND
+				AA3_CODPRO = ABE_CODPRO 		AND
+				AA3_NUMSER = ABE_NUMSER 		AND
+				B1_FILIAL  = %xfilial:SB1%		AND
+				AA3_CODPRO = B1_COD 			AND 
+				AA3_CODCLI = A1_COD 			AND 
+				AA3_LOJA   = A1_LOJA 			AND
+				AA3.%notDel%					AND
+				ABE.%notDel%					AND
+				SB1.%notDel%					AND	
+				SA1.%notDel%
+                                 
+		ORDER BY %exp:cOrderBy%
+	
+	EndSql
+	
+	END REPORT QUERY oSection1 
+
+	TCSetField(cAlias1,"DTMOV"	,"D")
+	TCSetField(cAlias1,"DTORIG"	,"D")
+	      
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Define que a secao 2 usara a mesma query da secao 1 ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	oSection2:SetParentQuery()
+	If nOrdem == 1 .OR. nOrdem == 2
+		oSection2:SetParentFilter({|cParam| (cAlias1)->CODCLI + (cAlias1)->LOJA == cParam},{|| (cAlias1)->CODCLI + (cAlias1)->LOJA })
+	ElseIf nOrdem == 3 .OR. nOrdem == 4
+		oSection2:SetParentFilter({|cParam| (cAlias1)->DTMOV  == cParam},{|| (cAlias1)->DTMOV })
+	EndIf
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Define que a secao 3 usara a mesma query da secao 2 ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	oSection3:SetParentQuery()
+	If nOrdem == 1 
+		oSection3:SetParentFilter({|cParam| (cAlias1)->CODPRO+(cAlias1)->CODFAB+(cAlias1)->LOJAFA+(cAlias1)->NUMSER == cParam},{|| (cAlias1)->CODPRO+(cAlias1)->CODFAB+(cAlias1)->LOJAFA+(cAlias1)->NUMSER })
+	ElseIf nOrdem == 2	
+		oSection3:SetParentFilter({|cParam| (cAlias1)->DTMOV == cParam},{|| (cAlias1)->DTMOV })	
+	ElseIf nOrdem == 3
+		oSection3:SetParentFilter({|cParam| (cAlias1)->DTMOV + (cAlias1)->CODCLI + (cAlias1)->LOJA  == cParam},{|| (cAlias1)->DTMOV + (cAlias1)->CODCLI + (cAlias1)->LOJA })
+	ElseIf nOrdem == 4
+		oSection3:SetParentFilter({|cParam| (cAlias1)->DTMOV + (cAlias1)->CODPRO + (cAlias1)->CODFAB + (cAlias1)->LOJAFA + (cAlias1)->NUMSER == cParam},{|| (cAlias1)->DTMOV + (cAlias1)->CODPRO + (cAlias1)->CODFAB + (cAlias1)->LOJAFA + (cAlias1)->NUMSER })
+	EndIf
+
+	oReport:PrintText(STR0016+aChaves[nOrdem,2],,oSection1:Cell("CODCLI"):ColPos()) //"Movimentacao de Planos - Quebra por "
+	oReport:PrintText("",,oSection1:Cell("CODCLI"):ColPos())
+	oSection1:Print()
+	
+#ELSE
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Codebase: usara arq. de trabalho para impressao  ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	DbSelectArea("AA3")
+	DbSetOrder(1)
+	MsSeek(xFilial())
+	aStruct := {}
+
+	AAdd( aStruct, { "CODFAB", "C", Len( CriaVar( "A1_COD"  ) ),  0 } ) 
+	AAdd( aStruct, { "LOJAFA", "C", Len( CriaVar( "A1_LOJA" ) ),  0 } ) 
+	AAdd( aStruct, { "CODPRO", "C", 15, 0 } ) 
+	AAdd( aStruct, { "NUMSER", "C", 20, 0 } ) 
+	AAdd( aStruct, { "PLANO",  "C", 6,  0 } ) 
+	AAdd( aStruct, { "ITEM",   "C", 2,  0 } ) 
+	AAdd( aStruct, { "DTMOV",   "D", 8,  0 } ) 
+	AAdd( aStruct, { "DTORIG", "D", 8,  0 } ) 
+	AAdd( aStruct, { "CODCLI", "C", Len( CriaVar( "A1_COD"  ) ),  0 } ) 
+	AAdd( aStruct, { "LOJA"  , "C", Len( CriaVar( "A1_LOJA" ) ),  0 } ) 
+	AAdd( aStruct, { "NOMEPRO","C", 30, 0 } )
+	AAdd( aStruct, { "FABRPRO","C", 20, 0 } )
+	AAdd( aStruct, { "NOMECLI","C", 20, 0 } )
+	AAdd( aStruct, { "SEQUEN", "N", 4,  0 } ) 
+	
+	AAdd( aStruct, { "NUMOS" , "C", 6,  0 } )  
+	    
+	cArqInd   := CriaTrab( , .f. )
+	cIndexKey := 'AA3_CODPRO+AA3_CODFAB+AA3_LOJAFA+AA3_NUMSER' //Index utilizado para filtrar o AA3
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Condicao de filtragem do AA3   ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	cCond   := ''
+	cCond   += 'AA3_FILIAL == "' + xFilial( "AA3" ) + '" .And. '
+	cCond   += 'AA3_CODCLI >= "' + MV_PAR01 + '" .And. '
+	cCond   += 'AA3_CODCLI <= "' + MV_PAR02 + '" .And. '
+	cCond   += 'AA3_CODPRO >= "' + MV_PAR03 + '" .And. '
+	cCond   += 'AA3_CODPRO <= "' + MV_PAR04 + '"'
+	 
+	IndRegua( "AA3", cArqInd, cIndexKey, , cCond ) 
+
+	nIndice := RetIndex( "AA3" ) + 1 
+
+	dbSelectArea( "AA3" ) 
+	AA3->( dbSetIndex( cArqInd + OrdBagExt() ) )
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Cria estrutura do arquivo de trabalho ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	cArqTrab  := CriaTrab( aStruct, .t. )  
+	cIndTrab  := cArqTrab  
+	
+	cIndexKey := aChaves[ nOrdem,1 ] 
+
+	dbUseArea( .T., , cArqTrab, cAlias1, .F. )  
+	IndRegua( cAlias1, cIndTrab, cIndexKey )  
+
+	dbSelectArea( cAlias1 ) 
+	dbSetIndex( cIndTrab + OrdBagExt() ) 
+
+	dbSelectArea("SB1")
+	dbSetOrder(1)
+
+	dbSelectArea("SA1")
+	dbSetOrder(1)
+
+	dbSelectArea("AA3")
+	AA3->(dbSetOrder(nIndice))
+    
+	oReport:SetMeter( RecCount() )
+	
+	While ( !AA3->( Eof() ) .And. (xFilial()==xFilial("AA3")))
+		
+		If oReport:Cancel()
+			Exit
+		EndIf
+
+		DbSelectArea( "ABE" )
+		DbSetOrder(1)
+		cSeekABE := xFilial("ABE")+AA3->AA3_CODFAB+AA3->AA3_LOJAFA+AA3->AA3_CODPRO+;
+					AA3->AA3_NUMSERI	
+
+		ABE->( MsSeek( cSeekABE + MV_PAR07, .T. ) )
+
+		While !ABE->( Eof() ) .AND. cSeekABE == ABE->ABE_FILIAL + ABE->ABE_CODFAB + ;
+			ABE->ABE_LOJAFA + ABE->ABE_CODPRO + ABE->ABE_NUMSERI .AND. ;
+			ABE->ABE_PLANO >= MV_PAR07 .AND. ABE->ABE_PLANO <= MV_PAR08
+
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³ Alimenta o Arquivo de Trabalho (cAlias1) com os dados filtrados  ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			If ( ( ABE->ABE_DATA>=MV_PAR05 ) .AND. ( ABE->ABE_DATA<=MV_PAR06) )
+				RecLock( cAlias1, .T. ) 
+				(cAlias1)->CODCLI := AA3->AA3_CODCLI
+				(cAlias1)->LOJA   := AA3->AA3_LOJA 
+				(cAlias1)->CODFAB := ABE->ABE_CODFAB
+				(cAlias1)->LOJAFA := AA3->AA3_LOJAFA
+				(cAlias1)->CODPRO := ABE->ABE_CODPRO
+				(cAlias1)->NUMSER := ABE->ABE_NUMSER
+				(cAlias1)->PLANO  := ABE->ABE_PLANO
+				(cAlias1)->ITEM   := ABE->ABE_ITEM
+				(cAlias1)->DTMOV  := ABE->ABE_DATA 
+				(cAlias1)->DTORIG := ABE->ABE_DTORIG
+				(cAlias1)->SEQUEN := ABE->ABE_SEQUEN
+				(cAlias1)->NUMOS  := ABE->ABE_NUMOS 				
+				
+				If ( SB1->(MsSeek(xFilial() +  AA3->AA3_CODPRO) )) 
+					(cAlias1)->NOMEPRO:=( SB1->B1_DESC )
+				EndIf
+
+				If ( SA1->(MsSeek(xFilial() + AA3->AA3_CODCLI ))) 
+					(cAlias1)->NOMECLI:=( SA1->A1_NREDUZ )
+				EndIf  
+				(cAlias1)->( MsUnLock() )
+			EndIf
+			ABE->(DbSkip())
+
+		End
+		DbSelectArea( "AA3" )
+		DbSkip()
+	End
+
+
+	DbSelectArea(cAlias1)
+	DbGoTop()
+	oReport:PrintText(STR0016+aChaves[nOrdem,2],,oSection1:Cell("CODCLI"):ColPos()) //"Movimentacao de Planos - Quebra por "
+	oReport:PrintText("",,oSection1:Cell("CODCLI"):ColPos())	
+	
+	While !(cAlias1)->(Eof())
+		cCodCliAnt :=CODCLI + LOJA
+		cCodProAnt :=CODPRO+CODFAB+LOJAFA+NUMSER
+		dDataAnt   :=DTMOV
+		If (nOrdem==1) 
+			bBlockC1 := { || CODCLI + LOJA == cCodCliAnt } 				
+			bBlockC2 := { || CODPRO+CODFAB+LOJAFA+NUMSER==cCodProAnt }	
+		EndIf
+		If ((nOrdem==2) .OR. (nOrdem==3))
+			If (nOrdem==2) 
+				bBlockC1 := { || CODCLI + LOJA == cCodCliAnt } 
+				bBlockC2 := { || DTMOV==dDataAnt .AND. CODCLI + LOJA==cCodCliAnt } 
+			EndIf
+			If (nOrdem==3) 
+				bBlockC1 := { || DTMOV==dDataAnt } 
+				bBlockC2 := { || DTMOV==dDataAnt .AND. CODCLI + LOJA==cCodCliAnt } 
+			EndIf   
+		EndIf
+		If (nOrdem==4)
+			bBlockC1 := { || DTMOV == dDataAnt } 
+			bBlockC2 := { || DTMOV == dDataAnt .AND. CODPRO+CODFAB+LOJAFA+NUMSER==cCodProAnt } 		
+		EndIf
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Imprime 1a secao ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		oSection1:Init()
+		oSection1:PrintLine()
+		oSection1:Finish()
+		
+		While (!Eof() .AND. Eval( bBlockC1 ) ) 
+			cCodCliAnt :=CODCLI + LOJA
+			cCodProAnt :=CODPRO+CODFAB+LOJAFA+NUMSER
+			dDataAnt   :=DTMOV
+            
+	  		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³ Imprime 2a secao ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			oSection2:Init()	
+			oSection2:PrintLine()
+			oSection2:Finish()
+			
+			oSection3:Init()					
+			While ( !Eof() .AND. Eval( bBlockC2 ) ) 
+
+				cCodCliAnt :=CODCLI + LOJA
+				cCodProAnt :=CODPRO+CODFAB+LOJAFA+NUMSER
+				dDataAnt   :=DTMOV
+				//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+				//³ Imprime 3a secao ³
+				//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+				oSection3:PrintLine()
+				oReport:IncMeter()
+				
+				(cAlias1)->( DbSkip() )
+				
+			End 
+			oSection3:Finish()			
+	
+		End
+		
+	End
+
+	(cAlias1)->(dbCloseArea())
+	FErase(cArqTrab + GetDBExtension())
+	FErase(cArqTrab + OrdBagExt() )
+	  
+#ENDIF	
+
+Return
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºFuncao    ³Tcr110SetCelºAutor  ³Cleber Martinez     º Data ³  30/06/06   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³Configura as celulas de acordo com o SX3 e                    º±±
+±±º          ³habilita/desabilita as celulas a imprimir conf. a Ordem       º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºRetorno   ³Nenhum                                                      	º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºParametros³oSection1: Obj. Secao 1 do relatorio                       	º±±
+±±º          ³oSection2: Obj. Secao 2 do relatorio                         	º±±
+±±º          ³oSection3: Obj. Secao 3 do relatorio                         	º±±
+±±º          ³nOrdem: Ordem selecionada pelo usuario                     	º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ TECR100 R4                                                   º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function Tcr110SetCells(oSection1, oSection2, oSection3, nOrdem)
+
+
+oSection1:Cell("CODCLI"):GetFieldInfo("A1_COD")
+oSection1:Cell("LOJA"):GetFieldInfo("A1_LOJA")
+oSection1:Cell("NOMECLI"):GetFieldInfo("A1_NREDUZ") 
+oSection1:Cell("DTMOV"):GetFieldInfo("ABE_DATA") 
+
+oSection2:Cell("CODPRO"):GetFieldInfo("AA3_CODPRO")
+oSection2:Cell("NOMEPRO"):GetFieldInfo("B1_DESC")
+oSection2:Cell("FABRPRO"):GetFieldInfo("B1_FABRIC")
+oSection2:Cell("LOJAFA"):GetFieldInfo("AA3_LOJAFA") 
+oSection2:Cell("NUMSER"):GetFieldInfo("AA3_NUMSER")
+oSection2:Cell("DTMOV"):GetFieldInfo("ABE_DATA")
+oSection2:Cell("CODCLI"):GetFieldInfo("AA3_CODCLI")
+oSection2:Cell("LOJA"):GetFieldInfo("AA3_LOJA")
+oSection2:Cell("NOMECLI"):GetFieldInfo("A1_NREDUZ") 
+
+oSection3:Cell("CODPRO"):GetFieldInfo("AA3_CODPRO")
+oSection3:Cell("NOMEPRO"):GetFieldInfo("B1_DESC")
+oSection3:Cell("CODFAB"):GetFieldInfo("AA3_CODFAB")
+oSection3:Cell("LOJAFA"):GetFieldInfo("AA3_LOJAFA")                  
+oSection3:Cell("NUMSER"):GetFieldInfo("AA3_NUMSER")
+oSection3:Cell("PLANO"):GetFieldInfo("ABE_PLANO") 
+oSection3:Cell("ITEM"):GetFieldInfo("ABE_ITEM") 
+oSection3:Cell("DTMOV"):GetFieldInfo("ABE_DATA") 
+oSection3:Cell("DTORIG"):GetFieldInfo("ABE_DTORIG") 
+oSection3:Cell("SEQUEN"):GetFieldInfo("ABE_SEQUEN") 
+oSection3:Cell("CODCLI"):GetFieldInfo("AA3_CODCLI") 
+oSection3:Cell("LOJA"):GetFieldInfo("AA3_LOJA") 
+oSection3:Cell("NOMECLI"):GetFieldInfo("A1_NREDUZ") 
+oSection3:Cell("NUMOS"):GetFieldInfo("ABE_NUMOS") 
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Habilita/desabilita as celulas a imprimir conforme a Ordem  ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+If nOrdem == 1
+
+	oSection1:Cell("DTMOV"):Disable()                  
+	
+	oSection2:Cell("DTMOV"):Disable()
+	oSection2:Cell("CODCLI"):Disable()            
+	oSection2:Cell("LOJA"):Disable()                  
+	oSection2:Cell("NOMECLI"):Disable()                  
+	
+	oSection3:Cell("CODCLI"):Disable()            
+	oSection3:Cell("LOJA"):Disable()                  
+	oSection3:Cell("NOMECLI"):Disable()           		
+	oSection3:Cell("CODPRO"):Disable()           		
+	oSection3:Cell("NOMEPRO"):Disable()           				
+	oSection3:Cell("CODFAB" ):Disable()           				
+	oSection3:Cell("LOJAFA"):Disable()           				
+	oSection3:Cell("NUMSER"):Disable()
+
+ElseIf nOrdem == 2 
+
+	oSection1:Cell("DTMOV"):Disable()                        
+	
+	oSection2:Cell("CODPRO"):Disable()                        		
+	oSection2:Cell("NOMEPRO"):Disable()                        		
+	oSection2:Cell("FABRPRO"):Disable()  
+	oSection2:Cell("LOJAFA"):Disable()                        		
+	oSection2:Cell("NUMSER"):Disable()                        		
+	oSection2:Cell("CODCLI"):Disable()                        		
+	oSection2:Cell("LOJA"):Disable()                        		
+	oSection2:Cell("NOMECLI"):Disable()               
+	
+	oSection3:Cell("CODCLI"):Disable()           		
+	oSection3:Cell("LOJA"):Disable()           				
+	oSection3:Cell("NOMECLI"):Disable()           				
+	oSection3:Cell("DTMOV"):Disable()           				         		
+
+ElseIf nOrdem == 3
+
+	oSection1:Cell("CODCLI"):Disable()		
+	oSection1:Cell("LOJA"):Disable()
+	oSection1:Cell("NOMECLI"):Disable()
+	
+	oSection2:Cell("DTMOV"):Disable()                        
+	oSection2:Cell("CODPRO"):Disable()                        		
+	oSection2:Cell("NOMEPRO"):Disable()                        		
+	oSection2:Cell("FABRPRO"):Disable()                        		
+	oSection2:Cell("LOJAFA"):Disable()                        		
+	oSection2:Cell("NUMSER"):Disable()                        				
+	
+	oSection3:Cell("CODCLI"):Disable()           		
+	oSection3:Cell("LOJA"):Disable()           				
+	oSection3:Cell("NOMECLI"):Disable()           				
+	oSection3:Cell("DTMOV"):Disable()           				
+	
+ElseIf nOrdem == 4
+
+	oSection1:Cell("CODCLI"):Disable()		
+	oSection1:Cell("LOJA"):Disable()
+	oSection1:Cell("NOMECLI"):Disable()          
+	
+	oSection2:Cell("DTMOV"):Disable()
+	oSection2:Cell("CODCLI"):Disable()            
+	oSection2:Cell("LOJA"):Disable()                  
+	oSection2:Cell("NOMECLI"):Disable()               
+	
+	oSection3:Cell("CODPRO"):Disable()
+	oSection3:Cell("NOMEPRO"):Disable()
+	oSection3:Cell("CODFAB" ):Disable()           				
+	oSection3:Cell("LOJAFA"):Disable()   
+	oSection3:Cell("NUMSER"):Disable()		   		
+EndIf
+			
+Return

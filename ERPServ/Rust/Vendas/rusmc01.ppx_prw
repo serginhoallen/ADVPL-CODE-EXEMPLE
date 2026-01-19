@@ -1,0 +1,65 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Dialog.ch"
+#line 28 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Font.ch"
+#line 29 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PTMenu.ch"
+#line 31 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Print.ch"
+#line 33 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Colors.ch"
+#line 35 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Folder.ch"
+#line 37 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\msobject.ch"
+#line 38 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\VKey.ch"
+#line 42 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\WinApi.ch"
+#line 44 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCommand.ch"
+#line 47 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCSS.CH"
+#line 50 "PROTHEUS.CH"
+#line 17 "e:\protheus12\rdmake\faturamento\rusmc01.prw"
+Function U_RUSMC01()
+
+
+u_RUSTM420()
+
+
+Processa({||RUSMC01a()})
+
+Return
+
+
+
+
+
+
+
+
+
+
+Static Function RUSMC01a()
+
+DbSelectArea("SB1")
+DbGotop()
+ProcRegua(RecCount())
+
+While !Eof()
+   DbSelectArea("SB5")
+   DbSetOrder(1)
+   If DbSeek(xFilial()+SB1->B1_COD, .t. )
+      If RecLock("SB5", .f. )
+         SB5->B5_CEME := SB1->B1_DESC
+         SB5->B5_PRV1 := SB1->B1_PRV1
+         MsUnlock()
+      Endif
+   Endif
+   DbSelectArea("SB1")
+   DbSkip()
+   IncProc()
+EnDdo
+
+Return

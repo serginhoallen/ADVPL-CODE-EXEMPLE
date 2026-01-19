@@ -1,0 +1,57 @@
+#include "protheus.ch"
+
+
+user function impSIMP()
+
+// Deletando antes de importar
+DbSelectArea("ZZC")
+Dbgotop()
+DO WHILE !EOF()
+RecLock("ZZC",.F.)
+DbDelete()
+MsUnlock()
+DBSELECTAREA("ZZC")
+DBSKIP()
+ENDDO
+
+DbUseArea(.T.,, "\PETRO\T008.dbf", "TMP", .T., .F.)
+DbSelectArea("TMP")           
+
+nrecno:=LASTREC()
+alert("Total de Reg. p/ Importar: "+str(nrecno))
+
+DBGOTOP()
+DO WHILE !EOF()
+DbSelectArea("ZZC")
+DbSetorder(2)
+IF !DbSeek(xFilial("ZZC") + TMP->CNPJ)
+
+RecLock("ZZC",.T.)   
+ZZC->ZZC_FILIAL=XfILIAL("ZZC")
+ZZC->ZZC_ANP:=TMP->ANP
+ZZC->ZZC_CNPJ:=TMP->CNPJ
+ZZC->ZZC_RAZAO:=TMP->RAZAO
+ZZC->ZZC_CEP:=TMP->CEP
+ZZC->ZZC_TITULO:=TMP->TITULO
+ZZC->ZZC_END:=TMP->END
+ZZC->ZZC_NUMERO:=TMP->NUMERO
+ZZC->ZZC_COMPL:=TMP->COMPL
+ZZC->ZZC_BAIRRO:=TMP->BAIRRO
+ZZC->ZZC_MUN:=TMP->MUN
+ZZC->ZZC_EST:=TMP->EST
+ZZC->ZZC_AUTO:=TMP->AUTO
+//ZZC->ZZC_DTPUBL:=TMP->ZZC_AUTO
+ZZC->ZZC_STATUS:=TMP->STATU
+ZZC->ZZC_TPINS:=TMP->TPINS
+ZZC->ZZC_NREDUZ:=TMP->NREDUZ
+ZZC->ZZC_CNPJA:=TMP->CNPJA
+MSUNLOCK()
+
+Endif
+
+DBSELECTAREA("TMP")
+DBSKIP()
+ENDDO
+
+ALERT("IMPORTACAO CONTAS A PAGAR PETROQUIMICA ENCERRADO.")
+RETURN NIL

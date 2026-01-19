@@ -1,0 +1,17 @@
+25/05/2021 - Guilherme Barrios & Eduardo 
+    Fontes: 
+            Analise_EFD.PRW  - Query retornava mais de um registro.
+            BaixaTV.prw      - Ajuste no GTM dos movimentos bancários das taxas.
+            Brasil.prw       - Valor do título ajustado para diminuir os impostos retidos.
+            RelPedCompra.PRW - Adição de texto de Zenvia nos pedidos de Compra 
+            BaixaUSD.PRW     - Baixa em dolar com casa decimal a mais na taxa.
+            M521DNFS.PRW
+            CTBNFS.PRW
+            F430COMP.PRW
+            Lp520.PRW
+            MT103NFE.PRW 
+
+    SIGACFG:
+            Salvar campos obrigatórios para Centro de Custo
+    Patch:
+            Atualização Ativo Fixo - https://r.totvs.io/p/1028736

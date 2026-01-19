@@ -1,0 +1,30 @@
+USE [HTTEC]
+GO
+
+/****** Object:  Table [dbo].[PRT_TERC]    Script Date: 10/06/2016 10:22:46 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+SET ANSI_PADDING ON
+GO
+
+CREATE TABLE [dbo].[PRT_TERC](
+	[CODIGO] [char](7) NOT NULL,
+	[CPF] [char](11) NULL,
+	[NOME] [char](40) NULL,
+	[EMPRESA] [char](30) NULL,
+	[DTCADAS] [datetime] NULL,
+	[ULTENT] [datetime] NULL,
+	[SETORDEST] [char](15) NULL,
+	[IDBARRA] [char](10) NULL,
+	[FOTO] [image] NULL
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+
+GO
+
+SET ANSI_PADDING OFF
+GO
+

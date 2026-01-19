@@ -1,0 +1,75 @@
+#INCLUDE "protheus.ch"
+
+/*/{Protheus.doc} xCadNFTI
+AxCadastro ZZU - Cadastro de NF TI - KLL
+@type function
+@author Rafael Scheibler
+@since 20/07/2021
+@version P12.1.25
+
+@return null
+/*/
+
+User Function xCadNFTI()
+
+Local lRet
+
+Private cCadastro := "Controle de Notas - TI KLL"
+Private aRotina   := {}
+Private cDelFunc := "{ || AllwaysTrue() }"
+Private cString := "ZZU"
+
+Aadd(aRotina, { "Pesquisar" ,"AxPesqui"  , 0, 1 } )
+Aadd(aRotina, { "Visualizar","U_A666Vi", 0, 2 } )
+Aadd(aRotina, { "Incluir"   ,"U_A666In", 0, 3 } )
+Aadd(aRotina, { "Alterar"   ,"U_A666Al", 0, 4 } )
+Aadd(aRotina, { "Excluir"   ,"U_A666Ex", 0, 5 } )
+
+dbSelectArea( cString )
+dbSetOrder(1)
+
+mBrowse( 6, 1, 22, 75, cString,,,,,,,,,,,,.T.,,)
+
+//mBrowse(6, 1,22,75,"SA1",,,,,,)
+
+Return()
+
+
+User Function A666In()                    
+Local nOpca := 0 
+Local aParam := {} 
+
+Private  aButtons := {}
+Private cCadastro := "123" // título da tela                                                                     
+
+//adiciona botoes na Enchoice                       
+aAdd( aButtons, { "PRODUTO", {|| MsgAlert("Teste")}, "Teste", "Botão Teste" } ) 
+
+//adiciona codeblock a ser executado no inicio, meio e fim
+aAdd( aParam,  {|| U_Before() } )  //antes da abertura
+aAdd( aParam,  {|| U_TudoOK() } )  //ao clicar no botao ok
+aAdd( aParam,  {|| U_Transaction() } )  //durante a transacao
+aAdd( aParam,  {|| U_Fim() } )       //termino da transacao
+
+dbSelectArea("SA1")
+
+//AxInclui( cAlias, nReg, nOpc, aAcho, cFunc, aCpos, cTudoOk, lF3, cTransact, aButtons, aParam, aAuto, lVirtual, lMaximized, cTela, lPanelFin, oFather, aDim, uArea) 
+nOpca := AxInclui("SA1",SA1->(Recno()), 3,, "U_Before",, "U_TudoOk()", .F., "U_Transaction", aButtons, aParam,,,.T.,,,,,)
+
+Return nOpca
+
+User Function Before()  	
+	MsgAlert("Chamada antes da função")
+Return
+
+User function TudoOK()	
+	MsgAlert("Clicou botao ok")
+Return .T.    
+
+User function Transaction()	
+	MsgAlert("Chamada durante transacao")
+Return .T.                              
+
+User function Fim()	
+	MsgAlert("Fim transacao")
+Return .T.

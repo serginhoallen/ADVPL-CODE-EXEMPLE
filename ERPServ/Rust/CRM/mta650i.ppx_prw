@@ -1,0 +1,22 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\RWMAKE.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "RWMAKE.CH"
+#line 17 "e:\protheus12\rdmake\ponto de entrada\mta650i.prw"
+Function U_MTA650I()
+
+	msunlock()
+
+	sb1->(dbsetorder(1))
+	sb1->(DBSEEK(XFILIAL("SB1")+sc2->c2_produto))
+
+
+    reclock("SC2", .f. )
+
+	if c2_quant > 200
+	_FIELD->c2_quant := sc2->c2_quant+(sc2->c2_quant/100*sb1->b1_xperda)
+	else
+	_FIELD->c2_quant := sc2->c2_quant+IIF(sb1->b1_xperda>0,1,0)
+	endif
+	_FIELD->c2_xdescri := sb1->b1_desc
+
+Return

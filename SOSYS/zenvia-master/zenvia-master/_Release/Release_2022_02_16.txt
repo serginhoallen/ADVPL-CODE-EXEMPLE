@@ -1,0 +1,7 @@
+17/11/2021 - Eduardo e Guilherme
+    Fontes:
+        M103BROW.prw - AMBIENTE MASTER - RECOMPILAÇÃO DO FONTE PARA CLASSIFICAÇAO DAS NOTAS
+    SIGACFG:
+        
+    Patch:
+        --

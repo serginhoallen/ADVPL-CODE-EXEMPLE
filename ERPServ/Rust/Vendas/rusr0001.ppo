@@ -1,0 +1,568 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Dialog.ch"
+#line 28 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Font.ch"
+#line 29 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PTMenu.ch"
+#line 31 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Print.ch"
+#line 33 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Colors.ch"
+#line 35 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Folder.ch"
+#line 37 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\msobject.ch"
+#line 38 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\VKey.ch"
+#line 42 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\WinApi.ch"
+#line 44 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCommand.ch"
+#line 47 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCSS.CH"
+#line 50 "PROTHEUS.CH"
+#line 18 "e:\protheus12\rdmake\faturamento\rusr0001.prw"
+Function U_RUSR0001()
+
+Local aArea 	:= GetArea()
+Local aParam    := {}
+Local oReport
+
+Private cArqWM := GetNextAlias()
+
+
+If PergRel(@aParam)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	Processa({|| GetDadosRel(aParam[1],							aParam[2],							aParam[3],							aParam[4],							aParam[5],							aParam[6],							aParam[7],							aParam[8],							aParam[9],							aParam[10],							aParam[11],							aParam[12],							aParam[13],							aParam[14],							aParam[15],							aParam[16],							aParam[17],							aParam[18],							aParam[19])				}, "Aguarde...", "Processando os dados...")
+
+
+	oReport := ReportDef(aParam)
+	oReport:PrintDialog()
+
+	If Select(cArqWM)>0
+		(cArqWM)->(DbCloseArea())
+	EndIf
+EndIf
+
+RestArea(aArea)
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function PergRel(aParams)
+
+Local aParamBox := {}
+Local lRet      := .T. 
+Local cLoadArq	:= "rgfat"+Alltrim(RetCodUsr())+Alltrim(cEmpAnt)
+
+AADD(aParamBox,{1,"Emissão de"			,CtoD("//")						,"@D"	,"","","",70, .T. })
+AADD(aParamBox,{1,"Emissão ate"			,CtoD("//")						,"@D"	,"","","",70, .T. })
+AADD(aParamBox,{1,"N.Fiscal de"			,Space(TAMSX3("F2_DOC")[1])		,""	,"","","",50, .F. })
+AADD(aParamBox,{1,"N.Fiscal ate"		,Space(TAMSX3("F2_DOC")[1])		,""	,"","","",50, .T. })
+AADD(aParamBox,{1,"Serie de"			,Space(TAMSX3("F2_SERIE")[1])	,""	,"","","",50, .F. })
+AADD(aParamBox,{1,"Serie ate"			,Space(TAMSX3("F2_SERIE")[1])	,""	,"","","",50, .T. })
+AADD(aParamBox,{1,"Cliente de"			,Space(TAMSX3("A1_COD")[1])		,""	,"","SA1","",50, .F. })
+AADD(aParamBox,{1,"Cliente ate"			,Space(TAMSX3("A1_COD")[1])		,""	,"","SA1","",50, .T. })
+AADD(aParamBox,{1,"Loja de"				,Space(TAMSX3("A1_LOJA")[1])	,""	,"","","",50, .F. })
+AADD(aParamBox,{1,"Loja ate"			,Space(TAMSX3("A1_LOJA")[1])	,""	,"","","",50, .T. })
+AADD(aParamBox,{1,"Vendedor de"			,Space(TAMSX3("A3_COD")[1])		,""	,"","SA3","",50, .F. })
+AADD(aParamBox,{1,"Vendedor ate"		,Space(TAMSX3("A3_COD")[1])		,""	,"","SA3","",50, .T. })
+
+If IsExisCpo("C5_XSEGDES")
+	AADD(aParamBox,{1,"Segmento de"			,Space(TAMSX3("C5_XSEGDES")[1])	,""	,"","SZG","",50, .F. })
+	AADD(aParamBox,{1,"Segmento até"		,Space(TAMSX3("C5_XSEGDES")[1])	,""	,"","SZG","",50, .T. })
+Else
+	AADD(aParamBox,{1,"Segmento de"			,Space(2)	,""				,"","","",50, .F. })
+	AADD(aParamBox,{1,"Segmento até"		,Space(2)	,""				,"","","",50, .T. })
+EndIf
+
+If IsExisCpo("C5_XTPVEND")
+	AADD(aParamBox,{1,"Tp.Venda de"			,Space(TAMSX3("C5_XTPVEND")[1])	,""	,"","SZI","",50, .F. })
+	AADD(aParamBox,{1,"Tp.Venda ate"		,Space(TAMSX3("C5_XTPVEND")[1])	,""	,"","SZI","",50, .T. })
+Else
+	AADD(aParamBox,{1,"Tp.Venda de"			,Space(2)						,""	,"","","",50, .F. })
+	AADD(aParamBox,{1,"Tp.Venda ate"		,Space(2)						,""	,"","","",50, .T. })
+EndIf
+
+AADD(aParamBox,{2,"Impressão"			,"1", {"1=NF Saida","2=Devolução","3-Ambas"}, 70,".T."					, .F. })
+AADD(aParamBox,{1,"Filial de"			,Space(TAMSX3("F2_FILIAL")[1])	,""	,"","SM0","",50, .F. })
+AADD(aParamBox,{1,"Filial ate"			,Space(TAMSX3("F2_FILIAL")[1])	,""	,"","SM0","",50, .T. })
+
+
+lRet := ParamBox(aParamBox, "Parâmetros", aParams, , , .T. , , ,, cLoadArq, .t. , .t. )
+
+Return lRet
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function ReportDef(aParam)
+
+Local oReport
+Local oSection1
+Local cNomeprog := "RUSR0001"
+Local oBreak3   := Nil
+Local oTotal1   := Nil
+Local oTotal2   := Nil
+Local oTotal3   := Nil
+
+aParam := If( aParam == nil, {}, aParam ) ;
+
+oReport:= TReport():New(cNomeprog,"Relatório Gerencial de Faturamento","", {|oReport| ReportPrint(oReport, aParam)},"Relatório Gerencial de Faturamento")
+oReport:SetLandscape( .F. )
+oreport:DisableOrientation()
+
+oSection1 := TRSection():New(oReport,"Relatório Gerencial de Faturamento",cArqWM)
+oSection1:SetHeaderPage()
+oSection1:lReadOnly := .T. 
+oSection1:SetTotalInLine( .T. )
+
+
+DbSelectArea(cArqWM)
+
+TRCell():New(oSection1,"FILIAL"		,cArqWM,"Fil."			,X3PICTURE("F2_FILIAL")		,TAMSX3("F2_FILIAL")[1]	,,, "LEFT",,"LEFT",,, .F. )
+TRCell():New(oSection1,"EMISSAO"	,cArqWM,"Emissão"		,X3PICTURE("F2_EMISSAO")	,TAMSX3("F2_EMISSAO")[1]+5	,,, "LEFT",,"LEFT",,, .F. )
+TRCell():New(oSection1,"DOC"		,cArqWM,"Nota Fiscal"	,X3PICTURE("F2_DOC")		,TAMSX3("F2_DOC")[1],,, "LEFT",,"LEFT",,, .F. )
+TRCell():New(oSection1,"SERIE"		,cArqWM,"Serie"			,X3PICTURE("F2_SERIE")		,TAMSX3("F2_SERIE")[1],,, "LEFT",,"LEFT",,, .F. )
+TRCell():New(oSection1,"CLIENTE"	,cArqWM,"Cliente"		,X3PICTURE("A1_COD")		,TAMSX3("A1_COD")[1]	,,, "LEFT",,"LEFT",,, .F. )
+TRCell():New(oSection1,"LOJA"		,cArqWM,"Loja"			,X3PICTURE("A1_LOJA")		,TAMSX3("A1_LOJA")[1],,, "LEFT",,"LEFT",,, .F. )
+TRCell():New(oSection1,"NOMECLI"	,cArqWM,"N.Fantasia"	,X3PICTURE("A1_NREDUZ")		,TAMSX3("A1_NREDUZ")[1]	,,, "LEFT",,"LEFT",,, .F. )
+TRCell():New(oSection1,"ESTADO"		,cArqWM,"Estado"		,X3PICTURE("F2_EST")		,TAMSX3("F2_EST")[1],,, "LEFT",,"LEFT",,, .F. )
+TRCell():New(oSection1,"PEDIDO" 	,cArqWM,"Pedido"		,X3PICTURE("C5_NUM")		,TAMSX3("C5_NUM")[1],,, "LEFT",,"LEFT",,, .F. )
+TRCell():New(oSection1,"C5_XTPVEND"	,cArqWM,"Tp.Vend"		,Iif(IsExisCpo("C5_XTPVEND"),X3PICTURE("C5_XTPVEND"),"@!")	,Iif(IsExisCpo("C5_XTPVEND"),TAMSX3("C5_XTPVEND")[1],2)	,,, "LEFT",,"LEFT",,, .F. )
+TRCell():New(oSection1,"C5_XSEGDES"	,cArqWM,"Seg.Dest."		,Iif(IsExisCpo("C5_XSEGDES"),X3PICTURE("C5_XSEGDES"),"@!")	,Iif(IsExisCpo("C5_XSEGDES"),TAMSX3("C5_XSEGDES")[1],2)	,,, "LEFT",,"LEFT",,, .F. )
+TRCell():New(oSection1,"VENDEDOR"	,cArqWM,"Vendedor"		,X3PICTURE("A3_COD")		,TAMSX3("A3_COD")[1]	,,, "LEFT",,"LEFT",,, .F. )
+TRCell():New(oSection1,"NOMEVEND"	,cArqWM,"Nome"			,X3PICTURE("A3_NREDUZ")		,TAMSX3("A3_NREDUZ")[1]-5	,,, "LEFT",,"LEFT",,, .F. )
+TRCell():New(oSection1,"COMISSAO"	,cArqWM,"%Comis."		,X3PICTURE("C5_COMIS1")		,TAMSX3("C5_COMIS1")[1]	,,, "RIGHT",,"RIGHT",,, .F. )
+TRCell():New(oSection1,"VL_C_IPI"	,cArqWM,"Valor c/ IPI"	,X3PICTURE("F2_VALBRUT")	,TAMSX3("F2_VALBRUT")[1]	,,, "RIGHT",,"RIGHT",,, .F. )
+TRCell():New(oSection1,"ICMSRET"	,cArqWM,"Valor ST"		,X3PICTURE("F2_ICMSRET")	,TAMSX3("F2_ICMSRET")[1]	,,, "RIGHT",,"RIGHT",,, .F. )
+TRCell():New(oSection1,"VALTOT"		,cArqWM,"Total"			,X3PICTURE("F2_VALBRUT")	,TAMSX3("F2_VALBRUT")[1]	,,, "RIGHT",,"RIGHT",,, .F. )
+
+
+oBreak3	:= TRBreak():New( oSection1, {|| (cArqWM)->(!Eof())}		,"Total Geral:")
+
+oTotal1	:= TRFunction():New(oSection1:Cell("VL_C_IPI")	,,"SUM",oBreak3,""	,"@E 999,999,999,999.99",, .F. , .F. , .F. )
+oTotal2	:= TRFunction():New(oSection1:Cell("ICMSRET")	,,"SUM",oBreak3,""	,"@E 999,999,999,999.99",, .F. , .F. , .F. )
+oTotal3	:= TRFunction():New(oSection1:Cell("VALTOT")	,,"SUM",oBreak3,""	,"@E 999,999,999,999.99",, .F. , .F. , .F. )
+
+
+Return oReport
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function ReportPrint(oReport, aParam)
+
+Local aArea 	:= GetArea()
+Local oSection1 := oReport:Section(1)
+Local nCnt		:= 0
+Local cChvAux	:= ""
+
+oReport:SetTitle(oReport:Title()+" - de: "+Dtoc(aParam[1])+" ate: "+Dtoc(aParam[2]))
+
+
+DbSelectArea(cArqWM)
+
+(cArqWM)->( DbGoTop() )
+(cArqWM)->( dbEval( {|| nCnt++ },,{ || !Eof() } ) )
+(cArqWM)->( DbGoTop() )
+
+oReport:SetMeter(nCnt)
+oSection1:Init()
+While (cArqWM)->(!Eof()	)
+
+	If ((cArqWM)->FILIAL + (cArqWM)->DOC + (cArqWM)->SERIE + (cArqWM)->CLIENTE + (cArqWM)->LOJA <> cChvAux)
+
+
+		cChvAux	:= (cArqWM)->FILIAL + (cArqWM)->DOC + (cArqWM)->SERIE + (cArqWM)->CLIENTE + (cArqWM)->LOJA
+
+		oSection1:Cell("FILIAL"     ):Show()
+		oSection1:Cell("EMISSAO"    ):Show()
+		oSection1:Cell("DOC"        ):Show()
+		oSection1:Cell("SERIE"      ):Show()
+		oSection1:Cell("CLIENTE"    ):Show()
+		oSection1:Cell("LOJA"       ):Show()
+		oSection1:Cell("NOMECLI"    ):Show()
+		oSection1:Cell("ESTADO"     ):Show()
+		oSection1:Cell("PEDIDO"     ):Show()
+		oSection1:Cell("C5_XTPVEND" ):Show()
+		oSection1:Cell("C5_XSEGDES" ):Show()
+		oSection1:Cell("VENDEDOR"   ):Show()
+		oSection1:Cell("NOMEVEND"   ):Show()
+		oSection1:Cell("COMISSAO"   ):Show()
+
+		oSection1:Cell("VL_C_IPI"   ):setValue((cArqWM)->VL_C_IPI)
+		oSection1:Cell("ICMSRET"   	):setValue((cArqWM)->ICMSRET)
+		oSection1:Cell("VALTOT"   	):setValue((cArqWM)->VALTOT)
+
+
+		oSection1:Cell("VL_C_IPI"   ):Show()
+		oSection1:Cell("ICMSRET"    ):Show()
+		oSection1:Cell("VALTOT"		):Show()
+
+	Else
+		oSection1:Cell("FILIAL"     ):Hide()
+		oSection1:Cell("EMISSAO"    ):Hide()
+		oSection1:Cell("DOC"        ):Hide()
+		oSection1:Cell("SERIE"      ):Hide()
+		oSection1:Cell("CLIENTE"    ):Hide()
+		oSection1:Cell("LOJA"       ):Hide()
+		oSection1:Cell("NOMECLI"    ):Hide()
+		oSection1:Cell("ESTADO"     ):Hide()
+		oSection1:Cell("PEDIDO"     ):Show()
+		oSection1:Cell("C5_XTPVEND" ):Hide()
+		oSection1:Cell("C5_XSEGDES" ):Hide()
+		oSection1:Cell("VENDEDOR"   ):Hide()
+		oSection1:Cell("NOMEVEND"   ):Hide()
+		oSection1:Cell("COMISSAO"   ):Hide()
+
+		oSection1:Cell("VL_C_IPI"   ):setValue(0)
+		oSection1:Cell("ICMSRET"   	):setValue(0)
+		oSection1:Cell("VALTOT"   	):setValue(0)
+
+		oSection1:Cell("VL_C_IPI"   ):Hide()
+		oSection1:Cell("ICMSRET"	):Hide()
+		oSection1:Cell("VALTOT"		):Hide()
+	EndIf
+
+	oReport:IncMeter()
+	oSection1:PrintLine()
+
+	(cArqWM)->(DbSkip())
+EndDo
+
+oSection1:Finish()
+
+RestArea(aArea)
+Return NIL
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function GetDadosRel(dEmisDe, dEmisAte, cDocDe, cDocAte, cSerieDe, cSerieAte, cCliDe, cCliAte, cLojaDe, cLojaAte, cVenDe, cVendAte, cSegDe, cSegAte, cTpVendDe, cTpVenAte, cTpImp, cFilDe, cFilAte)
+
+Local aArea 		:= GetArea()
+Local cQuery		:= ""
+
+dEmisDe := If( dEmisDe == nil, CTOD(""), dEmisDe ) ;
+dEmisAte := If( dEmisAte == nil, CTOD(""), dEmisAte ) ;
+cDocDe := If( cDocDe == nil, "", cDocDe ) ;
+cDocAte := If( cDocAte == nil, "", cDocAte ) ;
+cSerieDe := If( cSerieDe == nil, "", cSerieDe ) ;
+cSerieAte := If( cSerieAte == nil, "", cSerieAte ) ;
+cCliDe := If( cCliDe == nil, "", cCliDe ) ;
+cCliAte := If( cCliAte == nil, "", cCliAte ) ;
+cLojaDe := If( cLojaDe == nil, "", cLojaDe ) ;
+cLojaAte := If( cLojaAte == nil, "", cLojaAte ) ;
+cVenDe := If( cVenDe == nil, "", cVenDe ) ;
+cVendAte := If( cVendAte == nil, "", cVendAte ) ;
+cSegDe := If( cSegDe == nil, "", cSegDe ) ;
+cSegAte := If( cSegAte == nil, "", cSegAte ) ;
+cTpVendDe := If( cTpVendDe == nil, "", cTpVendDe ) ;
+cTpVenAte := If( cTpVenAte == nil, "", cTpVenAte ) ;
+cTpImp := If( cTpImp == nil, "", cTpImp ) ;
+cFilDe := If( cFilDe == nil, "", cFilDe ) ;
+cFilAte := If( cFilAte == nil, "", cFilAte ) ;
+
+cQuery += " SELECT * FROM ( "+Chr(13)+Chr(10)
+If Substring(cTpImp,1,1) $ "1|3"
+
+	cQuery += " SELECT DISTINCT "+Chr(13)+Chr(10)
+	cQuery += " F2_FILIAL FILIAL, F2_EMISSAO EMISSAO, F2_DOC DOC, F2_SERIE SERIE, F2_EST ESTADO, "
+	cQuery += " (F2_VALFAT-F2_ICMSRET) VL_C_IPI, F2_ICMSRET ICMSRET, "+Chr(13)+Chr(10)
+	cQuery += " F2_VALFAT VALTOT,  "+Chr(13)+Chr(10)
+	cQuery += " D2_PEDIDO PEDIDO, D2_COMIS1 COMISSAO,  "+Chr(13)+Chr(10)
+	cQuery += " A1_COD CLIENTE, A1_LOJA LOJA, A1_NREDUZ NOMECLI, A1_EST ESTCLI, "+Chr(13)+Chr(10)
+	cQuery += " A3_COD VENDEDOR, A3_NREDUZ NOMEVEND,  "+Chr(13)+Chr(10)
+	cQuery += " "+Iif(IsExisCpo("C5_XSEGDES"),"C5_XSEGDES","' ' AS C5_XSEGDES")+", "+Iif(IsExisCpo("C5_XTPVEND"),"C5_XTPVEND","' ' AS C5_XTPVEND")+" "+Chr(13)+Chr(10)
+
+	cQuery += " FROM "+RetSqlName("SF2")+" SF2 "+Chr(13)+Chr(10)
+
+	cQuery += " INNER JOIN "+RetSqlName("SD2")+" SD2 "+Chr(13)+Chr(10)
+	cQuery += " ON SD2.D2_FILIAL = SF2.F2_FILIAL "+Chr(13)+Chr(10)
+	cQuery += " AND SD2.D2_DOC = SF2.F2_DOC "+Chr(13)+Chr(10)
+	cQuery += " AND SD2.D2_CLIENTE = SF2.F2_CLIENTE "+Chr(13)+Chr(10)
+	cQuery += " AND SD2.D2_LOJA = SF2.F2_LOJA "+Chr(13)+Chr(10)
+	cQuery += " AND SD2.D_E_L_E_T_ = ' ' "+Chr(13)+Chr(10)
+
+	cQuery += " INNER JOIN "+RetSqlName("SC5")+" SC5 "+Chr(13)+Chr(10)
+	cQuery += " ON SC5.C5_FILIAL = SD2.D2_FILIAL "+Chr(13)+Chr(10)
+	cQuery += " AND SC5.C5_NUM = SD2.D2_PEDIDO "+Chr(13)+Chr(10)
+
+	If IsExisCpo("C5_XTPVEND")
+		cQuery += "	AND SC5.C5_XTPVEND BETWEEN '"+cTpVendDe+"' AND '"+cTpVenAte+"' "+Chr(13)+Chr(10)
+	EndIf
+
+	If IsExisCpo("C5_XSEGDES")
+		cQuery += "	AND SC5.C5_XSEGDES BETWEEN '"+cSegDe+"' AND '"+cSegAte+"' "+Chr(13)+Chr(10)
+	EndIf
+
+	cQuery += " AND SC5.D_E_L_E_T_ = ' ' "+Chr(13)+Chr(10)
+
+
+	cQuery += " INNER JOIN "+RetSqlName("SF4")+" SF4 "+Chr(13)+Chr(10)
+	cQuery += " ON SF4.F4_FILIAL = "+Iif(IsCompart("SF4")," '"+xFilial("SF4")+"' ", " SF2.F2_FILIAL ")+" "+Chr(13)+Chr(10)
+	cQuery += " AND SF4.F4_CODIGO = SD2.D2_TES "+Chr(13)+Chr(10)
+	cQuery += " AND SF4.F4_DUPLIC = 'S' "+Chr(13)+Chr(10)
+	cQuery += " AND SF4.D_E_L_E_T_ = ' ' "+Chr(13)+Chr(10)
+
+	cQuery += " INNER JOIN "+RetSqlName("SA1")+" SA1 "+Chr(13)+Chr(10)
+	cQuery += " ON SA1.A1_FILIAL = "+Iif(IsCompart("SA1")," '"+xFilial("SA1")+"' ", " SF2.F2_FILIAL ")+" "+Chr(13)+Chr(10)
+	cQuery += " AND SA1.A1_COD = SF2.F2_CLIENTE "+Chr(13)+Chr(10)
+	cQuery += " AND SA1.A1_LOJA = SF2.F2_LOJA "+Chr(13)+Chr(10)
+	cQuery += " AND SA1.D_E_L_E_T_ = ' ' "+Chr(13)+Chr(10)
+
+	cQuery += " LEFT JOIN "+RetSqlName("SA3")+" SA3 "+Chr(13)+Chr(10)
+	cQuery += " ON SA3.A3_FILIAL = "+Iif(IsCompart("SA3")," '"+xFilial("SA3")+"' ", " SF2.F2_FILIAL ")+" "+Chr(13)+Chr(10)
+	cQuery += " AND SA3.A3_COD = SF2.F2_VEND1 "+Chr(13)+Chr(10)
+	cQuery += " AND SA3.D_E_L_E_T_ = ' ' "+Chr(13)+Chr(10)
+
+	cQuery += " WHERE SF2.F2_FILIAL BETWEEN '"+cFilDe+"' AND '"+cFilAte+"' "+Chr(13)+Chr(10)
+	cQuery += " AND SF2.F2_DOC BETWEEN '"+cDocDe+"' AND '"+cDocAte+"' "+Chr(13)+Chr(10)
+	cQuery += " AND SF2.F2_SERIE BETWEEN '"+cSerieDe+"' AND '"+cSerieAte+"' "+Chr(13)+Chr(10)
+	cQuery += " AND SF2.F2_CLIENTE BETWEEN '"+cCliDe+"' AND '"+cCliAte+"' "+Chr(13)+Chr(10)
+	cQuery += " AND SF2.F2_LOJA BETWEEN '"+cLojaDe+"' AND '"+cLojaAte+"' "+Chr(13)+Chr(10)
+	cQuery += " AND SF2.F2_EMISSAO BETWEEN '"+DTOS(dEmisDe)+"' AND '"+DTOS(dEmisAte)+"' "+Chr(13)+Chr(10)
+	cQuery += " AND SF2.F2_VEND1 BETWEEN '"+cVenDe+"' AND '"+cVendAte+"' "+Chr(13)+Chr(10)
+	cQuery += " AND SF2.F2_TIPO != 'D' "+Chr(13)+Chr(10)
+	cQuery += " AND SF2.D_E_L_E_T_ = ' ' "+Chr(13)+Chr(10)
+EndIf
+
+If Substring(cTpImp,1,1) == "3"
+	cQuery += " UNION ALL "+Chr(13)+Chr(10)
+EndIf
+
+If Substring(cTpImp,1,1) $ "2|3"
+	cQuery += " SELECT DISTINCT "+Chr(13)+Chr(10)
+	cQuery += " F1_FILIAL FILIAL, F1_DTDIGIT EMISSAO, F1_DOC DOC, F1_SERIE SERIE, F1_EST ESTADO, "
+	cQuery += " ((F1_VALBRUT-F1_ICMSRET)*-1) VL_C_IPI, (F1_ICMSRET*-1) ICMSRET, (F1_VALBRUT*-1) VALTOT,  "+Chr(13)+Chr(10)
+	cQuery += " D2_PEDIDO PEDIDO, D2_COMIS1 COMISSAO,  "+Chr(13)+Chr(10)
+	cQuery += " A1_COD CLIENTE, A1_LOJA LOJA, A1_NREDUZ NOMECLI, A1_EST ESTCLI, "+Chr(13)+Chr(10)
+	cQuery += " A3_COD VENDEDOR, A3_NREDUZ NOMEVEND,  "+Chr(13)+Chr(10)
+	cQuery += " "+Iif(IsExisCpo("C5_XSEGDES"),"C5_XSEGDES","' ' AS C5_XSEGDES")+", "+Iif(IsExisCpo("C5_XTPVEND"),"C5_XTPVEND","' ' AS C5_XTPVEND")+" "+Chr(13)+Chr(10)
+
+	cQuery += " FROM "+RetSqlName("SF1")+" SF1 "+Chr(13)+Chr(10)
+
+	cQuery += " INNER JOIN "+RetSqlName("SD1")+" SD1 "+Chr(13)+Chr(10)
+	cQuery += " ON SD1.D1_FILIAL = SF1.F1_FILIAL "+Chr(13)+Chr(10)
+	cQuery += " AND SD1.D1_DOC = SF1.F1_DOC "+Chr(13)+Chr(10)
+	cQuery += " AND SD1.D1_FORNECE = SF1.F1_FORNECE "+Chr(13)+Chr(10)
+	cQuery += " AND SD1.D1_LOJA = SF1.F1_LOJA "+Chr(13)+Chr(10)
+	cQuery += " AND SD1.D_E_L_E_T_ = ' ' "+Chr(13)+Chr(10)
+
+	cQuery += " INNER JOIN "+RetSqlName("SD2")+" SD2 "+Chr(13)+Chr(10)
+	cQuery += " ON SD2.D2_FILIAL = SD1.D1_FILIAL "+Chr(13)+Chr(10)
+	cQuery += " AND SD2.D2_DOC = SD1.D1_NFORI "+Chr(13)+Chr(10)
+	cQuery += " AND SD2.D2_SERIE = SD1.D1_SERIORI "+Chr(13)+Chr(10)
+	cQuery += " AND SD2.D2_CLIENTE = SD1.D1_FORNECE "+Chr(13)+Chr(10)
+	cQuery += " AND SD2.D2_LOJA = SD1.D1_LOJA "+Chr(13)+Chr(10)
+	cQuery += " AND SD2.D_E_L_E_T_ = ' ' "+Chr(13)+Chr(10)
+
+	cQuery += " INNER JOIN "+RetSqlName("SF2")+" SF2 "+Chr(13)+Chr(10)
+	cQuery += " ON SF2.F2_FILIAL = SD2.D2_FILIAL "+Chr(13)+Chr(10)
+	cQuery += " AND SF2.F2_DOC = SD2.D2_DOC "+Chr(13)+Chr(10)
+	cQuery += " AND SF2.F2_SERIE = SD2.D2_SERIE "+Chr(13)+Chr(10)
+	cQuery += " AND SF2.F2_CLIENTE = SD2.D2_CLIENTE "+Chr(13)+Chr(10)
+	cQuery += " AND SF2.F2_LOJA = SD2.D2_LOJA "+Chr(13)+Chr(10)
+	cQuery += " AND SF2.F2_VEND1 BETWEEN '"+cVenDe+"' AND '"+cVendAte+"' "+Chr(13)+Chr(10)
+	cQuery += " AND SF2.D_E_L_E_T_ = ' ' "+Chr(13)+Chr(10)
+
+	cQuery += " INNER JOIN "+RetSqlName("SC5")+" SC5 "+Chr(13)+Chr(10)
+	cQuery += " ON SC5.C5_FILIAL = SD2.D2_FILIAL "+Chr(13)+Chr(10)
+	cQuery += " AND SC5.C5_NUM = SD2.D2_PEDIDO "+Chr(13)+Chr(10)
+
+	If IsExisCpo("C5_XTPVEND")
+		cQuery += "	AND SC5.C5_XTPVEND BETWEEN '"+cTpVendDe+"' AND '"+cTpVenAte+"' "+Chr(13)+Chr(10)
+	EndIf
+
+	If IsExisCpo("C5_XSEGDES")
+		cQuery += "	AND SC5.C5_XSEGDES BETWEEN '"+cSegDe+"' AND '"+cSegAte+"' "+Chr(13)+Chr(10)
+	EndIf
+
+	cQuery += " AND SC5.D_E_L_E_T_ = ' ' "+Chr(13)+Chr(10)
+
+	cQuery += " INNER JOIN "+RetSqlName("SF4")+" SF4 "+Chr(13)+Chr(10)
+	cQuery += " ON SF4.F4_FILIAL  = "+Iif(IsCompart("SF4")," '"+xFilial("SF4")+"' ", " SD1.D1_FILIAL ")+" "+Chr(13)+Chr(10)
+	cQuery += " AND SF4.F4_CODIGO = SD1.D1_TES "+Chr(13)+Chr(10)
+	cQuery += " AND SF4.F4_DUPLIC = 'S' "+Chr(13)+Chr(10)
+	cQuery += " AND SF4.D_E_L_E_T_ = ' ' "+Chr(13)+Chr(10)
+
+	cQuery += " INNER JOIN "+RetSqlName("SA1")+" SA1 "+Chr(13)+Chr(10)
+	cQuery += " ON SA1.A1_FILIAL = "+Iif(IsCompart("SA1")," '"+xFilial("SA1")+"' ", " SD1.D1_FILIAL ")+" "+Chr(13)+Chr(10)
+	cQuery += " AND SA1.A1_COD = SF1.F1_FORNECE "+Chr(13)+Chr(10)
+	cQuery += " AND SA1.A1_LOJA = SF1.F1_LOJA "+Chr(13)+Chr(10)
+	cQuery += " AND SA1.D_E_L_E_T_ = ' ' "+Chr(13)+Chr(10)
+
+	cQuery += " LEFT JOIN "+RetSqlName("SA3")+" SA3 "+Chr(13)+Chr(10)
+	cQuery += " ON SA3.A3_FILIAL = "+Iif(IsCompart("SA3")," '"+xFilial("SA3")+"' ", " SD1.D1_FILIAL ")+" "+Chr(13)+Chr(10)
+	cQuery += " AND SA3.A3_COD = SF2.F2_VEND1 "+Chr(13)+Chr(10)
+	cQuery += " AND SA3.D_E_L_E_T_ = ' ' "+Chr(13)+Chr(10)
+
+	cQuery += " WHERE SF1.F1_FILIAL BETWEEN '"+cFilDe+"' AND '"+cFilAte+"' "+Chr(13)+Chr(10)
+	cQuery += " AND SF1.F1_DOC BETWEEN '"+cDocDe+"' AND '"+cDocAte+"' "+Chr(13)+Chr(10)
+	cQuery += " AND SF1.F1_SERIE BETWEEN '"+cSerieDe+"' AND '"+cSerieAte+"' "+Chr(13)+Chr(10)
+	cQuery += " AND SF1.F1_FORNECE BETWEEN '"+cCliDe+"' AND '"+cCliAte+"' "+Chr(13)+Chr(10)
+	cQuery += " AND SF1.F1_LOJA BETWEEN '"+cLojaDe+"' AND '"+cLojaAte+"' "+Chr(13)+Chr(10)
+	cQuery += " AND SF1.F1_DTDIGIT BETWEEN '"+DTOS(dEmisDe)+"' AND '"+DTOS(dEmisAte)+"' "+Chr(13)+Chr(10)
+	cQuery += " AND SF1.F1_TIPO = 'D'"
+	cQuery += " AND SF1.D_E_L_E_T_ = ' ' "+Chr(13)+Chr(10)
+EndIf
+
+cQuery += " ) DADOS "+Chr(13)+Chr(10)
+cQuery += " ORDER BY FILIAL, EMISSAO, DOC, SERIE "+Chr(13)+Chr(10)
+
+
+
+
+cQuery := ChangeQuery(cQuery)
+dbUseArea( .T.  , "TOPCONN" , TcGenQry(,,cQuery) , cArqWM, .T. , .T. )
+
+TcSetField(cArqWM,"EMISSAO","D",8,0)
+
+RestArea(aArea)
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function IsExisCpo(cCpo)
+
+Local aArea := GetArea()
+Local lRet	:= .F. 
+
+cCpo := If( cCpo == nil, "", cCpo ) ;
+
+DbSelectArea("SX3")
+DbSetOrder(2)
+If SX3->(DbSeek(cCpo))
+	lRet	:= .T. 
+Else
+	lRet	:= .F. 
+EndIf
+
+RestArea(aArea)
+Return lRet
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function IsCompart(cTbVer)
+
+Local aArea := GetArea()
+Local lRet	:= .T. 
+
+cTbVer := If( cTbVer == nil, "", cTbVer ) ;
+
+DbSelectArea("SX2")
+DbSetOrder(1)
+
+If SX2->(DbSeek(cTbVer))
+	If Alltrim(SX2->X2_MODO) == "C"
+		lRet	:= .T. 
+	Else
+		lRet	:= .F. 
+	EndIf
+EndIf
+
+RestArea(aArea)
+Return lRet

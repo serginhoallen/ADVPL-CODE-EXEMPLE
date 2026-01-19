@@ -1,0 +1,5 @@
+26/04/2022 - Eduardo e Guilherme
+    Fontes:
+        SBORNUM.prw - AMBIENTE MASTER - VALIDAÇÃO DE HORARIO PARA GERACAO DE REMESSA DO BANCO CAIXA
+    Patch:
+        --

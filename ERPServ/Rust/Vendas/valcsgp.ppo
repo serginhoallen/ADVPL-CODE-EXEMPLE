@@ -1,0 +1,27 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 20 "e:\protheus12\rdmake\utilidade\valcsgp.prw"
+Function U_VALCSGP()
+LOCAL _lRet := .T. 
+
+
+
+aTam   := TamSx3(STUFF(__readvar, 1, 3, ""))
+
+IF LEN(TRIM(&__readvar)) <> aTam[1]
+
+	&__readvar := STRZERO(VAL(&__readvar),aTam[1])
+
+ENDIF
+
+DBSELECTAREA("SZ8")
+ordSetFocus( 1 )
+IF dbSeek(xFilial()+&__readvar)
+   _lRet := .T. 
+ELSE
+   _lRet := .F. 
+   	IW_MsgBox("Codigo não encontrado, por favor, corrija!!!","A T E N C A O","ALERT")
+ENDIF
+
+Return(_lRet)

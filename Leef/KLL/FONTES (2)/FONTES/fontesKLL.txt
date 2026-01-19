@@ -1,0 +1,598 @@
+
+PASTA                                                EM PRODUÇÃO
+
+FONTES\Ativo
+
+10/07/2021  10:56            51 PE_AF010TOK.prw    OK          
+
+FONTES\B2B
+
+04/08/2023  17:47            33.763 KLLEXML.prw    DIFERENTE =   30/06/2023;  16:06:19
+24/06/2021  12:03            43.923 KLLITXT.prw    OK
+
+FONTES\BI_PROTHEUS
+
+10/07/2021  10:56            15.182 KLLA002.PRW   OK 
+24/06/2021  12:03            27.179 KLLBI001.prw  OK  
+24/06/2021  12:03            16.502 KLLBI002.prw  DIFERENTE =    27/12/2022;  10:07:15 
+27/10/2021  10:30            17.961 KLLBI003.prw  OK 
+14/08/2023  10:05            17.144 KLLBI004.prw  OK 
+27/07/2023  09:01            16.942 KLLBI004bkp.prw
+09/05/2022  11:15             9.464 KLLBI006.PRW  DIFERENTE =    03/05/2022;  14:01:28
+
+CallCenter\Cadastro_Texto_Proposta
+
+24/06/2021  12:03             9.012 KLLA030.prw   OK
+
+CallCenter\Dicionario_Dados
+
+25/10/2022  16:19             2.736 DTESUA.prw    NAO COMPILADO
+24/06/2021  12:03           185.045 updtl.prw     OK
+
+
+CallCenter\Historico_Ligacoes
+
+24/06/2021  12:03             7.002 KLLHISTLIG.prw   OK 
+               1 arquivo(s)          7.002 bytes
+
+CallCenter\PE
+
+24/06/2021  12:03             1.274 PE_TK271ABR.prw  OK 
+06/12/2022  17:03             5.002 PE_TK271BOK.prw  OK 
+24/06/2021  12:03               525 PE_TK271NCPY.prw OK
+24/06/2021  12:03               120 PE_TMKACTIVE.prw OK
+24/06/2021  12:03               414 PE_TMKBARLA.prw  OK
+24/06/2021  12:03               755 PE_TMKCBPRO.prw  OK
+02/03/2023  20:34             2.911 PE_TMKVFIM - Copy.prw
+09/08/2023  16:32             2.915 PE_TMKVFIM.prw   DIFERENTE =  02/03/2023;  20:34:03
+
+CallCenter\Recalculos
+
+24/06/2021  12:03            10.958 aColsReCalc.prw  OK
+31/05/2023  13:54            76.913 PrcReCalc - BKP.PRW
+11/07/2023  09:17            77.930 PrcReCalc.PRW  DIFERENTE = 25/05/2023;  17:19:11
+
+
+CallCenter\Relatorios
+
+11/07/2023  10:36            22.536 KLLR010.prw      OK 
+
+FONTES\CFG
+
+30/09/2022  14:41               314 AfterLogin.prw  DIFERNETE =  16/08/2021;  09:07:57
+24/06/2021  12:03             8.089 checktop.prw     OK
+24/06/2021  12:03             6.230 CleanTbl.prw    NAO COMPILADO
+09/05/2022  11:15            35.885 MapaUser.prw    DIFERENTE =  03/05/2022;  14:01:29
+16/08/2021  09:07               315 sigaesp.prw     OK
+
+
+ FONTES\Compras
+
+02/09/2021  10:54             5.843 AvisaSol.prw    OK 
+24/06/2021  12:03               829 GetNextA4.prw   OK 
+27/12/2022  10:58            86.111 JOBM003.PRW     DIFERENTE = 03/05/2022;  14:01:24
+13/08/2021  08:37             5.622 KLLA005.PRW     OK 
+24/06/2021  12:03             9.084 KLLA010.prw     OK 
+24/06/2021  12:03            11.170 KLLA011.prw     OK 
+20/06/2023  15:24            38.681 KLLC020.prw     DIFERENTE = 13/08/2021;  08:37:15
+08/11/2021  08:18            23.647 KLLM100.prw     OK 
+01/02/2023  09:39            12.959 KLLQ01 - backup  030223.prw
+03/02/2023  14:18            12.998 KLLQ01.prw      DIFERENTE = 13/07/2022;  12:14:05
+24/06/2021  12:03            22.929 KLLR020.prw     OK   
+03/01/2022  08:59            13.336 KLLR030.prw     OK 
+27/12/2022  11:59           206.321 SXUF_001.prw    DIFERNETE = 20/01/2022;  11:57:52
+
+
+ FONTES\Compras\Cadastro_Produto
+
+13/08/2021  08:37            20.323 ExImSB1.prw     OK  
+24/06/2021  12:03             8.015 KLLC001.prw     OK      
+													    
+													    
+ FONTES\Compras\EDI SCANIA                              
+													    
+02/09/2021  10:54            19.198 SOLTATRA.prw    OK    
+09/05/2022  11:15           284.518 SOLTCPET.PRW    DIFERENTE = 03/05/2022;  14:01:23    
+06/10/2021  14:56            70.584 SOLTEAVI.prw    OK     
+09/05/2022  11:15            68.994 SOLTENVI.prw    DIFERENTE = 03/05/2022;  14:01:23   
+06/10/2021  11:03            55.380 soltmanu.prw    OK     
+14/10/2021  12:06            13.335 SOLTPEDI.prw    OK     
+													    
+ FONTES\Compras\Pontos de Entrada                       
+													    
+11/08/2023  16:18             2.310 MENUDOCENT.PRW    OK
+03/02/2022  09:37             1.568 PE_M110STTS.prw   OK  
+27/10/2021  10:30               483 PE_MSC1110D.PRW   OK  
+31/01/2022  09:43             1.895 PE_MT097APR.prw   OK   
+27/02/2023  20:26             1.285 PE_MT100LOK.PRW   DIFERENTE = 28/06/2022;  10:30:33  
+05/10/2022  14:45             1.519 PE_MT100TOK.prw   OK  
+03/02/2022  09:37             1.026 PE_MT103FIM.PRW   OK  
+24/06/2021  12:03               436 PE_MT103NAT.prw   DIFERENTE = 03/02/2022;  09:37:54  
+24/06/2021  12:03             1.164 PE_MT103TPC.PRW   OK  
+10/12/2021  16:41               506 PE_MT110COR.prw   OK  
+10/12/2021  16:41               380 PE_MT110LEG.prw   OK  
+21/01/2022  13:25               737 PE_MT110LOK.prw   OK   
+02/09/2021  10:54             1.098 PE_MT110TEL.PRW   OK   
+24/06/2021  12:03               848 PE_MT116SD1.prw   OK     
+24/06/2021  12:03               481 PE_MT116VTP.prw   OK  
+24/06/2021  12:03             4.110 pe_mt120fim.prw   OK   
+10/12/2021  16:41             2.322 PE_MT120LOK.prw   OK  
+11/08/2023  16:18               518 PE_MTA103MNU.prw  OK  
+13/05/2022  16:16             1.496 PE_MTA103OK.PRW   DIFERENTE = 31/05/2022;  11:27:20  
+27/10/2021  10:30               473 PE_MTA120EX.prw   OK  
+24/06/2021  12:03               263 PE_MTCOLSE2.prw   OK  
+09/05/2022  14:43               337 PE_QE215ROT.PRW   DIFERENTE = 03/05/2022;  14:01:24  
+													    
+													    
+ FONTES\Contabilidade                                   
+													    
+11/01/2022  09:55           215.015 kllr460.PRW    OK     
+24/06/2021  12:03             2.385 KLLRATEIO.prw  OK     
+08/11/2021  08:18           135.606 xCTBA270.PRW   OK      
+11/01/2022  09:55            40.832 xMATR989.PRW   OK     
+													    
+ FONTES\Contabilidade\Relatorio
+
+05/08/2022  10:04             8.399 KLLR99.prw     OK
+
+
+ FONTES\Estoque
+
+14/10/2022  09:45           221.008 ANALISE_ESTOQUE.PRW  NAO COMIPLADO     
+09/05/2022  11:15           178.644 B2ANALIS.PRW         DIFERENTE =  03/05/2022;  14:01:28    
+24/06/2021  12:03             7.300 Cus020.Prw           OK   
+24/06/2021  12:03             4.327 JOBM002.PRW          OK   
+03/10/2022  15:09             4.989 KLLA001.PRW          OK     
+28/07/2023  15:32             2.831 KLLAOP001.prw        NAO COMPILADO    
+28/04/2022  16:56             2.842 KLLR100.PRW          DIFERENTE =  31/05/2022;  11:27:20   
+27/06/2022  12:17             7.052 KLLR101.PRW          DIFERENTE =  28/06/2022;  10:01:36   
+24/06/2021  12:03             2.298 KLLX001.prw          OK    
+24/06/2021  12:03             3.508 KLLX002.prw          OK      
+27/10/2021  10:30             4.071 xFunM010.PRW         OK    
+11/01/2022  09:55            71.994 xMATR989.PRW         OK    
+              12 arquivo(s)        510.864 bytes            
+Estoque\Entradas CQ                                         
+													        
+11/01/2022  09:55             5.245 AGLU800.PRW          OK    
+11/01/2022  09:55             1.922 REM800.PRW           OK   
+Estoque\Pontos de Entrada                                   
+													        
+11/01/2022  09:55             1.262 PE_A010TOK.prw       OK   
+24/06/2021  12:03             1.183 PE_A260INI.prw       OK   
+24/06/2021  12:03               979 PE_A261TOK.prw       OK    
+11/01/2022  09:55               773 PE_A265NACD.prw      DIFERENTE = 24/06/2021;  12:03:15   
+24/06/2021  12:03             1.380 PE_CMA150AMNU.prw    OK   
+10/07/2021  10:56               702 PE_MA330FIM.prw      OK   
+11/01/2022  09:55               561 PE_MT010ALT.PRW      OK    
+11/01/2022  09:55             1.075 PE_MT010INC.prw      OK   
+15/09/2021  14:01             1.094 PE_MT105SCR.PRW      OK    
+11/01/2022  09:55             1.129 PE_MT260ACS.PRW      OK   
+27/10/2021  10:30             1.248 PE_MTA010MNU.prw     OK    
+09/05/2022  11:15               540 PE_MTA241DOC.prw     DIFERENTE = 03/05/2022;  14:01:28    
+24/06/2021  12:03               341 PE_MTA260DOC.prw     OK   
+24/06/2021  12:03               332 PE_MTA261DOC.prw     OK   
+													        
+ FONTES\Etiquetas\Etiqueta Expedicao                        
+													        
+24/06/2021  12:03            16.915 KLLR005.prw          OK   
+24/06/2021  12:03             2.155 PE_M460FIM.prw       OK   
+													        
+													        
+ FONTES\Etiquetas\Etiqueta Recebimento                      
+													        
+24/06/2021  12:03            KLLR001.prw                 OK   
+               FONTES\Faturamento                           
+													        
+24/06/2021  12:03            KLL001.PRW                  OK    
+24/06/2021  12:03            KLL025.PRW                  OK   
+08/11/2021  08:18            KLLA014.PRW                 OK   
+09/05/2022  11:15            KLLA98.prw                  OK   
+27/10/2021  10:30            KLLC6POSI.PRW               OK   
+27/10/2021  10:30            KLLC6PRD.prw                OK   
+24/06/2021  12:03            KLLC6TES.PRW                OK   
+08/11/2021  15:08            KLLG002.prw                 NAO COMPILADO   
+													        
+													        
+ FONTES\Faturamento\Pedido_Venda                            
+													        
+24/06/2021  12:03             2.667 DtEntreg.prw         OK    
+02/05/2022  16:56            45.678 KLLLibE.PRW          OK   
+24/06/2021  12:03             2.729 KLLLPED.PRW          OK    
+													        
+													        
+ FONTES\Faturamento\Pontos de Entrada                       
+													        
+14/10/2022  09:58             1.909 PE_M410LIOK.prw      OK   
+06/03/2023  11:01             1.328 PE_M410PVNF.prw      DIFERENTE = 31/05/2022;  08:51:44   
+17/07/2023  11:21             6.542 PE_M410STTS.prw      DIFERENTE = 31/05/2022;  08:51:44   
+11/08/2023  09:50            11.963 PE_MA410MNU.prw      OK   
+11/01/2022  09:55               935 PE_MA455MNU.prw      DIFERENTE = 11/08/2023;  09:50:32   
+24/06/2021  12:03               938 PE_MS520DEL.prw      OK   
+15/09/2021  14:01               758 PE_MT089CD.PRW       DIFERENTE = 31/05/2022;  08:51:44   
+16/08/2021  09:07             1.789 PE_MT410CPY.PRW      DIFERENTE = 16/08/2021;  09:07:56   
+20/05/2022  10:38             4.734 PE_MT410TOK.prw      DIFERENTE = 24/06/2021;  12:03:15   
+													        
+													        
+ FONTES\Financeiro                                          
+													        
+24/06/2021  12:03             2.065 CONF23.prw           OK   
+24/06/2021  12:03             1.000 CONF24.prw           OK    
+24/06/2021  12:03               206 PE_F090MTBX.prw      OK   
+24/06/2021  12:03             1.219 seqcnab2.prw         OK   
+													        
+													        
+ FONTES\fonte JF                                            
+													        
+02/05/2023  10:29            12.245 AJEstoque.prw        OK   
+01/08/2023  17:11            29.080 Facilitador.prw      OK   
+09/05/2023  17:49            19.035 Facilitador_20062023_0920HS.prw   NAO COMPILADO
+ 
+ FONTES\Livros Fiscais
+
+24/06/2021  12:03             1.553 KLLA010.PRW          OK  
+16/08/2021  09:06            11.692 KLLA020.PRW          OK 
+24/06/2021  12:03             2.667 SPEDREGD.PRW         DIFERENTE = 06/07/2022;  09:04:03
+ .912 bytes
+
+ FONTES\MNT
+
+09/05/2022  10:14             3.896 CB023OPERAC.prw      OK
+09/05/2022  14:43             2.968 CB023SLD.prw         OK 
+10/07/2021  10:56             2.081 MNTAX400.prw         OK
+10/07/2021  10:56               369 PE_MNTA400I.prw      OK 
+               4 arquivo(s)          9.314 bytes
+
+ FONTES\NFE
+
+24/06/2021  12:03           190.975 AX_150823_danfeiii.prw   NAO COMPILADO                                         
+24/06/2021  12:03           213.872 danfeii.prw          OK                                            
+17/08/2023  11:32           192.295 danfeiii.prw         OK                                             
+17/03/2023  10:28           483.584 nfesefaz.prw         OK                                            
+17/03/2023  10:07            17.451 PE_PE01NFESEFAZ.PRW  OK                                            
+24/06/2021  12:03             1.340 SOLUTIMPDAN.prw      OK                                            
+               6 arquivo(s)      1.099.517 bytes                                                     
+															                                         
+ FONTES\PCP                                                                                          
+															                                         
+24/06/2021  12:03                87 GeraZZ1.PRW          OK                                             
+09/05/2022  11:15            40.397 KATA200 - Copy.prw                                               
+14/08/2023  14:03            41.701 KATA200.prw          DIFERENTE = 03/05/2022;  14:01:28                                              
+16/08/2021  09:07             6.458 KLLA007 - Copy.PRW                                               
+15/02/2023  17:02             6.848 KLLA007.PRW          OK                                            
+06/09/2021  08:38            10.140 KLLA008.PRW          DIFERENTE = 06/07/2022;  15:36:09                                           
+11/01/2022  09:55               507 KLLA009.PRW          OK                                            
+11/01/2022  09:54             8.919 KLLA012.PRW          OK                                            
+27/10/2021  10:30             6.682 KLLA013.PRW          OK                                            
+11/01/2022  09:55             2.040 KLLA015.PRW          OK                                            
+24/06/2021  12:03               974 KLLA040.PRW          OK                                            
+08/03/2023  08:27            84.894 KLLA050 copy.prw                                                 
+09/03/2023  22:31            85.344 KLLA050.prw          OK                                             
+24/06/2021  12:03            20.122 KLLA650.prw          OK                                            
+24/06/2021  12:03             5.060 KLLA650P.prw         OK                                            
+08/09/2021  17:02            38.993 KLLC010.prw          OK                                            
+24/06/2021  12:03               464 KLLF040.prw          OK                                             
+11/01/2022  09:55             4.627 KLLR003.PRW          OK                                            
+24/06/2021  12:03               187 KLLR040.PRW          OK                                            
+11/08/2023  10:51            38.407 KLLR040A.prw         OK                                            
+09/05/2022  11:15            51.163 KLLR700.prw          OK                                            
+09/05/2022  11:15               917 kllv99.PRW           DIFERENTE =  03/05/2022;  14:01:28                                            
+24/06/2021  12:03               786 KLLVSG2.PRW          OK                                            
+              23 arquivo(s)        455.717 bytes                                                     
+															                                         
+ FONTES\PCP\EXPORTA_EXCEL                                                                            
+															                                         
+09/05/2022  11:15             9.336 KLLR002.prw          OK                                            
+28/08/2023  18:22            12.041 KLLVIEWPCP.prw       NAO COMPILADO                                             
+28/06/2023  15:59            56.269 LFeXEstru.prw        NAO COMPILADO                                             
+29/08/2022  14:09            14.205 LFeXEstru_BKP.prw    NAO COMPILADO                                            
+10/07/2023  17:58            53.189 nLFexEstru.prw       OK                                            
+               5 arquivo(s)        145.040 bytes                                                     
+															                                         
+ FONTES\PCP\Gatilhos                                                                                 
+															                                         
+20/01/2022  08:48               703 KLLG02.PRW           OK                                            
+11/01/2022  09:55               710 KLLG03.PRW           OK                                            
+11/01/2022  09:55               516 KLLG04.PRW           OK                                            
+28/09/2021  10:07               928 KLLGAT001.PRW        OK                                            
+20/01/2022  08:48             1.018 KLLV01.PRW           OK                                            
+               5 arquivo(s)          3.875 bytes                                                     
+															                                         
+ FONTES\PCP\Pontos de Entrada                                                                        
+															                                         
+27/10/2021  10:30             4.280 A200RVPI.PRW         DIFERENTE = 26/05/2022;  15:21:42                                            
+24/06/2021  12:03             1.868 PE_A250SPRC.PRW      OK                                            
+23/07/2021  14:03             1.475 PE_MA380MNU.prw      OK                                            
+23/07/2021  14:03             1.459 PE_MA381MNU.prw      OK                                            
+06/09/2021  08:38               740 PE_MT381EXC.PRW      OK                                             
+06/09/2021  08:38               390 PE_MT381FIL.PRW      OK                                            
+06/09/2021  08:38               470 PE_MT381LOK.PRW      OK                                            
+11/01/2022  09:55             2.800 PE_MT680GD3.prw      OK                                             
+24/06/2021  12:03             1.134 PE_MTA200MNU.PRW     DIFERENTE = 31/05/2022;  13:05:38                                            
+06/09/2021  08:38             5.797 PE_MTA381GRV.PRW     OK                                            
+24/06/2021  12:03               652 PE_MTA650E.prw       OK                                            
+09/08/2023  15:19               989 PE_MTA650I.PRW       OK                                            
+              12 arquivo(s)         22.054 bytes                                                     
+															                                         
+ FONTES\Preactor                                                                                     
+															                                         
+24/06/2021  12:03             3.219 KLLM070.prw          OK                                            
+24/06/2021  12:03             5.374 KLLM071.prw          OK                                            
+24/06/2021  12:03             7.349 KLLM072.prw          OK                                            
+24/06/2021  12:03             5.614 KLLM073.prw          OK                                            
+24/06/2021  12:03             5.534 KLLM074.prw          OK                                            
+24/06/2021  12:03             5.655 KLLM075.prw          OK                                            
+24/06/2021  12:03             5.151 KLLM076.prw          OK                                            
+24/06/2021  12:03            10.507 KLLM077.prw          OK                                            
+24/06/2021  12:03             5.518 KLLM078.prw          OK                                            
+24/06/2021  12:03            45.703 RELANALI.PRW         OK                                            
+              10 arquivo(s)         99.624 bytes                                                     
+															                                         
+ FONTES\TELNET                                                                                       
+															                                         
+09/05/2022  11:15             7.115 KLLM060.prw          DIFERENTE = 10/06/2022;  13:44:43                                            
+24/06/2021  12:03            16.183 KLLP510.prw          OK                                            
+24/06/2021  12:03            15.569 KLLP520.PRW          OK                                            
+24/06/2021  12:03            11.922 KLLR006.prw          OK                                            
+17/08/2023  11:50            10.668 SOLTAPON.PRW         DIFERENTE = 03/05/2022;  14:01:29                                            
+               5 arquivo(s)         61.457 bytes                                                     
+															                                         
+ FONTES\TELNET\Pontos de Entrada                                                                     
+															                                         
+10/03/2023  12:49            24.880 PE_CERTO.PRW         NAO COMPILADO                                            
+24/06/2021  12:03               669 PE_ENVCQMAT.PRW      OK                                            
+24/06/2021  12:03               669 PE_ENVCQQUA.PRW      OK                                            
+24/06/2021  12:03               688 PE_MA260NFQ.PRW      OK                                            
+24/06/2021  12:03               670 PE_MA261D3.PRW       OK                                            
+24/06/2021  12:03               949 PE_PNEU002.PRW       OK                                            
+14/03/2023  15:47            33.969 PE_WV073FCR.PRW      DIFERENTE = 10/06/2022;  13:26:18                                            
+               7 arquivo(s)         62.494 bytes                                                     
+															                                         
+ FONTES\TI                                                                                           
+															                                         
+30/09/2022  14:41            16.197 TESTEMVC.PRW         NAO COMPILADO                                             
+               1 arquivo(s)         16.197 bytes                                                     
+															                                         
+ FONTES\TI\SYSAID                                                                                    
+															                                         
+27/10/2021  10:30             5.792 KLLTI001.prw         OK                                             
+09/05/2022  11:15            23.831 KLLTI002.prw         DIFERENTE = 03/05/2022;  14:01:26                                            
+               2 arquivo(s)         29.623 bytes                                                     
+															                                         
+ FONTES\WMS                                                                                          
+															                                         
+10/07/2021  10:56             4.863 KLLA003.PRW          OK                                            
+10/07/2021  10:56            10.721 KLLA004.PRW          OK                                            
+24/06/2021  12:03             9.258 KLLA010.prw          OK                                            
+24/06/2021  12:03            11.240 KLLA011.prw          OK                                            
+24/06/2021  12:03             2.103 KLLA080.prw          OK                                            
+24/06/2021  12:03               827 KLLG001.PRW          OK                                            
+24/06/2021  12:03             4.405 MODKLL.PRW           OK                                            
+               7 arquivo(s)         43.417 bytes                                                     
+															                                         
+ FONTES\WMS\Etiquetas                                                                                
+															                                         
+24/06/2021  12:03             4.977 KLLBRWIMP.prw        OK                                             
+24/06/2021  12:03             4.179 KLLE006.prw          OK                                            
+16/08/2021  09:07            24.260 KLLE007.prw          OK                                            
+24/06/2021  12:03             4.085 KLLE008.prw          OK                                            
+24/06/2021  12:03             5.398 KLLE008B.prw         OK                                            
+24/06/2021  12:03             2.632 KLLE009.prw          OK                                            
+11/01/2022  09:55             4.447 KLLE010A.prw         OK                                            
+11/01/2022  09:55             5.569 KLLE011A.prw         OK                                            
+11/01/2022  09:55             5.855 KLLE012A.prw         OK                                            
+17/08/2023  16:09            13.503 KLLE013A.prw         OK                                            
+09/05/2022  11:15             5.606 KLLE013B.prw         OK                                            
+24/08/2023  14:41             6.733 KLLE014A.prw         OK                                            
+09/05/2022  11:15             4.177 KLLE014B.prw         DIFERENTE = 19/05/2022;  16:36:39                                            
+24/08/2023  14:27            11.796 KLLE015.prw          DIFERENTE = 17/08/2023;  16:11:28                                            
+24/06/2021  12:03            32.623 KLLE016.prw          OK                                            
+24/06/2021  12:03            13.116 KLLE017.prw          OK                                            
+10/07/2021  10:56            13.843 KLLE017A.prw         OK                                            
+24/06/2021  12:03             7.451 KLLE018.prw          OK                                             
+22/09/2022  08:26             9.093 KLLE019_LF.prw       DIFERENTE = 05/12/2022;  15:02:53                                            
+04/08/2022  17:12             9.469 KLLMB01.prw          NAO COMPILADO                                             
+24/08/2023  10:21             8.536 xFunEtiq.prw         OK                                            
+11/01/2022  09:55             8.207 _AX_150823_xFunEtiq.prw      NAO COMPILADO                                    
+              22 arquivo(s)        205.555 bytes                                                     
+															                                         
+ FONTES\WMS\Expedicao                                                                                
+															                                         
+24/06/2021  12:03             7.590 KLLCSLD1.prw         OK                                           
+24/06/2021  12:03             8.019 KLLCSLD2.PRW         OK                                           
+24/06/2021  12:03             5.968 KLLEVOL.prw          OK                                            
+24/06/2021  12:03            26.870 KLLV081.prw          OK                                            
+               4 arquivo(s)         48.447 bytes                                                     
+															                                         
+ FONTES\WMS\Mon Servicos                                                                             
+															                                         
+24/06/2021  12:03            63.118 WMSK331.prw                                                      
+               1 arquivo(s)         63.118 bytes                                                     
+															                                         
+ FONTES\WMS\Pontos de Entrada                                                                        
+															                                         
+24/06/2021  12:03               674 PE_A240WMSO.prw      OK                                             
+16/08/2021  09:07             1.974 PE_A250WMSO.prw      OK                                             
+24/06/2021  12:03               348 PE_A265NACD.prw      OK                                            
+24/06/2021  12:03               529 PE_A680MOD.prw       OK                                            
+11/01/2022  09:55             1.934 PE_A680WMSO.prw      OK                                            
+24/06/2021  12:03             2.669 PE_ACD023OP.prw      DIFERENTE = 10/06/2022;  11:31:11                                             
+24/06/2021  12:03               855 PE_ACD023PR.PRW      OK                                            
+28/04/2023  09:10             2.938 PE_ACD023TR.prw      DIFERENTE = 14/06/2022;  13:28:13                                            
+24/08/2022  16:28             2.915 PE_ACD080TR.prw      DIFERENTE = 14/06/2022;  13:28:13                                                 
+24/06/2021  12:03               458 PE_ACD080VLE.prw     OK                                            
+24/06/2021  12:03             1.211 PE_CB025AUT.prw      OK                                            
+24/06/2021  12:03             1.344 PE_DLA150MK.prw      OK                                            
+24/06/2021  12:03             1.382 PE_DLATUDCF.prw      OK                                            
+11/01/2022  09:55               775 PE_DLENDEOK.prw      OK                                            
+24/06/2021  12:03               534 PE_DLV080VL.prw      OK                                            
+24/06/2021  12:03             1.204 PE_DV030SCR.prw      OK                                            
+24/06/2021  12:03             1.825 PE_EMP650.prw        OK                                            
+24/06/2021  12:03             3.600 PE_MA512MNU.prw      OK                                            
+24/06/2021  12:03             7.708 PE_MA650BUT.prw      OK                                            
+27/10/2021  10:30               920 PE_MT250TOK.prw      OK                                            
+24/06/2021  12:03               287 PE_MT265ACD.prw      OK                                            
+24/06/2021  12:03               286 PE_MT650QIP.prw      OK                                            
+24/06/2021  12:03             1.352 PE_MTF4LOTE.prw      OK                                            
+24/06/2021  12:03             1.330 PE_Q215FIM.PRW       OK                                            
+24/06/2021  12:03               336 PE_WMSA331.prw       OK                                            
+24/06/2021  12:03             1.523 PE_WMSAVISO.PRW      DIFERENTE = 10/06/2022;  11:26:08                                            
+24/06/2021  12:03               402 PE_WMSCPEND.prw      OK                                            
+24/06/2021  12:03               339 PE_WMSXVLLC.prw      OK                                            
+24/06/2021  12:03             1.393 VTENDER.PRW          DIFERNETE = 09/06/2022;  16:18:22                                            
+              29 arquivo(s)         43.045 bytes                                                     
+															                                         
+ FONTES\WMS\Relatorios                                                                               
+															                                         
+24/06/2021  12:03             8.926 WMSR001.prw          OK                                            
+               1 arquivo(s)          8.926 bytes                                                     
+															                                         
+ FONTES\WMS\Ressuprimento                                                                            
+															                                         
+24/06/2021  12:03             2.243 KLLA104.prw          OK                                             
+24/06/2021  12:03            25.124 KLLA105.prw          OK                                             
+24/06/2021  12:03            97.296 KLLA106.prw          OK                                             
+24/06/2021  12:03            33.581 KLLA107.prw          OK                                             
+24/06/2021  12:03            20.049 KLLA109.PRW          OK                                             
+24/06/2021  12:03             9.307 KLLD001.PRW          OK                                            
+               6 arquivo(s)        187.600 bytes                                                     
+															                                         
+ FONTES\WMS\ServWMS                                                                                  
+															                                         
+24/06/2021  12:03             4.772 DISPSRV.PRW          OK                                             
+               1 arquivo(s)          4.772 bytes                                                     
+															                                         
+ FONTES\WMS\TI_WMS                                                                                   
+															                                         
+24/06/2021  12:03             3.965 KLLA331L.PRW         OK                                             
+               1 arquivo(s)          3.965 bytes                                                     
+															                                         
+ FONTES\WMS\TRANSFERENCIA                                                                            
+															                                         
+24/06/2021  12:03             9.338 KLLTW00.prw          OK                                             
+24/06/2021  12:03             9.415 KLLTW01.prw          OK                                             
+14/06/2023  14:07            11.049 KLLTW02.prw          DIFERENTE = 30/06/2022;  22:36:47                                            
+               3 arquivo(s)         29.802 bytes                                                     
+															                                         
+ FONTES\WMS\Volumes                                                                                  
+															                                         
+24/06/2021  12:03             6.673 WMSA002.prw          OK                                            
+24/06/2021  12:03             8.819 WMSA003.prw          DIFERENTE = 14/06/2022;  13:42:04                                            
+               2 arquivo(s)         15.492 bytes                                                     
+															                                         
+ FONTES\WMS\WMSA500                                                                                  
+															                                         
+24/06/2021  12:03             3.779 KLLSaldoSBF.prw      OK                                           
+24/06/2021  12:03               948 VL500WMSA.prw        OK                                            
+16/08/2021  09:07            16.069 WMSA001.prw          OK                                            
+24/07/2023  14:15            51.250 WMSAKLL.prw          DIFERENTE = 27/10/2021;  10:30:55                                            
+24/06/2021  12:03            11.842 WMSQ001.prw          OK                                            
+               5 arquivo(s)         83.888 bytes                                                     
+															                                         
+ FONTES\z_Em_Desenvolvimento                                                                         
+															                                         
+21/06/2022  13:38               114 AF240CLA.prw         NAO COMPILADO                                                   
+26/05/2022  15:27            84.766 KLLA050.prw          DIFERENTE = 09/03/2023;  22:31:14                                            
+27/10/2021  10:30               939 KLLGATS.prw          OK                                            
+28/04/2022  16:56             2.842 KLLR100.PRW          DIFERENTE = 31/05/2022;  11:27:20                                            
+27/06/2022  12:17             7.052 KLLR101.PRW          DIFERENTE = 28/06/2022;  10:01:36                                            
+28/04/2022  20:24             9.274 KLLTW02.prw          DIFERENTE = 30/06/2022;  22:36:47                                            
+11/01/2022  09:55             2.671 KLLWMSF.PRW          NAO COMPILADO                                            
+13/07/2022  16:47             3.565 PE_ATFA012.prw       NAO COMPILADO                                            
+08/11/2021  08:18               721 PE_DL150BEX.PRW      NAO COMPILADO                                             
+16/08/2021  09:07               579 PE_MT380ALT.PRW      PE_MT380ALT                                            
+13/05/2022  16:16             1.496 PE_MTA103OK.PRW      DIFERENTE =  31/05/2022;  11:27:20                                            
+16/08/2021  09:07               784 PE_MTALTEMP.PRW      NAO COMPILADO                                             
+              12 arquivo(s)        114.803 bytes                                                     
+															                                         
+ FONTES\z_Em_Desenvolvimento\CAD_CLIENTE                                                             
+															                                         
+11/01/2022  09:55             3.163 MA030TOK.prw         NAO COMPILADO                                             
+11/01/2022  09:55             3.094 xFunM030.prw         NAO COMPILADO                                             
+               2 arquivo(s)          6.257 bytes                                                     
+															                                         
+ FONTES\z_Em_Desenvolvimento\mata455                                                                 
+															                                         
+11/01/2022  09:55               384 PE_MTA455P.PRW       NAO COMPILADO                                             
+11/01/2022  09:55               388 PE_MTA455SLD.PRW     NAO COMPILADO                                             
+               2 arquivo(s)            772 bytes                                                     
+															                                         
+ FONTES\z_Em_Desenvolvimento\NUM_SERIE                                                               
+															                                         
+15/09/2021  14:01             7.587 KLLNS00.PRW          NAO COMPILADO                                            
+27/10/2021  10:30             5.855 KLLNS002.PRW         NAO COMPILADO                                            
+15/09/2021  14:01             8.357 KLLNS01.PRW          NAO COMPILADO                                            
+27/10/2021  10:30             8.183 KLLNS03.PRW          NAO COMPILADO                                            
+27/10/2021  10:30             1.782 KLLNS04.PRW          NAO COMPILADO                                            
+27/10/2021  10:30             1.068 KLLNS05.PRW          NAO COMPILADO                                            
+27/10/2021  10:30               547 PE_A410EXC.PRW       NAO COMPILADO                                            
+27/10/2021  10:30               307 PE_MT410BRW.PRW      NAO COMPILADO                                            
+               8 arquivo(s)         33.686 bytes                                                     
+															                                         
+ FONTES\z_Em_Desenvolvimento\PED VENDAS                                                              
+														 NAO COMPILADO                                           
+15/09/2021  14:01           542.041 KATA120.PRW          NAO COMPILADO                                            
+15/09/2021  14:01             3.498 KATA121.PRW          NAO COMPILADO                                            
+15/09/2021  14:01               705 PE_MT097GRV.PRW      NAO COMPILADO                                            
+15/09/2021  14:01               745 PE_MT120F.PRW        NAO COMPILADO                                            
+15/09/2021  14:01             1.350 PE_MTA120G1.PRW      NAO COMPILADO                                                
+               5 arquivo(s)        548.339 bytes                                                     
+															                                         
+ FONTES\z_Em_Desenvolvimento\PEDIDO DE COMPRAS                                                       
+															                                         
+27/10/2021  10:30             1.115 PE_MT120BRW.PRW                                                  
+27/10/2021  10:30             1.219 PE_MT235G2.PRW                                                   
+27/10/2021  10:30            11.597 xMT120DT.prw                                                     
+               3 arquivo(s)         13.931 bytes                                                     
+															                                         
+ FONTES\z_FONTES DESCONTINUADOS                                                                      
+															                                         
+24/06/2021  12:03            59.762 ajustdec.prw        NAO COMPILADO                                              
+24/06/2021  12:03             1.269 D00KLL.prw          NAO COMPILADO                                              
+24/06/2021  12:03             2.073 D0GKLL.prw          NAO COMPILADO                                              
+24/06/2021  12:03            51.266 IBAKDXCTB.prw       NAO COMPILADO                                              
+27/10/2021  10:30            15.364 KLLA121.PRW         NAO COMPILADO                                              
+11/01/2022  09:54             4.001 KLLASGF.PRW         NAO COMPILADO                                              
+24/06/2021  12:03             3.631 KLLE019.prw         NAO COMPILADO                                              
+20/01/2022  08:48               734 KLLW01.PRW          NAO COMPILADO                                              
+24/06/2021  12:03             1.153 PE_A260LOC.prw      NAO COMPILADO                                              
+24/06/2021  12:03             1.205 PE_A261LOC.prw      NAO COMPILADO                                              
+24/06/2021  12:03             3.383 PE_MA630GRV.prw     NAO COMPILADO                                              
+16/08/2021  09:07               750 PE_MDIOK.PRW        NAO COMPILADO                                              
+24/06/2021  12:03             8.593 pe_MT100AGR.prw     NAO COMPILADO                                              
+24/06/2021  12:03               934 PE_MT260TOK.PRW     NAO COMPILADO                                              
+11/01/2022  09:54             3.383 PE_MTA630MNU.prw    NAO COMPILADO                                              
+09/05/2022  11:15               676 PE_WV073GQL.PRW     DIFERENTE = 11/01/2022;  09:54:58                                              
+31/10/2022  11:05           575.133 qiea215.PRW         DIFERENTE = 13/05/2022;  17:16:27                                             
+16/08/2021  09:07           102.649 TESTE.PRW           NAO COMPILADO                                              
+09/05/2022  11:15            71.254 WMSV073.prw         DIFERENTE = 02/02/2022;  18:13:19                                             
+              19 arquivo(s)        907.213 bytes                                                     
+															                                         
+ FONTES\z_FONTES DESCONTINUADOS\FIM_R25                                                              
+															                                         
+27/10/2021  10:30            13.432 KLLM090.prw         NAO COMPILADO                                              
+               1 arquivo(s)         13.432 bytes                                                     
+
+ FONTES\z_FONTES DESCONTINUADOS\FIM_R25\Etiqueta Almoxarifado e Central
+
+27/10/2021  10:30            15.745 KLLR004.prw         NAO COMPILADO 
+27/10/2021  10:30             2.154 PE_MT241GRV.prw     NAO COMPILADO
+27/10/2021  10:30             2.153 PE_MT241SD3.PRW     NAO COMPILADO
+               3 arquivo(s)         20.052 bytes
+
+ FONTES\z_FONTES DESCONTINUADOS\Monitor Prod
+
+09/05/2022  11:12            18.534 ACDV023KLL.PRW      PE_ACD023VQ
+24/06/2021  12:03               678 PE_ACD023VQ.PRW     PE_ACD023VQ
+               2 arquivo(s)         19.212 bytes
+
+ FONTES\z_GENERICAS
+
+09/05/2022  11:15             1.944 ExecFunc.prw        DIFERNETE = 03/05/2022;  14:01:28 
+09/05/2022  11:15            20.078 SUPERQRY.PRW        DIFERENTE = 05/05/2022;  11:46:20
+24/06/2021  12:03             3.640 xFunKLL.prw         OK
+16/08/2021  09:07             1.091 xOpcPed.prw         OK
+               4 arquivo(s)         26.753 bytes
+
+     Total de Arquivos na Lista:
+             363 arquivo(s)      7.275.082 bytes
+               0 pasta(s)   12.483.051.520 bytes dispon¡veis

@@ -1,0 +1,1420 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\MTR820.CH"
+#line 2 "e:\protheus12\rdmake\pcp\mtr8201.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FIVEWIN.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Dialog.ch"
+#line 28 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Font.ch"
+#line 29 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PTMenu.ch"
+#line 31 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Print.ch"
+#line 33 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Colors.ch"
+#line 35 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Folder.ch"
+#line 37 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\msobject.ch"
+#line 38 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\VKey.ch"
+#line 42 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\WinApi.ch"
+#line 44 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCommand.ch"
+#line 47 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCSS.CH"
+#line 50 "PROTHEUS.CH"
+#line 3 "FIVEWIN.CH"
+#line 3 "e:\protheus12\rdmake\pcp\mtr8201.prw"
+Static cAliasTop
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Function U_Mtr8201()
+Local titulo  := "Ordens de Producao"
+Local cString := "SC2"
+Local wnrel   := "MTR820"
+Local cDesc   := "Este programa ira imprimir a Relacao das Ordens de Producao"
+Local aOrd    := {"Por Numero","Por Produto","Por Centro de Custo","Por Prazo de Entrega"}
+Local tamanho := "P"
+
+Private aReturn  := {"Zebrado",1,"Administracao", 1, 2, 1, "",1 }
+Private cPerg    :="MTR820"
+Private nLastKey := 0
+Private lItemNeg := .F. 
+
+
+
+pergunte("MTR820", .F. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+If !ChkFile("SH8", .F. )
+	Help(" ",1,"SH8EmUso")
+	Return
+Endif
+
+
+
+
+wnrel:=SetPrint(cString,wnrel,cPerg,@titulo,cDesc,"","", .F. ,aOrd, .F. ,Tamanho)
+
+lItemNeg := GetMv("MV_NEGESTR") .And.  mv_par11 == 1
+
+If nLastKey == 27
+	dbSelectArea("SH8")
+	dbClearFilter()
+	dbCloseArea()
+
+
+
+	ClosFile("SH8")
+	dbSelectArea("SC2")
+	Return
+Endif
+
+SetDefault(aReturn,cString)
+
+If nLastKey == 27
+	dbSelectArea("SH8")
+	dbClearFilter()
+	dbCloseArea()
+
+
+
+	ClosFile("SH8")
+	dbSelectArea("SC2")
+	Return
+Endif
+
+RptStatus({|lEnd| R820Imp(@lEnd,wnRel,titulo,tamanho)},titulo)
+
+Return NIL
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function R820Imp(lEnd,wnRel,titulo,tamanho)
+
+
+
+
+Local CbCont,cabec1,cabec2
+Local limite     := 80
+Local nQuant     := 1
+Local nomeprog   := "MTR820"
+Local nTipo      := 18
+Local cProduto   := SPACE(LEN(SC2->C2_PRODUTO))
+Local cQtd,i,nBegin
+Local cIndSC2    := CriaTrab(NIL, .F. ), nIndSC2
+
+
+	Local bBlockFiltro := {|| .T. }
+
+
+Private aArray   := {}
+Private li       := 80
+
+cAliasTop  := "SC2"
+
+
+
+
+cbtxt    := SPACE(10)
+cbcont   := 0
+m_pag    := 0
+
+
+
+cabec1 := ""
+cabec2 := ""
+
+dbSelectArea("SC2")
+
+
+	cAliasTop := GetNextAlias()
+	cQuery := "SELECT SC2.C2_FILIAL, SC2.C2_NUM, SC2.C2_ITEM, SC2.C2_SEQUEN, SC2.C2_ITEMGRD, SC2.C2_DATPRF, "
+	cQuery += "SC2.C2_DATRF, SC2.C2_PRODUTO, SC2.C2_DESTINA, SC2.C2_PEDIDO, SC2.C2_ROTEIRO, SC2.C2_QUJE, "
+	cQuery += "SC2.C2_PERDA, SC2.C2_QUANT, SC2.C2_DATPRI, SC2.C2_CC, SC2.C2_DATAJI, SC2.C2_DATAJF, "
+	cQuery += "SC2.C2_STATUS, SC2.C2_OBS, SC2.C2_TPOP, "
+	cQuery += "SC2.R_E_C_N_O_  SC2RECNO FROM "+RetSqlName("SC2")+" SC2 WHERE "
+	cQuery += "SC2.C2_FILIAL='"+xFilial("SC2")+"' AND SC2.D_E_L_E_T_=' ' AND "
+	If	Upper(TcGetDb()) $ "ORACLE,DB2,POSTGRES,INFORMIX"
+		cQuery += "SC2.C2_NUM || SC2.C2_ITEM || SC2.C2_SEQUEN || SC2.C2_ITEMGRD >= '" + mv_par01 + "' AND "
+		cQuery += "SC2.C2_NUM || SC2.C2_ITEM || SC2.C2_SEQUEN || SC2.C2_ITEMGRD <= '" + mv_par02 + "' AND "
+	Endif
+	cQuery += "SC2.C2_DATPRF BETWEEN '" + Dtos(mv_par03) + "' AND '" + Dtos(mv_par04) + "' "
+	If mv_par08 == 2
+		cQuery += "AND SC2.C2_DATRF = ' '"
+	Endif
+	If aReturn[8] == 4
+		cQuery += "ORDER BY SC2.C2_FILIAL+SC2.C2_DATPRF"
+	Else
+		cQuery += "ORDER BY " + SqlOrder(SC2->(IndexKey(aReturn[8])))
+	EndIf
+	cQuery := ChangeQuery(cQuery)
+	dbUseArea( .T. ,"TOPCONN",TcGenQry(,,cQuery),cAliasTop, .T. , .T. )
+	aEval(SC2->(dbStruct()), {|x| If(x[2] <> "C" .And.  FieldPos(x[1]) > 0, TcSetField(cAliasTop,x[1],x[2],x[3],x[4]),Nil)})
+	dbSelectArea(cAliasTop)
+
+
+
+
+
+
+
+
+
+If ! Empty(aReturn[7])
+	bBlockFiltro := &("{|| " + aReturn[7] + "}")
+Endif
+
+SetRegua(SC2->(LastRec()))
+
+While !Eof()
+
+	IF lEnd
+		PrintOut(_PROW()+1,001,"CANCELADO PELO OPERADOR",,)
+		Exit
+	EndIF
+
+	IncRegua()
+
+	If C2_FILIAL+C2_NUM+C2_ITEM+C2_SEQUEN+C2_ITEMGRD < xFilial("SC2")+mv_par01 .or.  C2_FILIAL+C2_NUM+C2_ITEM+C2_SEQUEN+C2_ITEMGRD > xFilial("SC2")+mv_par02
+		dbSkip()
+		Loop
+	EndIf
+
+
+
+
+
+
+
+
+
+
+
+
+
+	If !Empty(aReturn[7])
+
+			SC2->(dbGoto((cAliasTop)->SC2RECNO))
+
+
+		If !(SC2->(Eval(bBlockFiltro)))
+			(cAliasTop)->(dbSkip())
+			Loop
+		EndIf
+	Endif
+
+
+	If !MtrAValOP(mv_par10,"SC2",cAliasTop)
+		dbSkip()
+		Loop
+	EndIf
+
+	cProduto  := C2_PRODUTO
+	nQuant    := aSC2Sld(cAliasTop)
+
+	dbSelectArea("SB1")
+	dbSeek(xFilial()+cProduto)
+
+
+
+
+	AddAr820(nQuant)
+
+	MontStruc((cAliasTop)->(C2_NUM+C2_ITEM+C2_SEQUEN+C2_ITEMGRD),nQuant)
+
+	If mv_par09 == 1
+		aSort( aArray,2,, { |x, y| (x[1]+x[8]) < (y[1]+y[8]) } )
+	Else
+		aSort( aArray,2,, { |x, y| (x[8]+x[1]) < (y[8]+y[1]) } )
+	ENDIF
+
+
+
+
+	cabecOp(Tamanho)
+	operATUAL := "01"
+
+	totqt := totpc := 0
+	For I := 2 TO Len(aArray)
+
+
+		SGF->(DBSETORDER(3))
+		SGF->(DBSEEK(XFILIAL("SGF") + cProduto + "01" + aArray[I][8]))
+		SG1->(DBSEEK(XFILIAL("SG1") + cProduto + aArray[I][1] + aArray[I][8]))
+
+		IF operATUAL <> SGF->GF_OPERAC
+
+			sg2->(dbseek(xfilial("SG2")+ cProduto + "01" + operATUAL ))
+			PrintOut(Li,0,SUBSTR(SG2->G2_DESCRI,1,73),,)
+			IF ALLTRIM(SUBSTR(SG2->G2_DESCRI,74,73)) <> ""
+				LI++
+				PrintOut(Li,0,SUBSTR(SG2->G2_DESCRI,74,73),,)
+			ENDIF
+			li++
+			li++
+
+			operATUAL := SGF->GF_OPERAC
+		ENDIF
+
+		PrintOut(Li,0,alltrim(aArray[I][8])+"   |   "+aArray[I][1],,)
+
+
+
+
+
+
+
+		cQtd := Alltrim(Transform(aArray[I][5],"999999.999"))
+
+		PrintOut(li,38-17,+"| "+str(sg1->g1_quant,6,2)+"%|",,)
+
+		PrintOut(Li,(46-17+11-Len(cQtd)),cQtd,,)
+		PrintOut(Li,57-17,"|"+aArray[I][4]+"|",,)
+		PrintOut(li,61-17,aArray[I][6]+"|"+replicate("_",10)+"|"+replicate("_",11)+"|"+replicate("_",10),,)
+
+		totqt += aArray[I][5]
+		totpc += sg1->g1_quant
+
+		Li++
+
+
+
+
+
+
+
+
+
+		IF li > 63
+			Li := 0
+			CabecOp(Tamanho)
+		EndIF
+
+	next
+
+
+	I := Len(aArray)
+
+	SGF->(DBSETORDER(3))
+	SGF->(DBSEEK(XFILIAL("SGF") + cProduto + "01" + aArray[I][8]))
+	SG1->(DBSEEK(XFILIAL("SG1") + cProduto + aArray[I][1] + aArray[I][8]))
+
+	operATUAL := SGF->GF_OPERAC
+
+	sg2->(dbseek(xfilial("SG2")+ cProduto + "01" + operATUAL ))
+
+	PrintOut(Li,0,SUBSTR(SG2->G2_DESCRI,1,73),,)
+	IF ALLTRIM(SUBSTR(SG2->G2_DESCRI,74,73)) <> ""
+		LI++
+		PrintOut(Li,0,SUBSTR(SG2->G2_DESCRI,74,73),,)
+	ENDIF
+	li++
+
+	PrintOut(li,38-17,"|"+str(totpc,6,2)+"%|",,)
+	PrintOut(Li,46-16,str(totqt,9,3)+"|",,)
+	li++
+
+
+
+
+
+
+
+
+
+	dbSelectArea("SX3")
+	dbSetOrder(1)
+	dbSeek("SMX")
+	If Found() .And.  (cAliasTop)->C2_DESTINA == "P"
+		R820Medidas()
+	EndIf
+
+
+
+	aArray:={}
+
+	R820MatPrima()
+	R820Embalagens()
+	R820Medicoes()
+	R820StatusFinal()
+	R820Periodos()
+	R820Clientes()
+
+	dbSelectArea(cAliasTop)
+	dbSkip()
+
+EndDO
+
+dbSelectArea("SH8")
+dbCloseArea()
+
+
+
+
+ClosFile("SH8")
+
+dbSelectArea("SC2")
+
+	(cAliasTop)->(dbCloseArea())
+
+
+
+
+
+
+dbClearFilter()
+dbSetOrder(1)
+
+If aReturn[5] = 1
+	Set( 24, "" )
+	dbCommitall()
+	ourspool(wnrel)
+Endif
+
+MS_FLUSH()
+
+Return NIL
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function AddAr820(nQuantItem)
+Local cDesc := SB1->B1_DESC
+Local cRoteiro:=""
+
+
+
+
+If mv_par07 == 1
+	dbSelectArea("SB5")
+	dbSeek(xFilial()+SB1->B1_COD)
+	If Found() .and.  !Empty(B5_CEME)
+		cDesc := B5_CEME
+	EndIf
+ElseIf mv_par07 == 2
+	cDesc := SB1->B1_DESC
+Else
+
+
+
+
+	If (cAliasTop)->C2_DESTINA == "P"
+		dbSelectArea("SC6")
+		dbSetOrder(1)
+		dbSeek(xFilial()+(cAliasTop)->C2_PEDIDO+(cAliasTop)->C2_ITEM)
+		If Found() .and.  !Empty(C6_DESCRI) .and.  C6_PRODUTO==SB1->B1_COD
+			cDesc := C6_DESCRI
+		ElseIf C6_PRODUTO # SB1->B1_COD
+			dbSelectArea("SB5")
+			dbSeek(xFilial()+SB1->B1_COD)
+			If Found() .and.  !Empty(B5_CEME)
+				cDesc := B5_CEME
+			EndIf
+		EndIf
+	EndIf
+EndIf
+
+
+
+
+If !Empty((cAliasTop)->C2_ROTEIRO)
+	cRoteiro:=(cAliasTop)->C2_ROTEIRO
+Else
+	If !Empty(SB1->B1_OPERPAD)
+		cRoteiro:=SB1->B1_OPERPAD
+	Else
+		dbSelectArea("SG2")
+		If dbSeek(xFilial()+(cAliasTop)->C2_PRODUTO+"01")
+			RecLock("SB1", .F. )
+			_FIELD->B1_OPERPAD := "01"
+			MsUnLock()
+			cRoteiro:="01"
+		EndIf
+	EndIf
+EndIf
+
+dbSelectArea("SB2")
+dbSeek(xFilial()+SB1->B1_COD+SD4->D4_LOCAL)
+dbSelectArea("SD4")
+AADD(aArray, {SB1->B1_COD,cDesc,SB1->B1_TIPO,SB1->B1_UM,nQuantItem,D4_LOCAL,SB2->B2_LOCALIZ,D4_TRT,cRoteiro } )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function MontStruc(cOp,nQuant)
+
+dbSelectArea("SD4")
+dbSetOrder(2)
+dbSeek(xFilial()+cOp)
+
+While !Eof() .And.  D4_FILIAL+D4_OP == xFilial()+cOp
+
+
+
+	dbSelectArea("SB1")
+	dbSeek(xFilial()+SD4->D4_COD)
+	If SD4->D4_QUANT > 0 .Or.  (lItemNeg .And.  SD4->D4_QUANT < 0)
+		AddAr820(SD4->D4_QUANT)
+	EndIf
+	dbSelectArea("SD4")
+	dbSkip()
+Enddo
+
+dbSetOrder(1)
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function CabecOp(Tamanho)
+
+Local cCabec1 := SM0->M0_NOME+"     O R D E M   D E   P R O D U C A O     NRO :"
+Local cCabec2 := "  C O M P O N E N T E S                       |ALTERACAO |APROVACAO  |NUM DO"
+Local cCabec3 := "ITEM    CODIGO          %           QTD       |DE FORMULA|DA INCLUSAO|LOTE  "
+
+
+Local nBegin
+
+If li # 5
+	li := 0
+Endif
+z2lote := "SEM LOTE"
+dbselectarea("SZ2")
+if dbseek(xfilial("SZ2")+(cAliasTop)->(C2_NUM+C2_ITEM+C2_SEQUEN))
+	z2lote:= SZ2->Z2_LOTE
+endif
+dbselectarea(caliastop)
+
+Cabec("","","","",Tamanho,18,{cCabec1+(cAliasTop)->(C2_NUM+C2_ITEM+C2_SEQUEN)+" L:"+ z2lote }, .F. )
+
+PrintOut(Li,00,"Produto: "+aArray[1][1]+" "+substr(aArray[1][2],1,30)+" Emissao: "+DTOC(dDatabase),,)
+Li++
+
+
+
+
+
+If (cAliasTop)->C2_DESTINA == "P"
+	dbSelectArea("SC5")
+	dbSetOrder(1)
+	If dbSeek(xFilial()+(cAliasTop)->C2_PEDIDO, .F. )
+		dbSelectArea("SA1")
+		dbSetOrder(1)
+		dbSeek(xFilial()+SC5->C5_CLIENTE+SC5->C5_LOJACLI)
+		PrintOut(Li,00,"Cliente :",,)
+		PrintOut(Li,10,SC5->C5_CLIENTE+"-"+SC5->C5_LOJACLI+" "+A1_NOME,,)
+		dbSelectArea("SG1")
+		Li++
+	EndIf
+EndIf
+
+
+
+
+
+If (cAliasTop)->C2_QUJE + (cAliasTop)->C2_PERDA > 0
+	PrintOut(Li,00,"Qtde Prod.:",,)
+	PrintOut(Li,11,aSC2Sld(cAliasTop),PesqPictQt("C2_QUANT",14),)
+	PrintOut(Li,26,"Qtde Orig.:",,)
+	PrintOut(Li,37,(cAliasTop)->C2_QUANT,PesqPictQt("C2_QUANT",14),)
+Else
+	PrintOut(Li,00,"Quantidade :",,)
+	PrintOut(Li,15,(cAliasTop)->C2_QUANT-(cAliasTop)->C2_QUJE,PesqPictQt("C2_QUANT",14),)
+Endif
+
+PrintOut(Li,42,"INICIO             |F I M",,)
+Li++
+PrintOut(Li,00,"Unid. Medida : "+aArray[1][4],,)
+PrintOut(Li,42,"Prev. : "+DTOC((cAliasTop)->C2_DATPRI),,)
+PrintOut(Li,61,"|"+"Prev. : "+DTOC((cAliasTop)->C2_DATPRF),,)
+Li++
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+If !(Empty((cAliasTop)->C2_OBS))
+	PrintOut(Li,00,"Observacao: ",,)
+	For nBegin := 1 To Len(Alltrim(SC2->C2_OBS)) Step 65
+		PrintOut(li,012,Substr((cAliasTop)->C2_OBS,nBegin,65),,)
+		li++
+	next
+EndIf
+
+PrintOut(Li,00,__PrtFatLine(),,)
+Li++
+PrintOut(Li,00,cCabec2,,)
+Li++
+PrintOut(Li,00,cCabec3,,)
+Li++
+PrintOut(Li,00,__PrtFatLine(),,)
+Li++
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function RotOper()
+
+dbSelectArea("SG2")
+If dbSeek(xFilial()+aArray[1][1]+aArray[1][9], .F. )
+
+	cRotOper()
+
+	While !Eof() .And.  G2_FILIAL+G2_PRODUTO+G2_CODIGO = xFilial()+aArray[1][1]+aArray[1][9]
+
+		dbSelectArea("SH4")
+		dbSeek(xFilial()+SG2->G2_FERRAM)
+
+		dbSelectArea("SH8")
+		dbSetOrder(1)
+		dbSeek(xFilial()+(cAliasTop)->(C2_NUM+C2_ITEM+C2_SEQUEN+C2_ITEMGRD)+SG2->G2_OPERAC)
+		lSH8 := IIf(Found(), .T. , .F. )
+
+		If lSH8
+			While !Eof() .And.  SH8->H8_FILIAL+SH8->H8_OP+SH8->H8_OPER == xFilial()+(cAliasTop)->(C2_NUM+C2_ITEM+C2_SEQUEN+C2_ITEMGRD)+SG2->G2_OPERAC
+				ImpRot(lSH8)
+				dbSelectArea("SH8")
+				dbSkip()
+			End
+		Else
+			ImpRot(lSH8)
+		Endif
+
+		dbSelectArea("SG2")
+		dbSkip()
+
+	EndDo
+
+Endif
+
+Return Li
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function ImpRot(lSH8)
+Local nBegin
+
+dbSelectArea("SH1")
+dbSeek(xFilial()+IIf(lSH8,SH8->H8_RECURSO,SG2->G2_RECURSO))
+
+Verilim()
+
+PrintOut(Li,00,IIF(lSH8,SH8->H8_RECURSO,SG2->G2_RECURSO)+" "+SUBS(SH1->H1_DESCRI,1,25),,)
+PrintOut(Li,33,SG2->G2_FERRAM+" "+SUBS(SH4->H4_DESCRI,1,20),,)
+PrintOut(Li,61,SG2->G2_OPERAC,,)
+
+For nBegin := 1 To Len(Alltrim(SG2->G2_DESCRI)) Step 16
+	PrintOut(li,064,Substr(SG2->G2_DESCRI,nBegin,16),,)
+	li++
+
+	IF li > 60
+		Li := 0
+		cRotOper()
+	EndIF
+next
+
+Li+=1
+PrintOut(Li,00,"INICIO  ALOC.: "+IIF(lSH8,DTOC(SH8->H8_DTINI),Space(8))+" "+IIF(lSH8,SH8->H8_HRINI,Space(5))+" "+" INICIO  REAL :"+" ____/ ____/____ ___:___",,)
+Li++
+PrintOut(Li,00,"TERMINO ALOC.: "+IIF(lSH8,DTOC(SH8->H8_DTFIM),Space(8))+" "+IIF(lSH8,SH8->H8_HRFIM,Space(5))+" "+" TERMINO REAL :"+" ____/ ____/____ ___:___",,)
+Li++
+PrintOut(Li,00,"Quantidade :",,)
+PrintOut(Li,13,IIF(lSH8,SH8->H8_QUANT,aSC2Sld(cAliasTop)),PesqPictQt("H8_QUANT",14),)
+PrintOut(Li,28,"Quantidade Produzida :               Perdas :",,)
+Li++
+PrintOut(Li,00,__PrtThinLine(),,)
+Li++
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function cRotOper()
+
+Local cCabec1 := SM0->M0_NOME+"              ROTEIRO DE OPERACOES              NRO :"
+Local cCabec2 := "RECURSO                       FERRAMENTA               OPERACAO"
+
+Li++
+PrintOut(Li,00,__PrtFatLine(),,)
+Li++
+PrintOut(Li,00,cCabec1,,)
+PrintOut(Li,67,(cAliasTop)->(C2_NUM+C2_ITEM+C2_SEQUEN+C2_ITEMGRD),,)
+Li++
+PrintOut(Li,00,__PrtFatLine(),,)
+Li++
+PrintOut(Li,00,"Produto: "+aArray[1][1],,)
+ImpDescr(aArray[1][2])
+
+
+
+
+
+If (cAliasTop)->C2_QUJE + (cAliasTop)->C2_PERDA > 0
+	PrintOut(Li,00,"Qtde Prod.:",,)
+	PrintOut(Li,11,aSC2Sld(cAliasTop),PesqPictQt("C2_QUANT",14),)
+	PrintOut(Li,26,"Qtde Orig.:",,)
+	PrintOut(Li,37,(cAliasTop)->C2_QUANT,PesqPictQt("C2_QUANT",14),)
+Else
+	PrintOut(Li,00,"Quantidade :",,)
+	PrintOut(Li,15,aSC2Sld(cAliasTop),PesqPictQt("C2_QUANT",14),)
+Endif
+
+Li++
+PrintOut(Li,00,"C.Custo: "+(cAliasTop)->C2_CC,,)
+Li++
+PrintOut(Li,00,__PrtFatLine(),,)
+Li++
+PrintOut(Li,00,cCabec2,,)
+Li++
+PrintOut(Li,00,__PrtFatLine(),,)
+Li++
+Return Li
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function Verilim()
+
+
+
+
+
+
+IF Li > 59
+	Li := 0
+	cRotOper(0)
+Endif
+Return Li
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function BarCode(cCodigo)
+Local nLargura := 40
+Local i, j, l, k, nCarac, cTexto, cEsc, cCode, nLimite, nImp, nBorda, nLin
+Local aV0 := { Replicate(Chr(0),7), Chr(0) + Chr(0) + Chr(0) }
+Local aV1 := { Replicate(Chr(127),6), Chr(127) + Chr(127) }
+Local aImp [50]
+
+nLin := 0
+cEsc := Chr(27)
+
+
+
+
+PrintOut(0,0,cEsc+"@",,)
+
+cTexto := cCodigo
+cTexto := "*" + cTexto + "*"
+
+nImp := 1
+aImp [nImp] := ""
+nLimite := Len(cTexto)
+
+FOR i := 1 TO nLimite
+	nCarac := Asc (Substr (cTexto, i, 1))
+
+
+
+
+
+	IF nCarac == 42
+		cCode := "2122121222"
+	ELSEIF nCarac == 32
+		cCode := "2112221222"
+	ELSEIF nCarac == 48
+		cCode := "2221121222"
+	ELSEIF nCarac == 49
+		cCode := "1221222212"
+	ELSEIF nCarac == 50
+		cCode := "2211222212"
+	ELSEIF nCarac == 51
+		cCode := "1211222222"
+	ELSEIF nCarac == 52
+		cCode := "2221122212"
+	ELSEIF nCarac == 53
+		cCode := "1221122222"
+	ELSEIF nCarac == 54
+		cCode := "2211122222"
+	ELSEIF nCarac == 55
+		cCode := "2221221212"
+	ELSEIF nCarac == 56
+		cCode := "1221221222"
+	ELSEIF nCarac == 57
+		cCode := "2211221222"
+	ELSEIF nCarac == 65
+		cCode := "1222212212"
+	ELSEIF nCarac == 66
+		cCode := "2212212212"
+	ELSEIF nCarac == 67
+		cCode := "1212212222"
+	ELSEIF nCarac == 68
+		cCode := "2222112212"
+	ELSEIF nCarac == 69
+		cCode := "1222112222"
+	ELSEIF nCarac == 70
+		cCode := "2212112222"
+	ELSEIF nCarac == 71
+		cCode := "2222211212"
+	ELSEIF nCarac == 72
+		cCode := "1222211222"
+	ELSEIF nCarac == 73
+		cCode := "2212211222"
+	ELSEIF nCarac == 74
+		cCode := "2222111222"
+	ELSEIF nCarac == 75
+		cCode := "1222222112"
+	ELSEIF nCarac == 76
+		cCode := "2212222112"
+	ELSEIF nCarac == 77
+		cCode := "1212222122"
+	ELSEIF nCarac == 78
+		cCode := "2222122112"
+	ELSEIF nCarac == 79
+		cCode := "1222122122"
+	ELSEIF nCarac == 80
+		cCode := "2212122122"
+	ELSEIF nCarac == 81
+		cCode := "2222221112"
+	ELSEIF nCarac == 82
+		cCode := "1222221122"
+	ELSEIF nCarac == 83
+		cCode := "2212221122"
+	ELSEIF nCarac == 84
+		cCode := "2222121122"
+	ELSEIF nCarac == 85
+		cCode := "1122222212"
+	ELSEIF nCarac == 86
+		cCode := "2112222212"
+	ELSEIF nCarac == 87
+		cCode := "1112222222"
+	ELSEIF nCarac == 88
+		cCode := "2122122212"
+	ELSEIF nCarac == 89
+		cCode := "1122122222"
+	ELSEIF nCarac == 90
+		cCode := "2112122222"
+	ENDIF
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	FOR j := 1 to 9 STEP 2
+
+		aImp[nImp] := aImp[nImp] + aV1 [val(substr(cCode,j,1))] + aV0 [val(substr(cCode,j + 1,1))]
+	NEXT
+
+	l := len(aImp[nImp])
+
+
+
+
+
+
+
+	IF l > 120
+		aImp[nImp+1] := Right(aImp[nImp],l -120)
+		aImp[nImp] := cEsc + "L" + Chr(120) + Chr(0) + Left(aImp[nImp],120)
+		nImp++
+	ENDIF
+NEXT
+
+j := Len(aImp[nImp])
+
+
+
+
+nBorda := (nLargura - (j + (nImp - 1) * 120 ) / Len(cTexto)) / 2
+
+IF nBorda < 0
+	return -2
+ENDIF
+
+
+
+
+aImp[nImp] := cEsc + "L" + Chr(j)+Chr(0) + aImp[nImp] + cEsc + "3" + Chr(1)
+
+FOR l := 1 to 4
+	FOR k := 1 to 3
+		FOR i := 1 to nImp
+			PrintOut(nLin,nBorda+(i-1)*10,aImp[i],,)
+		NEXT
+		nLin++
+	NEXT
+
+
+
+
+	PrintOut(nLin,1,cEsc+"3"+Chr(18),,)
+	nLin++
+NEXT
+
+
+
+
+PrintOut(nLin,1,cEsc+"3"+Chr(24),,)
+nLin++
+
+PrintOut(nLin,1,cEsc+"2",,)
+
+
+
+
+cNumOp := Replicate(" ",3) + cTexto
+PrintOut(nLin,nBorda,Chr(14)+cNumOp,,)
+nLin++
+PrintOut(nLin,0,Chr(20),,)
+
+RETURN
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function ImpDescr(cDescri)
+Local nBegin
+
+For nBegin := 1 To Len(Alltrim(cDescri)) Step 50
+	PrintOut(li,025,Substr(cDescri,nBegin,50),,)
+	li++
+next
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function R820Medidas()
+Local aArrayPro := {}, lImpItem := .T. 
+Local nCntArray := 0,a01 := "",a02 := ""
+Local nX:=0,nI:=0,nL:=0,nY:=0
+Local cNum:="", cItem:="",lImpCab := .T. 
+Local nBegin, cProduto:="", cDesc, cDescri, cDescri1, cDescri2
+
+
+
+
+
+dbSelectArea("SC5")
+dbSetOrder(1)
+If dbSeek(xFilial()+(cAliasTop)->C2_PEDIDO, .F. )
+	cNum := (cAliasTop)->C2_NUM
+	cItem := (cAliasTop)->C2_ITEM
+	cProduto := (cAliasTop)->C2_PRODUTO
+
+
+
+	IF !Empty(SC5->C5_OBSERVA)
+		IF li > 53
+			PrintOut(03,001,"",,)
+			PrintOut(05,008,"CONFIRMACAO DE PEDIDOS  -  "+IIF(SC5->C5_VENDA=="01","ASSESSORIA","DISTRIBUICAO"),,)
+			PrintOut(05,055,"No. RMP    : "+SC5->C5_NUM+"-"+SC5->C5_VENDA,,)
+			PrintOut(06,055,"DATA IMPRES: "+DTOC(dDataBase),,)
+			li := 07
+		EndIF
+		li++
+		PrintOut(li,001,"--------------------------------------------------------------------------------",,)
+		li++
+		cDescri := SC5->C5_OBSERVA
+		PrintOut(li,001," OBSERVACAO: ",,)
+		PrintOut(li,018,SubStr(cDescri,1,60),,)
+		For nBegin := 61 To Len(Trim(cDescri)) Step 60
+			li++
+			cDesc:=Substr(cDescri,nBegin,60)
+			PrintOut(li,018,cDesc,,)
+		next
+		li++
+		cDescri1 := SC5->C5_OBSERV1
+		PrintOut(li,018,SubStr(cDescri1,1,60),,)
+		For nBegin := 61 To Len(Trim(cDescri1)) Step 60
+			li++
+			cDesc:=Substr(cDescri1,nBegin,60)
+			PrintOut(li,018,cDesc,,)
+		next
+		Li++
+		cDescri2 := SC5->C5_OBSERV2
+		PrintOut(li,018,SubStr(cDescri2,1,60),,)
+		For nBegin := 61 To Len(Trim(cDescri2)) Step 60
+			li++
+			cDesc:=Substr(cDescri2,nBegin,60)
+			PrintOut(li,018,cDesc,,)
+		next
+		li++
+		PrintOut(li,001,"--------------------------------------------------------------------------------",,)
+		li++
+	EndIf
+
+
+
+
+	dbSelectArea("SMX")
+	dbSetOrder(2)
+	dbSeek(xFilial()+cNum+cProduto)
+	While !Eof() .And.  M6_FILIAL+M6_NRREL+M6_PRODUTO == xFilial()+cNum+cProduto
+		IF M6_ITEM == cItem
+			AADD(aArrayPro,M6_ITEM+" - "+M6_PRODUTO)
+			nCntArray++
+			cCnt := StrZero(nCntArray,2)
+			aArray&cCnt := {}
+			While !Eof() .And.  M6_FILIAL+M6_NRREL+M6_PRODUTO == xFilial()+cNum+cProduto
+				If M6_ITEM == cItem
+					AADD(aArray&cCnt,{ Str(M6_QUANT,9,2)," PECAS COM ",M6_COMPTO})
+				EndIf
+				dbSkip()
+			End
+		Else
+			dbSkip()
+		EndIF
+	End
+	cCnt := StrZero(nCntArray+1,2)
+	aArray&cCnt := {}
+
+	For nX := 1 TO Len(aArrayPro)
+		If li > 58
+			R820CabMed()
+		EndIF
+		PrintOut(li,009,aArrayPro[nx],,)
+		Li++
+		Li++
+		dbSelectArea("SMX")
+		dbSetOrder(2)
+		dbSeek( xFilial()+cNum+Subs(aArrayPro[nX],06,15) )
+		While !Eof() .And.  M6_FILIAL+M6_NRREL+M6_PRODUTO == xFilial()+cNum+Subs(aArrayPro[nX],06,15)
+			If li > 58
+				R820CabMed()
+			EndIF
+			IF M6_ITEM == Subs(aArrayPro[nX],1,2)
+				PrintOut(li,002,M6_QUANT,,)
+				PrintOut(li,013,"PECAS COM",,)
+				PrintOut(li,023,M6_COMPTO,,)
+				PrintOut(li,035,M6_OBS,,)
+				li ++
+			EndIF
+			dbSkip()
+		End
+		li++
+	next
+	PrintOut(li,001,"--------------------------------------------------------------------------------",,)
+EndIf
+Return Nil
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function R820CabMed()
+Local cCabec1 := SM0->M0_NOME+"               RELACAO DE MEDIDAS             NRO :"
+
+Li := 0
+
+Li++
+PrintOut(Li,00,__PrtFatLine(),,)
+Li++
+PrintOut(Li,00,cCabec1,,)
+PrintOut(Li,67,(cAliasTop)->(C2_NUM+C2_ITEM+C2_SEQUEN+C2_ITEMGRD),,)
+Li++
+PrintOut(Li,00,__PrtFatLine(),,)
+Li++
+Li++
+Return Nil
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function R820Embalagens()
+Local aArrayPro := {}, lImpItem := .T. 
+Local nCntArray := 0,a01 := "",a02 := ""
+Local nX:=0,nI:=0,nL:=0,nY:=0
+Local cNum:="", cItem:="",lImpCab := .T. 
+Local nBegin, cProduto:="", cDesc, cDescri, cDescri1, cDescri2
+
+
+
+
+
+
+cAliasTop31 := GetNextAlias()
+CQUERY1 := " SELECT Z9_TPEMB, SUM(Z9_CAPEMB) AS PESO, COUNT(*) AS TOTAL, Z9_NUMOP "
+CQUERY1 += " FROM SZ9020 SZ9"
+CQUERY1 += " WHERE Z9_NUMOP = '"+(cAliasTop)->(C2_NUM+C2_ITEM+C2_SEQUEN)+"'"
+CQUERY1 += " AND SZ9.D_E_L_E_T_ <> '*' "
+CQUERY1 += " GROUP BY Z9_TPEMB, Z9_NUMOP "
+dbUseArea( .T. ,"TOPCONN",TcGenQry(,,cQuery1),cAliasTop31, .T. , .T. )
+dbSelectArea(cAliasTop31)
+
+cProduto := (cAliasTop)->C2_PRODUTO
+sb1->(dbseek(xfilial("SB1")+CPRODUTO))
+PERCENTUAL := 100
+
+PrintOut(Li,00,__PrtThinLine(),,)
+li++
+PrintOut(Li,00,upper(padr("Embalagem",30)+"|"+padr("Litros",10)+"|"+padr("Kilos",10)+"|"+padr("Embalar",10)+"|"+padr("Embalado",10)),,)
+li++
+PrintOut(Li,00,__PrtThinLine(),,)
+li++
+while ! EOF()
+
+
+
+
+	PrintOut(Li,00,padr((cAliasTop31)->(Z9_TPEMB)+"-"+substr(tabela("ZU",(cAliasTop31)->(Z9_TPEMB)),18,50),30)+"|"+padr(str((cAliasTop31)->(PESO)/(cAliasTop31)->(TOTAL)*percentual/100/SB1->B1_XDENS,8,3),10)+"|"+padr(STR((cAliasTop31)->(PESO)/(cAliasTop31)->(TOTAL),8,3),10)+"|"+padr(STR((cAliasTop31)->(TOTAL),9,0),10)+"|"+padr("__________",10),,)
+	li++
+	dbskip()
+End
+
+Return Nil
+
+Static Function R820Medicoes()
+Local aArrayPro := {}, lImpItem := .T. 
+Local nCntArray := 0,a01 := "",a02 := ""
+Local nX:=0,nI:=0,nL:=0,nY:=0
+Local cNum:="", cItem:="",lImpCab := .T. 
+Local nBegin, cProduto:="", cDesc, cDescri, cDescri1, cDescri2
+
+
+
+
+
+
+
+
+PrintOut(Li,00,__PrtThinLine(),,)
+li++
+PrintOut(Li,00,upper(padr("Analise",40)+"|"+padr("Metodo",7)+"|"+padr("Especificado",20)+"|"+padr("Encontrado",10)),,)
+li++
+cProduto := (cAliasTop)->C2_PRODUTO
+dbselectarea("SZ1")
+if dbseek(xfilial("SZ1")+cproduto)
+	while z1_codpro == cproduto
+		PrintOut(Li,00,padr(substr(tabela("ZM",SZ1->Z1_CODMET),1,40),40)+"|"+padr(alltrim(Sz1->z1_CODMET),7)+"|"+padr(alltrim(SZ1->Z1_MI)+" a "+alltrim(SZ1->Z1_MF)+" "+SZ1->Z1_UM,20)+"|"+padr("__________",10),,)
+		LI++
+		dbselectarea("SZ1")
+		dbskip()
+	end
+endif
+
+Return Nil
+
+Static Function R820MatPrima()
+Local aArrayPro := {}, lImpItem := .T. 
+Local nCntArray := 0,a01 := "",a02 := ""
+Local nX:=0,nI:=0,nL:=0,nY:=0
+Local cNum:="", cItem:="",lImpCab := .T. 
+Local nBegin, cProduto:="", cDesc, cDescri, cDescri1, cDescri2
+
+
+
+
+
+
+PrintOut(Li,00,__PrtThinLine(),,)
+li++
+PrintOut(Li,00,upper(padr("Codigo Mat Prima",21)+"|"+padr("%",8)+"|"+padr("Peso Total",15)+"|"+padr("Inclusao",10)+"|"+padr("Lote",20)),,)
+li++
+PrintOut(Li,00,padr("______________________________",21)+"|"+padr("________",8)+"|"+padr("_______________",15)+"|"+padr("__________",10)+"|"+padr("____________________",20),,)
+li++
+PrintOut(Li,00,padr("______________________________",21)+"|"+padr("________",8)+"|"+padr("_______________",15)+"|"+padr("__________",10)+"|"+padr("____________________",20),,)
+li++
+PrintOut(Li,00,padr("______________________________",21)+"|"+padr("________",8)+"|"+padr("_______________",15)+"|"+padr("__________",10)+"|"+padr("____________________",20),,)
+li++
+Return Nil
+
+Static Function R820StatusFinal()
+Local aArrayPro := {}, lImpItem := .T. 
+Local nCntArray := 0,a01 := "",a02 := ""
+Local nX:=0,nI:=0,nL:=0,nY:=0
+Local cNum:="", cItem:="",lImpCab := .T. 
+Local nBegin, cProduto:="", cDesc, cDescri, cDescri1, cDescri2
+
+
+
+
+
+
+PrintOut(Li,00,__PrtThinLine(),,)
+li++
+PrintOut(Li,00,upper("Status Final do Produto"),,)
+li++
+PrintOut(Li,00,"|"+padr("_____",5)+"|"+padr("Aprovado",10)+"|"+padr("_____",5)+"|"+padr("Aprovado Com Restricoes",25)+"|"+padr("_____",5)+"|"+padr("Reprovado",10),,)
+li++
+Return Nil
+
+Static Function R820Periodos()
+Local aArrayPro := {}, lImpItem := .T. 
+Local nCntArray := 0,a01 := "",a02 := ""
+Local nX:=0,nI:=0,nL:=0,nY:=0
+Local cNum:="", cItem:="",lImpCab := .T. 
+Local nBegin, cProduto:="", cDesc, cDescri, cDescri1, cDescri2
+
+
+
+
+
+
+PrintOut(Li,00,__PrtThinLine(),,)
+li++
+PrintOut(Li,00,upper(" Data                   | Hora Inicio | Hora Final  | Resp. "),,)
+li++
+PrintOut(Li,00," Produção : ___/___/____| _____:_____ | _____:_____ |Operador : _________________ ",,)
+li++
+PrintOut(Li,00," Analise  : ___/___/____| _____:_____ | _____:_____ |Analista : _________________ ",,)
+li++
+PrintOut(Li,00," Envase:    ___/___/____| _____:_____ | _____:_____ |Respons. : _________________ ",,)
+li++
+PrintOut(Li,00," Liberacao: ___/___/____| _____:_____               |Respons. : _________________ ",,)
+li++
+
+Return Nil
+
+Static Function R820Clientes()
+Local aArrayPro := {}, lImpItem := .T. 
+Local nCntArray := 0,a01 := "",a02 := ""
+Local nX:=0,nI:=0,nL:=0,nY:=0
+Local cNum:="", cItem:="",lImpCab := .T. 
+Local nBegin, cProduto:="", cDesc, cDescri, cDescri1, cDescri2
+
+
+
+
+
+dbSelectArea("SC6")
+dbSetOrder(7)
+If dbSeek(xFilial()+(cAliasTop)->C2_NUM, .F. )
+
+	PrintOut(Li,00,__PrtThinLine(),,)
+	li++
+	PrintOut(Li,00,upper(padr("Cliente",30)+"|"+padr("Pedido",10)+"|"+padr("Embalagem",10)+"|"+padr("Quantidade",10)+"|"+padr("Produto P",10)),,)
+	li++
+
+	while sc6->c6_numop = (cAliasTop)->C2_NUM
+		SA1->(DBSEEK(XFILIAL("SA1") + SC6->C6_CLI ))
+		cNum := (cAliasTop)->C2_NUM
+		cItem := (cAliasTop)->C2_ITEM
+		cProduto := (cAliasTop)->C2_PRODUTO
+		sb1->(dbseek(xfilial("SB1")+CPRODUTO))
+
+
+
+		PrintOut(Li,00,padr(sa1->a1_nome,30)+"|"+padr(sc6->c6_num,10)+"|"+padr(sc6->c6_embl+"/"+sc6->c6_embl2,10)+"|"+padr(str(sc6->c6_qtdcli,8,0),10)+"|"+padr(sc6->c6_produto,10),,)
+		li++
+		dbselectarea("SC6")
+		dbskip()
+	End
+	li++
+	PrintOut(Li,00,"Impresso em "+dtoc(date())+" às "+time(),,)
+
+EndIf
+Return Nil

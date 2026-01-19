@@ -1,0 +1,32 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Dialog.ch"
+#line 28 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Font.ch"
+#line 29 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PTMenu.ch"
+#line 31 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Print.ch"
+#line 33 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Colors.ch"
+#line 35 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Folder.ch"
+#line 37 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\msobject.ch"
+#line 38 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\VKey.ch"
+#line 42 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\WinApi.ch"
+#line 44 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCommand.ch"
+#line 47 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCSS.CH"
+#line 50 "protheus.ch"
+#line 18 "e:\protheus12\rdmake\ponto de entrada\m440sc9i.prw"
+Function U_M440SC9I()
+
+
+If cEmpAnt == "02" .And.  SC6->C6_EMBL	<> "  "
+   SC9->C9_PRCVEN := (SC6->C6_PREMB1 * SC6->C6_XEMBLIB) / SC6->C6_QTDVEN
+EndIf
+
+RETURN

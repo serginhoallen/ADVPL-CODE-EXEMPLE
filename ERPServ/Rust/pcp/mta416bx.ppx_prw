@@ -1,0 +1,23 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\RWMAKE.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "RWMAKE.CH"
+#line 16 "e:\protheus12\rdmake\vendas\mta416bx.prw"
+Function U_MTA416BX
+
+Local _aArea    := GetArea()
+Local _aAreaSCJ := SCJ->(GetArea())
+Local _aAreaSCK := SCK->(GetArea())
+Local lRet := .t. 
+
+
+
+If SCJ->CJ_ENVIADA<>"S"
+	MsgAlert(oemtoansi("Proposta ainda não enviada ao cliente não pode ser baixada!"))
+	lRet := .f. 
+Endif
+
+SCJ->(RestArea(_aAreaSCJ))
+SCK->(RestArea(_aAreaSCK))
+RestArea(_aArea)
+
+Return(lRet)

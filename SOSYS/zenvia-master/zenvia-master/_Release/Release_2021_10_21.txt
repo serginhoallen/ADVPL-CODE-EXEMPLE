@@ -1,0 +1,12 @@
+11/10/2021 - Eduardo E Guilherme 
+    Fontes:
+        WS_Contract.PRW - Implementado método delete
+        TELERRCTB.PRW      - AMBIENTE DEVELOP - Tela para monitorar erros e registros nao contababilizados
+        PE_FINA460A.PRW - AMBIENTE DEVELOP - Passagem da funcao GATFIN460 para pegar as variaveis Valor juros e multa
+        GATFIN460.PRW     - AMBIENTE DEVELOP - Gatilho acionado nos campos da FO0 no momento da liquidação 
+        MTA103OK - Valida rateio sim ou não
+    SIGACFG:
+        Apendar na tabela SX7010 os gatilhos 
+    Patch:
+        --
+  

@@ -1,0 +1,16 @@
+#INCLUDE "TOTVS.CH"
+#INCLUDE "RESTFUL.CH"
+
+WSRESTFUL HEALTH DESCRIPTION "HEALTH PARA AS PORTAS."
+
+	WSMETHOD POST 	DESCRIPTION "Health para verificar as portas." 		WSSYNTAX "/"
+	
+END WSRESTFUL
+
+WSMETHOD POST WSRECEIVE NULLPARAM WSSERVICE HEALTH
+
+	::SetResponse('{')
+	::SetResponse('"Status": "UP"')
+	::SetResponse('}')
+
+Return

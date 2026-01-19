@@ -1,0 +1,90 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 20 "e:\protheus12\rdmake\ponto de entrada\msd2460.prw"
+Function U_MSD2460()
+
+if sm0->m0_codigo = "02"
+	if sc6->c6_embl	<> "  "
+
+
+		IF SUBSTR(sd2->d2_cod ,1,2)$".91."
+			SB1->(DBSEEK(XFILIAL("SB1")+sd2->d2_cod ))
+			SG1->(DBSEEK(XFILIAL("SG1")+sd2->d2_cod ))
+			WHILE SG1->G1_COD = sd2->d2_cod
+				SB1->(DBSEEK(XFILIAL("SB1")+SG1->G1_COMP))
+				DO CASE
+					CASE SB1->B1_XCOMP="A"
+						embal1 := sc6->c6_embl
+						DBSELECTAREA("SZ9")
+						DBSETORDER(5)
+						for x := 1 to sc6->c6_xemblib
+
+							IF dbseek(xfilial("SZ9")+SG1->G1_COMP+EMBAL1+space(9))
+
+								RECLOCK("SZ9", .F. )
+								Z9_NFISCAL := (SD2->D2_DOC + SD2->D2_SERIE)
+								MSUNLOCK()
+								DBCOMMIT()
+							endif
+						next
+						DBSELECTAREA("SD2")
+					CASE SB1->B1_XCOMP="B"
+
+						embal2 := sc6->c6_embl2
+						DBSELECTAREA("SZ9")
+						DBSETORDER(5)
+						for x := 1 to sc6->c6_xemblib
+
+							IF dbseek(xfilial("SZ9")+SG1->G1_COMP+EMBAL2+space(9))
+
+								RECLOCK("SZ9", .F. )
+								Z9_NFISCAL := (SD2->D2_DOC + SD2->D2_SERIE)
+								MSUNLOCK()
+								DBCOMMIT()
+							endif
+						next
+						DBSELECTAREA("SD2")
+					OTHERWISE
+
+						embal1 := sc6->c6_embl
+						DBSELECTAREA("SZ9")
+						DBSETORDER(5)
+						for x := 1 to sc6->c6_xemblib
+
+							IF dbseek(xfilial("SZ9")+SG1->G1_COMP+EMBAL1+space(9))
+
+								RECLOCK("SZ9", .F. )
+								Z9_NFISCAL := (SD2->D2_DOC + SD2->D2_SERIE)
+								MSUNLOCK()
+								DBCOMMIT()
+							endif
+						next
+						DBSELECTAREA("SD2")
+				ENDCASE
+				SG1->(DBSKIP())
+			END
+		ENDIF
+
+		IF SUBSTR(sd2->d2_cod ,1,2)<>"91"
+
+			SB1->(DBSEEK(XFILIAL("SB1")+sd2->d2_cod ))
+			embal1 := sc6->c6_embl
+			DBSELECTAREA("SZ9")
+			DBSETORDER(5)
+			for x := 1 to sc6->c6_xemblib
+
+				IF dbseek(xfilial("SZ9")+sd2->d2_cod+EMBAL1+space(9))
+
+					RECLOCK("SZ9", .F. )
+					Z9_NFISCAL := (SD2->D2_DOC + SD2->D2_SERIE)
+					MSUNLOCK()
+					DBCOMMIT()
+				endif
+			next
+			DBSELECTAREA("SD2")
+		ENDIF
+
+	endif
+endif
+RETURN

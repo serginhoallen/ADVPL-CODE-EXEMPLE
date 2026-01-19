@@ -1,0 +1,206 @@
+ProcName()
+--> Retorna a ultima funcao executada da pilha de chamadas.
+
+FunName()
+--> Retorna a funcao em evidência da pilha de chamadas.
+
+IsInCallStack(cNomeFuncao)
+--> Retornar .T. se a funcao passada como argumento existir na pilha de chamadas e .F. se nao existir.
+
+FWAlert(cTexto)
+--> Exibe caixa de texto.
+
+Empty(cVar)
+--> Valida se variavel esta vazia.
+-> https://terminaldeinformacao.com/2024/01/04/validando-se-uma-expressao-esta-vazia-com-a-funcao-empty-maratona-advpl-e-tl-152/
+
+cValToChar(nVariavel)
+--> Converte variavel para texto.
+
+Round(nNum, 3)
+--> Delimita casas decimais e arredonda caso necessário.
+
+NoRound(nNum, 3)
+--> Delimita casas decimais e nao arredonda.
+
+Randomize(De, Ate)
+--> Traz um numero aleatorio "De" um intervalo "Ate" outro.
+
+Val(cNum)
+--> Converte texto para numerico.
+
+ValType(cVal) & Type("cVal")
+--> Retorna o tipo de variavel, se ela não existe retorna "U".
+-> https://www.youtube.com/watch?v=wCZxkGGSS1I
+
+Len(cVal)
+--> Retorna o numero de caracteres da variavel.
+
+Transform(nNum, 'mascara')
+--> Formatar um numerico e converte para tipo caractere.
+
+CRLF
+--> Quebra linha no texto.
+
+FWGetArea() e FWRestArea(aArea)
+--> Captura / devolve a area principal sendo utilizada pela rotina.
+-> https://terminalSdeinformacao.com/2024/02/07/restaurando-a-memoria-com-fwgetarea-fwrestarea-getarea-e-restarea-maratona-advpl-e-tl-220/
+
+ExistChav('SA1', cCodigo + cLoja, 1, .T.) e ExistCPO('SA1', cCodigo + cLoja, 1)
+--> Valida se determinado registro ja existe dentro de uma tabela. Use ExistChav() quando precisar validar algo numa tebela em que vc tem certeza q a Area esteja aberta, do contrário, usar ExistCPO().
+-> https://terminaldeinformacao.com/2021/08/12/quando-usar-o-existcpo-e-o-existchav/
+
+ParamBox(aPergs, "Informe os parâmetros", /*aRet*/, /*bOK*/, /*aButtons*/, /*lCentered*/, /*nPosX*/, /*nPosY*/, /*oDlgWizard*/, /*cLoad*/, .F., .F.)
+--> Caixa de campos.
+-> https://terminaldeinformacao.com/2021/12/02/como-fazer-validacoes-em-um-parambox/
+
+StrTran(cCPF, '.', '')
+--> Retira caracteres indesejados de uma String.
+-> https://terminaldeinformacao.com/2024/06/06/substituindo-parte-de-uma-string-com-strtran-maratona-advpl-e-tl-461/
+
+CNPJ(cCNPJ) e ChkCPF(cCPF)
+--> Funcoes para validar CPF ou CNPJ.
+-> https://terminaldeinformacao.com/2023/10/28/validando-o-cpf-e-cnpj-com-as-funcoes-chkcpf-e-cnpj-maratona-advpl-e-tl-081/
+
+INCLUI ou ALTERA
+--> Nao sao funcoes, sao variaveis de ambiente logicas que indicam se esta sendo feita uma inclusao ou alteracao de determinado registro.
+-> 
+
+GetSXENum('SA1', 'A1_COD')
+--> Retorna o ultimo valor de determinado campo numerico.
+-> https://terminaldeinformacao.com/2023/11/04/controle-de-numeracoes-usando-confirmsx8-getsxenum-e-rollbacksx8-maratona-advpl-e-tl-088/
+
+VerSenha(nAcesso)
+--> Retorna .T. se o usuario possuir X acesso, do contrario retorna .F..
+-> https://terminaldeinformacao.com/2024/07/09/validando-acessos-de-um-usuario-atraves-da-versenha-maratona-advpl-e-tl-527/
+
+ReadVar()
+--> Retorna o nome do campo posicionado em memória, dentro da rotina.
+-> https://terminaldeinformacao.com/2024/05/09/buscando-o-nome-do-campo-em-memoria-com-a-readvar-maratona-advpl-e-tl-404/
+
+&()
+--> Retorna conteudo de um campo em momória.
+-> https://terminaldeinformacao.com/2024/05/09/buscando-o-nome-do-campo-em-memoria-com-a-readvar-maratona-advpl-e-tl-404/
+
+SuperGetMV('MV_PAR', .F., 'EXEMPLO', '010102')
+--> Retorna o conteudo de um parametro, caso ele nao exista, pega o valor do terceiro argumento por padrão.
+-> https://terminaldeinformacao.com/2024/03/07/buscando-conteudos-de-parametros-com-getmv-e-supergetmv-maratona-advpl-e-tl-279/
+
+SetKey()
+--> Define atalhos dentro de alguma rotina.
+-> https://terminaldeinformacao.com/2015/05/25/utilizando-teclas-de-atalho-no-advpl/
+-> https://terminaldeinformacao.com/2024/05/25/definindo-um-atalho-do-teclado-com-a-setkey-maratona-advpl-e-tl-437/
+
+Posicione("Alias", Índice, Chave, Campo)
+--> Retorna o conteúdo de um campo pesquisando através de uma expressão.
+-> https://terminaldeinformacao.com/knowledgebase/posicione/
+-> https://terminaldeinformacao.com/2024/05/02/buscando-a-informacao-de-uma-tabela-com-a-posicione-maratona-advpl-e-tl-390/
+
+DBSelectArea('SA1'), Alias->(DBSetOrder(1)), Alias->(DBGoTop()), Alias->(DBOrderNickName('XTTP'))
+--> Funcoes importantes para trabalhar com informacoes em banco.
+-> https://terminaldeinformacao.com/2015/11/24/vd-advpl-009/S
+
+FWSFUsrGrps(RetCodUsr())[1]
+--> Retorna o grupo priorizado do usuário na posição [1] e os grupos restantes na sequência.
+-> 
+
+FWIsAdmin(RetCodUsr())
+--> Retorna .T. se usuário ser Administrador, caso contrátio retorna .F.
+-> https://terminaldeinformacao.com/2024/02/08/verificando-se-um-usuario-e-administrador-atraves-da-fwisadmin-maratona-advpl-e-tl-223/
+
+SubString(cTexto, 1, 3)
+--> Retorna o montante de caracteres entre a posicao 1 até a posicao 3 da variavel.
+-> https://terminaldeinformacao.com/2024/06/08/pegando-parte-de-uma-string-com-substr-e-substring-maratona-advpl-e-tl-465/
+
+Select('cAlias')
+--> Utilizada para descobrir se determinada área existe em aberto. Caso a área não exista, o retorno é 0.
+-> https://tdn.totvs.com/display/tec/Select
+
+PREPARE ENVIRONMENT --> Utilizado para Schedules.
+--> O comando PREPARE ENVIRONMENT tem o objetivo de realizar a inicialização de um determinado ambiente assim que executado.
+-> https://tdn.totvs.com/display/public/framework/Prepare+Environment
+
+BeginSql Alias 'cAlias'
+--> Maneira bonitinha de executar Queryes.
+-> https://terminaldeinformacao.com/knowledgebase/beginsql-endsql/
+
+Upper(cText)
+--> Retorna texto com todos os caracteres em MAIUSCULO.
+-> https://terminaldeinformacao.com/knowledgebase/upper/
+
+FwNoAccent(cText)
+--> Remove todos os acentos de um texto.
+-> https://terminaldeinformacao.com/2024/02/16/removendo-acentos-de-uma-string-com-fwnoaccent-maratona-advpl-e-tl-238/
+
+--> O ponto e virgula pode ser utilizado tanto para indicar ao AdvPL que o comando escrito continua na linha de baixo,
+    quanto para dar OUTRO comando na mesma linha...
+-> Local cNome := ' Bruno Zagato   ' ; cNome := Upper(FwNoAccent(AllTrim(IIF(Empty(cNome), '', cNome))))
+-> Observe que dei um comando para definir a inicializar a varialvel "cNome", na mesma linha pedi para validar se ela esta vazia
+   e, caso contrário, tratar a variavel.
+
+TamSX3(cCampo)
+--> Retorna o tamanho de determinado campo. Ex: 'B1_COD'.
+-> https://terminaldeinformacao.com/2024/06/10/buscando-o-tamanho-de-um-campo-atraves-da-tamsx3-maratona-advpl-e-tl-469/
+
+Processa(bBlocoDeCodigo, cTitulo, cMensagem, lCancelar?)
+RptStatus(bBlocoDeCodigo, cTitulo, cMensagem, lCancelar?)
+MSAguarde(bBlocoDeCodigo, cTitulo, cMensagem, lCancelar?)
+MSNewProcess(bBlocoDeCodigo, cTitulo, cMensagem, lCancelar?)
+--> Estas funcoes exibem uma janela com uma barra de progresso da ação que o usuário realizou, a diferenca entre elas é o layout
+    e a MSNewProcess() mostra uma janela com DUAS barras de progresso, como se estivesse percorrendo CABECALHO e depois os ITENS.
+-> Processa():      https://terminaldeinformacao.com/2024/05/03/criando-uma-regua-de-processamento-com-a-processa-maratona-advpl-e-tl-393/
+-> RptStatus():     https://terminaldeinformacao.com/2024/05/20/abrindo-uma-regua-de-processamento-com-a-rptstatus-maratona-advpl-e-tl-427/
+-> MSAguarde():     https://terminaldeinformacao.com/2024/04/15/abrindo-uma-tela-de-carregamento-com-a-msaguarde-maratona-advpl-e-tl-357/
+-> MSNewProcess():  https://terminaldeinformacao.com/2024/04/19/criando-uma-regua-dupla-com-a-msnewprocess-maratona-advpl-e-tl-364/
+
+Posicionar em uma determinada linha e coluna usando FWBrowse.
+-> https://www.youtube.com/watch?v=yiiuWL_rPLY
+
+Como abrir um arquivo CTREE via AdvPL.
+-> https://www.youtube.com/watch?v=yaQXb8VhJQ8
+
+FWLogMsg()
+--> Função utilizada para substituir a Conout().
+-> https://tdn.totvs.com/display/public/framework/FWLogMsg
+
+aClone()
+--> Função para clonar um array.
+-> https://terminaldeinformacao.com/2023/09/01/funcao-aclone-para-criar-copia-de-arrays-maratona-advpl-e-tl-024/
+
+MsAdvSize(.F.)
+--> Função que retorna a largura e altura total da tela.
+-> https://terminaldeinformacao.com/2024/03/11/buscando-o-tamanho-do-monitor-com-getscreenres-e-msadvsize-maratona-advpl-e-tl-286/
+
+Condicao(cTotalDoc, cCondPC,, dDatabase)
+--> Retorna datas de vencimento e valores, de acordo com a condição de pagamento informada.
+-> https://terminaldeinformacao.com/2023/11/03/buscando-valores-de-parcelas-com-condicao-de-pagamento-usando-condicao-maratona-advpl-e-tl-087/
+
+aScan(aArray, { |nI| nI == cValor })
+--> Faz a busca de um valor em um array e retorna a posicao do valor.
+-> https://terminaldeinformacao.com/2023/09/20/buscando-um-elemento-do-array-com-a-funcao-ascan-maratona-advpl-e-tl-043/
+
+IIF(cVariavel == cVariavel2, lVerdadeiro, lFalso)
+--> Serve para realizar uma verificacao e retornar um valor caso a expressao seja verdadeira ou falsa.
+-> https://terminaldeinformacao.com/2024/03/20/fazendo-um-teste-condicional-com-iif-maratona-advpl-e-tl-304/
+
+RetCodUsr()
+UsrRetName()
+UsrRetFullName()
+--> A primeira retorna o código do usuário logado, a segunda o nome e a terceira o nome completo.
+-> figma.com/board/fVZkqfSVwMTniRqyUNcuTu/Site-Wanderley?node-id=0-1&node-type=canvas&t=af6D1JFqdkmVFrSn-0
+
+aTail(aArray)
+--> Retorna o ultimo elemento de um array.
+-> https://terminaldeinformacao.com/2023/09/25/buscando-o-ultimo-elemento-de-um-array-com-a-funcao-atail-maratona-advpl-e-tl-048/
+
+FwCodFil()
+--> Retorna o código da filial logada.
+-> https://terminaldeinformacao.com/2024/02/03/buscando-o-codigo-da-filial-logada-com-fwcodfil-maratona-advpl-e-tl-212/
+
+FwCodEmp()
+--> Retorna o código da empresa logada.
+-> https://terminaldeinformacao.com/2024/02/03/buscando-o-codigo-da-filial-logada-com-fwcodfil-maratona-advpl-e-tl-212/
+
+FwGetSX5(cChave, cTabela)
+Função que busca valores na SX5 - Tabela Genérica.
+-> https://terminaldeinformacao.com/2024/02/07/manipulando-dados-da-sx5-com-as-funcoes-fwgetsx5-e-fwputsx5-maratona-advpl-e-tl-221/

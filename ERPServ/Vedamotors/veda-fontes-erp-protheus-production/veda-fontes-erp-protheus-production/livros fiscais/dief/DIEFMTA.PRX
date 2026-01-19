@@ -1,0 +1,1470 @@
+#include "rwmake.ch"
+
+User Function Diefmta()
+**********************
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Declaracao de variaveis utilizadas no programa atraves da funcao    ³
+//³ SetPrvt, que criara somente as variaveis definidas pelo usuario,    ³
+//³ identificando as variaveis publicas do sistema utilizadas no codigo ³
+//³ Incluido pelo assistente de conversao do AP5 IDE                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+SetPrvt("CFILEDIEF,CFILECFG,AOP,CTITULO,CMSG,NOP")
+SetPrvt("CINF,CMVEXER,ADIEF,C010CPF,C010CRC,C010NOME")
+SetPrvt("C010TEL,C010END,C010NUM,C010BAIR,C010CMUN,C010MUN")
+SetPrvt("C010CEP,C010UF,ATEMP,CNOMEARQ,NREGEMP,CINSC")
+SetPrvt("CM0I,_X,CALIAS,CARQSX1,CARQSX2,CPATH")
+SetPrvt("CMODO,CARQSI1,CARQSF3,NORDEM,C012LOG,C012END")
+SetPrvt("C012NUM,C012COMP,C012CMUN,C012CAE,C012ESP,CUF")
+SetPrvt("C013CPF,C013NOME,C013END,C013NUM,C013BAIR,C013CEP")
+SetPrvt("C013CMUN,C013MUN,C013TEL,C021SUBS,C021ECON,C021LFIS")
+SetPrvt("C021NFIS,C021IBM,C021NEMP,C021DTEN,C021QDRT,C021REQ")
+SetPrvt("CVALOR,AGETAPUR,AAPURACAO,CIMP,CIMPOSTO,DINI")
+SetPrvt("DFIM,DDTINI,DDTFIM,NINDICE,DDTVENC,CARQANT")
+SetPrvt("N014,N022,NPOSA,NREC023,NREC029,NREC032")
+SetPrvt("NREC037,NREC043,NTOTAL,NATIVO,NPASSIVO,N049")
+SetPrvt("N051,N053,N057,N059,N061,N077")
+SetPrvt("ASEQ,NVALOR,XCONTA,NINI,NSEQ,NPOSC")
+SetPrvt("CCONTA,NSLDCTA,CDESC,N100V,N200V,N300V")
+SetPrvt("N500V,N600V,N700V,N100B,N200B,N300B")
+SetPrvt("N500B,N600B,N700B,N100I,N200I,N300I")
+SetPrvt("N500I,N600I,N700I,N100O,N200O,N300O")
+SetPrvt("N500O,N600O,N700O,N084,N088,N092")
+SetPrvt("N096,N100,N104,N108,N112,N144")
+SetPrvt("N128,XCFO,CCFO,NSEEKA,AUFENTRA,AUFSAIDA")
+SetPrvt("DDTANT,NPOS,LNCONT,N35V,N35B,N35O")
+SetPrvt("N35S,N35P,XVALOR,N35NV,N35NB,NENTV")
+SetPrvt("NENTB,NENTC,NENTI,NENTO,NSAIV,NSAIB")
+SetPrvt("NSAIC,NSAII,NSAIO,LTOTAL,NHANDLE,I")
+SetPrvt("CVALS,NMOEDA,CMOEDA,NORDER,NRECNO,NC")
+SetPrvt("CSUF,CDEB,CCRD,NLOCD,NLOCC,")
+
+/*SIGAVILLE
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³ Cliente     ³ TODOS DA SIGAVILLE                                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Programa     ³ DIEFMTA.PRX      ³ Responsavel ³ CRELE C. DA COSTA      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o    ³ MONTAGEM DO ARQUIVO PARA DIEF                           ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Data        ³ 08/04/99         ³ Implantacao ³                        ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Programador ³ CRELE C. DA COSTA                                       ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Objetivos   ³ MONTAGEM DO ARQUIVO PARA A DIEF                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Arquivos    ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Indices     ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Parametros  ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Observacoes ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Cuidados na ³                                                         ³±±
+±±³ Atualizacao ³                                                         ³±±
+±±³ de versao   ³                                                         ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Processa({|| FazMta()},"Montagem do arquivo")
+RETURN
+
+Static FUNCTION FAZMTA()
+***********************
+Local _x, i
+
+cFileDief := "DIEF"+Strzero(Year(dDataBase),4)+".MTA"
+cFileCfg  := "DIEF"+cEmpAnt+cFilAnt+".CFG"
+IF !FILE(cFileDief)
+   IF !MsgBox ("O arquivo "+cFileDief+" sera criado agora. Deseja continuar?","Escolha","YESNO")
+      RETURN
+   ENDIF
+ENDIF
+
+//Verificacao do arquivo de configuracao
+dbSelectArea("TRB")
+dbGotop()
+Procregua(reccount())
+While !eof()
+      incproc("Verificando configuracao...")
+      if !Marked("OK")
+         dbSelectArea("TRB")
+         DbSkip()
+         Loop
+      endif
+      if empty(TRB->insc)
+         dbSelectArea("TRB")
+         DbSkip()
+         Loop
+      endif
+
+      cFileCfg  := "DIEF"+TRB->CODIGO+TRB->FILIAL+".CFG"
+      IF !FILE(cFileCfg)
+                cMsg :=        "Nao existe arquivo de configuracao "+cFileCfg+chr(13)
+                cMsg := cMsg + "Faca a configuracao da DIEF ou desmarque esta empresa"+chr(13)
+                cMsg := cMsg + "para continuar. O programa sera abortado."
+                MsgBox (cMsg,"Informa‡Æo","INFO")
+                dbSelectArea("TRB")
+                dbGotop()
+                dlgRefresh(oDlg)
+         RETURN
+      ENDIF
+
+      dbSelectArea("TRB")
+      dbSkip()
+End
+dbSelectArea("TRB")
+dbgotop()
+
+//Verifica o exercicio
+cMvExer := GetMv("MV_EXERC1")
+
+aDIEF := {}
+AADD(aDIEF,"ÚÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ"+REPLI("Ä",182)+"¿"+Chr(13)+Chr(10))
+AADD(aDIEF,"³ Microsiga ³ Arquivo de manuten‡„o da DIEF"+REPLI(" ",182)+"³"+Chr(13)+Chr(10))
+AADD(aDIEF,"ÀÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ"+REPLI("Ä",182)+"Ù"+Chr(13)+Chr(10))
+
+//Contabilista
+Pergunte(cPerg10,.f.)
+c010CPF :=mv_par01
+c010CRC :=mv_par02
+c010NOME:=mv_par03+mv_par04
+c010TEL :=mv_par05
+c010END :=mv_par06
+c010NUM :=mv_par07
+c010BAIR:=mv_par08
+c010CMUN:=mv_par09
+c010MUN :=mv_par10
+c010CEP :=mv_par11
+c010UF  :=mv_par12
+AADD(aDIEF,SPACE(15)+"10"+c010CPF+c010CRC+c010NOME+c010TEL+c010END+c010NUM+c010BAIR+c010CMUN+c010MUN+c010CEP+c010UF+Chr(13)+Chr(10))
+
+dbSelectArea("SM0")
+nRegSM0 := recno()
+cEmpSeg := cEmpAnt
+cFilSeg := cFilAnt
+
+dbSelectArea("TRB")
+dbGotop()
+While !eof()
+      
+      if !Marked("OK")
+         dbSelectArea("TRB")
+         DbSkip()
+         Loop
+      endif
+      if empty(TRB->insc)
+         dbSelectArea("TRB")
+         DbSkip()
+         Loop
+      endif
+
+      //Busca configuracao
+      aTemp  := array(01,4)
+      aTemp[01] := { "TEXTO","C",256,0 }   
+
+      If ( Select ( "TMP" ) <> 0 )
+         dbSelectArea ( "TMP" )
+         dbCloseArea ()
+      End
+      cArqTMP := CriaTrab ( aTemp )
+      dbUseArea ( .T.,, cArqTMP, "TMP", NIL, .F. )
+      dbSelectArea("TMP")
+      Append from &(cFileCfg) SDF
+      IndRegua("TMP",cArqTMP,"subs(TEXTO,2,3)",,,"Selecionando Registros...")
+
+      cEmpTRB := TRB->codigo
+      cFilTRB := TRB->filial
+      dbSelectArea("SM0")
+      //If TRB->codigo+TRB->filial # cEmpAnt+cFilAnt
+      If TRB->codigo # cEmpAnt
+         //Guarda registro do temporario
+         dbSelectArea("TRB")
+         nRegTRB := recno()
+
+         //Fecha TODOS os arquivos
+         dbCloseAll()
+
+         cArqBkp:="TB"+subs(cArqTRB,3,6)+".DBF"  //StrTran(cArqTRB,".DBF",".#DB")
+         FRename(cArqTRB+".DBF",cArqBkp)
+         cArqBkp:="TP"+subs(cArqTMP,3,6)+".DBF"  //StrTran(cArqTMP,".DBF",".#DB")
+         FRename(cArqTMP+".DBF",cArqBkp)
+
+         cArqTab := ""
+         cEmpAnt := cEmpTRB
+         cFilAnt := cFilTRB
+         OpenFile(cEmpTRB+cFilTRB)
+         CheckAut(cEmpTRB+cFilTRB)
+
+         //Abre arquivos temporarios
+         IF (SELECT("TRB") <> 0)
+            DBSELECTAREA("TRB")
+            DBCLOSEAREA()
+         ENDIF
+
+         cArqBkp:="TB"+subs(cArqTRB,3,6)+".DBF"  //StrTran(cArqTRB,".#DB",".DBF")
+         FRename(cArqBkp,cArqTRB+".DBF")
+         cArqBkp:="TP"+subs(cArqTMP,3,6)+".DBF"  //StrTran(cArqTMP,".#DB",".DBF")
+         FRename(cArqBkp,cArqTMP+".DBF")
+
+         DBUSEAREA(.T.,,cArqTRB,"TRB",nil,.F.)
+         IndRegua("TRB",cArqTRB,"CODIGO+FILIAL",,,"Selecionando Registros...")
+         dbSelectArea("TRB")
+         dbgoto(nRegTRB)
+
+         IF (SELECT("TMP") <> 0)
+            DBSELECTAREA("TMP")
+            DBCLOSEAREA()
+         ENDIF
+         dbUseArea ( .T.,, cArqTMP, "TMP", NIL, .F. )
+         dbSelectArea("TMP")
+         IndRegua("TMP",cArqTMP,"subs(TEXTO,2,3)",,,"Selecionando Registros...")
+
+      else
+
+         CheckAut(TRB->codigo+TRB->filial,.T.)
+         cFilAnt := TRB->filial
+
+      endif
+
+      dbSelectArea("SM0")
+      dbSeek(TRB->codigo+TRB->filial)
+      
+      cInsc := ""
+      //cM0I  := alltrim(TRB->INSC)
+      cM0I  := alltrim(SM0->M0_insc)
+      For _x := 1 to len(cM0I)
+          if subs(cM0I,_x,1)#"." .and. subs(cM0I,_x,1)#"-" .and. subs(cM0I,_x,1)#"/" .and. subs(cM0I,_x,1)#","
+             cInsc := alltrim(cInsc) + subs(cM0I,_x,1)
+          endif
+      Next
+      cInsc := cInsc + space(9-len(alltrim(cInsc)))
+
+      cPerg12 := "DF12"+subs(TRB->filial,1,2)   //Dados do Contribuinte
+      cPerg13 := "DF13"+subs(TRB->filial,1,2)   //Dados do Responsavel 
+      cPerg21 := "DF21"+subs(TRB->filial,1,2)   //Dados Iniciais
+
+      dbSelectArea("SX1")
+      dbSeek(cPerg12)
+      nOrdem := 1
+      While X1_GRUPO==cPerg12.and.!Eof()
+            if nOrdem == 1
+               c012LOG :=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+            endif
+            if nOrdem == 2
+               c012END :=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+            endif
+            if nOrdem == 3
+               c012NUM :=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+            endif
+            if nOrdem == 4
+               c012COMP:=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+            endif
+            if nOrdem == 5
+               c012CMUN:=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+            endif
+            if nOrdem == 6
+               c012CAE :=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+            endif
+            if nOrdem == 7
+               c012ESP :=iif(X1_presel==1,"N",iif(X1_presel==2,"M","P"))
+            endif
+            nOrdem := nOrdem + 1
+            dbSkip()
+      End
+      //Contribuinte
+      //AADD(aDIEF,SPACE(02)+c021EXER+cInsc+"12"+SM0->M0_cgc+SM0->M0_nomecom+SPACE(06)+c012LOG+c012END+c012NUM+c012COMP+SM0->M0_bairent+SM0->M0_cepent+c012CMUN+SM0->M0_cident+SPACE(05)+SM0->M0_estent+c012CAE+SM0->M0_tel+SPACE(11)+c012ESP+Chr(13)+Chr(10))
+      AADD(aDIEF,SPACE(02)+c021EXER+cInsc+"12"+SM0->M0_cgc+SM0->M0_nomecom+SPACE(06)+c012LOG+c012END+c012NUM+c012COMP+SM0->M0_bairent+SM0->M0_cepent+c012CMUN+SM0->M0_cident+SPACE(05)+SM0->M0_estent+space(05)+SM0->M0_tel+SPACE(11)+c012ESP+Chr(13)+Chr(10))
+      cUf :=SM0->M0_estent
+
+      dbSelectArea("SX1")
+      dbSeek(cPerg13)
+      nOrdem := 1
+      While X1_GRUPO==cPerg13.and.!Eof()
+            if nOrdem == 1
+               c013CPF :=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+            endif
+            if nOrdem == 2
+               c013NOME:=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+            endif
+            if nOrdem == 3
+               c013NOME:=c013NOME+iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+            endif
+            if nOrdem == 4
+               c013END :=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+            endif
+            if nOrdem == 5
+               c013NUM :=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+            endif
+            if nOrdem == 6
+               c013BAIR:=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+            endif
+            if nOrdem == 7
+               c013CEP :=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+            endif
+            if nOrdem == 8
+               c013CMUN:=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+            endif
+            if nOrdem == 9
+               c013MUN :=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+            endif
+            if nOrdem == 10
+               c013TEL :=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+            endif
+            nOrdem := nOrdem + 1
+            dbSkip()
+      End
+      //Responsavel
+      AADD(aDIEF,SPACE(02)+c021EXER+cInsc+"13"+c013CPF+c013NOME+c013END+c013NUM+c013BAIR+c013CMUN+c013MUN+c013CEP+cUF+c013TEL+Chr(13)+Chr(10))
+
+      dbSelectArea("SX1")
+      dbSeek(cPerg21)
+      nOrdem := 1
+      While X1_GRUPO==cPerg21.and.!Eof()
+            if nOrdem == 1
+               c021SUBS :=iif(X1_presel==1,"S","N")
+            endif
+            if nOrdem == 2
+               c021ECON :=iif(X1_presel==1,"S","N")
+            endif
+            if nOrdem == 3
+               c021LFIS :=iif(X1_presel==1,"S","N")
+            endif
+            if nOrdem == 4
+               c021NFIS :=iif(X1_presel==1,"S","N")
+            endif
+            if nOrdem == 5
+               c021IBM :=iif(X1_presel==1,"S","N")
+            endif
+            if nOrdem == 6
+               c021NEMP:=iif(X1_tipo#"D",val(X1_cnt01),ctod(alltrim(X1_cnt01)))
+               c021NEMP:=strzero(c021NEMP,4)
+            endif
+            if nOrdem == 7
+               c021DTEN:=iif(X1_tipo#"D",alltrim(X1_cnt01),ctod(alltrim(X1_cnt01)))
+               c021DTEN:=strzero(day(c021DTEN),2)+"/"+strzero(month(c021DTEN),2)+"/"+strzero(year(c021DTEN),4)
+            endif
+            if nOrdem == 8
+               c021QDRT :=iif(X1_presel==1,"S","N")
+            endif
+            if nOrdem == 9
+               c021REQ :=iif(X1_presel==1,"0",iif(X1_presel==2,"1",iif(X1_presel==3,"2",iif(X1_presel==4,"3","4"))))
+            endif
+            nOrdem := nOrdem + 1
+            dbSkip()
+      End
+      //Dados iniciais
+      AADD(aDIEF,SPACE(02)+c021EXER+cInsc+"21"+c021BASE+c021SUBS+c021ECON+c021LFIS+c021NFIS+c021IBM+c021NEMP+c021DTEN+c021QDRT+c021REQ+Chr(13)+Chr(10))
+
+      cValor := strzero(0,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][008][00]"+chr(61)+"RECEITA BRUTA                                              "+Chr(13)+Chr(10))
+      AADD(aDIEF,"["+cInsc+"][008][01]"+chr(61)+"Receita Bruta de vendas e servicos                         "+cValor+Chr(13)+Chr(10))
+                                                 
+      //Imposto sobre a circulacao de servico (Apuracao ICMS)
+      aGetApur  := {}
+      aApuracao := {}
+      cImp      := "IC"
+      cImposto  := "ICMS"
+
+      cEMPANT:=TRB->codigo
+      cFILANT:=TRB->filial
+
+      dIni      := ctod("01/01/"+c021BASE)
+      dFim      := ctod("31/12/"+c021BASE)
+      dDtIni    := ctod("01/01/"+c021BASE)
+      dDtFim    := ctod("31/12/"+c021BASE)
+      nIndice   := 1
+      dDtVenc   := DataValida(dDtFim+1,.F.)
+      aApuracao := ResumeF3(cImp,dIni,dFim,"*",.f.,.t.,1)  //Buscao resumo por CFO Entrada e Saida
+
+      cArqAnt   := ""
+      cLinApur  := ""
+      LoadApur(cArqAnt,cImp,dDtIni,dDtFim,"*")  //Busca resumo da Apuracao
+
+      n014   := 0
+      n022   := 0
+      nPosA  := ASCAN(aGetApur,{|x| x[1] == "001"})
+      //cValor := strzero(iif(!empty(nPosA),int(aGetApur[nPosA][3]),0),19,2)
+      cValor := strzero(iif(!empty(nPosA),Round(aGetApur[nPosA][3],0),0),19,2)
+      n014   := n014 + val(cValor)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][009][00]"+chr(61)+"IMPOSTO SOBRE A CIRCULACAO DE MERCADORIAS E SERVICOS       "+Chr(13)+Chr(10))
+      AADD(aDIEF,"["+cInsc+"][009][01]"+chr(61)+"Debitos do exercicio                                       "+cValor+Chr(13)+Chr(10))
+      nPosA  := ASCAN(aGetApur,{|x| x[1] == "002"})
+      //cValor := strzero(iif(!empty(nPosA),int(aGetApur[nPosA][3]),0),19,2)
+      cValor := strzero(iif(!empty(nPosA),Round(aGetApur[nPosA][3],0),0),19,2)
+      n014   := n014 + val(cValor)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][010][01]"+chr(61)+"Outros debitos                                             "+cValor+Chr(13)+Chr(10))
+      nPosA  := ASCAN(aGetApur,{|x| x[1] == "003"})
+      //cValor := strzero(iif(!empty(nPosA),int(aGetApur[nPosA][3]),0),19,2)
+      cValor := strzero(iif(!empty(nPosA),Round(aGetApur[nPosA][3],0),0),19,2)
+      n014   := n014 + val(cValor)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][011][01]"+chr(61)+"Estorno de creditos                                        "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(0,19,2)
+      n014   := n014 + val(cValor)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][012][01]"+chr(61)+"Transferencia de creditos                                  "+cValor+Chr(13)+Chr(10))
+      nPosA  := ASCAN(aGetApur,{|x| x[1] == "014"})
+      //cValor := strzero(iif(!empty(nPosA),int(aGetApur[nPosA][3]),0),19,2)
+      cValor := strzero(iif(!empty(nPosA),Round(aGetApur[nPosA][3],0),0),19,2)
+      n014   := n014 + val(cValor)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][013][01]"+chr(61)+"Saldo credor p/ exercicio seguinte                         "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n014,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][014][01]"+chr(61)+"Total (campos 009+010+011+012+013)                         "+cValor+Chr(13)+Chr(10))
+      nPosA  := ASCAN(aGetApur,{|x| x[1] == "005"})
+      //cValor := strzero(iif(!empty(nPosA),int(aGetApur[nPosA][3]),0),19,2)
+      cValor := strzero(iif(!empty(nPosA),Round(aGetApur[nPosA][3],0),0),19,2)
+      n022   := n022 + val(cValor)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][015][01]"+chr(61)+"Creditos do exercicio                                      "+cValor+Chr(13)+Chr(10))
+      nPosA  := ASCAN(aGetApur,{|x| x[1] == "006"})
+      //cValor := strzero(iif(!empty(nPosA),int(aGetApur[nPosA][3]),0),19,2)
+      cValor := strzero(iif(!empty(nPosA),Round(aGetApur[nPosA][3],0),0),19,2)
+      n022   := n022 + val(cValor)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][016][01]"+chr(61)+"Outros creditos                                            "+cValor+Chr(13)+Chr(10))
+      nPosA  := ASCAN(aGetApur,{|x| x[1] == "007"})
+      //cValor := strzero(iif(!empty(nPosA),int(aGetApur[nPosA][3]),0),19,2)
+      cValor := strzero(iif(!empty(nPosA),Round(aGetApur[nPosA][3],0),0),19,2)
+      n022   := n022 + val(cValor)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][017][01]"+chr(61)+"Estorno de debitos                                         "+cValor+Chr(13)+Chr(10))
+      nPosA  := ASCAN(aGetApur,{|x| x[1] == "012"})
+      //cValor := strzero(iif(!empty(nPosA),int(aGetApur[nPosA][3]),0),19,2)
+      cValor := strzero(iif(!empty(nPosA),Round(aGetApur[nPosA][3],0),0),19,2)
+      n022   := n022 + val(cValor)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][018][01]"+chr(61)+"Deducoes                                                   "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(0,19,2)
+      n022   := n022 + val(cValor)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][019][01]"+chr(61)+"Creditos por transferencia                                 "+cValor+Chr(13)+Chr(10))
+      nPosA  := ASCAN(aGetApur,{|x| x[1] == "013"})
+      //cValor := strzero(iif(!empty(nPosA),int(aGetApur[nPosA][3]),0),19,2)
+      cValor := strzero(iif(!empty(nPosA),Round(aGetApur[nPosA][3],0),0),19,2)
+      n022   := n022 + val(cValor)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][020][01]"+chr(61)+"Imposto lancado no exercicio                               "+cValor+Chr(13)+Chr(10))
+      nPosA  := ASCAN(aGetApur,{|x| x[1] == "009"})
+      //cValor := strzero(iif(!empty(nPosA),int(aGetApur[nPosA][3]),0),19,2)
+      cValor := strzero(iif(!empty(nPosA),Round(aGetApur[nPosA][3],0),0),19,2)
+      n022   := n022 + val(cValor)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][021][01]"+chr(61)+"Saldo credor do exercicio anterior                         "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n022,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][022][01]"+chr(61)+"Total (campos 015+016+017+018+019+020+021)                 "+cValor+Chr(13)+Chr(10))
+
+      AADD(aDIEF,"["+cInsc+"][023][00]"+chr(61)+"ATIVO                                                      "+Chr(13)+Chr(10))
+      cValor := strzero(0,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][023][01]"+chr(61)+"Circulante (campos 024+025+026+027+028)                    "+cValor+Chr(13)+Chr(10))
+      nRec023:=len(aDIEF)
+      nRec029:=nRec032:=nRec037:=nRec043:=0
+
+      nTotal:=nAtivo:=nPassivo:=0
+      n049:=n051:=n053:=n057:=n059:=n061:=n077:=0
+      dbSelectArea("TMP")
+      dbgoto(4)
+      Procregua(reccount())
+      While !eof()
+         incproc("Processando registros...")
+         if subs(TMP->texto,2,3)>="114"
+            exit
+         endif
+
+         aSeq   := {}
+         nValor := 0
+         xConta := alltrim(subs(TMP->texto,7,256))
+         nIni   := 1
+         nSeq   := 2
+         while !empty(alltrim(xConta))
+               nPosC  := AT(",",xConta)
+               nPosC  := iif(empty(nPosC),len(alltrim(xConta))+1,nPosC)
+               cConta := subs(xConta,nIni,nPosC-1)
+               cConta := alltrim(cConta)+space(15-len(alltrim(cConta)))
+
+               if c021BASE#cMvExer  //Se fechou contabilidade
+                  //cValor := strzero(int(Posicione("SI1",1,xFilial("SI1")+cConta,"I1_SALANT")),19,2)
+                  cValor := strzero(Round(Posicione("SI1",1,xFilial("SI1")+cConta,"I1_SALANT"),0),19,2)
+               else
+                  dbSelectArea("SI1") ; dbSetorder(1)
+                  dbSeek(xFilial("SI1") + cConta + "" )
+                  nSldCta  := CalcSaldo(12,1,.T.)
+                  lSinal := .t.
+                  cTipo  := Space(1)
+                  cTipoSinal := GetMV("MV_TPVALOR")       // Assume valor default
+
+                  If cTipoSinal == "D"
+                        nSldCta := Abs(nSldCta)
+                  Else
+                        nSldCta := nSldCta * (-1)
+                  Endif
+
+                  //cValor := strzero(int(nSldCta),19,2)
+                  cValor := strzero(Round(nSldCta,0),19,2)
+                  dbSelectArea("TMP")
+               endif
+
+               nValor := nValor + val(cValor)
+               nTotal := nTotal + val(cValor)
+               Troca()
+               if !empty(cConta)
+                  AADD(aSeq,"["+cInsc+"]"+subs(TMP->texto,1,5)+"["+strzero(nSeq,2)+"]"+chr(61)+alltrim(cConta)+space(59-len(alltrim(cConta)))+cValor+Chr(13)+Chr(10))
+               endif
+               nSeq := nSeq + 1
+
+               xConta := alltrim(subs(xConta,nPosC+1,len(xConta)-(len(alltrim(cConta))+1)))
+               Loop
+         end
+         cValor := strzero(nValor,19,2)
+         cDesc  := space(59)
+         Troca()
+         Descri()
+         AADD(aDIEF,"["+cInsc+"]"+subs(TMP->texto,1,5)+"[01]"+chr(61)+cDesc+cValor+Chr(13)+Chr(10))
+
+         For _x:= 1 to len(aSeq)
+             AADD(aDIEF,"["+cInsc+"]"+subs(TMP->texto,1,5)+subs(aSeq[_x],17,4)+chr(61)+subs(aSeq[_x],22,59)+subs(aSeq[_x],81,19)+Chr(13)+Chr(10))
+         Next
+
+         if subs(TMP->texto,2,3)=="028"
+            cValor := strzero(nTotal,19,2)
+            nAtivo := nAtivo + nTotal
+            Troca()
+            aDIEF[nRec023]:="["+cInsc+"][023][01]"+chr(61)+"Circulante (campos 024+025+026+027+028)                    "+cValor+Chr(13)+Chr(10)
+            cValor := strzero(0,19,2)
+            Troca()
+            AADD(aDIEF,"["+cInsc+"][029][01]"+chr(61)+"Realizavel a longo prazo (campos 030+031)                  "+cValor+Chr(13)+Chr(10))
+            nRec029:=len(aDIEF)
+            nTotal :=0 
+         endif
+
+         if subs(TMP->texto,2,3)=="031"
+            cValor := strzero(nTotal,19,2)
+            nAtivo := nAtivo + nTotal
+            Troca()
+            aDIEF[nRec029]:="["+cInsc+"][029][01]"+chr(61)+"Realizavel a longo prazo (campos 030+031)                  "+cValor+Chr(13)+Chr(10)
+            cValor := strzero(0,19,2)
+            Troca()
+            AADD(aDIEF,"["+cInsc+"][032][01]"+chr(61)+"Permanente (campos 033+034+035)                            "+cValor+Chr(13)+Chr(10))
+            nRec032:=len(aDIEF)
+            nTotal :=0
+         endif
+
+         if subs(TMP->texto,2,3)=="035"
+            cValor := strzero(nTotal,19,2)
+            nAtivo := nAtivo + nTotal
+            Troca()
+            aDIEF[nRec032]:="["+cInsc+"][032][01]"+chr(61)+"Permanente (campos 033+034+035)                            "+cValor+Chr(13)+Chr(10)
+            cValor := strzero(nAtivo,19,2)
+            Troca()
+            AADD(aDIEF,"["+cInsc+"][036][01]"+chr(61)+"Total geral do ativo (campos 023+029+032)                  "+cValor+Chr(13)+Chr(10))
+            cValor := strzero(0,19,2)
+            Troca()
+            AADD(aDIEF,"["+cInsc+"][037][00]"+chr(61)+"PASSIVO                                                    "+Chr(13)+Chr(10))
+            AADD(aDIEF,"["+cInsc+"][037][01]"+chr(61)+"Circulante (campos 038+039+040)                            "+cValor+Chr(13)+Chr(10))
+            nRec037:=len(aDIEF)
+            nTotal :=0
+         endif
+
+         if subs(TMP->texto,2,3)=="040"
+            cValor := strzero(nTotal,19,2)
+            nPassivo := nPassivo + nTotal
+            Troca()
+            aDIEF[nRec037]:="["+cInsc+"][037][01]"+chr(61)+"Circulante (campos 038+039+040)                            "+cValor+Chr(13)+Chr(10)
+            nTotal :=0
+         endif
+
+         if subs(TMP->texto,2,3)=="041".or.subs(TMP->texto,2,3)=="042"
+            nPassivo := nPassivo + nTotal
+            if subs(TMP->texto,2,3)=="042"
+               cValor := strzero(0,19,2)
+               Troca()
+               AADD(aDIEF,"["+cInsc+"][043][01]"+chr(61)+"Patrimonio liquido (campos 044+045)                        "+cValor+Chr(13)+Chr(10))
+               nRec043:=len(aDIEF)
+            endif
+            nTotal :=0
+         endif
+
+         if subs(TMP->texto,2,3)=="045"
+            cValor := strzero(nTotal,19,2)
+            nPassivo := nPassivo + nTotal
+            Troca()
+            aDIEF[nRec043]:="["+cInsc+"][043][01]"+chr(61)+"Patrimonio liquido (campos 044+045)                        "+cValor+Chr(13)+Chr(10)
+            cValor := strzero(nPassivo,19,2)
+            Troca()
+            AADD(aDIEF,"["+cInsc+"][046][01]"+chr(61)+"Total geral do passivo (campos 037+041+042+043)            "+cValor+Chr(13)+Chr(10))
+            AADD(aDIEF,"["+cInsc+"][047][00]"+chr(61)+"DEMONSTRACAO DE RESULTADO                                  "+Chr(13)+Chr(10))
+            nTotal :=0
+         endif
+
+         if subs(TMP->texto,2,3)=="047"
+            n049 := nValor
+         endif
+         if subs(TMP->texto,2,3)=="048"
+            n049 := n049 - nValor
+            cValor := strzero(n049,19,2)
+            Troca()
+            AADD(aDIEF,"["+cInsc+"][049][01]"+chr(61)+"Receita liquida vendas/servicos (campos 047-048)           "+cValor+Chr(13)+Chr(10))
+         endif
+         if subs(TMP->texto,2,3)=="050"
+            n051 := n049 - nValor
+            cValor := strzero(n051,19,2)
+            Troca()
+            AADD(aDIEF,"["+cInsc+"][051][01]"+chr(61)+"Lucro bruto (campos 049-050)                               "+cValor+Chr(13)+Chr(10))
+         endif
+         if subs(TMP->texto,2,3)=="052"
+            n053 := n051 - nValor
+            n057 := n053
+            cValor := strzero(n053,19,2)
+            Troca()
+            AADD(aDIEF,"["+cInsc+"][053][01]"+chr(61)+"Lucro/prejuizo operacionais (campos 051-052)               "+cValor+Chr(13)+Chr(10))
+         endif
+         if subs(TMP->texto,2,3)=="054"
+            n057 := n057 + nValor
+         endif
+         if subs(TMP->texto,2,3)=="055"
+            n057 := n057 - nValor
+         endif
+         if subs(TMP->texto,2,3)=="056"
+            n057 := n057 + nValor
+            cValor := strzero(n057,19,2)
+            Troca()
+            AADD(aDIEF,"["+cInsc+"][057][01]"+chr(61)+"Resultado antes do I.R. (campos 053+054-055+056)           "+cValor+Chr(13)+Chr(10))
+            nTotal :=0
+         endif
+         if subs(TMP->texto,2,3)=="058"
+            n059 := n057 - nValor
+            cValor := strzero(n059,19,2)
+            Troca()
+            AADD(aDIEF,"["+cInsc+"][059][01]"+chr(61)+"Resultado apos I.R. (campos 057-058)                       "+cValor+Chr(13)+Chr(10))
+         endif
+         if subs(TMP->texto,2,3)=="060"
+            n061 := n059 - nValor
+            cValor := strzero(n061,19,2)
+            Troca()
+            AADD(aDIEF,"["+cInsc+"][061][01]"+chr(61)+"Lucro ou Prejuizo (campos 058-059)                         "+cValor+Chr(13)+Chr(10))
+            AADD(aDIEF,"["+cInsc+"][062][00]"+chr(61)+"DETALHAMENTO DAS DESPESAS                                  "+Chr(13)+Chr(10))
+         endif
+         if subs(TMP->texto,2,3)$"062/063/064/065/066/067/068/069/070/071/072/073/074/075/076"
+            n077 := n077 + nValor
+            if subs(TMP->texto,2,3) == "076"
+               cValor := strzero(n077,19,2)
+               Troca()
+               AADD(aDIEF,"["+cInsc+"][077][01]"+chr(61)+"Totas das despesas (soma dos campos 062 a 076)             "+cValor+Chr(13)+Chr(10))
+               AADD(aDIEF,"["+cInsc+"][078][00]"+chr(61)+"RESUMO DO LIVRO REGISTRO DE INVENTARIO                     "+Chr(13)+Chr(10))
+            endif
+         endif
+
+         dbSelectArea("TMP")
+         dbSkip()
+      end
+      AADD(aDIEF,"["+cInsc+"][080][00]"+chr(61)+"RESUMO DO LIVRO REGISTRO DE APURACAO DO ICMS               "+Chr(13)+Chr(10))
+
+      n100V:=n200V:=n300V:=n500V:=n600V:=n700V:=0   //Valor contabil
+      n100B:=n200B:=n300B:=n500B:=n600B:=n700B:=0   //Base calculo
+      n100I:=n200I:=n300I:=n500I:=n600I:=n700I:=0   //Isentas
+      n100O:=n200O:=n300O:=n500O:=n600O:=n700O:=0   //Outras
+      Procregua(len(aApuracao))
+      For _x:= 1 to len(aApuracao)
+          incproc("Processando registros...")
+          //if val(aApuracao[_x][1])<500  //Entradas
+          if val(subs(aApuracao[_x][1],1,3))<500  //Entradas
+             if     subs(aApuracao[_x][1],1,1)=="1"
+                //n100V := n100V + int(aApuracao[_x][11])
+                n100V := n100V + Round(aApuracao[_x][11],0)
+                //n100B := n100B + int(aApuracao[_x][3])
+                n100B := n100B + Round(aApuracao[_x][3],0)
+                //n100I := n100I + int(aApuracao[_x][5])
+                n100I := n100I + Round(aApuracao[_x][5],0)
+                //n100O := n100O + int(aApuracao[_x][6])
+                n100O := n100O + Round(aApuracao[_x][6],0)
+             elseif subs(aApuracao[_x][1],1,1)=="2"
+                //n200V := n200V + int(aApuracao[_x][11])
+                n200V := n200V + Round(aApuracao[_x][11],0)
+                //n200B := n200B + int(aApuracao[_x][3])
+                n200B := n200B + Round(aApuracao[_x][3],0)
+                //n200I := n200I + int(aApuracao[_x][5])
+                n200I := n200I + Round(aApuracao[_x][5],0)
+                //n200O := n200O + int(aApuracao[_x][6])
+                n200O := n200O + Round(aApuracao[_x][6],0)
+             elseif subs(aApuracao[_x][1],1,1)=="3"
+                //n300V := n300V + int(aApuracao[_x][11])
+                n300V := n300V + Round(aApuracao[_x][11],0)
+                //n300B := n300B + int(aApuracao[_x][3])
+                n300B := n300B + Round(aApuracao[_x][3],0)
+                //n300I := n300I + int(aApuracao[_x][5])
+                n300I := n300I + Round(aApuracao[_x][5],0)
+                //n300O := n300O + int(aApuracao[_x][6])
+                n300O := n300O + Round(aApuracao[_x][6],0)
+             endif
+          else                          //Saidas
+             if subs(aApuracao[_x][1],1,1)=="5"
+                //n500V := n500V + int(aApuracao[_x][11])
+                n500V := n500V + Round(aApuracao[_x][11],0)
+                //n500B := n500B + int(aApuracao[_x][3])
+                n500B := n500B + Round(aApuracao[_x][3],0)
+                //n500I := n500I + int(aApuracao[_x][5])
+                n500I := n500I + Round(aApuracao[_x][5],0)
+                //n500O := n500O + int(aApuracao[_x][6])
+                n500O := n500O + Round(aApuracao[_x][6],0)
+             elseif subs(aApuracao[_x][1],1,1)=="6"
+                //n600V := n600V + int(aApuracao[_x][11])
+                n600V := n600V + Round(aApuracao[_x][11],0)
+                //n600B := n600B + int(aApuracao[_x][3])
+                n600B := n600B + Round(aApuracao[_x][3],0)
+                //n600I := n600I + int(aApuracao[_x][5])
+                n600I := n600I + Round(aApuracao[_x][5],0)
+                //n600O := n600O + int(aApuracao[_x][6])
+                n600O := n600O + Round(aApuracao[_x][6],0)
+             elseif subs(aApuracao[_x][1],1,1)=="7"
+                //n700V := n700V + int(aApuracao[_x][11])
+                n700V := n700V + Round(aApuracao[_x][11],0)
+                //n700B := n700B + int(aApuracao[_x][3])
+                n700B := n700B + Round(aApuracao[_x][3],0)
+                //n700I := n700I + int(aApuracao[_x][5])
+                n700I := n700I + Round(aApuracao[_x][5],0)
+                //n700O := n700O + int(aApuracao[_x][6])
+                n700O := n700O + Round(aApuracao[_x][6],0)
+             endif
+          endif
+      Next
+      n084:=n100V+n200V+n300V
+      n088:=n100B+n200B+n300B
+      n092:=n100I+n200I+n300I
+      n096:=n100O+n200O+n300O
+      n100:=n500V+n600V+n700V
+      n104:=n500B+n600B+n700B
+      n108:=n500I+n600I+n700I
+      n112:=n500O+n600O+n700O
+
+      AADD(aDIEF,"["+cInsc+"][081][00]"+chr(61)+"Entradas - Valor Contabil                                  "+Chr(13)+Chr(10))
+      cValor := strzero(n100V,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][081][01]"+chr(61)+"Entradas no Estado                                         "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n200V,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][082][01]"+chr(61)+"Entradas de outros Estados                                 "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n300V,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][083][01]"+chr(61)+"Entradas do exterior                                       "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n084,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][084][01]"+chr(61)+"Total (081+082+083)                                        "+cValor+Chr(13)+Chr(10))
+      AADD(aDIEF,"["+cInsc+"][085][00]"+chr(61)+"Entradas - Base de Calculo                                 "+Chr(13)+Chr(10))
+      cValor := strzero(n100B,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][085][01]"+chr(61)+"Entradas no Estado                                         "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n200B,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][086][01]"+chr(61)+"Entradas de outros Estados                                 "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n300B,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][087][01]"+chr(61)+"Entradas do exterior                                       "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n088,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][088][01]"+chr(61)+"Total (085+086+087)                                        "+cValor+Chr(13)+Chr(10))
+      AADD(aDIEF,"["+cInsc+"][089][00]"+chr(61)+"Entradas - Isentas ou nao Tributadas                       "+Chr(13)+Chr(10))
+      cValor := strzero(n100I,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][089][01]"+chr(61)+"Entradas no Estado                                         "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n200I,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][090][01]"+chr(61)+"Entradas de outros Estados                                 "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n300I,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][091][01]"+chr(61)+"Entradas do exterior                                       "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n092,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][092][01]"+chr(61)+"Total (089+090+091)                                        "+cValor+Chr(13)+Chr(10))
+      AADD(aDIEF,"["+cInsc+"][093][00]"+chr(61)+"Entradas - Outras                                          "+Chr(13)+Chr(10))
+      cValor := strzero(n100O,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][093][01]"+chr(61)+"Entradas no Estado                                         "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n200O,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][094][01]"+chr(61)+"Entradas de outros Estados                                 "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n300O,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][095][01]"+chr(61)+"Entradas do exterior                                       "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n096,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][096][01]"+chr(61)+"Total (093+094+095)                                        "+cValor+Chr(13)+Chr(10))
+      AADD(aDIEF,"["+cInsc+"][097][00]"+chr(61)+"Saidas - Valor Contabil                                    "+Chr(13)+Chr(10))
+      cValor := strzero(n500V,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][097][01]"+chr(61)+"Saidas do Estado                                           "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n600V,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][098][01]"+chr(61)+"Saidas de outros Estados                                   "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n700V,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][099][01]"+chr(61)+"Saidas para o exterior                                     "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n100,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][100][01]"+chr(61)+"Total (097+098+099)                                        "+cValor+Chr(13)+Chr(10))
+      AADD(aDIEF,"["+cInsc+"][101][00]"+chr(61)+"Saidas - Base de Calculo                                   "+Chr(13)+Chr(10))
+      cValor := strzero(n500B,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][101][01]"+chr(61)+"Saidas do Estado                                           "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n600B,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][102][01]"+chr(61)+"Saidas de outros Estados                                   "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n700B,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][103][01]"+chr(61)+"Saidas para o exterior                                     "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n104,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][104][01]"+chr(61)+"Total (101+102+103)                                        "+cValor+Chr(13)+Chr(10))
+      AADD(aDIEF,"["+cInsc+"][105][00]"+chr(61)+"Saidas - Isentas ou nao Tributadas                         "+Chr(13)+Chr(10))
+      cValor := strzero(n500I,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][105][01]"+chr(61)+"Saidas do Estado                                           "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n600I,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][106][01]"+chr(61)+"Saidas de outros Estados                                   "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n700I,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][107][01]"+chr(61)+"Saidas para o exterior                                     "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n108,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][108][01]"+chr(61)+"Total (105+106+107)                                        "+cValor+Chr(13)+Chr(10))
+      AADD(aDIEF,"["+cInsc+"][109][00]"+chr(61)+"Saidas - Outras                                            "+Chr(13)+Chr(10))
+      cValor := strzero(n500O,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][109][01]"+chr(61)+"Saidas do Estado                                           "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n600O,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][110][01]"+chr(61)+"Saidas de outros Estados                                   "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n700O,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][111][01]"+chr(61)+"Saidas para o exterior                                     "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n112,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][112][01]"+chr(61)+"Total (109+110+111)                                        "+cValor+Chr(13)+Chr(10))
+
+      AADD(aDIEF,"["+cInsc+"][113][00]"+chr(61)+'QUADRO "N" - EXCLUSOES DAS ENTRADAS                        '+Chr(13)+Chr(10))
+      nTotal := 0
+      n144   := 0
+      n128   := 0
+      dbSelectArea("TMP")
+      dbgoto(4)
+      Procregua(reccount())
+      While !eof()
+         incproc("Processando registros...")
+         if subs(TMP->texto,2,3)<"114"
+            dbSelectArea("TMP")
+            dbSkip()
+            Loop
+         endif
+
+         aSeq   := {}
+         nValor := 0
+         xCFO   := alltrim(subs(TMP->texto,7,256))
+         nIni   := 1
+         nSeq   := 2
+         while !empty(alltrim(xCFO))
+               nPosC  := AT(",",xCFO)
+               nPosC  := iif(empty(nPosC),len(alltrim(xCFO))+1,nPosC)
+               cCFO   := subs(xCFO,nIni,nPosC-1)
+               cCFO   := alltrim(cCFO)+space(3-len(alltrim(cCFO)))
+
+               nSeekA := ASCAN(aApuracao,{|x| alltrim(x[1]) == alltrim(cCFO)})
+               //cValor := strzero(iif(!empty(nSeekA),int(aApuracao[nSeekA][11]),0),19,2)
+               cValor := strzero(iif(!empty(nSeekA),Round(aApuracao[nSeekA][11],0),0),19,2)
+               nValor := nValor + val(cValor)
+               Troca()
+               if !empty(cValor)
+                  AADD(aSeq,"["+cInsc+"]"+subs(TMP->texto,1,5)+"["+strzero(nSeq,2)+"]"+chr(61)+alltrim(cCFO)+space(59-len(alltrim(cCFO)))+cValor+Chr(13)+Chr(10))
+               endif
+               nSeq := nSeq + 1
+
+               xCFO := alltrim(subs(xCFO,nPosC+1,len(xCFO)-(len(alltrim(cCFO))+1)))
+               Loop
+         end
+         if subs(TMP->texto,2,3)#"132"
+            cValor := strzero(nValor,19,2)
+         else
+            cValor := strzero(nValor*0.25,19,2)
+         endif
+         nTotal := nTotal + val(cValor)
+         cDesc  := space(59)
+         Troca()
+         Descri()
+         AADD(aDIEF,"["+cInsc+"]"+subs(TMP->texto,1,5)+"[01]"+chr(61)+cDesc+cValor+Chr(13)+Chr(10))
+
+         For _x:= 1 to len(aSeq)
+             AADD(aDIEF,"["+cInsc+"]"+subs(TMP->texto,1,5)+subs(aSeq[_x],17,4)+chr(61)+subs(aSeq[_x],22,59)+subs(aSeq[_x],81,19)+Chr(13)+Chr(10))
+         Next
+
+         if subs(TMP->texto,2,3)=="114"
+            cValor := strzero(0,19,2)
+            Troca()
+            AADD(aDIEF,"["+cInsc+"][115][01]"+chr(61)+"Prestacao de servico sujeito a ISS                         "+cValor+Chr(13)+Chr(10))
+         endif
+         if subs(TMP->texto,2,3)=="116"
+            cValor := strzero(0,19,2)
+            Troca()
+            AADD(aDIEF,"["+cInsc+"][117][01]"+chr(61)+"Subsidio concedido p/orgaos Governo Fed., Estad. ou Munic. "+cValor+Chr(13)+Chr(10))
+            AADD(aDIEF,"["+cInsc+"][118][01]"+chr(61)+"IPI relativo a aquisicao e/ou saidas materias-primas e merc"+cValor+Chr(13)+Chr(10))
+         endif
+         if subs(TMP->texto,2,3)=="120"
+            cValor := strzero(0,19,2)
+            Troca()
+            AADD(aDIEF,"["+cInsc+"][121][01]"+chr(61)+"Com destino dep. fechado e/ou armazem geral, situado Estado"+cValor+Chr(13)+Chr(10))
+            AADD(aDIEF,"["+cInsc+"][122][01]"+chr(61)+"Alien.fiduciaria em garantia e ret.estabel. credor p/ inad."+cValor+Chr(13)+Chr(10))
+            AADD(aDIEF,"["+cInsc+"][123][01]"+chr(61)+"Relativas mercad.terceiros que transitem p/estab.empr.trans"+cValor+Chr(13)+Chr(10))
+            AADD(aDIEF,"["+cInsc+"][124][01]"+chr(61)+"Parcela ICMS paga na fonte (subs.tributaria)               "+cValor+Chr(13)+Chr(10))
+            cValor := strzero(nTotal,19,2)
+            n128   := nTotal
+            Troca()
+            AADD(aDIEF,"["+cInsc+"][128][01]"+chr(61)+"Total (114+115+116+117+118+119+120+121+122+123+124)        "+cValor+Chr(13)+Chr(10))
+            AADD(aDIEF,"["+cInsc+"][129][00]"+chr(61)+'QUADRO "N" - EXCLUSOES DAS SAIDAS                          '+Chr(13)+Chr(10))
+            nTotal := 0
+         endif
+         if subs(TMP->texto,2,3)=="130"
+            cValor := strzero(0,19,2)
+            Troca()
+            AADD(aDIEF,"["+cInsc+"][131][01]"+chr(61)+"Prestacao de servico sujeito a ISS                         "+cValor+Chr(13)+Chr(10))
+         endif
+         if subs(TMP->texto,2,3)=="132"
+            cValor := strzero(0,19,2)
+            Troca()
+            AADD(aDIEF,"["+cInsc+"][133][01]"+chr(61)+"Subsidio concedido p/orgaos Governo Fed., Estad. ou Munic. "+cValor+Chr(13)+Chr(10))
+            AADD(aDIEF,"["+cInsc+"][134][01]"+chr(61)+"IPI relativo a aquisicao e/ou saidas materias-primas e merc"+cValor+Chr(13)+Chr(10))
+         endif
+         if subs(TMP->texto,2,3)=="136"
+            cValor := strzero(0,19,2)
+            Troca()
+            AADD(aDIEF,"["+cInsc+"][137][01]"+chr(61)+"Com destino dep. fechado e/ou armazem geral, situado Estado"+cValor+Chr(13)+Chr(10))
+            AADD(aDIEF,"["+cInsc+"][138][01]"+chr(61)+"Alien.fiduciaria em garantia e ret.estabel. credor p/ inad."+cValor+Chr(13)+Chr(10))
+            AADD(aDIEF,"["+cInsc+"][139][01]"+chr(61)+"Relativas mercad.terceiros que transitem p/estab.empr.trans"+cValor+Chr(13)+Chr(10))
+            AADD(aDIEF,"["+cInsc+"][140][01]"+chr(61)+"Parcela ICMS paga na fonte (subs.tributaria)               "+cValor+Chr(13)+Chr(10))
+            cValor := strzero(nTotal,19,2)
+            n144   := nTotal
+            Troca()
+            AADD(aDIEF,"["+cInsc+"][144][01]"+chr(61)+"Total (130+131+132+133+134+135+136+137+138+139+140)        "+cValor+Chr(13)+Chr(10))
+            nTotal := 0
+            exit
+         endif
+
+         dbSelectArea("TMP")
+         dbSkip()
+      end
+
+      AADD(aDIEF,"["+cInsc+"][145][00]"+chr(61)+'QUADRO "O" - APURACAO DO VALOR ADICIONADO                  '+Chr(13)+Chr(10))
+      cValor := strzero(n100,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][145][01]"+chr(61)+"Saidas (campo 100)                                         "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n144,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][146][01]"+chr(61)+"Exclusoes das saidas (campo 144)                           "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n084,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][147][01]"+chr(61)+"Entradas (campo 84)                                        "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n128,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][148][01]"+chr(61)+"Exclusoes das entradas (campo 128)                         "+cValor+Chr(13)+Chr(10))
+      cValor := strzero(n100-n144-n084+n128,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][149][01]"+chr(61)+"Valor adicionado (campo 145-146-147+148)                   "+cValor+Chr(13)+Chr(10))
+
+      cValor := strzero(0,19,2)
+      Troca()
+      AADD(aDIEF,"["+cInsc+"][150][00]"+chr(61)+"ANEXO 1 - COMPRAS                                          "+Chr(13)+Chr(10))
+      AADD(aDIEF,"["+cInsc+"][151][00]"+chr(61)+"ANEXO 1 - RECEITAS                                         "+Chr(13)+Chr(10))
+
+      //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+      //³ Acumula valores de ICMS Retido de Operacoes Interestaduais com ICMS Retido,apartir de 1/3/96³
+      //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+      
+      aUFEntra:={}
+      aUFSaida:={}
+      cUF     :=""
+      dbSelectArea("SF3")
+      dbSetorder(1) ; dbGotop()
+      Procregua(dFim-dIni)
+      dbSeek(xFilial("SF3")+dtos(dIni),.t.)
+      dDtAnt := SF3->F3_entrada
+      While !Eof().and.(xFilial("SF3") == SF3->F3_filial).and.( dtos(SF3->F3_entrada)<=dtos(dFim))
+
+            If (SF3->(FieldPos("F3_DTCANC")) != 0)
+            	If !Empty(SF3->F3_dtcanc)
+	      			dbSelectArea("SF3")
+   	   			dbSkip()
+      				Loop
+					Endif
+            Endif
+            
+            If dDtAnt!=SF3->F3_ENTRADA
+               incproc("Processando resumo UF..."+trb->codigo+"/"+trb->filial)
+               dDtAnt:=SF3->F3_ENTRADA
+            EndIf
+      
+            cUF := "  "
+            Estado()
+            
+            If UPPER(SF3->F3_ESTADO)!="EX" 
+               //Entradas dentro do pais
+               //If SF3->F3_cfo < "500" .and. Subs(SF3->F3_cfo,1,1) #"3"
+               If val(subs(SF3->F3_cfo,1,3)) < 500 .and. Subs(SF3->F3_cfo,1,1) #"3"
+                  If Len(aUFEntra)==0
+                     AADD(aUFEntra,  {cUf,SF3->F3_VALCONT,SF3->F3_BASEICM,SF3->F3_OUTRICM,SF3->F3_ICMSRET})
+                  Else
+                     nPos:=Ascan(aUFEntra,{|x|x[1]==cUF})
+                     If nPos==0
+                        AADD(aUFEntra,{cUF,SF3->F3_VALCONT,SF3->F3_BASEICM,SF3->F3_OUTRICM,SF3->F3_ICMSRET})
+                     Else
+                        aUFEntra[nPos,2]:=aUFEntra[nPos,2]+SF3->F3_VALCONT
+                        aUFEntra[nPos,3]:=aUFEntra[nPos,3]+SF3->F3_BASEICM
+                        aUFEntra[nPos,4]:=aUFEntra[nPos,4]+SF3->F3_OUTRICM
+                        aUFEntra[nPos,5]:=aUFEntra[nPos,5]+SF3->F3_ICMSRET
+                     Endif
+                  Endif
+               //Saida dentro do pais
+               //Elseif SF3->F3_cfo >= "500" .and. Subs(SF3->F3_cfo,1,1) #"7"
+               Elseif val(subs(SF3->F3_cfo,1,3)) >= 500 .and. Subs(SF3->F3_cfo,1,1) #"7"
+                  //lnCont:=iif(SF3->F3_cfo$"618/619/645/653/663",.t.,.f.)
+                  lnCont:=iif(subs(SF3->F3_cfo,1,3)$"618/619/645/653/663",.t.,.f.)
+                  If Len(aUFSaida)==0
+                     AADD(aUFSaida,  {cUf,iif(lnCont,SF3->F3_VALCONT,0),iif(lnCont,0,SF3->F3_VALCONT), iif(lnCont,SF3->F3_BASEICM,0),iif(lnCont,0,SF3->F3_BASEICM),SF3->F3_OUTRICM,SF3->F3_ICMSRET})
+                  Else
+                     nPos:=Ascan(aUFSaida,{|x|x[1]==cUF})
+                     If nPos==0
+                        AADD(aUFSaida,{cUF,iif(lnCont,SF3->F3_VALCONT,0),iif(lnCont,0,SF3->F3_VALCONT),iif(lnCont,SF3->F3_BASEICM,0),iif(lnCont,0,SF3->F3_BASEICM),SF3->F3_OUTRICM,SF3->F3_ICMSRET})
+                     Else
+                        aUFSaida[nPos,2]:=aUFSaida[nPos,2]+iif(lnCont,SF3->F3_VALCONT,0)
+                        aUFSaida[nPos,3]:=aUFSaida[nPos,3]+iif(lnCont,0,SF3->F3_VALCONT)
+                        aUFSaida[nPos,4]:=aUFSaida[nPos,4]+iif(lnCont,SF3->F3_BASEICM,0)
+                        aUFSaida[nPos,5]:=aUFSaida[nPos,5]+iif(lnCont,0,SF3->F3_BASEICM)
+                        aUFSaida[nPos,6]:=aUFSaida[nPos,6]+SF3->F3_OUTRICM
+                        aUFSaida[nPos,7]:=aUFSaida[nPos,7]+SF3->F3_ICMSRET
+                     Endif
+                  Endif
+               Endif
+            Endif
+      
+            dbSelectArea("SF3")
+            dbSkip()
+      End
+
+      cEMPANT:=cEmpSeg
+      cFILANT:=cFilSeg
+      
+      n35V:=n35B:=n35O:=n35S:=n35P:= 0
+      aSort(aUFEntra,,,{|x,y|x[1]<y[1]})
+      Procregua(len(aUFEntra))
+      For _x := 1 to len(aUFEntra)
+          incproc("Processando resumo UF..."+trb->codigo+"/"+trb->filial)
+          //cValor := strzero(int(aUFEntra[_x][2]),19,2)
+          cValor := strzero(Round(aUFEntra[_x][2],0),19,2)
+          //n35V   := n35V + int(aUFEntra[_x][2])
+          n35V   := n35V + Round(aUFEntra[_x][2],0)
+          Troca()
+          xValor := cValor
+          //cValor := strzero(int(aUFEntra[_x][3]),19,2)
+          cValor := strzero(Round(aUFEntra[_x][3],0),19,2)
+          //n35B   := n35B + int(aUFEntra[_x][3])
+          n35B   := n35B + Round(aUFEntra[_x][3],0)
+          Troca()
+          xValor := xValor + cValor
+          //cValor := strzero(int(aUFEntra[_x][4]),19,2)
+          cValor := strzero(Round(aUFEntra[_x][4],0),19,2)
+          //n35O   := n35O + int(aUFEntra[_x][4])
+          n35O   := n35O + Round(aUFEntra[_x][4],0)
+          Troca()
+          xValor := xValor + cValor
+          //cValor := strzero(int(aUFEntra[_x][5]),19,2)
+          cValor := strzero(Round(aUFEntra[_x][5],0),19,2)
+          //n35S   := n35S + int(aUFEntra[_x][5])
+          n35S   := n35S + Round(aUFEntra[_x][5],0)
+          Troca()
+          xValor := xValor + cValor
+          cValor := strzero(0,19,2)
+          Troca()
+          xValor := xValor + cValor
+          AADD(aDIEF,SPACE(02)+c021EXER+cInsc+"32U"+aUFEntra[_x][1]+xValor+Chr(13)+Chr(10))
+      Next
+      if !empty(len(aUFEntra))
+	      cValor := strzero(n35V,19,2)
+	      Troca()
+	      xValor := cValor
+	      cValor := strzero(n35B,19,2)
+	      Troca()
+	      xValor := xValor + cValor
+	      cValor := strzero(n35O,19,2)
+	      Troca()
+	      xValor := xValor + cValor
+	      cValor := strzero(n35S,19,2)
+	      Troca()
+	      xValor := xValor + cValor
+	      cValor := strzero(0,19,2)
+	      Troca()
+	      xValor := xValor + cValor
+	      AADD(aDIEF,SPACE(02)+c021EXER+cInsc+"32U35"+xValor+Chr(13)+Chr(10))
+	  endif    
+
+      n35NV:=n35V:=n35NB:=n35B:=n35O:=n35S:= 0
+      aSort(aUFSaida,,,{|x,y|x[1]<y[1]})
+      Procregua(len(aUFSaida))
+      For _x := 1 to len(aUFSaida)
+          incproc("Processando resumo UF..."+trb->codigo+"/"+trb->filial)
+          //cValor := strzero(int(aUFSaida[_x][2]),19,2)
+          cValor := strzero(Round(aUFSaida[_x][2],0),19,2)
+          //n35NV  := n35NV + int(aUFSaida[_x][2])
+          n35NV  := n35NV + Round(aUFSaida[_x][2],0)
+          Troca()
+          xValor := cValor
+          //cValor := strzero(int(aUFSaida[_x][3]),19,2)
+          cValor := strzero(Round(aUFSaida[_x][3],0),19,2)
+          //n35V   := n35V  + int(aUFSaida[_x][3])
+          n35V   := n35V  + Round(aUFSaida[_x][3],0)
+          Troca()
+          xValor := xValor + cValor
+          //cValor := strzero(int(aUFSaida[_x][4]),19,2)
+          cValor := strzero(Round(aUFSaida[_x][4],0),19,2)
+          //n35NB  := n35NB + int(aUFSaida[_x][4])
+          n35NB  := n35NB + Round(aUFSaida[_x][4],0)
+          Troca()
+          xValor := xValor + cValor
+          //cValor := strzero(int(aUFSaida[_x][5]),19,2)
+          cValor := strzero(Round(aUFSaida[_x][5],0),19,2)
+          //n35B   := n35B  + int(aUFSaida[_x][5])
+          n35B   := n35B  + Round(aUFSaida[_x][5],0)
+          Troca()
+          xValor := xValor + cValor
+          //cValor := strzero(int(aUFSaida[_x][6]),19,2)
+          cValor := strzero(Round(aUFSaida[_x][6],0),19,2)
+          //n35O   := n35O  + int(aUFSaida[_x][6])
+          n35O   := n35O  + Round(aUFSaida[_x][6],0)
+          Troca()
+          xValor := xValor + cValor
+          //cValor := strzero(int(aUFSaida[_x][7]),19,2)
+          cValor := strzero(Round(aUFSaida[_x][7],0),19,2)
+          //n35S   := n35S  + int(aUFSaida[_x][7])
+          n35S   := n35S  + Round(aUFSaida[_x][7],0)
+          Troca()
+          xValor := xValor + cValor
+          AADD(aDIEF,SPACE(02)+c021EXER+cInsc+"32V"+aUFSaida[_x][1]+xValor+Chr(13)+Chr(10))
+      Next
+      if !empty(len(aUFSaida))
+	      cValor := strzero(n35NV,19,2)
+	      Troca()
+	      xValor := cValor
+	      cValor := strzero(n35V,19,2)
+	      Troca()
+	      xValor := xValor + cValor
+	      cValor := strzero(n35NB,19,2)
+	      Troca()
+	      xValor := xValor + cValor
+	      cValor := strzero(n35B,19,2)
+	      Troca()
+	      xValor := xValor + cValor
+	      cValor := strzero(n35O,19,2)
+	      Troca()
+	      xValor := xValor + cValor
+	      cValor := strzero(n35S,19,2)
+	      Troca()
+	      xValor := xValor + cValor
+	      AADD(aDIEF,SPACE(02)+c021EXER+cInsc+"32V35"+xValor+Chr(13)+Chr(10))
+	  endif    
+
+      aSort(aApuracao,,,{|x,y|x[1]<y[1]})
+      nEntV:=nEntB:=nEntC:=nEntI:=nEntO:=0
+      nSaiV:=nSaiB:=nSaiC:=nSaiI:=nSaiO:=0
+      Procregua(len(aApuracao))
+      lTotal := .f.
+      For _x:= 1 to len(aApuracao)
+          incproc("Processando registros...")
+          //if val(aApuracao[_x][1])<500  //Entradas
+          if val(subs(aApuracao[_x][1],1,3))<500  //Entradas
+             //cValor := strzero(int(aApuracao[_x][11]),19,2)
+             cValor := strzero(Round(aApuracao[_x][11],0),19,2)
+             //nEntV  := nEntV + int(aApuracao[_x][11])
+             nEntV  := nEntV + Round(aApuracao[_x][11],0)
+             Troca()
+             xValor := cValor
+             //cValor := strzero(int(aApuracao[_x][3]),19,2)
+             cValor := strzero(Round(aApuracao[_x][3],0),19,2)
+             //nEntB  := nEntB + int(aApuracao[_x][3])
+             nEntB  := nEntB + Round(aApuracao[_x][3],0)
+             Troca()
+             xValor := xValor + cValor
+             //cValor := strzero(int(aApuracao[_x][4]),19,2)
+             cValor := strzero(Round(aApuracao[_x][4],0),19,2)
+             //nEntC  := nEntC + int(aApuracao[_x][4])
+             nEntC  := nEntC + Round(aApuracao[_x][4],0)
+             Troca()
+             xValor := xValor + cValor
+             //cValor := strzero(int(aApuracao[_x][5]),19,2)
+             cValor := strzero(Round(aApuracao[_x][5],0),19,2)
+             //nEntI  := nEntI + int(aApuracao[_x][5])
+             nEntI  := nEntI + Round(aApuracao[_x][5],0)
+             Troca()
+             xValor := xValor + cValor
+             //cValor := strzero(int(aApuracao[_x][6]),19,2)
+             cValor := strzero(Round(aApuracao[_x][6],0),19,2)
+             //nEntO  := nEntO + int(aApuracao[_x][6])
+             nEntO  := nEntO + Round(aApuracao[_x][6],0)
+             Troca()
+             xValor := xValor + cValor
+             
+             //if !empty(int(aApuracao[_x][11])+int(aApuracao[_x][3])+int(aApuracao[_x][4])+int(aApuracao[_x][5])+int(aApuracao[_x][6]))
+             if !empty(Round(aApuracao[_x][11],0)+Round(aApuracao[_x][3],0)+Round(aApuracao[_x][4],0)+Round(aApuracao[_x][5],0)+Round(aApuracao[_x][6],0))
+             	//AADD(aDIEF,SPACE(02)+c021EXER+cInsc+"33X"+subs(aApuracao[_x][1],1,5)+xValor+Chr(13)+Chr(10))
+             	IF (LEN(ALLTRIM(aApuracao[_x][1])) == 3)
+             		AADD(aDIEF,SPACE(02)+c021EXER+cInsc+"33X"+ALLTRIM(aApuracao[_x][1])+"00"+xValor+Chr(13)+Chr(10))
+             	ELSEIF (SUBS(aApuracao[_x][1],4,2) == '  ') .AND. (SUBS(aApuracao[_x][1],6,1) == '*')
+             		AADD(aDIEF,SPACE(02)+c021EXER+cInsc+"33X"+SUBS(aApuracao[_x][1],1,3)+"00"+xValor+Chr(13)+Chr(10))
+             	ELSE	
+             		AADD(aDIEF,SPACE(02)+c021EXER+cInsc+"33X"+subs(aApuracao[_x][1],1,5)+xValor+Chr(13)+Chr(10))
+             	ENDIF
+             endif
+             
+          else                          //Saidas
+             if !lTotal
+                lTotal := .t.
+                cValor := strzero(nEntV,19,2)
+                Troca()
+                xValor := cValor
+                cValor := strzero(nEntB,19,2)
+                Troca()
+                xValor := xValor + cValor
+                cValor := strzero(nEntC,19,2)
+                Troca()
+                xValor := xValor + cValor
+                cValor := strzero(nEntI,19,2)
+                Troca()
+                xValor := xValor + cValor
+                cValor := strzero(nEntO,19,2)
+                Troca()
+                xValor := xValor + cValor
+                AADD(aDIEF,SPACE(02)+c021EXER+cInsc+"33X99600"+xValor+Chr(13)+Chr(10))
+             endif
+
+             //cValor := strzero(int(aApuracao[_x][11]),19,2)
+             cValor := strzero(Round(aApuracao[_x][11],0),19,2)
+             //nSaiV  := nSaiV + int(aApuracao[_x][11])
+             nSaiV  := nSaiV + Round(aApuracao[_x][11],0)
+             Troca()
+             xValor := cValor
+             //cValor := strzero(int(aApuracao[_x][3]),19,2)
+             cValor := strzero(Round(aApuracao[_x][3],0),19,2)
+             //nSaiB  := nSaiB + int(aApuracao[_x][3])
+             nSaiB  := nSaiB + Round(aApuracao[_x][3],0)
+             Troca()
+             xValor := xValor + cValor
+             //cValor := strzero(int(aApuracao[_x][4]),19,2)
+             cValor := strzero(Round(aApuracao[_x][4],0),19,2)
+             //nSaiC  := nSaiC + int(aApuracao[_x][4])
+             nSaiC  := nSaiC + Round(aApuracao[_x][4],0)
+             Troca()
+             xValor := xValor + cValor
+             //cValor := strzero(int(aApuracao[_x][5]),19,2)
+             cValor := strzero(Round(aApuracao[_x][5],0),19,2)
+             //nSaiI  := nSaiI + int(aApuracao[_x][5])
+             nSaiI  := nSaiI + Round(aApuracao[_x][5],0)
+             Troca()
+             xValor := xValor + cValor
+             //cValor := strzero(int(aApuracao[_x][6]),19,2)
+             cValor := strzero(Round(aApuracao[_x][6],0),19,2)
+             //nSaiO  := nSaiO + int(aApuracao[_x][6])
+             nSaiO  := nSaiO + Round(aApuracao[_x][6],0)
+             Troca()
+             xValor := xValor + cValor
+
+             //if !empty(int(aApuracao[_x][11])+int(aApuracao[_x][3])+int(aApuracao[_x][4])+int(aApuracao[_x][5])+int(aApuracao[_x][6]))
+             if !empty(Round(aApuracao[_x][11],0)+Round(aApuracao[_x][3],0)+Round(aApuracao[_x][4],0)+Round(aApuracao[_x][5],0)+Round(aApuracao[_x][6],0))
+             	//AADD(aDIEF,SPACE(02)+c021EXER+cInsc+"33Z"+subs(aApuracao[_x][1],1,5)+xValor+Chr(13)+Chr(10))
+             	IF (LEN(ALLTRIM(aApuracao[_x][1])) == 3)
+             		AADD(aDIEF,SPACE(02)+c021EXER+cInsc+"33Z"+ALLTRIM(aApuracao[_x][1])+"00"+xValor+Chr(13)+Chr(10))
+             	ELSEIF (SUBS(aApuracao[_x][1],4,2) == '  ') .AND. (SUBS(aApuracao[_x][1],6,1) == '*')
+             		AADD(aDIEF,SPACE(02)+c021EXER+cInsc+"33Z"+SUBS(aApuracao[_x][1],1,3)+"00"+xValor+Chr(13)+Chr(10))
+             	ELSE
+             		AADD(aDIEF,SPACE(02)+c021EXER+cInsc+"33Z"+subs(aApuracao[_x][1],1,5)+xValor+Chr(13)+Chr(10))
+             	ENDIF	
+             endif
+          endif
+      Next
+      if !empty(len(aApuracao))
+	      cValor := strzero(nSaiV,19,2)
+	      Troca()
+	      xValor := cValor
+	      cValor := strzero(nSaiB,19,2)
+	      Troca()
+	      xValor := xValor + cValor
+	      cValor := strzero(nSaiC,19,2)
+	      Troca()
+	      xValor := xValor + cValor
+	      cValor := strzero(nSaiI,19,2)
+	      Troca()
+	      xValor := xValor + cValor
+	      cValor := strzero(nSaiO,19,2)
+	      Troca()
+	      xValor := xValor + cValor
+	      AADD(aDIEF,SPACE(02)+c021EXER+cInsc+"33Z99600"+xValor+Chr(13)+Chr(10))
+	  endif
+	  
+      dbSelectArea("TRB")
+      dbSkip()
+End
+dbSelectArea("TRB")
+dbgotop()
+
+nHandle:=MSFCREATE(cFileDief)
+For i:=1 to Len(aDIEF)
+    FWrite(nHandle,aDIEF[i],Len(aDIEF[i]))
+Next
+FClose(nHandle)
+Close(oDlg)
+
+cEmpAnt := cEmpSeg
+cFilAnt := cFilSeg
+
+//If TRB->codigo # cEmpAnt
+If cEmpTRB # cEmpAnt
+
+   //Fecha TODOS os arquivos
+   dbCloseAll()
+
+   cArqBkp:="TB"+subs(cArqTRB,3,6)+".DBF"  //StrTran(cArqTRB,".DBF",".#DB")
+   FRename(cArqTRB+".DBF",cArqBkp)
+   cArqBkp:="TP"+subs(cArqTMP,3,6)+".DBF"  //StrTran(cArqTMP,".DBF",".#DB")
+   FRename(cArqTMP+".DBF",cArqBkp)
+
+   cArqTab := ""
+   cEmpAnt := cEmpSeg
+   cFilAnt := cFilSeg
+   OpenFile(cEmpSeg+cFilSeg)
+   CheckAut(cEmpSeg+cFilSeg)
+
+   //Abre arquivos temporarios
+   IF (SELECT("TRB") <> 0)
+      DBSELECTAREA("TRB")
+      DBCLOSEAREA()
+   ENDIF
+
+   cArqBkp:="TB"+subs(cArqTRB,3,6)+".DBF"  //StrTran(cArqTRB,".#DB",".DBF")
+   FRename(cArqBkp,cArqTRB+".DBF")
+   cArqBkp:="TP"+subs(cArqTMP,3,6)+".DBF"  //StrTran(cArqTMP,".#DB",".DBF")
+   FRename(cArqBkp,cArqTMP+".DBF")
+
+   DBUSEAREA(.T.,,cArqTRB,"TRB",nil,.F.)
+   IndRegua("TRB",cArqTRB,"CODIGO+FILIAL",,,"Selecionando Registros...")
+   dbSelectArea("TRB")
+   dbgotop()
+
+else
+
+   CheckAut(cEmpSeg+cFilSeg)
+   cFilAnt := cFilSeg
+
+endif
+
+dbSelectArea("SM0")
+dbgoto(nRegSM0)
+RETURN
+
+Static FUNCTION TROCA()
+**********************
+nPos   := AT(".",cValor)
+cValS  := subs(cValor,1,nPos-1)+","+subs(cValor,nPos+1,2)
+cValor := cValS
+Return(nil)
+
+Static FUNCTION DESCRI()
+***********************
+if     subs(TMP->texto,2,3)=="024" ; cDesc := "Disponibilidade                                            "
+elseif subs(TMP->texto,2,3)=="025" ; cDesc := "Contas a receber                                           "
+elseif subs(TMP->texto,2,3)=="026" ; cDesc := "Estoque de mercadorias e materia-prima                     "
+elseif subs(TMP->texto,2,3)=="027" ; cDesc := "Outros estoques                                            "
+elseif subs(TMP->texto,2,3)=="028" ; cDesc := "Outras contas do ativo circulante                          "
+elseif subs(TMP->texto,2,3)=="030" ; cDesc := "Contas a receber                                           "
+elseif subs(TMP->texto,2,3)=="031" ; cDesc := "Outras contas                                              "
+elseif subs(TMP->texto,2,3)=="033" ; cDesc := "Investimentos                                              "
+elseif subs(TMP->texto,2,3)=="034" ; cDesc := "Imobilizado (liquido)                                      "
+elseif subs(TMP->texto,2,3)=="035" ; cDesc := "Diferido                                                   "
+elseif subs(TMP->texto,2,3)=="038" ; cDesc := "Fornecedores                                               "
+elseif subs(TMP->texto,2,3)=="039" ; cDesc := "Emprestimos e Financiamentos                               "
+elseif subs(TMP->texto,2,3)=="040" ; cDesc := "Outras Contas do Passivo Circulante                        "
+elseif subs(TMP->texto,2,3)=="041" ; cDesc := "Exigivel a Longo Prazo                                     "
+elseif subs(TMP->texto,2,3)=="042" ; cDesc := "Resultados de Exercicios Futuros                           "
+elseif subs(TMP->texto,2,3)=="044" ; cDesc := "Capital Social                                             "
+elseif subs(TMP->texto,2,3)=="045" ; cDesc := "Outras Contas do Patrimonio Liquido                        "
+elseif subs(TMP->texto,2,3)=="047" ; cDesc := "Receita Bruta Vendas/Servicos                              "
+elseif subs(TMP->texto,2,3)=="048" ; cDesc := "Devolucoes/Abatimentos e Impostos                          "
+elseif subs(TMP->texto,2,3)=="050" ; cDesc := "Custo da Mercadoria Vendida                                "
+elseif subs(TMP->texto,2,3)=="052" ; cDesc := "Despesas Operacionais                                      "
+elseif subs(TMP->texto,2,3)=="054" ; cDesc := "Receitas nao Operacionais                                  "
+elseif subs(TMP->texto,2,3)=="055" ; cDesc := "Despesas nao Operacionais                                  "
+elseif subs(TMP->texto,2,3)=="056" ; cDesc := "Saldo da Conta Correcao Monetaria                          "
+elseif subs(TMP->texto,2,3)=="058" ; cDesc := "Provisao para o Imposto de Renda                           "
+elseif subs(TMP->texto,2,3)=="060" ; cDesc := "Participacoes e Contribuicoes                              "
+elseif subs(TMP->texto,2,3)=="062" ; cDesc := "Pro-Labore                                                 "
+elseif subs(TMP->texto,2,3)=="063" ; cDesc := "Comissoes, Salarios, Ordenados                             "
+elseif subs(TMP->texto,2,3)=="064" ; cDesc := "Combustiveis e Lubrificantes                               "
+elseif subs(TMP->texto,2,3)=="065" ; cDesc := "Encargos Sociais                                           "
+elseif subs(TMP->texto,2,3)=="066" ; cDesc := "Tributos Federais                                          "
+elseif subs(TMP->texto,2,3)=="067" ; cDesc := "Tributos Estaduais                                         "
+elseif subs(TMP->texto,2,3)=="068" ; cDesc := "Tributos Municipais                                        "
+elseif subs(TMP->texto,2,3)=="069" ; cDesc := "Agua e Telefone                                            "
+elseif subs(TMP->texto,2,3)=="070" ; cDesc := "Energia Eletrica                                           "
+elseif subs(TMP->texto,2,3)=="071" ; cDesc := "Alugueis                                                   "
+elseif subs(TMP->texto,2,3)=="072" ; cDesc := "Servicos Profissionais                                     "
+elseif subs(TMP->texto,2,3)=="073" ; cDesc := "Seguros                                                    "
+elseif subs(TMP->texto,2,3)=="074" ; cDesc := "Fretes e Carretos                                          "
+elseif subs(TMP->texto,2,3)=="075" ; cDesc := "Despesas Financeiras                                       "
+elseif subs(TMP->texto,2,3)=="076" ; cDesc := "Outras Despesas                                            "
+elseif subs(TMP->texto,2,3)=="078" ; cDesc := "Estoque em 01 de Janeiro                                   "
+elseif subs(TMP->texto,2,3)=="079" ; cDesc := "Estoque em 31 de Dezembro                                  "
+elseif subs(TMP->texto,2,3)=="114" ; cDesc := "Destinadas a uso ou consumo ou a constituicao do ativo fixo"
+elseif subs(TMP->texto,2,3)=="116" ; cDesc := "25% das transferencias efetuadas a preco de venda a varejo "
+elseif subs(TMP->texto,2,3)=="119" ; cDesc := "De concerto, reparo ou industrializacao                    "
+elseif subs(TMP->texto,2,3)=="120" ; cDesc := "De demonstracao, consignacao e exposicao                   "
+elseif subs(TMP->texto,2,3)=="130" ; cDesc := "Destinadas a uso ou consumo ou a constituicao do ativo fixo"
+elseif subs(TMP->texto,2,3)=="132" ; cDesc := "25% das transferencias efetuadas a preco de venda a varejo "
+elseif subs(TMP->texto,2,3)=="135" ; cDesc := "De concerto, reparo ou industrializacao                    "
+elseif subs(TMP->texto,2,3)=="136" ; cDesc := "De demonstracao, consignacao e exposicao                   "
+endif
+Return(nil)
+
+Static FUNCTION ESTADO()
+***********************
+if     UPPER(SF3->F3_estado) == "AC" ; cUF := "01"
+elseif UPPER(SF3->F3_estado) == "AL" ; cUF := "02"
+elseif UPPER(SF3->F3_estado) == "AP" ; cUF := "03"
+elseif UPPER(SF3->F3_estado) == "AM" ; cUF := "04"
+elseif UPPER(SF3->F3_estado) == "BA" ; cUF := "05"
+elseif UPPER(SF3->F3_estado) == "CE" ; cUF := "06"
+elseif UPPER(SF3->F3_estado) == "DF" ; cUF := "07"
+elseif UPPER(SF3->F3_estado) == "ES" ; cUF := "08"
+elseif UPPER(SF3->F3_estado) == "GO" ; cUF := "10"
+elseif UPPER(SF3->F3_estado) == "MA" ; cUF := "12"
+elseif UPPER(SF3->F3_estado) == "MT" ; cUF := "13"
+elseif UPPER(SF3->F3_estado) == "MS" ; cUF := "28"
+elseif UPPER(SF3->F3_estado) == "MG" ; cUF := "14"
+elseif UPPER(SF3->F3_estado) == "PA" ; cUF := "15"
+elseif UPPER(SF3->F3_estado) == "PB" ; cUF := "16"
+elseif UPPER(SF3->F3_estado) == "PR" ; cUF := "17"
+elseif UPPER(SF3->F3_estado) == "PE" ; cUF := "18"
+elseif UPPER(SF3->F3_estado) == "PI" ; cUF := "19"
+elseif UPPER(SF3->F3_estado) == "RN" ; cUF := "20"
+elseif UPPER(SF3->F3_estado) == "RS" ; cUF := "21"
+elseif UPPER(SF3->F3_estado) == "RJ" ; cUF := "22"
+elseif UPPER(SF3->F3_estado) == "RO" ; cUF := "23"
+elseif UPPER(SF3->F3_estado) == "RR" ; cUF := "24"
+elseif UPPER(SF3->F3_estado) == "SC" ; cUF := "25"
+elseif UPPER(SF3->F3_estado) == "SP" ; cUF := "26"
+elseif UPPER(SF3->F3_estado) == "SE" ; cUF := "27"
+elseif UPPER(SF3->F3_estado) == "TO" ; cUF := "29"
+endif
+Return(nil)

@@ -1,0 +1,38 @@
+#Include 'Protheus.ch'
+
+/*/{Protheus.doc} MT100TOK
+Ponto de Entrada acessado antes da gravação do documento de entrada.Validação de tudo ok;
+@author Clarice Kun
+@data 01/04/2024 
+/*/
+
+
+User Function RetiradoMT100TOK()   //// retirado Substituido pelo MT100LOK()
+Local lRet 	      := .T.
+Local nX          := 0  
+
+Local nPosCc      := aScan(aHeader,{|x| AllTrim(x[2]) == 'D1_CC'})   
+Local nPosIC      := Ascan(aHeader,{|x| allTrim(x[2]) == "D1_ITEMCTA"}) 
+ 
+ 
+If Len(aCols) > 0  .and.  len(ABACKCOLSSCH)=0  .and. DDEMISSAO>=ctod('01/04/2024')
+		For nX := 1 to Len(aCols)
+			
+	 		If empty(aCols[nX][nPosCc]) 
+			 	lRet := .F.
+		        Help(" ", 1,"MT120LOK",, "Documento não possui rateio, Campo Centro Custo Obrigatório!", 3, 1)
+				exit
+			Endif	
+
+		   If empty(aCols[nX][nPosIC]) 
+			 	lRet := .F.
+		        Help(" ", 1,"MT120LOK",, "Documento não possui rateio, Campo Item Contábil Obrigatório!", 3, 1)
+				exit
+			Endif	
+ 
+		Next
+EndIf
+
+	
+  
+Return(lRet)

@@ -1,0 +1,554 @@
+#INCLUDE "TOTVS.CH"
+
+/*/{Protheus.doc} User Function AmarraCtaGer
+  Amarração de Contas Gerenciais
+  @type  Function
+  @author Fabricio Ferreira Santos
+  @since 04/12/2021
+  @version 1.0
+  /*/
+User Function AmarraCtaGer()
+	Local aSize            := MsAdvSize(,.f.,430)
+	Local nAltBtn          := 15
+	Local nLinBtn          := 10
+	Private nColIni        := oMainWnd:nLeft+8
+	Private nLinIni        := aSize[7]-2
+	Private nLargura       := aSize[5]+4
+	Private nAltura        := aSize[6]
+	Private nLargGrid      := (nLargura/2)-70
+	Private oAmarra
+	Private aAmarra        := {}
+	Private oDlg
+	Private haDadosASalvar := .F.
+
+	DEFINE MSDIALOG oDlg TITLE "Amarrações Contas Gerenciais" FROM nLinIni,nColIni To nAltura,nLargura COLORS 0, 16777215 PIXEL
+	oDlg:lEscClose := .F.
+	fAmarra()
+	@ nLinBtn, nLargGrid+10 BUTTON oButton1 PROMPT "Nova linha" SIZE 050, 012 OF oDlg ACTION fDlgconta() PIXEL
+	nLinBtn += nAltBtn
+	@ nLinBtn, nLargGrid+10 BUTTON oButton1 PROMPT "Apaga linha" SIZE 050, 012 OF oDlg ACTION fApagaConta(oAmarra:nAt) WHEN Len(aAmarra) >= 1 .AND. !Empty(AllTrim(aAmarra[oAmarra:nAt,1])) PIXEL
+	nLinBtn += nAltBtn
+	@ nLinBtn, nLargGrid+10 BUTTON oButton1 PROMPT "Edita linha" SIZE 050, 012 OF oDlg ACTION fDlgconta(aAmarra[oAmarra:nAt,2],aAmarra[oAmarra:nAt,3]) PIXEL
+	nLinBtn += nAltBtn
+	@ nLinBtn, nLargGrid+10 BUTTON oButton1 PROMPT "Sobe linha" SIZE 050, 012 OF oDlg ACTION fMoveConta(-1) PIXEL
+	nLinBtn += nAltBtn
+	@ nLinBtn, nLargGrid+10 BUTTON oButton1 PROMPT "Abaixa linha" SIZE 050, 012 OF oDlg ACTION fMoveConta(1) PIXEL
+	nLinBtn += nAltBtn+10
+	@ nLinBtn, nLargGrid+10 BUTTON oButton1 PROMPT "Salvar" SIZE 050, 012 OF oDlg ACTION fSalva() PIXEL
+	nLinBtn += nAltBtn
+	@ nLinBtn, nLargGrid+10 BUTTON oButton1 PROMPT "Fechar" SIZE 050, 012 OF oDlg ACTION oDlg:End() PIXEL
+	ACTIVATE MSDIALOG oDlg CENTERED VALID fValDlg()
+Return()
+
+Static Function fValDlg
+	Local lRet := .T.
+	If haDadosASalvar .AND. MsgYesNo("Deseja salvar as alterações?")
+		fSalva()
+	EndIf
+Return(lRet)
+
+Static Function fSalva()
+	FWMsgRun(,{|| fProcSalva()},,"Salvando...")
+Return
+
+Static Function fProcSalva()
+	Local lRec := .F.
+	Local index := 0
+	Local lGravou := .F.
+
+	Begin Transaction
+		ZRE->(DbSetOrder(1))
+		ZRE->(DbSeek(xFilial()))
+		For index := 1 To Len(aAmarra)
+			lRec := !ZRE->(DbSeek(xFilial()+StrZero(Val(aAmarra[index,1]),10)))
+			RecLock("ZRE",lRec)
+			ZRE->ZRE_FILIAL := xFilial("ZRE")
+			ZRE->ZRE_ID     := StrZero(Val(aAmarra[index,1]),10)
+			ZRE->ZRE_DESCR  := aAmarra[index,2]
+			ZRE->ZRE_CTAS   := aAmarra[index,3]
+			ZRE->ZRE_IDPAI  := IIF(Empty(AllTrim(aAmarra[index,4])),"",StrZero(Val(aAmarra[index,4]),10))
+			ZRE->ZRE_RESULT := aAmarra[index,5]
+			ZRE->ZRE_RESULP := aAmarra[index,6]
+			ZRE->ZRE_SINAL  := aAmarra[index,7]
+			ZRE->ZRE_AJUSTE := aAmarra[index,8]
+			ZRE->(MsUnLock())
+			lGravou := .T.
+		Next index
+		If lGravou
+			ZRE->(DbSkip())
+		EndIf
+		While !ZRE->(EOF()) .AND. ZRE->ZRE_FILIAL == xFilial("ZRE")
+			RecLock("ZRE",.F.)
+			ZRE->(DbDelete())
+			ZRE->(MsUnLock())
+			ZRE->(DbSkip())
+		EndDo
+	End Transaction
+	haDadosASalvar := .F.
+Return
+
+Static Function fAmarra()
+	aAmarra := {}
+
+	ZRE->(DbSetOrder(1))
+	ZRE->(DbSeek(xFilial()))
+	While !ZRE->(EOF()) .AND. ZRE->ZRE_FILIAL == xFilial("ZRE")
+		AAdd(aAmarra, {;
+			AllTrim(Str(Val(ZRE->ZRE_ID))),;
+			ZRE->ZRE_DESCR,;
+			ZRE->ZRE_CTAS,;
+			IIf(Empty(AllTrim(ZRE->ZRE_IDPAI)),"",AllTrim(Str(Val(ZRE->ZRE_IDPAI)))),;
+			ZRE->ZRE_RESULT,;
+			ZRE->ZRE_RESULP,;
+			ZRE->ZRE_SINAL,;
+			ZRE->ZRE_AJUSTE;
+			})
+		ZRE->(DbSkip())
+	EndDo
+
+	If Len(aAmarra) <= 0
+		AAdd(aAmarra, {"", "", "", "", "", "", "", ""})
+	EndIf
+
+	oAmarra := TCBrowse():New( 000 , 00, nLargGrid, nAltura/2,,{'ID','Descrição','Conta Contábil','Id Pai',"Conta Resultado","Conta Resultado %","Sinal","Conta Ajuste"},{40,160,40,40},oDlg,,,,,{||},,,,,,,.F.,,.T.,,.F.,,, )
+	oAmarra:AddColumn(TCColumn():New("ID"               , {|| aAmarra[oAmarra:nAt,1]}, "", , , "CENTER", 040, .F., .F., , {|| .F.}, , .F., ))
+	oAmarra:AddColumn(TCColumn():New("Descricao"        , {|| aAmarra[oAmarra:nAt,2]}, "", , , "LEFT"  , 150, .F., .F., , {|| .F.}, , .F., ))
+	oAmarra:AddColumn(TCColumn():New("Conta Contábil"   , {|| aAmarra[oAmarra:nAt,3]}, "", , , "LEFT"  , 220, .F., .F., , {|| .F.}, , .F., ))
+	oAmarra:AddColumn(TCColumn():New("Id Pai"           , {|| aAmarra[oAmarra:nAt,4]}, "", , , "CENTER", 020, .F., .F., , {|| .F.}, , .F., ))
+	oAmarra:AddColumn(TCColumn():New("Conta Resultado"  , {|| aAmarra[oAmarra:nAt,5]}, "", , , "CENTER", 050, .F., .F., , {|| .F.}, , .F., ))
+	oAmarra:AddColumn(TCColumn():New("Conta Resultado %", {|| aAmarra[oAmarra:nAt,6]}, "", , , "CENTER", 055, .F., .F., , {|| .F.}, , .F., ))
+	oAmarra:AddColumn(TCColumn():New("Sinal"            , {|| aAmarra[oAmarra:nAt,7]}, "", , , "CENTER", 020, .F., .F., , {|| .F.}, , .F., ))
+	oAmarra:AddColumn(TCColumn():New("Conta Ajuste"     , {|| aAmarra[oAmarra:nAt,8]}, "", , , "CENTER", 040, .F., .F., , {|| .F.}, , .F., ))
+
+	oAmarra:bLDblClick := {||;
+		IIF(oAmarra:ColPos==5 .OR. oAmarra:ColPos==6 .OR. oAmarra:ColPos==8;
+		,MyEditCell(aAmarra,oAmarra,,oAmarra:ColPos,,"0=Não;1=Sim");
+		,IIF(oAmarra:ColPos==7;
+		,MyEditCell(aAmarra,oAmarra,,oAmarra:ColPos,,"+=+;-=-");
+		,fDlgconta(aAmarra[oAmarra:nAt,2],aAmarra[oAmarra:nAt,3])))}
+
+	Refresh()
+Return
+
+Static Function Refresh(posicao)
+	oAmarra:SetArray(aAmarra)
+	If ValType(posicao) == "N"
+		oAmarra:GoPosition(posicao)
+	EndIf
+	oAmarra:Refresh()
+Return
+
+Static Function fDlgconta(cConta, cContas)
+	Local oBtnConf
+	Local oBtnFech
+	Local oConta
+	Local oSay1
+	Local lOk := .F.
+	Local lAltera := ValType(cConta) == "C" .AND. Len(AllTrim(cConta)) > 0
+	Local aCols
+	Local nI := 0
+	Local nPosDel
+	Local idPai := ""
+	Private oDlgCta
+	Default cConta := Space(100)
+
+	DEFINE MSDIALOG oDlgCta TITLE "Conta Gerencial" FROM 000, 000  TO 300, 500 COLORS 0, 16777215 PIXEL
+
+	@ 005, 005 SAY oSay1 PROMPT "Conta" SIZE 025, 007 OF oDlgCta COLORS 0, 16777215 PIXEL
+	@ 012, 005 MSGET oConta VAR cConta SIZE 240, 010 OF oDlgCta COLORS 0, 16777215 PIXEL
+	fContas(cContas)
+	@ 134, 065 BUTTON oBtnFech PROMPT "Cancelar" SIZE 037, 012 OF oDlgCta ACTION oDlgCta:End() PIXEL
+	@ 135, 130 BUTTON oBtnConf PROMPT "Confirmar" SIZE 037, 012 OF oDlgCta ACTION (lOk := .T., oDlgCta:End()) WHEN Len(AllTrim(cConta)) > 0 PIXEL
+	ACTIVATE MSDIALOG oDlgCta CENTERED
+	If lOk
+		cContas := ""
+
+		aCols := oContas:aCols
+		nPosDel := Len(oContas:aCols[1])
+
+		For nI := 1 To Len(aCols)
+			If !aCols[nI,nPosDel] .AND. !Empty(AllTrim(aCols[nI,1]))
+				cContas += ";"+AllTrim(aCols[nI,1])
+			EndIf
+		Next nI
+		cContas := SubStr(cContas, 2)
+
+		If lAltera
+			aAmarra[oAmarra:nAt,2] := cConta
+			aAmarra[oAmarra:nAt,3] := cContas
+		Else
+			If Len(aAmarra) == 1 .AND. Empty(AllTrim(aAmarra[oAmarra:nAt,2]))
+				aAmarra := {}
+			Else
+				If MsgYesNo("Adiciona como filho do da conta "+AllTrim(aAmarra[oAmarra:nAt,2])+" ?")
+					idPai := aAmarra[oAmarra:nAt,1]
+				EndIf
+			EndIf
+			fAddConta(cConta, cContas, idPai)
+		EndIf
+		Refresh()
+	EndIf
+Return
+
+Static Function fAddConta(cConta, cContas, idPai)
+	Local novaAmarracao := {}
+	Local index := 0
+	Local id := "000000000000"
+	Local posicao := 0
+	Local novoId := 0
+	Local novoIdPai := ""
+	Default idPai := ""
+	If Len(aAmarra) > 0
+
+		If Empty(AllTrim(idPai))
+			posicao := Len(aAmarra)
+		Else
+			For index := 1 To Len(aAmarra)
+				If AllTrim(aAmarra[index,1]) == AllTrim(idPai) .OR. AllTrim(aAmarra[index,4]) == AllTrim(idPai)
+					posicao := index
+				EndIf
+			Next index
+		EndIf
+
+		For index := 1 To Len(aAmarra)
+			id := Soma1(id)
+			If novoId > 0 .AND. Val(aAmarra[index,4]) >= novoId
+				novoIdPai := AllTrim(Str(Val(aAmarra[index,4])+1))
+			Else
+				novoIdPai := aAmarra[index,4]
+			EndIf
+			AAdd(novaAmarracao, {AllTrim(Str(Val(id))),;
+				aAmarra[index,2],;
+				aAmarra[index,3],;
+				novoIdPai,;
+				aAmarra[index,5],;
+				aAmarra[index,6],;
+				aAmarra[index,7],;
+				aAmarra[index,8];
+				})
+			If index == posicao
+				id := Soma1(id)
+				novoId := Val(id)
+				AAdd(novaAmarracao, {AllTrim(Str(Val(id))), cConta, cContas, idPai, "0","0","0","0"})
+			EndIf
+		Next index
+		aAmarra := AClone(novaAmarracao)
+	Else
+		AAdd(aAmarra, {"1", cConta, cContas, idPai, "0","0","0","0"})
+	EndIf
+	haDadosASalvar := .T.
+Return
+
+Static Function fMoveConta(posicoesMover, arvoreAmarracoes)
+	Local novaAmarracao := {}
+	Local index := 0
+	Local posicaoAtual := 0
+	Private novaPosicao := Nil
+	Default arvoreAmarracoes := {}
+
+	If Len(arvoreAmarracoes) == 0
+		montaArvoreAmarraoces(@arvoreAmarracoes, "")
+
+		fMoveConta(posicoesMover, @arvoreAmarracoes)
+
+		novaAmarracao := {}
+		montaAmarracoes(@novaAmarracao, arvoreAmarracoes, "0000000000", "")
+		aAmarra := AClone(novaAmarracao)
+		Refresh(novaPosicao)
+	Else
+		For index := 1 To Len(arvoreAmarracoes)
+			If arvoreAmarracoes[index]['idAtual'] == aAmarra[oAmarra:nAt,1]
+				posicaoAtual := index
+
+				If posicaoAtual > 0
+					If posicoesMover < 0 .AND. (posicaoAtual + posicoesMover) < 1
+						Return
+					EndIf
+
+					If posicoesMover > 0 .AND. (posicaoAtual + posicoesMover) > Len(arvoreAmarracoes)
+						Return
+					EndIf
+
+					haDadosASalvar := .T.
+
+					novaPosicao := posicaoAtual + posicoesMover
+					novaAmarracao := {}
+
+					For index := 1 To Len(arvoreAmarracoes)
+						If posicoesMover < 0 .AND. index == novaPosicao
+							AAdd(novaAmarracao, arvoreAmarracoes[posicaoAtual])
+						EndIf
+						If arvoreAmarracoes[index]['idAtual'] != aAmarra[oAmarra:nAt,1]
+							AAdd(novaAmarracao, arvoreAmarracoes[index])
+						EndIf
+						If posicoesMover > 0 .AND. index == novaPosicao
+							AAdd(novaAmarracao, arvoreAmarracoes[posicaoAtual])
+						EndIf
+					Next index
+
+					arvoreAmarracoes:= Aclone(novaAmarracao)
+				EndIf
+				Exit
+			Else
+				If Len(arvoreAmarracoes[index]['filhos']) > 0
+					fMoveConta(posicoesMover, @arvoreAmarracoes[index]['filhos'])
+				EndIf
+			EndIf
+		Next index
+
+	EndIf
+Return
+
+Static Function montaAmarracoes(novaAmarracao, arvoreAmarracoes, idAtual, idPai)
+	Local index := {}
+	For index := 1 To Len(arvoreAmarracoes)
+		idAtual := Soma1(idAtual)
+		AAdd(novaAmarracao, {AllTrim(Str(Val(idAtual))),;
+			arvoreAmarracoes[index]['descricao'],;
+			arvoreAmarracoes[index]['contas'],;
+			IIF(Empty(AllTrim(idPai)), idPai, AllTrim(Str(Val(idPai)))),;
+			arvoreAmarracoes[index]['resultado'],;
+			arvoreAmarracoes[index]['resultado_percentual'],;
+			arvoreAmarracoes[index]['sinal'],;
+			arvoreAmarracoes[index]['ajuste'];
+			})
+		If arvoreAmarracoes[index]['idAtual'] == aAmarra[oAmarra:nAt,1]
+			novaPosicao := Len(novaAmarracao)
+		EndIf
+		montaAmarracoes(@novaAmarracao, arvoreAmarracoes[index]['filhos'], @idAtual, idAtual)
+	Next index
+Return
+
+Static Function montaArvoreAmarraoces(arvoreAmarracoes, idPai)
+	Local index := 0
+	Local amarracao := JsonObject():New()
+
+	For index := 1 To Len(aAmarra)
+		If AllTrim(aAmarra[index,4]) == AllTrim(idPai)
+			amarracao := JsonObject():New()
+			amarracao['idAtual'] := aAmarra[index,1]
+			amarracao['descricao'] := aAmarra[index,2]
+			amarracao['contas'] := aAmarra[index,3]
+			amarracao['resultado'] := aAmarra[index,5]
+			amarracao['resultado_percentual'] := aAmarra[index,6]
+			amarracao['sinal'] := aAmarra[index,7]
+			amarracao['ajuste'] := aAmarra[index,8]
+			amarracao['filhos'] := {}
+			montaArvoreAmarraoces(@amarracao['filhos'], aAmarra[index,1])
+			AAdd(arvoreAmarracoes, amarracao)
+		EndIf
+	Next index
+Return
+
+Static Function fApagaConta(posicao)
+	Local novaAmarracao := {}
+	Local index := 0
+	Local id := "000000000000"
+
+	If !MsgYesNo("Confirma a remoção da conta "+AllTrim(aAmarra[posicao,2])+" e, caso haja, de sua(s) conta(s) filha(s) ?")
+		Return
+	EndIf
+
+	For index := 1 To Len(aAmarra)
+		If index > Len(aAmarra)
+			Exit
+		EndIf
+		If index != posicao
+			id := Soma1(id)
+			AAdd(novaAmarracao, {AllTrim(Str(Val(id))),;
+				aAmarra[index,2],;
+				aAmarra[index,3],;
+				aAmarra[index,4],;
+				aAmarra[index,5],;
+				aAmarra[index,6],;
+				aAmarra[index,7],;
+				aAmarra[index,8];
+				})
+		Else
+			fApagaFilhos(AllTrim(aAmarra[index,1]))
+		EndIf
+	Next index
+	aAmarra := AClone(novaAmarracao)
+	haDadosASalvar := .T.
+	Refresh()
+Return
+
+Static Function fApagaFilhos(idPai)
+	Local novaAmarracao := {}
+	Local index := 0
+
+	For index := 1 To Len(aAmarra)
+		If index > Len(aAmarra)
+			Exit
+		EndIf
+		If AllTrim(aAmarra[index,4]) != idPai
+			AAdd(novaAmarracao, {;
+				aAmarra[index,1],;
+				aAmarra[index,2],;
+				aAmarra[index,3],;
+				aAmarra[index,4],;
+				aAmarra[index,5],;
+				aAmarra[index,6],;
+				aAmarra[index,7],;
+				aAmarra[index,8];
+				})
+		Else
+			fApagaFilhos(AllTrim(aAmarra[index,1]))
+		EndIf
+	Next index
+	aAmarra := AClone(novaAmarracao)
+Return
+
+Static Function fContas(cContas)
+	Local nX
+	Local aHeaderEx    := {}
+	Local aColsEx      := {}
+	Local aFieldFill   := {}
+	Local aFields      :={"CT2_DEBITO", "CT1_DESC01"}
+	Local aAlterFields :={"CT2_DEBITO"}
+	Local aContas      := {}
+	Local nTamCpo      := TamSX3("CT2_DEBITO")[1]
+	Local cConta       := ""
+	Static oContas
+	Default cContas    := ""
+
+	For nX := 1 to Len(aFields)
+		Aadd(aHeaderEx, {;
+			GetSx3Cache(aFields[nX],"X3_TITULO"),;
+			GetSx3Cache(aFields[nX],"X3_CAMPO"),;
+			GetSx3Cache(aFields[nX],"X3_PICTURE"),;
+			GetSx3Cache(aFields[nX],"X3_TAMANHO"),;
+			GetSx3Cache(aFields[nX],"X3_DECIMAL"),;
+			"",;
+			GetSx3Cache(aFields[nX],"X3_USADO"),;
+			GetSx3Cache(aFields[nX],"X3_TIPO"),;
+			GetSx3Cache(aFields[nX],"X3_F3"),;
+			GetSx3Cache(aFields[nX],"X3_CONTEXT"),;
+			GetSx3Cache(aFields[nX],"X3_CBOX"),;
+			GetSx3Cache(aFields[nX],"X3_RELACAO");
+			})
+	Next nX
+
+	If Len(AllTrim(cContas)) > 0
+		aContas := StrToKArr2(cContas,";",.F.)
+		For nX := 1 To Len(aContas)
+			cConta := Pad(aContas[nX], nTamCpo)
+			Aadd(aColsEx, {cConta,Posicione("CT1",1,xFilial("CT1")+cConta,"CT1_DESC01"),.F.})
+		Next nX
+	Else
+		For nX := 1 to Len(aFields)
+			Aadd(aFieldFill, CriaVar(aFields[nX]))
+		Next nX
+		Aadd(aFieldFill, .F.)
+		Aadd(aColsEx, aFieldFill)
+	EndIf
+
+	oContas := MsNewGetDados():New( 027, 005, 127, 245, GD_INSERT+GD_DELETE+GD_UPDATE, "U_ACGVL", "AllwaysTrue", "+Field1+Field2", aAlterFields,, 999, "U_ACGVF", "", "AllwaysTrue", oDlgCta, aHeaderEx, aColsEx)
+Return
+
+User Function ACGVF
+	If !ExistCpo("CT1",M->CT2_DEBITO,1)
+		oContas:aCols[oContas:nAt,2] := ""
+		Return .F.
+	EndIf
+	oContas:aCols[oContas:nAt,2] := Posicione("CT1",1,xFilial("CT1")+M->CT2_DEBITO,"CT1_DESC01")
+	oContas:ForceRefresh()
+Return(.T.)
+
+User Function ACGVL
+	Local aCols := oContas:aCols
+	Local nI := 0
+	Local nPosDel := Len(oContas:aCols[1])
+
+	If aCols[oContas:nAt,nPosDel]
+		Return(.T.)
+	EndIf
+
+	For nI := 1 To Len(aCols)
+		If !aCols[nI,nPosDel]
+			If nI != oContas:nAt .AND. aCols[nI,1] == aCols[oContas:nAt,1]
+				MsgStop("Conta já informada anteriormente.", "Atenção")
+				Return(.F.)
+			EndIf
+		EndIf
+	Next nI
+
+Return(.T.)
+
+Static Function MyEditCell(aCampos,oBrowse,cPict,nCol,cF3,cCombo,cConv)
+	Local oDlg
+	Local oRect
+	Local oGet1
+	Local oBtn
+	Local cMacro := ''
+	Local nRow   := oBrowse:nAt
+	Local oOwner := oBrowse:oWnd
+
+	DEFAULT cPict := ''
+	DEFAULT nCol  := oBrowse:nColPos
+
+	oRect := tRect():New(0,0,0,0)            // obtem as coordenadas da celula (lugar onde
+	oBrowse:GetCellRect(nCol,,oRect)   // a janela de edicao deve ficar)
+	aDim  := {oRect:nTop,oRect:nLeft,oRect:nBottom,oRect:nRight}
+
+	DEFINE MSDIALOG oDlg OF oOwner  FROM 0, 0 TO 0, 0 STYLE nOR( WS_VISIBLE, WS_POPUP ) PIXEL
+
+	cMacro := "M->CELL"+StrZero(nRow,6)
+	If cConv == "CN"
+		&cMacro:=Val(StrTran(StrTran(aCampos[nRow,nCol],".",""),",","."))
+	Else
+		&cMacro:= aCampos[nRow,nCol]
+	EndIf
+
+	If cF3 <> Nil .AND. cCombo == Nil
+		@ 0,0 MSGET oGet1 VAR &(cMacro) SIZE 0,0 OF oDlg FONT oOwner:oFont PICTURE cPict PIXEL HASBUTTON F3 cF3
+	ElseIf cCombo <> Nil
+		aCbx := MySX3Box(cCombo)
+		@ 0,0 ComboBox oGet1 Var &(cMacro) Items aCbx Size 0,0 PIXEL OF oDlg
+	Else
+		@ 0,0 MSGET oGet1 VAR &(cMacro) SIZE 0,0 OF oDlg FONT oOwner:oFont PICTURE cPict PIXEL HASBUTTON
+	EndIf
+	oGet1:Move(-2,-2, (aDim[ 4 ] - aDim[ 2 ]) + 4, aDim[ 3 ] - aDim[ 1 ] + 4 )
+
+
+	@ 0, 0 BUTTON oBtn PROMPT "ze" SIZE 0,0 OF oDlg
+	oBtn:bGotFocus := {|| oDlg:nLastKey := VK_RETURN, oDlg:End(0)}
+
+	oGet1:cReadVar  := cMacro
+
+	ACTIVATE MSDIALOG oDlg ON INIT oDlg:Move(aDim[1],aDim[2],aDim[4]-aDim[2], aDim[3]-aDim[1])
+
+	If cConv == "CN"
+		_cDig := Transform(&cMacro,cPict)
+	Else
+		_cDig := &cMacro
+	EndIf
+	aCampos[nRow,nCol] := _cDig
+	oBrowse:aArray[nRow,nCol] := _cDig
+	oBrowse:nAt := nRow
+	SetFocus(oBrowse:hWnd)
+	oBrowse:Refresh()
+Return Nil
+
+
+Static Function MySX3Box(cComboBox)
+	Local aBox		:= {}			// Array com o conteudo de cada COMBOBOX de acordo com o idioma usado
+	Local aItens	:= {}			// Array contendo somente as opcoes do campo (Descricao de cada opcao)
+	Local nI		:= 0			// Contador
+	Local nLenAux 	:= 0			// Contador auxiliar para o Len
+	If !Empty( cComboBox )
+		If At("=",cComboBox) == 0
+			cComboBox := &( cComboBox )
+		EndIf
+		If !Empty( cComboBox )
+			aAdd(aBox, &('{"' + StrTran(AllTrim(cComboBox),';','","') + '"}') )
+			If Len(aBox) > 0
+				nLenAux := Len(aBox[1])
+				For nI := 1 TO nLenAux
+					AADD(aItens, aBox[1][nI])
+				Next nI
+			EndIf
+		EndIf
+	EndIf
+	aBox	:= {}
+Return(aItens)

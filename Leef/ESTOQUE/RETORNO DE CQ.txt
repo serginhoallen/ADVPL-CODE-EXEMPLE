@@ -1,0 +1,14 @@
+SD7:
+
+Exclui o ultimo movimento:
+
+TIPO = 0 
+
+QTD = 1 
+
+SALDO = 1 
+
+LIBERA = BRANCO
+-------------------------------------
+SD3 -> EXCLUI AS MOVIMENTAÇÕES
+

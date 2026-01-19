@@ -1,0 +1,60 @@
+#include "rwmake.ch"        // incluido pelo assistente de conversao do AP5 IDE em 27/04/01
+
+
+User Function Cts011a2()        // incluido pelo assistente de conversao do AP5 IDE em 27/04/01
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Declaracao de variaveis utilizadas no programa atraves da funcao    ³
+//³ SetPrvt, que criara somente as variaveis definidas pelo usuario,    ³
+//³ identificando as variaveis publicas do sistema utilizadas no codigo ³
+//³ Incluido pelo assistente de conversao do AP5 IDE                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+SetPrvt("NCACL,SPREF,SNUMDUPL,ACOLS,")
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³CTS011A2  º Autor ³ Marcio Da Silva    º Data ³  21/03/01   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDescricao ³  Gravar Dados das Parcelas Das Contas a Receber            º±±
+±±º          ³                                                            º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+
+if MsgBox ("Confirma Alteracao Em Duplicatas " +chr(13)+"","Escolha","YESNO")
+   Processa({||  fOkAltDP()})
+Endif
+Return(.F.)
+
+Static Function fOkAltDP
+**************
+
+nCacl := 0
+dbSelectArea("SE1")
+dbSetOrder(1)
+dbgotop()
+dbseek(xfilial("SE1") + sPref + sNumDupl,.T.)
+procregua(reccount())
+While !Eof() .And. xfilial("SE1") + sPref + sNumDupl == SE1->E1_FILIAL + SE1->E1_PREFIXO + SE1->E1_NUM .And. ;
+      Empty(SE1->E1_BAIXA)
+      incproc("SALVANDO DUPLICATAS..")
+      nCacl := nCacl + 1
+      RecLock('SE1',.F.)
+      SE1->E1_BASCOM1 := aCols[nCacl,1]
+      SE1->E1_VALOR   := aCols[nCacl,1]
+      SE1->E1_VLCRUZ  := aCols[nCacl,1]
+      SE1->E1_VENCTO  := aCols[nCacl,2]
+      SE1->E1_VENCREA := aCols[nCacl,2]
+      SE1->E1_VENCALT := "S"
+      SE1->E1_SALDO   := SE1->E1_SALDO - aCols[nCacl,3]
+      SE1->E1_HIST    := aCols[nCacl,4]
+      SE1->E1_DESCONT := aCols[nCacl,3]
+
+      msUnLock('SE1')
+      dbSkip()
+EndDo
+RETURN

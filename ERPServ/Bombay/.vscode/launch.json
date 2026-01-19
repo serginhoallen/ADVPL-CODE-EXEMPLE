@@ -1,0 +1,428 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"type": "totvs_language_web_debug",
+			"request": "launch",
+			"name": "WebTest",
+			"program": "${command:AskForProgramName}",
+			"isMultiSession": true,
+			"enableTableSync": true,
+			"enableMultiThread": true
+		},
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"name": "TOTVS Language Debug",
+			"program": "${command:AskForProgramName}",
+			"cwb": "${workspaceFolder}",
+			"smartclientBin": "../totvs/bin/smartclient/smartclient.exe",
+			"isMultiSession": true,
+			"enableTableSync": true,
+			"extendFeatures": {
+				"charDetails": false
+			}
+		},
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"cwb": "${workspaceRoot}",
+			"name": "TOTVS BASE Debug",
+			"smartclientBin": "D:\\Protheus_2310\\3-Bin\\Smartclient\\smartclient.exe",
+			"program": "${command:AskForProgramName}",
+			"programArguments": [],
+			"enableMultiThread": true,
+			"enableProfile": true,
+			"isMultiSession": true,
+			"isAccessibilityMode": false,
+			"doNotShowSplash": false,
+			"openglMode": false,
+			"dpiMode": false,
+			"olddpiMode": false,
+			"language": "1",
+			"ignoreFiles": false,
+			"enableTableSync": true
+		},
+		{
+			"type": "totvs_language_web_debug",
+			"request": "launch",
+			"name": "Minha2410",
+			"program": "${command:AskForProgramName}",
+			"isMultiSession": true,
+			"enableTableSync": true,
+			"cwb": "${workspaceFolder}",
+			"smartclientUrl": "http://localhost:4321/webapp/"
+		},
+		{
+			"type": "totvs_language_web_debug",
+			"request": "launch",
+			"name": "Fertgrow",
+			"program": "${command:AskForProgramName}",
+			"isMultiSession": true,
+			"enableTableSync": true,
+			"cwb": "${workspaceFolder}",
+			"smartclientUrl": "http://192.168.110.13:8746/"
+		},
+		{
+			"type": "totvs_language_web_debug",
+			"request": "launch",
+			"name": "Plastirrico",
+			"program": "${command:AskForProgramName}",
+			"isMultiSession": true,
+			"enableTableSync": true,
+			"cwb": "${workspaceFolder}",
+			"smartclientUrl": "https://plastirrico195400.protheus.cloudtotvs.com.br:10865/webapp/"
+		},
+		{
+			"type": "totvs_language_web_debug",
+			"request": "launch",
+			"name": "Rust",
+			"program": "${command:AskForProgramName}",
+			"isMultiSession": true,
+			"enableTableSync": true,
+			"cwb": "${workspaceFolder}",
+			"smartclientUrl": "https://rustengenharia122477.protheus.cloudtotvs.com.br:7600/webapp/"
+		},
+		{
+			"type": "totvs_language_web_debug",
+			"request": "launch",
+			"name": "Solventex",
+			"program": "${command:AskForProgramName}",
+			"isMultiSession": true,
+			"enableTableSync": true,
+			"cwb": "${workspaceFolder}",
+			"smartclientUrl": "https://solventexindustria116210.protheus.cloudtotvs.com.br:7600/webapp/"
+		},
+		{
+			"type": "totvs_language_web_debug",
+			"request": "launch",
+			"name": "Solventex2",
+			"program": "${command:AskForProgramName}",
+			"isMultiSession": true,
+			"enableTableSync": true,
+			"cwb": "${workspaceFolder}",
+			"smartclientUrl": "https://solventexindustria116210.protheus.cloudtotvs.com.br:4010/webapp/"
+		},
+		{
+			"type": "totvs_language_web_debug",
+			"request": "launch",
+			"name": "VEDAMOTORS",
+			"program": "${command:AskForProgramName}",
+			"isMultiSession": true,
+			"enableTableSync": true,
+			"cwb": "${workspaceFolder}",
+			"smartclientUrl": "http://172.16.104.2:2200/webapp/"
+		},
+		{
+			"type": "totvs_language_web_debug",
+			"request": "launch",
+			"name": "VEDA COMP2",
+			"program": "${command:AskForProgramName}",
+			"cwb": "${workspaceFolder}",
+			"isMultiSession": true,
+			"enableTableSync": true,
+			"enableMultiThread": true,
+			"smartclientUrl": "http://192.168.0.4:8218/webapp/"
+		},
+		{
+			"type": "totvs_language_web_debug",
+			"request": "launch",
+			"name": "BOMBEY",
+			"program": "${command:AskForProgramName}",
+			"isMultiSession": true,
+			"enableTableSync": true,
+			"cwb": "${workspaceFolder}",
+			"smartclientUrl": "https://bombayalimentos176895.protheus.cloudtotvs.com.br:7600/webapp/"
+		},
+		{
+			"type": "totvs_language_web_debug",
+			"request": "launch",
+			"name": "AmbCloud",
+			"program": "${command:AskForProgramName}",
+			"isMultiSession": true,
+			"enableTableSync": true,
+			"enableMultiThread": true,
+			"cwb": "${workspaceFolder}",
+			"smartclientUrl": "https://environmentalesg199964.protheus.cloudtotvs.com.br:7600/webapp/"
+		},
+		{
+			"type": "totvs_language_web_debug",
+			"request": "launch",
+			"name": "Level4",
+			"program": "${command:AskForProgramName}",
+			"isMultiSession": true,
+			"enableTableSync": true,
+			"enableMultiThread": true,
+			"cwb": "${workspaceFolder}",
+			"smartclientUrl": "https://level4140255.protheus.cloudtotvs.com.br:1862/webapp/"
+		},
+		{
+			"type": "totvs_language_web_debug",
+			"request": "launch",
+			"name": "Droom",
+			"program": "${command:AskForProgramName}",
+			"isMultiSession": true,
+			"enableTableSync": true,
+			"enableMultiThread": true,
+			"cwb": "${workspaceFolder}",
+			"smartclientUrl": "https://gouveae193717.protheus.cloudtotvs.com.br:10412/webapp/"
+		},
+		{
+			"type": "totvs_language_web_debug",
+			"request": "launch",
+			"name": "Ondacom",
+			"program": "${command:AskForProgramName}",
+			"isMultiSession": true,
+			"enableTableSync": true,
+			"smartclientUrl": "https://comficasolucoes147287.protheus.cloudtotvs.com.br:1362/webapp/"
+		},
+		{
+			"type": "totvs_language_web_debug",
+			"request": "launch",
+			"name": "KONECTA TESTE",
+			"program": "${command:AskForProgramName}",
+			"isMultiSession": true,
+			"enableTableSync": true,
+			"cwb": "${workspaceFolder}",
+			"smartclientUrl": "https://konectabrazil192103.protheus.cloudtotvs.com.br:11116/webapp/"
+		},
+		{
+			"type": "totvs_language_web_debug",
+			"request": "launch",
+			"name": "POLI TESTE",
+			"program": "${command:AskForProgramName}",
+			"isMultiSession": true,
+			"enableTableSync": true,
+			"cwb": "${workspaceFolder}",
+			"smartclientUrl": "http://192.168.200.51:8641/webapp/"
+		},
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"cwb": "${workspaceRoot}",
+			"name": "SMARTCLIENT",
+			"smartclientBin": "D:\\Protheus_2310\\3-Bin\\Smartclient\\smartclient.exe",
+			"program": "${command:AskForProgramName}",
+			"programArguments": [],
+			"enableMultiThread": true,
+			"enableProfile": true,
+			"isMultiSession": true,
+			"isAccessibilityMode": false,
+			"doNotShowSplash": false,
+			"openglMode": false,
+			"dpiMode": false,
+			"olddpiMode": false,
+			"language": "",
+			"ignoreFiles": true,
+			"enableTableSync": true
+		},
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"cwb": "${workspaceRoot}",
+			"name": "MDI",
+			"smartclientBin": "D:\\Protheus_2310\\3-Bin\\Smartclient\\smartclient.exe",
+			"program": "${command:AskForProgramName}",
+			"programArguments": [],
+			"enableMultiThread": true,
+			"enableProfile": true,
+			"isMultiSession": true,
+			"isAccessibilityMode": false,
+			"doNotShowSplash": false,
+			"openglMode": false,
+			"dpiMode": false,
+			"olddpiMode": false,
+			"language": "1",
+			"ignoreFiles": true,
+			"enableTableSync": true
+		},
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"cwb": "${workspaceRoot}",
+			"name": "TOTVS AMBPROD",
+			"smartclientBin": "D:\\Smartclient - Clientes\\AMBIPAR\\Produção\\Smartclient\\smartclient.exe",
+			"program": "${command:AskForProgramName}",
+			"programArguments": [],
+			"enableMultiThread": true,
+			"enableProfile": true,
+			"isMultiSession": true,
+			"isAccessibilityMode": false,
+			"doNotShowSplash": false,
+			"openglMode": false,
+			"dpiMode": false,
+			"olddpiMode": false,
+			"language": "1",
+			"ignoreFiles": false,
+			"enableTableSync": true
+		}
+	],
+	"lastProgramExecuted": "sigafat",
+	"lastProgramArguments": [],
+	"lastPrograms": [
+		{
+			"args": [],
+			"label": "U_POSTTMS"
+		},
+		{
+			"label": "U_MyTree"
+		},
+		{
+			"label": "sigafat"
+		},
+		{
+			"label": "SIGATMS"
+		},
+		{
+			"label": "SIGAMDI"
+		},
+		{
+			"label": "U_GETEST"
+		},
+		{
+			"args": [],
+			"label": "u_sitimportnf"
+		},
+		{
+			"label": "u_FISCANNFE"
+		},
+		{
+			"label": "u_FISENVNFE"
+		},
+		{
+			"args": [],
+			"label": "u_SolicitOC"
+		},
+		{
+			"label": "sigaPCP"
+		},
+		{
+			"args": [],
+			"label": "u_TesteSXNum"
+		},
+		{
+			"args": [],
+			"label": "u_IncPedVen"
+		},
+		{
+			"args": [],
+			"label": "u_BRCOM011"
+		},
+		{
+			"label": "sigacfg"
+		},
+		{
+			"label": "xxxxxxx"
+		},
+		{
+			"label": "XXXXXXXXX"
+		},
+		{
+			"label": "sigacom"
+		},
+		{
+			"label": "u_zTstExc1"
+		},
+		{
+			"label": "u_CriaTabCamp"
+		},
+		{
+			"args": [],
+			"label": "u_CriaTabCamp"
+		},
+		{
+			"args": [],
+			"label": "U_MigraBase"
+		},
+		{
+			"label": "u_chamatab"
+		},
+		{
+			"args": [],
+			"label": "u_chamatab"
+		},
+		{
+			"args": [],
+			"label": "CFGX031"
+		},
+		{
+			"args": [],
+			"label": "u_XTmpDevMan"
+		},
+		{
+			"args": [],
+			"label": "u_CriaTabCampo"
+		},
+		{
+			"label": "+"
+		},
+		{
+			"label": "SIGAFIN"
+		},
+		{
+			"args": [],
+			"label": "u_ApDataAuth"
+		},
+		{
+			"label": "u_IntegrateApData"
+		},
+		{
+			"label": "SIGACFG["
+		},
+		{
+			"label": "u_correcao"
+		},
+		{
+			"label": "u_string"
+		},
+		{
+			"args": [],
+			"label": "u_testedocaralho"
+		},
+		{
+			"label": "U_ATUSB9"
+		},
+		{
+			"label": "sigaest"
+		},
+		{
+			"label": "apsdu"
+		},
+		{
+			"label": "u_tlppestude"
+		},
+		{
+			"label": "u_sampleIsProbat"
+		},
+		{
+			"args": [],
+			"label": "u_CriaTB"
+		},
+		{
+			"label": "u_MSUIDT"
+		},
+		{
+			"label": "SIGAFATN"
+		},
+		{
+			"label": "u_importacadastro"
+		},
+		{
+			"args": [],
+			"label": "U_replicaF28"
+		},
+		{
+			"args": [],
+			"label": "u_exportanota"
+		},
+		{
+			"label": "sigatec"
+		},
+		{
+			"label": "SIGAQNC"
+		},
+		{
+			"label": "SIGAMDI["
+		}
+	]
+}

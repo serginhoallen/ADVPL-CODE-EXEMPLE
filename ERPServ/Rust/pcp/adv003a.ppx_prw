@@ -1,0 +1,160 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 2 "e:\protheus12\rdmake\vendas\adv003a.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\TOPCONN.CH"
+#line 3 "e:\protheus12\rdmake\vendas\adv003a.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\ap5mail.ch"
+#line 4 "e:\protheus12\rdmake\vendas\adv003a.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Dialog.ch"
+#line 28 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Font.ch"
+#line 29 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PTMenu.ch"
+#line 31 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Print.ch"
+#line 33 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Colors.ch"
+#line 35 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Folder.ch"
+#line 37 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\msobject.ch"
+#line 38 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\VKey.ch"
+#line 42 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\WinApi.ch"
+#line 44 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCommand.ch"
+#line 47 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCSS.CH"
+#line 50 "PROTHEUS.CH"
+#line 6 "e:\protheus12\rdmake\vendas\adv003a.prw"
+Function U_ADV003A()
+
+
+
+
+Private cQuery2 := ""
+Private cTitulo:="Alerta de Inatividade - Excel"
+Private cPerg := "ADV003"
+Private cQuery  := ""
+Private cArquivo := CriaTrab(, .F. )
+Private cDirDocs := MsDocPath()
+validPerg()
+If Pergunte("ADV003", .T. )
+
+	cQuery1 := "SELECT DISTINCT A1_COD,A1_LOJA,A1_NOME,A1_MUN,A1_EST,A1_REGIAO,A1_VEND,A1_CONTATO,A1_DDD,A1_TEL,A1_FAX,A1_EMAIL, DATEDIFF(MONTH, MAX(C5_EMISSAO), GETDATE()) as MESES,"
+	cQuery1 += "MAX(C5_EMISSAO) AS ULTPED,COUNT(C5_CLIENTE)AS PEDIDOS,"
+	cQuery1 += "MEDIA = (SELECT SUM(C6_VALOR) FROM " + retsqlname("SC6") + " WHERE A1_COD = C6_CLI AND A1_LOJA = C6_LOJA AND "+retsqlname("SC6")+".D_E_L_E_T_ <> '*')/ COUNT(A1_NOME),"
+	cQuery1 += "TOTAL = (SELECT SUM(C6_VALOR) FROM " + retsqlname("SC6") + " WHERE A1_COD = C6_CLI AND A1_LOJA = C6_LOJA AND "+retsqlname("SC6")+".D_E_L_E_T_ <> '*') "
+	cQuery1 += " FROM "+retsqlname("SA1")+" INNER JOIN "+ retsqlname("SC5") +" ON A1_COD = C5_CLIENTE "
+	cQuery1 += " WHERE  C5_NUM = ANY (SELECT C6_NUM FROM "+ retsqlname("SC6") +" INNER JOIN "+retsqlname("SF4")+" ON C6_TES = F4_CODIGO WHERE F4_DUPLIC = 'S') AND "
+	cQuery1 += " A1_SATIV1 >= '"+(MV_PAR02)+"'  AND A1_SATIV1 <= '"+(MV_PAR03)+"' AND A1_ULTCOM <> ' ' AND "+ retsqlname("SA1") +".D_E_L_E_T_ <> '*' AND C5_EMISSAO >= '"+DTOS(MV_PAR01)+"' AND "
+	cQuery1 += " C5_VEND1 >= '"+(MV_PAR04)+"' AND C5_VEND1 <= '" +(MV_PAR05)+ "'"
+	cQuery1 += " GROUP BY A1_COD,A1_LOJA,A1_NOME,A1_MUN,A1_EST,A1_REGIAO,A1_VEND,A1_CONTATO,A1_DDD,A1_TEL,A1_FAX,A1_EMAIL "
+	cQuery1 += " ORDER BY MESES DESC "
+
+	cQuery := ChangeQuery(cQuery)
+	dbUseArea( .T. ,"TOPCONN",TCGenQry(,,cQuery),"ADV003A", .F. , .F. )
+
+
+
+
+
+
+
+	aCampos := {}
+	AADD(aCampos,{"CODCLI","Produto"})
+	AADD(aCampos,{"LOJA","Descricao"})
+	AADD(aCampos,{"NOME","Embalagem"})
+	AADD(aCampos,{"MESES","Saldo"})
+	AADD(aCampos,{"ULTPED","Saldo"})
+	AADD(aCampos,{"PEDIDOS","Saldo"})
+	AADD(aCampos,{"MESES","Saldo"})
+	AADD(aCampos,{"MESES","Saldo"})
+	AADD(aCampos,{"MESES","Saldo"})
+	AADD(aCampos,{"MESES","Saldo"})
+	AADD(aCampos,{"MESES","Saldo"})
+	AADD(aCampos,{"MESES","Saldo"})
+	AADD(aCampos,{"MESES","Saldo"})
+	AADD(aCampos,{"MESES","Saldo"})
+	AADD(aCampos,{"MESES","Saldo"})
+
+
+
+
+
+
+	DBSELECTAREA("ADV003A")
+	dbgotop()
+	while ! eof()
+		dbselectarea("SZM")
+		reclock("SZM", .T. )
+		zm_filial  := xfilial("SZM")
+		zm_produto := estemb->z9_produto
+		zm_desc    := estemb->b1_desc
+		zm_tpemb   := estemb->z9_tpemb
+		zm_saldo   := estemb->quantidade
+		msunlock()
+		dbcommit()
+		dbselectarea("ESTEMB")
+		DBSKIP()
+	end
+	DBSELECTAREA("SZM")
+
+	oDLG1 := MSDialog():New(001, 001, 600, 600, OemToAnsi("Estoque por Embalagem"),,,,,,,,, .t. ,,,)
+	 _oTeste := IW_Browse(005,005,270,280,"SZM",,,aCampos)
+	_oTeste:oBrowse:bLDblClick := {|| _MinhaFuncao()}
+
+	 TButton():New( 028, 010, "Exp Excel",,{||  (ExpExcel("SZM"))}, 50, 10,,,.F.,.F.,.F.,,.F.,,,.F. )
+
+	oDLG1:Activate( oDLG1:bLClicked, oDLG1:bMoved, oDLG1:bPainted,,,,, oDLG1:bRClicked, )
+
+
+	ESTEMB->(dbCloseArea())
+	SZM->(dbCloseArea())
+
+EndIf
+Return
+
+Static Function ValidPerg()
+Private i,j
+dbSelectArea("SX1")
+dbSetOrder(1)
+cPerg := PADR("ESTEMB",6)
+aRegs:={}
+
+AADD(aRegs,{cPerg,"01","Do Produto ?","","","mv_ch01","C",15,0,0,"G","","mv_par01","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+AADD(aRegs,{cPerg,"02","Ate o Produto ?","","","mv_ch02","C",15,0,0,"G","","mv_par02","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+For i:=1 to Len(aRegs)
+	If !dbSeek(cPerg+aRegs[i,2])
+		RecLock("SX1", .t. )
+		For j:=1 to len(aRegs[i])
+			FieldPut(j,aRegs[i,j])
+		Next
+		MsUnlock()
+		dbCommit()
+	Endif
+Next
+Return
+
+
+STATIC FUNCTION EXPEXCEL(AREA)
+Local cPath	   := AllTrim(GetTempPath())
+Local oExcelApp
+Local cArquivo := "OPS"
+dbSelectArea(AREA)
+X := cDirDocs+"\"+cArquivo+".DBF"
+__dbCopy(X , { },,,,,.F., "DBFCDXADS" )
+CpyS2T( cDirDocs+"\"+cArquivo+".DBF" , cPath, .T.  )
+
+If ! ApOleClient( "MsExcel" )
+  Iif(FindFunction("APMsgStop"), APMsgStop("MsExcel nao instalado",), MsgStop("MsExcel nao instalado",))
+  Return Nil
+EndIf
+oExcelApp := MsExcel():New()
+Iif(FindFunction("APMsgAlert"), APMsgAlert("Abrir Arquivo: "+cPath+cArquivo+".DBF",), MsgAlert("Abrir Arquivo: "+cPath+cArquivo+".DBF",))
+oExcelApp:WorkBooks:Open( cPath+cArquivo+".DBF" )
+oExcelApp:SetVisible( .T. )
+Return Nil

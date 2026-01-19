@@ -1,0 +1,52 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Function U_CONV2UM(lRecalc)
+
+Local _aArea      := GetArea()
+Local _aAreaSCJ   := SCJ->(GetArea())
+Local _aAreaSCK   := SCK->(GetArea())
+Local nPrimUm	:= 0
+Local nPProduto := ""
+Local nPQtdVen	:= ""
+Local nPQtdVen2 := ""
+DbSelectArea("SCK")
+nPProduto := CK_PRODUTO
+nPQtdVen  := CK_QTDVEN
+nPQtdVen2 := CK_UNSVEN
+
+lRecalc := IIF(lRecalc==NIL, .F. ,lRecalc)
+If ( Altera .Or.  Inclui )
+	If ( lRecalc )
+		nPrimUm := nPQtdVen
+	Else
+		nPrimUm := nPQtdVen
+	EndIf
+	If ( nPQtdVen > 0 )
+
+		M->CK_UNSVEN := ConvUm(nPProduto,nPrimUm,nPQtdVen2,2)
+	EndIf
+EndIf
+
+SCJ->(RestArea(_aAreaSCJ))
+SCK->(RestArea(_aAreaSCK))
+RestArea(_aArea)
+
+Return .T. 

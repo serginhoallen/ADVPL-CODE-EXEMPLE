@@ -1,0 +1,51 @@
+#include "rwmake.ch"        // incluido pelo assistente de conversao do AP5 IDE em 27/04/01
+
+
+User Function cts011()        // incluido pelo assistente de conversao do AP5 IDE em 27/04/01
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Declaracao de variaveis utilizadas no programa atraves da funcao    ³
+//³ SetPrvt, que criara somente as variaveis definidas pelo usuario,    ³
+//³ identificando as variaveis publicas do sistema utilizadas no codigo ³
+//³ Incluido pelo assistente de conversao do AP5 IDE                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+SetPrvt("CCADASTRO,AROTINA,")
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³CTS011    º Autor ³ Marcio Da Silva    º Data ³  21/03/01   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDescricao ³  Browse de Contas a Receber                                º±±
+±±º          ³                                                            º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+
+
+// Ú=============================================================¿
+// ³ Define titulo do programa que aparecera na tela             ³
+// À=============================================================Ù
+cCadastro  := OemToAnsi("Alterar Parcelas de Contas a Receber")
+
+// Ú=============================================================¿
+// ³ Define opcoes/botoes para acessar outras consultas.         ³
+// À=============================================================Ù
+aRotina := { { OemToAnsi("Pesquisar")  ,'AxPesqui'                    , 0 , 1},;
+             { OemToAnsi("Visualizar") ,"AxVisual"                    , 0 , 2},;
+             { OemToAnsi("Alterar"),'ExecBlock("Cts011A",.F.,.F.)', 0 , 3} }
+
+// Ú=============================================================¿
+// ³ Mostra tela do cadastro de agrupamentos ( SC6 )             ³
+// À=============================================================Ù
+
+dbSelectarea("SE1")
+set filter to Empty(SE1->E1_BAIXA)
+dbsetorder(1)
+mBrowse(06, 01, 22, 75, "SE1")
+dbSelectarea("SE1")
+set filter to
+return

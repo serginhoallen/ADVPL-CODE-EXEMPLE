@@ -1,0 +1,181 @@
+#include "totvs.ch"
+//-------------------------------------------------------------------
+/*/{Protheus.doc} function
+description
+@author  author
+@since   date
+@version version
+/*/
+//-------------------------------------------------------------------
+User Function SulaImp()
+    u_SULA022()
+    /*
+    Private lEnd     := .F.
+    Private oProcess := Nil
+
+    oProcess := MsNewProcess():New( { |lEnd| GeraPlan(lEnd,oProcess) },;
+                             "TABELA DE PRECO COMPRAS", "Aguarde...Processando tabela de precos - Compras: ",.F. )
+    oProcess:Activate()
+    */
+Return()
+//-------------------------------------------------------------------
+/*/{Protheus.doc} function
+description
+@author  author
+@since   date
+@version version
+/*/
+//-------------------------------------------------------------------
+Static Function GeraPlan(lEnd,oProcess)
+    
+    Local aImps       := {} //1-ICMS,2-PIS,3-COFINS,4-IPI,5-PRECO LIQUIDO
+    Local aLista      := {}
+    Local nAliqIcms   := 0
+	Local nAliqPis    := 0
+	Local nAliqCofins := 0
+	Local nAliqIpi    := 0
+	Local nVlrLiq     := 0
+    Local aDados      := {}
+    Local nQtdAIA     := 0
+    Local nQtdAIB     := 0
+    
+    dbSelectArea('AIA')
+    AIA->(dbEval({||nQtdAIA++}))
+    oProcess:SetRegua1(nQtdAIA)
+    //AIA->(dbGoTop())
+    AIA->(dbSetOrder(1))
+    dbSeek(xFilial('AIA')+'0000120006')
+        While AIA->(!Eof()) .AND. AIA->(AIA_FILIAL+AIA_CODFOR+AIA_LOJFOR) == xFilial('AIA')+'0000120006'
+            oProcess:IncRegua1('Fornecedor :'+AIA->AIA_CODFOR+' Loja:'+AIA->AIA_LOJFOR)
+            dbSelectArea('AIB')
+            AIB->(dbEval({||nQtdAIB++}))
+            oProcess:SetRegua2(nQtdAIB)
+            dbSetOrder(1)
+
+            If dbSeek(xFilial('AIB')+AIA->AIA_CODFOR+AIA->AIA_LOJFOR)
+                While AIB->(!Eof() .and. AIB->AIB_FILIAL+AIB->AIB_CODFOR+AIB->AIB_LOJFOR == xFilial('AIA')+AIA->AIA_CODFOR+AIA->AIA_LOJFOR)
+                
+                oProcess:IncRegua2('Produto :'+AIB->AIB_CODPRO)
+                aImps := u_RetImps(AIA->AIA_CODFOR,AIA->AIA_LOJFOR,AIB->AIB_CODPRO,AIB->AIB_PRCCOM,.F.) 
+                
+                If !Empty(aImps) 
+                    nAliqIcms   := aImps[1]
+                    nAliqPis    := aImps[2]
+                    nAliqCofins := aImps[3]
+                    nAliqIpi    := aImps[4]
+                    nVlrLiq     := aImps[5]
+                EndIf 
+                
+                aadd(aLista,{AIB->AIB_FILIAL,; 
+                            AIB->AIB_CODFOR,;
+                            AIB->AIB_LOJFOR,; 
+                            AIB->AIB_CODTAB,; 
+                            AIB->AIB_ITEM,;          
+                            AIB->AIB_CODPRO,; 
+                            POSICIONE('SB1',1,xFilial('SB1')+AIB->AIB_CODPRO,'B1_DESC'),; 
+                            AIB->AIB_PRCCOM,;
+                            AIB->AIB_QTDLOT,; 
+                            AIB->AIB_INDLOT,; 
+                            AIB->AIB_MOEDA,;            
+                            AIB->AIB_DATVIG,; 
+                            AIB->AIB_FRETE,;            
+                            Posicione("SA5",1,xFilial("SA5")+AIB->(AIB_CODFOR+AIB_LOJFOR+AIB_CODPRO),"A5_CODPRF"),; 
+                            nVlrLiq,; 
+                            nAliqIpi,; 
+                            nAliqCofins,;
+                            nAliqPis,; 
+                            nAliqIcms}) 
+                        
+                
+                aImps := {}
+                AIB->(dbSkip())
+                
+                End
+            EndIf
+        AIA->(dbSkip())
+        End
+
+
+    If Len(aLista) > 0
+        u_GExpExcel(aLista)
+    EndIf
+
+Return()
+
+//-------------------------------------------------------------------
+/*/{Protheus.doc} function
+description
+@author  author
+@since   date
+@version version
+/*/
+//-------------------------------------------------------------------
+
+User Function GExpExcel(aDados)
+
+Local aCabExcel   := {}
+Local aItensExcel := {} 
+
+
+// AADD(aCabExcel, {"TITULO DO CAMPO", "TIPO", NTAMANHO, NDECIMAIS})
+AADD(aCabExcel, {"AIB_FILIAL" ,TAMSX3('AIB_FILIAL')[3],TAMSX3('AIB_FILIAL')[1], TAMSX3('AIB_FILIAL')[2]})
+AADD(aCabExcel, {"AIB_CODFOR" ,TAMSX3('AIB_CODFOR')[3],TAMSX3('AIB_CODFOR')[1], TAMSX3('AIB_CODFOR')[2]})
+AADD(aCabExcel, {"AIB_LOJFOR" ,TAMSX3('AIB_LOJFOR')[3],TAMSX3('AIB_LOJFOR')[1], TAMSX3('AIB_LOJFOR')[2]})
+AADD(aCabExcel, {"AIB_CODTAB" ,TAMSX3('AIB_CODTAB')[3],TAMSX3('AIB_CODTAB')[1], TAMSX3('AIB_CODTAB')[2]})
+AADD(aCabExcel, {"AIB_ITEM"   ,TAMSX3('AIB_ITEM')[3],TAMSX3('AIB_ITEM')[1], TAMSX3('AIB_ITEM')[2]})
+AADD(aCabExcel, {"AIB_CODPRO" ,TAMSX3('AIB_CODPRO')[3],TAMSX3('AIB_CODPRO')[1], TAMSX3('AIB_CODPRO')[2]})
+AADD(aCabExcel, {"AIB_DESCRI" ,TAMSX3('AIB_DESCRI')[3],TAMSX3('AIB_DESCRI')[1], TAMSX3('AIB_DESCRI')[2]})
+AADD(aCabExcel, {"AIB_PRCCOM" ,TAMSX3('AIB_PRCCOM')[3],TAMSX3('AIB_PRCCOM')[1], TAMSX3('AIB_PRCCOM')[2]})
+AADD(aCabExcel, {"AIB_QTDLOT" ,TAMSX3('AIB_QTDLOT')[3],TAMSX3('AIB_QTDLOT')[1], TAMSX3('AIB_QTDLOT')[2]})
+AADD(aCabExcel, {"AIB_INDLOT" ,TAMSX3('AIB_INDLOT')[3],TAMSX3('AIB_INDLOT')[1], TAMSX3('AIB_INDLOT')[2]})
+AADD(aCabExcel, {"AIB_MOEDA"  ,TAMSX3('AIB_MOEDA')[3],TAMSX3('AIB_MOEDA')[1], TAMSX3('AIB_MOEDA')[2]})
+AADD(aCabExcel, {"AIB_DATVIG" ,TAMSX3('AIB_DATVIG')[3],TAMSX3('AIB_DATVIG')[1], TAMSX3('AIB_DATVIG')[2]})
+AADD(aCabExcel, {"AIB_FRETE"  ,TAMSX3('AIB_FRETE')[3],TAMSX3('AIB_FRETE')[1], TAMSX3('AIB_FRETE')[2]})
+AADD(aCabExcel, {"AIB_CODPRF" ,TAMSX3('AIB_CODPRF')[3],TAMSX3('AIB_CODPRF')[1], TAMSX3('AIB_CODPRF')[2]})
+AADD(aCabExcel, {"AIB_PRCLIQ" ,TAMSX3('AIB_PRCLIQ')[3],TAMSX3('AIB_PRCLIQ')[1], TAMSX3('AIB_PRCLIQ')[2]})
+AADD(aCabExcel, {"AIB_ALIPIS" ,TAMSX3('AIB_ALIPIS')[3],TAMSX3('AIB_ALIPIS')[1], TAMSX3('AIB_ALIPIS')[2]})
+AADD(aCabExcel, {"AIB_ALICOF" ,TAMSX3('AIB_ALICOF')[3],TAMSX3('AIB_ALICOF')[1], TAMSX3('AIB_ALICOF')[2]})
+AADD(aCabExcel, {"AIB_ALIIPI" ,TAMSX3('AIB_ALIIPI')[3],TAMSX3('AIB_ALIIPI')[1], TAMSX3('AIB_ALIIPI')[2]})
+AADD(aCabExcel, {"AIB_ALICMS" ,TAMSX3('AIB_ALICMS')[3],TAMSX3('AIB_ALICMS')[1], TAMSX3('AIB_ALICMS')[2]})
+
+MsgRun("Favor Aguardar.....", "Selecionando os Registros",;
+{|| GProcItens(aCabExcel, @aItensExcel,aDados)})
+
+MsgRun("Favor Aguardar.....", "Exportando os Registros para o Excel",;
+{||DlgToExcel({{"GETDADOS",;
+"TABELA DE PREÇO DE COMPRAS",;
+aCabExcel,aItensExcel}})})
+
+Return
+
+//-------------------------------------------------------------------
+/*/{Protheus.doc} function
+description
+@author  author
+@since   date
+@version version
+/*/
+//-------------------------------------------------------------------
+Static Function GProcItens(aHeader, aCols,aDados)
+
+    Local aItem
+    Local nX
+
+
+    For nY := 1 To Len(aDados)
+        
+        aItem := Array(Len(aHeader))
+
+        For nX := 1 to Len(aHeader)
+            If aHeader[nX][2] == "C"
+                aItem[nX] := CHR(160)+aDados[nY,nX]
+            Else
+                aItem[nX] := aDados[nY,nX]
+            EndIf
+        Next nX
+
+        AADD(aCols,aItem)
+        aItem := {}
+
+    Next nY
+Return

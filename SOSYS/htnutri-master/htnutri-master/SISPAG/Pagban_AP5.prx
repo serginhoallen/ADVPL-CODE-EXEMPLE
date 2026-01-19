@@ -1,0 +1,29 @@
+#include "rwmake.ch"        // incluido pelo assistente de conversao do AP5 IDE em 27/09/01
+
+User Function Pagban()        // incluido pelo assistente de conversao do AP5 IDE em 27/09/01
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Declaracao de variaveis utilizadas no programa atraves da funcao    ³
+//³ SetPrvt, que criara somente as variaveis definidas pelo usuario,    ³
+//³ identificando as variaveis publicas do sistema utilizadas no codigo ³
+//³ Incluido pelo assistente de conversao do AP5 IDE                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+SetPrvt("_BANCO,")
+
+/////  PROGRAMA PARA SEPARAR O BANCO DO FORNECEDOR
+//// PAGFOR - POSICOES ( 96 - 98 )
+
+_BANCO  :=  SPACE(3) //SUBSTR(SE2->E2_CODBAR,1,3)
+If Empty(se2->e2_funcion)
+	IF SUBSTR(SE2->E2_CODBAR,1,3) == "   "
+		_BANCO  :=  SE2->E2_RUBCOF
+	Else
+		_BANCO := SUBSTR(SE2->E2_CODBAR,1,3)
+	EndIf
+Else
+	_BANCO := SUBSTR(SE2->E2_RUBCOF,1,3)
+Endif
+
+// Substituido pelo assistente de conversao do AP5 IDE em 27/09/01 ==> __return(_BANCO)
+Return(_BANCO)        // incluido pelo assistente de conversao do AP5 IDE em 27/09/01

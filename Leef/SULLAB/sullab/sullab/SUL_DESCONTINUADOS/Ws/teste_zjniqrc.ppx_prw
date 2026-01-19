@@ -1,0 +1,176 @@
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Dialog.ch"
+#line 28 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Font.ch"
+#line 29 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\PTMenu.ch"
+#line 31 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Print.ch"
+#line 33 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Colors.ch"
+#line 35 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Folder.ch"
+#line 37 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\msobject.ch"
+#line 38 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\VKey.ch"
+#line 42 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\WinApi.ch"
+#line 44 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\FWCommand.ch"
+#line 47 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\FWCSS.CH"
+#line 50 "PROTHEUS.CH"
+#line 2 "a:\totvs\erp\protheus12_producao\protheus12\my projects\sullab\ws\teste_zjniqrc.prw"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\APWEBSRV.CH"
+#line 12 "a:\totvs\erp\protheus12_producao\protheus12\my projects\sullab\ws\teste_zjniqrc.prw"
+ Function U__ZJNIQRC ; Return
+
+
+
+
+
+ _ObjNewClass( WSComputerUnit , WSCLIENT )
+
+     _ObjClassMethod( NEW, , )
+     _ObjClassMethod( INIT, , )
+     _ObjClassMethod( RESET, , )
+     _ObjClassMethod( CLONE, , )
+     _ObjClassMethod( ChangeComputerUnit, , )
+
+     _ObjClassData( _URL,String, , )
+     _ObjClassData( nComputerValue,double, , )
+     _ObjClassData( oWSfromComputerUnit,ComputerUnit_Computers, , )
+     _ObjClassData( oWStoComputerUnit,ComputerUnit_Computers, , )
+     _ObjClassData( nChangeComputerUnitResult,double, , )
+
+ _ObjEndClass()
+
+ Function ___WSComputerUnit____NEW()
+ Self:Init()
+ If !FindFunction("XMLCHILDEX")
+     UserException("O Código-Fonte Client atual requer os executáveis do Protheus Build [7.00.090818P-20100630] ou superior. Atualize o Protheus ou gere o Código-Fonte novamente utilizando o Build atual.")
+ EndIf
+ If val(right(GetWSCVer(),8)) < 1.040504
+     UserException("O Código-Fonte Client atual requer a versão de Lib para WebServices igual ou superior a ADVPL WSDL Client 1.040504. Atualize o repositório ou gere o Código-Fonte novamente utilizando o repositório atual.")
+ EndIf
+ Return Self
+
+ Function ___WSComputerUnit____INIT()
+     Self:oWSfromComputerUnit := ComputerUnit_COMPUTERS():New()
+     Self:oWStoComputerUnit  := ComputerUnit_COMPUTERS():New()
+ Return
+
+ Function ___WSComputerUnit____RESET()
+     Self:nComputerValue     := NIL
+     Self:oWSfromComputerUnit := NIL
+     Self:oWStoComputerUnit  := NIL
+     Self:nChangeComputerUnitResult := NIL
+     Self:Init()
+ Return
+
+ Function ___WSComputerUnit____CLONE()
+ Local oClone := WSComputerUnit():New()
+     oClone:_URL          := Self:_URL
+     oClone:nComputerValue := Self:nComputerValue
+     oClone:oWSfromComputerUnit :=  IIF(Self:oWSfromComputerUnit = NIL , NIL ,Self:oWSfromComputerUnit:Clone() )
+     oClone:oWStoComputerUnit :=  IIF(Self:oWStoComputerUnit = NIL , NIL ,Self:oWStoComputerUnit:Clone() )
+     oClone:nChangeComputerUnitResult := Self:nChangeComputerUnitResult
+ Return oClone
+
+
+
+ Function ___WSComputerUnit____ChangeComputerUnit( nComputerValue,oWSfromComputerUnit,oWStoComputerUnit, nChangeComputerUnitResult)
+ Local cSoap := "" , oXmlRet
+
+ WsMethodBegin(); BEGIN SEQUENCE
+
+ cSoap += '<ChangeComputerUnit xmlns="http://www.webserviceX.NET/">'
+ cSoap += WSSoapValue("ComputerValue", Self:nComputerValue, nComputerValue , "double", .T.  , .F. , 0 , NIL, .F. )
+ cSoap += WSSoapValue("fromComputerUnit", Self:oWSfromComputerUnit, oWSfromComputerUnit , "Computers", .T.  , .F. , 0 , NIL, .F. )
+ cSoap += WSSoapValue("toComputerUnit", Self:oWStoComputerUnit, oWStoComputerUnit , "Computers", .T.  , .F. , 0 , NIL, .F. )
+ cSoap += "ChangeComputerUnit>"
+
+
+
+
+ oXmlRet := SvcSoapCall(    Self,cSoap, "http://www.webserviceX.NET/ChangeComputerUnit", "DOCUMENT","http://www.webserviceX.NET/",,, "http://www.webservicex.net/ConvertComputer.asmx")
+
+ Self:Init()
+ Self:nChangeComputerUnitResult :=  WSAdvValue( oXmlRet,"_CHANGECOMPUTERUNITRESPONSE:_CHANGECOMPUTERUNITRESULT:TEXT","double",NIL,NIL,NIL,NIL,NIL,NIL)
+
+ RECOVER; WsMethodEnd( .T. ); Return .F. ; end; WsMethodEnd( .F. )
+
+ oXmlRet := NIL
+ Return .T. 
+
+
+
+
+ _ObjNewClass( ComputerUnit_Computers , WSSTRUCT )
+     _ObjClassData( Value,string, , )
+     _ObjClassData( cValueType,string, , )
+     _ObjClassData( aValueList,arrayof_string, , )
+     _ObjClassMethod( NEW, , )
+     _ObjClassMethod( CLONE, , )
+     _ObjClassMethod( SOAPSEND, , )
+     _ObjClassMethod( SOAPRECV, , )
+ _ObjEndClass()
+
+ Function ___ComputerUnit_Computers____NEW()
+     Self:Value := NIL
+     Self:cValueType := "string"
+     Self:aValueList := {}
+     aadd(Self:aValueList , "Bit" )
+     aadd(Self:aValueList , "Byte" )
+     aadd(Self:aValueList , "Kilobyte" )
+     aadd(Self:aValueList , "Megabyte" )
+     aadd(Self:aValueList , "Gigabyte" )
+     aadd(Self:aValueList , "Terabyte" )
+     aadd(Self:aValueList , "Petabyte" )
+ Return Self
+
+ Function ___ComputerUnit_Computers____SOAPSEND()
+     Local cSoap := ""
+     cSoap += WSSoapValue("Value", Self:Value, NIL , "string", .F.  , .F. , 3 , NIL, .F. )
+ Return cSoap
+
+ Function ___ComputerUnit_Computers____SOAPRECV( oResponse)
+     Self:Value := NIL
+     If oResponse = NIL ; Return ; Endif
+     Self:Value :=  oResponse:TEXT
+ Return
+
+ Function ___ComputerUnit_Computers____CLONE()
+ Local oClone := ComputerUnit_Computers():New()
+     oClone:Value := Self:Value
+ Return oClone
+
+
+
+
+Salve o arquivo com o nome que desejar, e compile este fonte.
+
+Veja agora no exemplo abaixo como consumir este WS:
+
+
+
+
+Function U_FUConsumirWS()
+
+    _oWSTeste := WSComputerUnit():New()
+
+    _oWSTeste:NCOMPUTERVALUE := 1000
+
+
+
+    _oWSTeste:oWSFROMCOMPUTERUNIT:VALUE := "Gigabyte"
+
+
+
+    _oWSTeste:oWSTOCOMPUTERUNIT:VALUE        := "Kilobyte"
+
+    _oWSTeste:ChangeComputerUnit()
+
+    Iif(FindFunction("APMsgStop"), APMsgStop(_oWSTeste:NCHANGECOMPUTERUNITRESULT,), MsgStop(_oWSTeste:NCHANGECOMPUTERUNITRESULT,))
+Return

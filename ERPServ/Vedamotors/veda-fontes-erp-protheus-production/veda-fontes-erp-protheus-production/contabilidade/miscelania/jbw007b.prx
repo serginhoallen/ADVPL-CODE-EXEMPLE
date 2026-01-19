@@ -1,0 +1,352 @@
+#include "rwmake.ch"
+
+User Function jbw007b()
+
+SetPrvt("ACAMPOS,CNOMARQ,CARQTXT,NSEQ,NDOC")
+SetPrvt("ACONSIST,CCONTA,CREDUZ,CDEB,CCRE")
+SetPrvt("DDTLOTE,CPERIODO")
+SetPrvt("CFILIAL,CSTRING,CDESC1,CDESC2,CDESC3,TAMANHO")
+SetPrvt("ARETURN,NOMEPROG,ALINHA,NLASTKEY,TITULO,CABEC1")
+SetPrvt("CABEC2,CCANCEL,M_PAG,LI,WNREL,")
+
+/*SIGAVILLE
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Cliente      ³ VEDAMOTOR S                                             ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Programa     ³ JBW007.PRX       ³ Responsavel ³                        ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o    ³ Integracao da folha para Contabilidade                  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Data        ³ 30/07/2002       ³ Implantacao ³                        ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Programador ³ EVANOR R SABINO                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Objetivos   ³ Converte arquivo texto da folha para contabilidade      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Arquivos    ³ SI2                                                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Indices     ³ SI2                                                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Parametros  ³                                                         ³±±
+±±³             ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Observacoes ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Cuidados na ³ Nenhuma                                                 ³±±
+±±³ Atualizacao ³                                                         ³±±
+±±³ de versao   ³                                                         ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+mv_par01 - caminho e nome do arquivo texto (c:\import\arqfol.txt)
+mv_par02 - numero do lote (8890)
+*/
+
+ValidPerg()
+
+@ 096,042 TO 323,505 DIALOG oDlg5 TITLE "Importacao Folha Senior"
+@ 008,010 TO 084,222
+@ 091,139 BMPBUTTON TYPE 5 ACTION Pergunte("JBW007")
+@ 091,168 BMPBUTTON TYPE 1 ACTION OKProc()
+@ 091,196 BMPBUTTON TYPE 2 ACTION Sair()
+@ 013,014 SAY " Importacao da Folha de Pagamento Senior para Contabilidade Microsiga"
+@ 033,014 SAY " Esta rotina tem objetivo importar os dados do arquivo texto "
+@ 043,014 SAY " gerado pelo Rubi, e incluir registros de contabilizacao no SIGACON "
+ACTIVATE DIALOG oDlg5
+Return
+
+Static Function OKProc()
+***************
+aCampos:={}
+AADD(aCampos,{ "CODIGO" ,"C",15,0 } )
+AADD(aCampos,{ "TIPO"   ,"C",01,0 } )
+AADD(aCampos,{ "DESCRI" ,"C",40,0 } )
+cNomArq := CriaTrab(aCampos)
+IF (SELECT("INC") <> 0)
+	dbSELECTAREA("INC")
+	dbCLOSEAREA()
+EndIf
+dbUSEAREA(.T.,,cNomArq,"INC",nil,.F.)
+
+aCampos:={}
+AADD(aCampos,{ "TEXTO" ,"C",156,0 } )
+cNomArq := CriaTrab(aCampos)
+IF (SELECT("TRB") <> 0)
+	DBSELECTAREA("TRB")
+	DBCLOSEAREA()
+ENDIF
+DBUSEAREA(.T.,,cNomArq,"TRB",nil,.F.)
+
+cArqTXT := alltrim(mv_par01)
+If !File(cArqTXT)
+	MsgBox ("Arquivo texto nao existente.Programa cancelado","Informa‡ao","INFO")
+	Return
+EndIf
+dbSelectArea("TRB")
+append from (cArqTXT) SDF
+
+cNomArq := CriaTrab(,.F.)
+dbSelectarea("SI2")
+Copy Stru to (cNomArq)
+IF (SELECT("FP2") <> 0)
+	DBSELECTAREA("FP2")
+	DBCLOSEAREA()
+ENDIF
+DBUSEAREA(.T.,,cNomArq,"FP2",nil,.F.)
+
+lGrava   := .f.
+nSeq     := 0
+nDoc     := 1
+cDC      := space(01)
+cDeb     := space(10)
+cCre     := space(10)
+cCCD     := space(10)
+cCCC     := space(10)
+cPeriodo := space(06)
+dDtLote  := space(08)
+nValor   := 0
+cMesAno  := space(10)
+
+dbSelectArea("TRB")
+dbgotop()
+While !eof()
+	cFilial  := xFILIAL("SI2")
+	If Subs(TRB->texto,1,2) <> 'XX'
+		If lGrava
+			GravaFP2()
+			dbSelectArea("TRB")
+		EndIf
+		lGrava 	:= .t.
+		cPeriodo:= substr(TRB->texto,5,4)+substr(TRB->texto,3,2)
+		dDtLote := ctod(substr(TRB->texto,1,2)+'/'+substr(TRB->texto,3,2)+'/'+substr(TRB->texto,5,4))
+		nValor  := val(substr(TRB->texto,32,14))
+		cMesAno := substr(TRB->texto,3,2)+'/'+substr(TRB->texto,5,4)
+		If val(Subs(TRB->texto,10,10)) <> 0
+		    cDC  := 'D'
+			cDeb := str(val(Subs(TRB->texto,10,10)),10)
+			dbSelectArea ("SI1")
+			dbSetOrder(3)
+			dbGoTop()
+			If !dbSeek(xfilial('SI1')+AllTrim(cDeb),.T.)
+				dbSelectArea("INC")
+				If !dbSeek(cDeb+"1")
+					Reclock("INC",.t.)
+					INC->codigo := cDeb
+					INC->tipo   := "1"
+					INC->descri := "Conta Debito Nao Cadastrada no Plano de Contas"
+					msUnlock("INC")
+					dbSelectArea("TRB")
+					dbskip()
+					loop
+				EndIf
+			Else
+				cDeb := SI1->I1_CODIGO
+			EndIf
+		Else
+            cDC  := 'C'
+			cCre := str(val(Subs(TRB->texto,21,10)),10)
+			dbSelectArea ("SI1")
+			dbSetOrder(3)
+			dbGoTop()
+			If !dbSeek(xfilial('SI1')+AllTrim(cCre),.T.)
+				dbSelectArea("INC")
+				If !dbSeek(cCre+"2")
+					Reclock("INC",.t.)
+					INC->codigo := cCre
+					INC->tipo   := "2"
+					INC->descri := "Conta Credito Nao Cadastrada no Plano de Contas"
+					msUnlock("INC")
+					dbSelectArea("TRB")
+					dbskip()
+					loop
+				EndIf
+			Else
+				cCre := SI1->I1_CODIGO
+			EndIf
+		EndIf
+	Else
+		If Subs(TRB->texto,4,1) == 'D'
+			cCCD := str(val(Subs(TRB->texto,6,10)),10)
+		Else
+			cCCC := str(val(Subs(TRB->texto,6,10)),10)
+		EndIf                                                
+		GravaFP2()
+	EndIf
+	
+	dbSelectArea("TRB")
+	dbskip()
+End
+If lGrava
+	GravaFP2()
+EndIf
+
+////////////////////////////GRAVA DADOS NO SI2
+dbSelectarea("FP2")
+dbGotop()
+While !eof()
+	RecLock("SI2",.t.)
+	si2->i2_filial := xFilial("SI2")
+	si2->i2_linha  := fp2->i2_linha
+	si2->i2_num    := fp2->i2_num
+	si2->i2_data   := fp2->i2_data
+	si2->i2_dc     := fp2->i2_dc
+    If fp2->i2_dc == 'D'
+		si2->i2_debito := fp2->i2_debito
+		si2->i2_ccd    := fp2->i2_ccd
+		si2->i2_credito:= ""
+		si2->i2_ccc    := ""
+	Else 
+		si2->i2_debito := ""
+		si2->i2_ccd    := ""
+		si2->i2_credito:= fp2->i2_credito
+		si2->i2_ccc    := fp2->i2_ccc
+	EndIf	
+	si2->i2_hp     := fp2->i2_hp
+	si2->i2_valor  := fp2->i2_valor
+	si2->i2_hist   := fp2->i2_hist
+	si2->i2_moedas := fp2->i2_moedas
+	si2->i2_criter := fp2->i2_criter
+	si2->i2_origem := fp2->i2_origem
+	si2->i2_periodo:= fp2->i2_Periodo
+	si2->i2_dtvenc := fp2->i2_data
+	si2->i2_filorig:= xFilial("SI2")
+	si2->i2_lote   := "8890"
+	si2->i2_doc    := subs(fp2->i2_num,5,3)
+	si2->i2_emporig:= cEmpAnt
+	msUnlock("SI2")
+	
+	dbSelectarea("FP2")
+	dbskip()
+End
+
+////////////////////////////IMPRIME ERROS DE TIVER
+cString  := "INC"
+cDesc1   := OemToAnsi("Este programa tem como objetivo, listar as inconsistencias")
+cDesc2   := OemToAnsi("da conversao.")
+cDesc3   := ""
+tamanho  := "P"
+aReturn  := { "Zebrado", 1,"Administracao", 1, 2, 1, "",1 }
+nomeprog := "CIL104"
+aLinha   := { }
+nLastKey := 0
+titulo   := "Relatorio de Inconsistencias"
+cabec1   := "CODIGO           DESCRICAO"
+cabec2   := ""
+cCancel  := "***** CANCELADO PELO OPERADOR *****"
+m_pag    := 1        //Variavel que acumula numero da pagina
+li       := 80
+wnrel    := "JBW007" //Nome Default do relatorio em Disco
+SetPrint(cString,wnrel,,titulo,cDesc1,cDesc2,cDesc3,.F.,"",,tamanho)
+
+If nLastKey == 27
+	Return
+Endif
+SetDefault(aReturn,cString)
+
+If nLastKey == 27
+	Return
+Endif
+
+dbSelectArea("INC")
+//SetRegua(reccount())
+LI := 5
+While !eof()
+	if lEnd
+		Exit
+	endif
+	Li := Li + 1
+	if Li>55
+		Cabec(titulo,cabec1,cabec2,nomeprog,tamanho,18)
+	endif
+	@ Li,000 PSAY INC->CODIGO
+	@ Li,017 PSAY INC->DESCRI
+	Li := Li + 1
+	if Li>55
+		Cabec(titulo,cabec1,cabec2,nomeprog,tamanho,18)
+	endif
+	IncRegua() //Incrementa a posicao da regua de relatorios
+	dbSelectArea("INC")
+	dbskip()
+End
+
+Roda(0,"",tamanho)
+
+If aReturn[5] == 1
+	Set Printer To
+	Commit
+	ourspool(wnrel) //Chamada do Spool de Impressao
+Endif
+
+MS_FLUSH() //Libera fila de relatorios em spool
+
+Close(oDlg5)
+Return
+
+Static Function GravaFP2()
+**********************
+nSeq := nSeq + 1
+If nSeq > 90
+	nSeq := 1
+	nDoc := nDoc + 1
+EndIf
+dbSelectArea("FP2")
+Reclock("FP2",.t.)
+fp2->i2_linha    := strzero(nSeq,2)
+fp2->i2_num      := mv_par02+strzero(nDoc,3)
+fp2->i2_dc       := cDC
+fp2->i2_debito   := AllTrim(cDeb)
+fp2->i2_ccd      := AllTrim(cCCD)
+fp2->i2_credito  := AllTrim(cCre)
+fp2->i2_ccc      := AllTrim(cCCC)
+fp2->i2_valor    := nValor
+fp2->i2_hist     := 'FOLHA DE PAGAMENTO '+cMesAno
+fp2->i2_moedas   := 'SNNNN'
+fp2->i2_criter   := 'DDDD'
+fp2->i2_origem   := 'IMPORTACAO'
+fp2->i2_data     := dDtLote
+fp2->i2_periodo  := cPeriodo
+msUnlock("FP2")
+cDeb    := space(10)
+cCre    := space(10)
+cCCD    := space(10)
+cCCC    := space(10)
+cPeriodo:= space(06)
+dDtLote := space(08)
+nValor  := 0
+cMesAno := space(10)
+lGrava  := .f.
+Return
+
+
+Static Function ValidPerg
+*************************
+Local _sAlias := Alias()
+Local aRegs := {}
+Local i,j
+
+dbSelectArea("SX1")
+dbSetOrder(1)
+
+// Grupo/Ordem/Pergunta/Variavel/Tipo/Tamanho/Decimal/Presel/GSC/Valid/Var01/Def01/Cnt01/Var02/Def02/Cnt02/Var03/Def03/Cnt03/Var04/Def04/Cnt04/Var05/Def05/Cnt05
+aAdd(aRegs,{"JBW007","01","Caminho/Nome","","","mv_ch1","C",80,00,0,"G","","mv_par01","","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+aAdd(aRegs,{"JBW007","02","Numero Lote ","","","mv_ch2","C",04,00,0,"G","","mv_par02","","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+For i:=1 to Len(aRegs)
+	If !dbSeek("JBW007"+aRegs[i,2])
+		RecLock("SX1",.T.)
+		For j:=1 to FCount()
+			If j <= Len(aRegs[i])
+				FieldPut(j,aRegs[i,j])
+			Endif
+		Next
+		MsUnlock()
+	Endif
+Next
+dbSelectArea(_sAlias)
+Return
+
+Static Function Sair()
+*************
+Close(oDlg5)
+Return

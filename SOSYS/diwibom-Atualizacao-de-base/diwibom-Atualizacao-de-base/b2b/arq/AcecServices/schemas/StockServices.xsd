@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schema attributeFormDefault="unqualified" elementFormDefault="qualified"
+        targetNamespace="http://www.accurate.com/acec/StockServices"
+        xmlns:st="http://www.accurate.com/acec/Stock"
+        xmlns:ss="http://www.accurate.com/acec/StockServices"
+        xmlns="http://www.w3.org/2001/XMLSchema">
+  <import schemaLocation="../../DataModel/AcecStock.xsd" namespace="http://www.accurate.com/acec/Stock"/>
+  <complexType name="StockList">
+    <sequence>
+      <element name="Stock" type="st:stock" minOccurs="0" maxOccurs="unbounded"/>
+    </sequence>
+  </complexType>
+  <element name="setStockRequest">
+    <complexType>
+      <sequence>
+        <element name="stockList" type="ss:StockList"/>
+        <element name="orderAccountingFlag" type="boolean" minOccurs="0" default="false"/>
+        <element name="storeId" type="string" minOccurs="0"/>
+      </sequence>
+    </complexType>
+  </element>
+  <element name="setStockResponse">
+    <complexType>
+      <sequence>
+        <element name="result" type="string"/>
+      </sequence>
+    </complexType>
+  </element>
+  
+  <element name="stock" type="st:stock"/>
+</schema>

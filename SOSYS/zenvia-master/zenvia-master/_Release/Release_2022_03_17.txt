@@ -1,0 +1,8 @@
+17/03/2022 - Eduardo e Guilherme
+    Fontes:
+        A103BRCC.prw - MASTER - Validações de amarracao centro de custo e item contabil
+        TabelaMoeda.prw - MASTER - Tratamento para pegar valores de um dia anterior caso a consulta retorne erro
+
+        COMPILAR OS FONTES DE EXPENSE AQUI DO MASTER PARA OS OUTROS AMBIENTES DE PRD
+    Patch:
+        --

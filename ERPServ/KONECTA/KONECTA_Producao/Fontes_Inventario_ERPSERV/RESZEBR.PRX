@@ -1,0 +1,258 @@
+#include "rwmake.ch"        // incluido pelo assistente de conversao do AP5 IDE em 05/07/00
+#INCLUDE "IMPRESZ.CH"
+
+
+User Function Reszebr(cmvpar08,cmvpar14)        // incluido pelo assistente de conversao do AP5 IDE em 05/07/00
+
+Local Imprime	:= 0 
+SetPrvt("LNULL,NCONTAR,NLI,DET,X,cCodSaqIOB")
+lNull   := .F.
+nContar := 0
+nLi     := 0
+nEpoca:= SET(5,1910)
+//--MUDAR ANO PARA 4 DIGITOS
+SET CENTURY ON
+
+fCabecalho(cmvpar08,cmvpar14)
+
+For Imprime := 1 to Max(Len(aPdv),Len(aPdd))   
+     	If Imprime <= 16 .And. Imprime <= Len(aPdv)
+			Det := Space(3) + aPdv[Imprime]+"    |"    
+		Endif
+		                                                       
+		If Imprime <= Len(aPdd)
+			Det := Det + Space(8) + aPdd[Imprime]//+" |"
+		Endif 
+		
+		If Imprime > 16 .and. Imprime <= Len(aPdv)
+		   Det := Space(3) + aPdv[Imprime]+"    |" 
+		Endif 
+		
+		If Imprime > 16 .and. Imprime <= Len(aPdd)
+			Det := Det + Space(8) + aPdd[Imprime]//+" |"   
+		endif
+		
+    	If Det <> Space(63)+"|"+Space(64)+" |"
+	     	@ nLi,001 PSAY "|" + Det  
+	     	@ nLi,131 PSAY "|"
+		   nLi := nLi + 1
+		   nContar := nContar + 1
+		Else
+	      Exit
+		Endif
+		If nContar > 16
+			lNull := .T.
+			fRodape(cmvpar08,cmvpar14)
+			lNull := .F.
+			fCabecalho(cmvpar08,cmvpar14)
+		EndIf
+Next
+
+fRodape(cmvpar08,cmvpar14)
+
+Set(5,nEpoca)
+If nTdata > 8
+	SET CENTURY ON
+Else
+	SET CENTURY OFF
+Endif
+
+Return Nil   
+
+//-------------------
+Static Function fCabecalho(tipores,ImprDtHom)
+//-------------------
+Local cCateg := fCateg(0)
+
+@ 00,001 PSAY AvalImp(132) 
+If TipoRes == 1
+	@ 01,001 PSAY " "+SPACE(43)+STR0002				//"TERMO DE RESCISAO DO CONTRATO DE TRABALHO"
+Else   // Complementar
+	@ 01,001 PSAY " "+SPACE(43)+STR0003				//"TERMO DE RESCISAO DO CONTRATO DE TRABALHO ( COMPLEMENTAR )"
+Endif
+
+nLi     := 02
+@ nLi,001 PSAY STR0049 												//_______________________
+nLi := nLi + 1
+@ nLi,001 PSAY STR0005 												//| Identificacao do Empregador  " 
+nLi := nLi + 1
+@ nLi,001 PSAY STR0056 + SUBSTR (aInfo[8]+Space(20),1,20) + STR0001 + aInfo[3] + "-" + STR0055 + SRA->RA_FILIAL 	//"|01- CNPJ#|02- Razao Social / Nome:" ##" Filial: "
+@ nLi,131 PSAY "|"
+nLi := nLi + 1
+@ nLi,001 PSAY "|"+Replicate("-",129)+ "|"
+nLi := nLi + 1
+@ nLi,001 PSAY "|03" + STR0011+aInfo[4]	+ Space(1)+ aInfo[14]		//"|03 Endereco   : "
+@ nLi,080 PSAY "|04" + STR0014+aInfo[13] 							//"|04 Bairro : "
+@ nLi,131 PSAY "|"
+nLi := nLi + 1
+@ nLi,001 PSAY "|" + Replicate("-",129)+"|"
+nLi := nLi + 1
+@ nLi,001 PSAY "|05" + STR0015+aInfo[5]								//"|05 Munic.: "
+@ nLi,035 PSAY "|06" + STR0016+aInfo[6]								//"|06 UF : "
+@ nLi,048 PSAY "|07" + STR0013+aInfo[7]								//"|07 Cep: "
+@ nLi,068 PSAY STR0017+Subs(aInfo[16],1,7)							//"|08 CNAE"
+@ nLi,086 PSAY STR0004+Substr(fDesc("SI3",SRA->RA_CC,"I3_CEI")+Space(5),1,15)	//"|09 CNPJ/CEI Tomador/Obra: " 
+@ nLi,131 PSAY "|"
+nLi := nLi + 1
+@ nLi,001 PSAY STR0049 												//_______________________
+nLi := nLi + 1
+@ nLi,001 PSAY STR0006 												//| Identificacao do Trabalhador//
+nLi := nLi + 1
+@ nLi,001 PSAY STR0025+SRA->RA_PIS				  					//"|10 PIS/PASEP:"
+@ nLi,035 PSAY STR0023+Subs(SRA->RA_NOME,1,30)					   	//"|11 NOME:"
+@ nLi,080 PSAY STR0057+SRA->RA_MAT									//"|Matricula: "
+@ nLi,131 PSAY "|"     
+nLi := nLi + 1
+@ nLi,001 PSAY "|"+Replicate("-",129)+"|"
+nLi := nLi + 1
+@ nLi,001 PSAY "|12"+STR0011+SRA->RA_ENDEREC+SPACE(1)+SRA->RA_COMPLEM //"|12 Endereco   : "
+@ nLi,080 PSAY "|13"+STR0014+SRA->RA_BAIRRO	 						 //"|13 Bairro : "
+@ nLi,131 PSAY "|"     
+nLi := nLi + 1
+@ nLi,001 PSAY "|"+Replicate("-",129)+"|"
+nLi := nLi + 1
+@ nLi,001 PSAY "|14" + STR0015+SRA->RA_MUNICIP 									//"|05 Munic.: "
+@ nLi,035 PSAY "|15" + STR0016+SRA->RA_ESTADO 		 							//"|15 UF : "  
+@ nLi,048 PSAY "|16" + STR0013+SRA->RA_CEP										//"|16 Cep: "      
+@ nLi,085 PSAY STR0024+SRA->RA_NUMCP+"/"+SRA->RA_SERCP+"/"+SRA->RA_UFCP	//"|13 Ctps/Serie/UF :"   
+@ nLi,131 PSAY "|"
+nLi := nLi + 1
+@ nLi,001 PSAY "|"+Replicate("-",129)+"|"
+nLi := nLi + 1
+@ nLi,001 PSAY STR0012+SRA->RA_CIC									//"|18 CPF:"
+@ nLi,025 PSAY STR0027+DTOC(SRA->RA_NASC)				 			//"|19 Nasc.:"
+@ nLi,048 PSAY STR0007+SUBSTR(SRA->RA_MAE+SPACE(30),1,40) 			//"|20 Nome da Mae"
+@ nLi,131 PSAY "|"                                                                       
+nLi := nLi + 1
+@ nLi,001 PSAY STR0049 												//_______________________
+nLi := nLi + 1
+@ nLi,001 PSAY STR0008											   		//"|Dados do Contrato "
+nLi := nLi + 1
+@ nLi,001 PSAY STR0009+Transform(SRG->RG_SALMES,"@E 999,999,999.99")//"|21 Remuneracao p/ fins rescisorios
+@ nLi,045 PSAY STR0010+DtoC(SRA->RA_ADMISSA)							//"|22 Admis:"
+@ nLi,070 PSAY STR0018+DtoC(SRG->RG_DTAVISO)							//"|23 Data do Aviso Previo"
+@ nLi,100 PSAY STR0030+DtoC(SRG->RG_DATADEM)							//"|24 Data do afastamento: 
+@ nLi,131 PSAY "|"
+nLi := nLi + 1
+@ nLi,001 PSAY "|"+Replicate("-",129)+"|"
+nLi := nLi + 1
+@ nLi,001 PSAY STR0034+cCodR + "- " +SubStr(cCausa+Space(30),1,30)	//"|25 Causa do Afastamento :"           
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Codigos de Saque Validos Segundo o Calendario de    Obrigacoes³
+//³e Tabelas Praticas do IOB de Out/99 Paginas 62 a 68.          ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+cCodSaqIOB := "01_02_03_04_05_06_07_10_23_26_27_50_70_80_81_82_86_87_88_91_92_93_94_95" 
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Se o Codigo nao For Valido nao Imprime a Guia de Rescisao.    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+IF !(StrZero(Val(cCodSaq),2) $ cCodSaqIOB)  						//Imprime NAO se Codigo nao for de Saque.
+cCodSaq := "NAO"
+EndIF
+
+@ nLi,045 PSAY STR0035+ cCodSaq			   							//"|26 Cod. afastamento:"## Cod.Saque FGTS.		
+@ nLi,075 PSAY STR0033+Transform(nPerPensa,"999.99")				//"|27 Pens.Alim.:"
+@ nLi,100 PSAY STR0036+cCateg										//"|28 Categoria do trabalhador"
+@ nLi,131 PSAY "|"
+nLi := nLi + 1
+@ nLi,001 PSAY STR0049						  						 //_______________________
+nLi := nLi + 1
+//@ nLi,001 PSAY STR0037 
+@ nLi,001 PSAY "|___________________________DISCRIMINACAO DAS VERBAS RESCISORIAS________________________________________________________DESCONTOS_|"
+nLi := nLi + 1														 //_______________________
+
+nContar := 1
+  
+Return Nil
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºfRodape   ³IMPRESZ   ºAutor  ³Microsiga           º Data ³  10/30/02   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³fRodape - Impressao do Rodape da Rescisao.                  º±±
+±±º          ³                                                            º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ AP5                                                        º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+
+Static Function fRodape(tipores,ImprDtHom)
+Local X	:= 0 
+
+nContar := nContar - 1
+For X := 1 to 16 - nContar
+    @ nLi,001 PSAY "|"+Space(63)+"|"+Space(64)+" |"
+    nLi := nLi + 1
+Next
+
+@ nLI,001 PSAY "*"+REPLICATE("-",129)+"*"
+nLI := nLi + 1
+@ nLI,001 PSAY STR0038+If(lNull,Space(14),Transform(nProv,"@E 999,999,999.99"))			//"|30-TOTAL BRUTO              "
+@ nLI,044 PSAY STR0039+If(lNull,Space(14),Transform(nDesc,"@E 999,999,999.99"))			//"|TOTAL DESCONTOS             "
+@ nLI,087 PSAY STR0040+If(lNull,Space(14),Transform(nProv - nDesc,"@E 999,999,999.99"))	//"|LIQUIDO A RECEBER           "
+@ nLI,131 PSAY "|"
+nLI := nLi + 1
+
+@ nLi,001 PSAY STR0049 						//_______________________
+nLi := nLi + 1
+@ nLi,001 PSAY STR0041  				 	//"|FORMALIZACAO DA RESCISAO"
+nLi := nLi + 1
+@ nLi,001 PSAY STR0042 						//"|56 Local e data do Recebimento"
+@ nLi,065 PSAY STR0044 						//"|57 Carimbo e assinatura do empregador ou preposto"     
+@ nLi,131 PSAY "|"
+nLi := nLi + 1
+@ nLi,001 PSAY STR0048						//"|_______________________________________________________________|_________________________________________________________________|"
+nLi := nLi + 1
+@ nLi,001 PSAY STR0043				  		//"|58 Assinatura do trabalhador"
+@ nLi,065 PSAY STR0045						//"|59 Assinatura Responsavel legal"
+@ nLi,131 PSAY "|"
+nLi := nLi + 1
+@ nLi,001 PSAY STR0048						//"|_______________________________________________________________|_________________________________________________________________|
+nLi := nLi + 1
+@ nLi,001 PSAY STR0046						//"|60 HOMOLOGACAO"                 
+@ nLi,065 PSAY STR0047  					//"|61 Digital do trabalhador    |62 Digital do responsavel legal"	
+@ nLi,131 PSAY "|"
+nLi := nLi + 1
+@ nLi,001 PSAY "|"+STR0050+STR0020			//"Foi prestada, gratuitamente, assistencia ao trabalhador, nos   "
+nLi := nLi + 1
+@ nLi,001 PSAY "|"+STR0051+STR0020         //"termos do art. 477,Inc.1. da CLT, sendo comprovado, neste ato  "
+nLi := nLi + 1
+@ nLi,001 PSAY "|"+STR0052+STR0020 		    //"o efetivo pagamento das verbas rescisorias acima especificadas."
+nLi := nLi + 1 
+If ImprDtHom == 1
+	@ nLi,001 PSAY STR0032                  //"|                                                               |                                |                                |"
+	nLi := nLi + 1
+	@ nLi,001 PSAY "| "+Rtrim(aInfo[5]) + " - "+ Dtoc(SRG->RG_DATAHOM)	 // local +  data
+	@ nLi,065 PSAY "|                                |                                |"	
+Else
+	@ nLi,001 PSAY STR0032                  //"|                                                               |                                |                                |"
+Endif
+nLi := nLi + 1
+@ nLi,001 PSAY STR0031
+nLi := nLi + 1
+@ nLi,001 PSAY STR0029
+nLi := nLi + 1
+@ nLi,001 PSAY STR0032
+nLi := nLi + 1
+@ nLi,001 PSAY STR0031
+nLi := nLi + 1
+@ nLi,001 PSAY STR0028
+nLi := nLi + 1
+@ nLi,001 PSAY STR0026 + SPACE(1)+ STR0053
+nLi := nLi + 1
+@ nLi,001 PSAY STR0054	
+nLi := nLi + 1
+@ nLi,001 PSAY STR0022
+nLi := nLi + 1
+@ nLi,001 PSAY STR0021
+nLi := nLi + 1
+@ nLi,001 PSAY SPACE(40)+ STR0019				//" A ASSISTENCIA NO ATO DE RESCISAO CONTRATUAL E GRATUITA" #  (LINHA 63)//
+
+
+
+Return Nil

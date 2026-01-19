@@ -1,0 +1,1155 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\MATR550.CH"
+#line 2 "e:\protheus12\rdmake\faturamento\xmatr550.prx"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FIVEWIN.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Dialog.ch"
+#line 28 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Font.ch"
+#line 29 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PTMenu.ch"
+#line 31 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Print.ch"
+#line 33 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Colors.ch"
+#line 35 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Folder.ch"
+#line 37 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\msobject.ch"
+#line 38 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\VKey.ch"
+#line 42 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\WinApi.ch"
+#line 44 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCommand.ch"
+#line 47 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCSS.CH"
+#line 50 "PROTHEUS.CH"
+#line 3 "FIVEWIN.CH"
+#line 27 "e:\protheus12\rdmake\faturamento\xmatr550.prx"
+Function U_XMatr550()
+
+
+
+LOCAL CbTxt
+LOCAL CbCont,wnrel
+LOCAL nOrdem,cFiltro := ""
+LOCAL tamanho:= "G"
+LOCAL limite := 220
+LOCAL titulo := OemToAnsi("Relacao de Notas Fiscais")
+LOCAL cDesc1 := OemToAnsi("Este programa ira emitir a relacao de notas fiscais.")
+LOCAL cDesc2 := ""
+LOCAL cDesc3 := ""
+LOCAL cString:= "SF2"
+
+PRIVATE aReturn := { OemToAnsi("Zebrado"), 1,OemToAnsi("Administração"), 1, 2, 1, "",1 }
+PRIVATE nomeprog:="XMATR550"
+PRIVATE aLinha  := { },nLastKey := 0
+PRIVATE cPerg   :="XMTR550"
+
+
+
+
+cbtxt 	:= SPACE(10)
+cbcont 	:= 0
+li 		:= 80
+m_pag 	:= 1
+
+
+
+
+pergunte("XMTR550", .F. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+wnrel:="XMATR550"
+
+
+
+If cPaisLoc <> "BRA"
+	wnrel:=SetPrint(cString,wnrel,cPerg,@titulo,cDesc1,cDesc2,cDesc3, .F. ,"",,Tamanho,, .F. )
+Else
+	wnrel:=SetPrint(cString,wnrel,cPerg,@titulo,cDesc1,cDesc2,cDesc3, .F. ,"",,Tamanho)
+Endif
+
+If nLastKey==27
+	dbClearFilter()
+	Return
+Endif
+
+SetDefault(aReturn,cString)
+
+If nLastKey==27
+	dbClearFilter()
+	Return
+Endif
+
+If ( cPaisLoc#"BRA" )
+	RptStatus({|lEnd| C550ImpInt(@lEnd,wnRel,cString)},Titulo)
+Else
+	RptStatus({|lEnd| C550Imp(@lEnd,wnRel,cString)},Titulo)
+Endif
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function C550Imp(lEnd,WnRel,cString)
+
+LOCAL nCt := 0
+LOCAL nAcD1  := 0, nAcD2 := 0, nAcD3 := 0, nAcD4 := 0, nAcD5 := 0, nAcD6:= 0, nAcD7 := 0
+LOCAL nAcN1  := 0, nAcN2 := 0, nAcN3 := 0, nAcN4 := 0, nAcN5 := 0
+LOCAL nAcN6  := 0, nAcG1 := 0, nAcG2 := 0, nAcG3 := 0, nAcG4 := 0
+LOCAL nAcG5  := 0, nAcG6 := 0, nAcG7 := 0, nVlrISS := 0,nCompIcm := 0
+LOCAL lContinua	:= .T. , dEmisAnt
+LOCAL cCondicao
+LOCAL nReg     	:=0
+LOCAL nTotQuant	:=0
+LOCAL nTotal   	:=0
+LOCAL nTotIcm  	:=0
+LOCAL nTotIPI  	:=0
+LOCAL nTotRet   :=0
+LOCAL cCf      	:=""
+LOCAL cTes    	:=""
+LOCAL cLocal   	:=""
+LOCAL cItemPv  	:=""
+LOCAL cNumPed  	:=""
+LOCAL nPrcVen  	:=0
+LOCAL cMascara 	:=GetMv("MV_MASCGRD")
+LOCAL nTamRef  	:=Val(Substr(cMascara,1,2))
+LOCAL tamanho	:= "G"
+LOCAL nICMDesp 	:= 0 , nIPIDesp:= 0
+LOCAL cabec1,cabec2
+Local dEmiDia := dDataBase
+
+
+
+
+cbtxt    := Space(10)
+cbcont   := 00
+li       := 80
+m_pag    := 01
+imprime  := .T. 
+
+
+
+
+titulo := "RELACAO DAS NOTAS FISCAIS  " + " - " + GetMv("MV_MOEDA" + STR(mv_par16,1))
+Cabec1 := "PRODUTO         DESCRICAO                      QUANTIDADE        VALOR UNITARIO VALOR MERCADORIA ARMAZ CFO   TES PEDIDO/IT        VALOR IPI         VALOR ICM        VALOR ISS          DESP. ACESSORIAS               TOTAL"
+
+
+Cabec2 := " "
+
+
+
+
+
+dbSelectArea("SF2")
+cIndex := CriaTrab("", .F. )
+cKey := "F2_FILIAL+DTOS(F2_EMISSAO)+F2_DOC+F2_SERIE"
+
+cCondicao := 'F2_FILIAL=="'+xFilial("SF2")+'".And.F2_DOC>="'+mv_par01+'"'
+cCondicao += '.And.F2_DOC<="'+mv_par02+'".And.DTOS(F2_EMISSAO)>="'+DTOS(mv_par03)+'"'
+cCondicao += '.And.DTOS(F2_EMISSAO)<="'+DTOS(mv_par04)+'".And. F2_SERIE>="'+mv_par07+'".And.F2_SERIE<= "'+mv_par08+'"'
+cCondicao += '.And.F2_CLIENTE>="'+mv_par19+'".And.F2_CLIENTE<="'+mv_par20+'"'
+cCondicao += ".And. !("+IsRemito(2,"SF2->F2_TIPODOC")+")"
+cCondicao += '.And.F2_CLIENT>="'+mv_par22+'".And.F2_CLIENT<="'+mv_par23+'"'
+If mv_par18 == 2
+	cCondicao += '.And.F2_TIPO<>"D"'
+EndIf
+
+	IF !Empty(aReturn[7])
+		cCondicao += ".And."+aReturn[7]
+	Endif
+
+IndRegua("SF2",cIndex,cKey,,cCondicao)
+nIndex := RetIndex("SF2")
+
+
+
+
+
+
+
+dbSelectArea("SF2")
+
+
+
+dbSetOrder(nIndex+1)
+dbGoTop()
+
+SetRegua(RecCount())
+
+While !Eof() .and.  lContinua
+
+	IF lEnd
+		PrintOut(_PROW()+1,001,"CANCELADO PELO OPERADOR",,)
+		lContinua := .F. 
+		Exit
+	Endif
+
+	IncRegua()
+
+	dEmisAnt := F2_EMISSAO
+	dbSelectArea("SD2")
+	dbSetOrder(3)
+	dbSeek(xFilial(Alias())+SF2->F2_DOC+SF2->F2_SERIE)
+
+	nCt     := 1
+	nTotRet := 0
+	While !Eof() .and.  D2_DOC+D2_SERIE == SF2->F2_DOC+SF2->F2_SERIE
+
+
+
+		If D2_COD < mv_par05 .Or.  D2_COD > mv_par06 .Or.  D2_GRUPO < mv_par11 .Or.  D2_GRUPO > mv_par12 .Or.  D2_TP < mv_par13 .Or.  D2_TP > mv_par14 .Or.  D2_SERIE < mv_par07 .Or.  D2_SERIE > mv_par08
+			dbSkip()
+			Loop
+		Endif
+
+
+
+
+		lRet:=ValidMasc(SD2->D2_COD,MV_PAR09)
+
+		If !lRet
+			dbSkip()
+			Loop
+		Endif
+
+		If li > 52
+			cabec(titulo,cabec1,cabec2,nomeprog,tamanho,15)
+		EndIf
+
+		If nCt == 1
+			If SD2->D2_TIPO $ "BD"
+				dbSelectArea("SA2")
+				dbSetOrder(1)
+				dbSeek(xFilial()+SD2->D2_CLIENTE+SD2->D2_LOJA)
+                PrintOut(Li,0,"FORNECEDOR : "+A2_COD+" "+A2_LOJA+" - "+A2_NOME+" "+"EMISSAO : "+DTOC(SF2->F2_EMISSAO)+" TIPO DA NOTA : "+SD2->D2_TIPO,,)
+			Else
+				dbSelectArea("SA1")
+				dbSetOrder(1)
+				dbSeek(xFilial()+SD2->D2_CLIENTE+SD2->D2_LOJA)
+                PrintOut(Li,0,"CLIENTE    : "+A1_COD+" "+A1_LOJA+" - "+A1_NOME+" "+"EMISSAO : "+DTOC(SF2->F2_EMISSAO)+" TIPO DA NOTA : "+SD2->D2_TIPO,,)
+			EndIf
+			nCt++
+			Li++
+			dbSelectArea("SD2")
+		EndIf
+
+		PrintOut(Li,0,IIF(D2_GRADE=="S" .And. MV_PAR10==1,Substr(D2_COD,1,nTamRef),D2_COD),,)
+
+
+
+		IF mv_par15 == 1
+			dbSelectArea("SB1") ;dbSetOrder(1) ;dbSeek(xFilial()+SD2->D2_COD)
+            PrintOut(li,16,Substr(B1_DESC,1,29),,)
+		Else
+			dbSelectArea("SA7") ;dbSetOrder(2)
+			If dbSeek(xFilial()+SD2->D2_COD+SD2->D2_CLIENTE+SD2->D2_LOJA)
+                PrintOut(li,16,Substr(A7_DESCCLI,1,29),,)
+			Else
+				dbSelectArea("SB1") ;dbSetOrder(1) ;dbSeek(xFilial()+SD2->D2_COD)
+                PrintOut(li,16,Substr(B1_DESC,1,29),,)
+			Endif
+		Endif
+
+		dbSelectArea("SD2")
+		cCf      :=D2_CF
+		cTes     :=D2_TES
+		cLocal   :=D2_LOCAL
+		cItemPv  :=D2_ITEMPV
+		cNumPed  :=D2_PEDIDO
+		nTotQuant:=0
+		nTotal   :=0
+		nTotICM  :=0
+		nTotIPI  :=0
+		nPrcVen  :=D2_PRCVEN
+
+		dbSelectArea("SF4")
+		dbSetOrder(1)
+		dbSeek(xFilial("SF4")+SD2->D2_TES)
+
+		If SF4->F4_INCSOL == "S"
+			nTotRet := SD2->D2_ICMSRET
+		Endif
+
+		dbSelectArea("SD2")
+
+		If SD2->D2_GRADE == "S" .And.  MV_PAR10 == 1
+			cProdRef:= Substr(SD2->D2_COD,1,nTamRef)
+
+			While !Eof() .And.  cProdRef == Substr(SD2->D2_COD,1,nTamRef) .And.  SD2->D2_GRADE == "S" .And.  cNumPed == D2_PEDIDO
+				nTotQuant+= D2_QUANT
+				nTotal   += IIF(!(SF2->F2_TIPO $ "IP"),D2_TOTAL,0)
+				If SF2->F2_TIPO == "I"
+					nCompIcm+=xMoeda(D2_TOTAL,1,MV_PAR16,SD2->D2_EMISSAO)
+				EndIf
+				If Empty(D2_CODISS) .And.  SF2->F2_VALISS == 0
+					nTotIcm  += D2_VALICM
+					nTotIPI  += D2_VALIPI
+				EndIf
+				nReg     := Recno()
+				dbSkip()
+
+				If SD2->D2_COD < mv_par05 .Or.  SD2->D2_COD > mv_par06 .Or.  SD2->D2_GRUPO	< mv_par11 .Or.  SD2->D2_GRUPO > mv_par12
+					dbSkip()
+					Loop
+				Endif
+
+
+
+				lRet:=ValidMasc(SD2->D2_COD,MV_PAR09)
+				If !lRet
+					dbSkip()
+					Loop
+				Endif
+			End
+			If nReg > 0
+				dbGoto(nReg)
+				nReg:=0
+			Endif
+
+            PrintOut(Li,46,nTotQuant,PESQPICTQT("D2_QUANT",11),)
+            PrintOut(Li,63,xMoeda(nPrcVen,1,MV_PAR16,SD2->D2_EMISSAO),PESQPICT("SD2","D2_PRCVEN",16),)
+            PrintOut(Li,80,xMoeda(nTotal,1,MV_PAR16,SD2->D2_EMISSAO),TM((D2_TOTAL),16),)
+            PrintOut(Li,100,cLocal,,)
+            PrintOut(Li,103,cCF,,)
+			PrintOut(Li,109,cTes,,)
+			PrintOut(Li,113,cNumPed,,)
+			PrintOut(Li,120,cItemPV,,)
+			PrintOut(Li,123,xMoeda(nTotIPI,1,MV_PAR16,SD2->D2_EMISSAO),TM(D2_VALIPI,16),)
+			PrintOut(Li,141,xMoeda(nTotICM,1,MV_PAR16,SD2->D2_EMISSAO),TM(D2_VALICM,16),)
+			nAcN1 += nTotQuant
+
+			If SF4->F4_AGREG <> "N"
+			   nAcN2 += xMoeda(nTotal	,1,MV_PAR16,SD2->D2_EMISSAO)
+            EndIf
+
+			nAcN4 += xMoeda(nTotICM,1,MV_PAR16,SD2->D2_EMISSAO)
+			nAcN5 += xMoeda(nTotIPI,1,MV_PAR16,SD2->D2_EMISSAO)
+		Else
+            PrintOut(Li,46,D2_QUANT,PESQPICTQT("D2_QUANT",11),)
+            PrintOut(Li,63,xMoeda(D2_PRCVEN,1,MV_PAR16,SD2->D2_EMISSAO),PESQPICT("SD2","D2_PRCVEN",16),)
+            PrintOut(Li,80,xMoeda(D2_TOTAL,1,MV_PAR16,SD2->D2_EMISSAO),TM((D2_TOTAL),16),)
+            PrintOut(Li,100,D2_LOCAL,,)
+            PrintOut(Li,103,D2_CF,,)
+			PrintOut(Li,109,D2_TES,,)
+			PrintOut(Li,113,D2_PEDIDO,,)
+			PrintOut(Li,120,D2_ITEMPV,,)
+			If Empty(D2_CODISS) .And.  SF2->F2_VALISS == 0
+				PrintOut(Li,123,xMoeda(D2_VALIPI,1,MV_PAR16,SD2->D2_EMISSAO),TM(D2_VALIPI,16),)
+				PrintOut(Li,141,xMoeda(D2_VALICM,1,MV_PAR16,SD2->D2_EMISSAO),TM(D2_VALICM,16),)
+			Endif
+			nAcN1 += D2_QUANT
+
+			If SF4->F4_AGREG <> "N"
+   			   nAcN2 += IIF(!(SF2->F2_TIPO $ "IP"),xMoeda(D2_TOTAL,1,MV_PAR16,SD2->D2_EMISSAO),0)
+			Endif
+
+			If SF2->F2_TIPO == "I"
+				nCompIcm+=xMoeda(D2_TOTAL,1,MV_PAR16,SD2->D2_EMISSAO)
+			EndIf
+			If Empty(D2_CODISS) .And.  SF2->F2_VALISS == 0
+				nAcN4 += xMoeda(D2_VALICM,1,MV_PAR16,SD2->D2_EMISSAO)
+				nAcN5 += xMoeda(D2_VALIPI,1,MV_PAR16,SD2->D2_EMISSAO)
+			EndIf
+		Endif
+		Li++
+		dEmiDia := SD2->D2_EMISSAO
+		dbSkip()
+	End
+
+	If (nAcN2+nAcN4+nAcN5) # 0
+
+
+
+		If SF2->F2_ICMSRET > 0
+			PrintOut(Li,0,"ICMS SOLIDARIO ------------> ",,)
+			PrintOut(Li,204,SF2->F2_ICMSRET,PesqPict("SF2","F2_ICMSRET",16),)
+			Li++
+		EndIf
+
+		nAcN3 := xMoeda(SF2->F2_FRETE+SF2->F2_SEGURO+SF2->F2_DESPESA,1,MV_PAR16,dEmiDia)
+		If nAcN3 <> 0
+			nIPIDesp := xMoeda(SF2->F2_VALIPI,1,MV_PAR16,dEmiDia) - nAcN5
+			nICMDesp := xMoeda(SF2->F2_VALICM,1,MV_PAR16,dEmiDia) - nAcN4
+			nAcN5 := xMoeda(SF2->F2_VALIPI,1,MV_PAR16,dEmiDia)
+			nAcN4 := xMoeda(SF2->F2_VALICM,1,MV_PAR16,dEmiDia)
+			PrintOut(Li,0,"DESPESAS ACESSORIAS -------> ",,)
+			PrintOut(Li,123,nIPIDesp,TM(D2_VALIPI,16),)
+			PrintOut(Li,141,nICMDesp,TM(D2_VALICM,16),)
+			PrintOut(Li,184,nAcN3,TM(nAcN3,16),)
+			Li++
+		EndIf
+		nAcN6 := nAcN2 + nAcN3 + nAcN5 + xMoeda(nTotRet,1,MV_PAR16,dEmiDia) +IIF(SF2->F2_TIPO == "I",nCompIcm,0)
+		nVlrISS:= xMoeda(SF2->F2_VALISS,1,MV_PAR16,dEmiDia)
+		PrintOut(Li,0,"TOTAL DA NOTA - "+SF2->F2_DOC+" / "+SF2->F2_SERIE+" ---->",,)
+        PrintOut(Li,46,nAcN1,PESQPICTQT("D2_QUANT",11),)
+        PrintOut(Li,80,nAcN2,TM(nAcN2,16),)
+		PrintOut(Li,123,nAcN5,TM(nAcN5,16),)
+		PrintOut(Li,141,nAcN4,TM(nAcN4,16),)
+		PrintOut(Li,158,nVlrISS,TM(nVlrISS,16),)
+		PrintOut(Li,184,nAcN3,TM(nAcN3,16),)
+		PrintOut(Li,204,nAcN6,TM(nAcN6,16),)
+		Li++
+		PrintOut(Li,0,__PrtThinLine(),,)
+		Li++
+		nAcG1 += nAcN1
+		nAcG2 += nAcN2
+		nAcG3 += nAcN3
+		nAcG4 += nAcN4
+		nAcG5 += nAcN5
+		nAcG6 += nAcN6
+		nAcG7 += nVlrISS
+	EndIf
+
+	nAcD1 += nAcN1
+	nAcD2 += nAcN2
+	nAcD3 += nAcN3
+	nAcD4 += nAcN4
+	nAcD5 += nAcN5
+	nAcD6 += nAcN6
+	nAcD7 += nVlrISS
+
+	nAcn1 := 0
+	nAcn2 := 0
+	nAcn3 := 0
+	nAcn4 := 0
+	nAcn5 := 0
+	nAcn6 := 0
+    nVlrISS := 0
+	nCompIcm := 0
+
+	dbSelectArea("SF2")
+	dbSkip()
+
+	If nAcd1+nAcD4+nAcD5 > 0 .And.  ( dEmisAnt <> F2_EMISSAO .Or.  Eof() )
+		Li++
+		PrintOut(Li,0,"TOTAL DO DIA  ----> "+dtoc(dEmisAnt),,)
+        PrintOut(Li,46,nAcD1,PESQPICTQT("D2_QUANT",11),)
+        PrintOut(Li,80,nAcD2,TM(nAcD2,16),)
+		PrintOut(Li,123,nAcD5,TM(nAcD5,16),)
+      PrintOut(Li,141,nAcD4,TM(nAcD4,16),)
+		PrintOut(Li,158,nAcD7,TM(nAcD7,16),)
+		PrintOut(Li,184,nAcD3,TM(nAcD3,16),)
+		PrintOut(Li,204,nAcD6,TM(nAcD6,16),)
+		Li+=2
+		nAcD1 := 0
+		nAcD2 := 0
+		nAcD3 := 0
+		nAcD4 := 0
+		nAcD5 := 0
+		nAcD6 := 0
+		nAcD7 := 0
+	Endif
+
+End
+
+IF li <> 80
+
+	PrintOut(Li,0,"TOTAL GERAL            ---->",,)
+    PrintOut(Li,46,nAcG1,PESQPICTQT("D2_QUANT",11),)
+    PrintOut(Li,80,nAcG2,TM(nAcG2,16),)
+	PrintOut(Li,123,nAcG5,TM(nAcG5,16),)
+	PrintOut(Li,141,nAcG4,TM(nAcG4,16),)
+	PrintOut(Li,158,nAcG7,TM(nAcG7,16),)
+	PrintOut(Li,184,nAcG3,TM(nAcG3,16),)
+	PrintOut(Li,204,nAcG6,TM(nAcG6,16),)
+	Li++
+	roda(cbcont,cbtxt,tamanho)
+
+EndIf
+
+
+
+
+RetIndex("SF2")
+dbSelectArea("SF2")
+dbClearFilter()
+dbSetOrder(1)
+
+
+
+
+
+
+
+
+dbSelectArea("SD2")
+dbSetOrder(1)
+
+If aReturn[5] = 1
+	Set( 24, "" )
+	dbcommitAll()
+	ourspool(wnrel)
+Endif
+
+MS_FLUSH()
+
+Return .T. 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function C550ImpInt(lEnd,WnRel,cString)
+
+Local nCt 		:= 0
+Local lContinua := .T. , dEmisAnt
+Local cCondicao
+Local nTotNetoNota :=0
+Local nTotNetoGeral:=0
+Local nTotNetoDia  :=0
+Local lNovoDia 	:= .F. 
+Local dDia
+
+Private tamanho	:= "G"
+Private limite 	:= 220
+Private cabec1,cabec2,cabec3
+
+Private nAcN1  := 0, nAcN2 := 0, nAcN3 := 0
+Private nAcG1  := 0, nAcG2 := 0, nAcG3 := 0
+Private nAcD1  := 0, nAcD2 := 0, nAcD3 := 0
+Private aImpostos:={}
+Private nAcImpInc  :=0,nAcDImpInc    :=0,nAcGimpInc    :=0
+Private nAcImpNoInc:=0,nAcDImpNoInc  :=0,nAcGimpNoInc  :=0
+
+Private nDecs:=MsDecimais(mv_par16)
+
+
+
+
+cbtxt    := Space(10)
+cbcont   := 00
+li       := 80
+m_pag    := 01
+imprime  := .T. 
+
+
+
+
+titulo	:= "RELACAO DAS NOTAS FISCAIS  "
+Cabec1	:= "PRODUTO          DESCRICAO                        DEP. PEDIDO/IT  REMITO/ITEM      QUANTIDADE    VALOR UNITARIO  VALOR MERCADORIA            IMPOSTOS      IMPOSTOS NAO     OUTROS GASTOS               TOTAL"
+
+
+
+Cabec2	:= "                                                                                                                                       INCL. NO PRECO    INCL. NO PRECO                                      "
+
+
+
+
+dbSelectArea("SF2")
+cIndex	:= CriaTrab("", .F. )
+cKey 	:= "F2_FILIAL+DTOS(F2_EMISSAO)+F2_DOC+F2_SERIE"
+
+cCondicao := 'F2_FILIAL=="'+xFilial("SF2")+'".And.F2_DOC>="'+mv_par01+'"'
+cCondicao += '.And.F2_DOC<="'+mv_par02+'".And.DTOS(F2_EMISSAO)>="'+DTOS(mv_par03)+'"'
+cCondicao += '.And.DTOS(F2_EMISSAO)<="'+DTOS(mv_par04)+'".And. F2_SERIE>="'+mv_par07
+cCondicao += '".And.F2_SERIE<= "'+mv_par08+'".And.F2_TIPO <> "D"'
+cCondicao += '.And.F2_CLIENTE>="'+mv_par19+'".And.F2_CLIENTE<="'+mv_par20+'"'
+cCondicao += '.And.F2_CLIENT>="'+mv_par22+'".And.F2_CLIENT<="'+mv_par23+'"'
+cCondicao += ".And. !("+IsRemito(2,"SF2->F2_TIPODOC")+")"
+
+if mv_par17==2
+	cCondicao+=" .And. F2_MOEDA=="+str(mv_par16)
+endif
+
+IF !Empty(aReturn[7])
+	cCondicao += ".And."+aReturn[7]
+Endif
+IndRegua("SF2",cIndex,cKey,,cCondicao)
+nIndex := RetIndex("SF2")
+dbSelectArea("SF2")
+
+
+
+dbSetOrder(nIndex+1)
+dbGoTop()
+
+dbSelectArea("SF2")
+cIndex1  := CriaTrab("", .F. )
+cKey     := "F1_FILIAL+DTOS(F1_DTDIGIT)+F1_DOC+F1_SERIE"
+
+cCondicao := 'F1_FILIAL=="'+xFilial("SF1")+'".And.F1_DOC>="'+mv_par01+'"'
+cCondicao += '.And.F1_DOC<="'+mv_par02+'".And.DTOS(F1_DTDIGIT)>="'+DTOS(mv_par03)+'"'
+cCondicao += '.And.DTOS(F1_DTDIGIT)<="'+DTOS(mv_par04)+'".And. F1_SERIE>="'+mv_par07
+cCondicao += '".And.F1_SERIE<= "'+mv_par08+'".And.F1_TIPO == "D"'
+cCondicao += '.And.F1_FORNECE>="'+mv_par19+'".And.F1_FORNECE<="'+mv_par20+'"'
+cCondicao += ".And. !("+IsRemito(2,"SF1->F1_TIPODOC")+")"
+
+if mv_par17==2
+	cCondicao+=" .And. F1_MOEDA=="+str(mv_par16)
+endif
+
+
+
+
+IndRegua("SF1",cIndex1,cKey,,cCondicao)
+nIndex := RetIndex("SF1")
+dbSelectArea("SF1")
+
+
+
+dbSetOrder(nIndex+1)
+dbGoTop()
+
+dbSelectArea("SF2")
+
+SetRegua(RecCount())
+
+While (!SF1->(Eof()) .Or.  !SF2->(Eof()) ) .And.  lContinua
+
+	IF lEnd
+		PrintOut(_PROW()+1,001,"CANCELADO PELO OPERADOR",,)
+		lContinua := .F. 
+		Exit
+	Endif
+
+	IncRegua()
+
+	nCt := 1
+
+	If ! SF1->(eof()) .And.  If(!SF2->(EOF()),SF2->F2_EMISSAO > SF1->F1_DTDIGIT, .T. )
+		dbSelectArea("SD1")
+		dbSetOrder(1)
+		dbSeek(xFilial(Alias())+SF1->F1_DOC+SF1->F1_SERIE+SF1->F1_FORNECE+SF1->F1_LOJA)
+		cAliasPrt   := "SF1"
+		dEmisAnt    := SF1->F1_DTDIGIT
+		PrintSD1(@nCt)
+	ElseIf  !SF2->(Eof())
+		dbSelectArea("SD2")
+		dbSetOrder(3)
+		dbSeek(xFilial(Alias())+SF2->F2_DOC+SF2->F2_SERIE)
+		cAliasPrt   := "SF2"
+		dEmisAnt    := SF2->F2_EMISSAO
+		PrintSD2(@nCt)
+	Endif
+
+	If nAcN2 > 0
+
+
+
+		If cAliasPrt  == "SF2"
+			nAcN3 := xmoeda(SF2->F2_FRETE+SF2->F2_SEGURO+SF2->F2_DESPESA,SF2->F2_MOEDA,mv_par16,SF2->F2_EMISSAO,nDecs+1,SF2->F2_TXMOEDA)
+		Else
+			nAcN3 := xmoeda(SF1->F1_FRETE+SF1->F1_SEGURO+SF1->F1_DESPESA,SF1->F1_MOEDA,mv_par16,SF1->F1_DTDIGIT,nDecs+1,SF1->F1_TXMOEDA)
+		Endif
+		If nAcN3 <> 0
+			PrintOut(Li,0,"DESPESAS ACESSORIAS -------> ",,)
+			PrintOut(Li,167,nAcN3,TM(nAcN3,16,nDecs),)
+
+			Li++
+		EndIf
+
+		If cAliasPrt  == "SF2"
+			PrintOut(Li,0,"TOTAL DA NOTA - "+SF2->F2_DOC+" / "+SF2->F2_SERIE+" ---->",,)
+		Else
+			PrintOut(Li,0,"TOTAL DA NOTA - "+SF1->F1_DOC+" / "+SF1->F1_SERIE+" ---->",,)
+		Endif
+        PrintOut(Li,81,nAcN1,PESQPICT("SD2","D2_QUANT",11,mv_par16),)
+		PrintOut(Li,113,nAcN2,tm(nAcN2,16,nDecs),)
+		PrintOut(Li,132,nAcImpInc,tm(nAcImpInc,16,nDecs),)
+		PrintOut(Li,150,nAcImpNoInc,tm(nAcImpNoInc,16,nDecs),)
+		PrintOut(Li,167,nAcN3,TM(nAcN3,17,nDecs),)
+
+		Li++
+
+		nTotNetoNota:=nAcN2+nAcN3+nAcImpInc
+
+        PrintOut(Li,21,"TOTAL LIQUIDO NOTA  ---->",,)
+
+        PrintOut(Li,53,nTotNetoNota,TM(nTotNetoDia,16,nDecs),)
+		Li++
+		PrintOut(Li,0,__PrtThinLine(),,)
+		Li++
+
+		If cAliasPrt   == "SF2"
+			nAcGImpInc  += nAcImpInc
+			nAcGImpNoInc+= nAcImpNoInc
+			nAcG1 += nAcN1
+			nAcG2 += nAcN2
+			nAcG3 += nAcN3
+		Else
+			nAcGImpInc  -= nAcImpInc
+			nAcGImpNoInc-= nAcImpNoInc
+			nAcG1 -= nAcN1
+			nAcG2 -= nAcN2
+			nAcG3 -= nAcN3
+		Endif
+	EndIf
+
+	nAcDImpInc  += nAcImpInc
+	nAcDImpNoInc+= nAcImpNoInc
+
+	nAcD1 += nAcN1
+	nAcD2 += nAcN2
+	nAcD3 += nAcN3
+
+	nAcImpInc   := 0
+	nAcImpNoInc := 0
+
+	nAcn1 := 0
+	nAcn2 := 0
+	nAcn3 := 0
+
+	dbSelectArea(cAliasPrt)
+	dbSkip()
+	If cAliasPrt   == "SF1"
+		lNovoDia := ( nAcd1 > 0 .And.  ( dEmisAnt <> F1_DTDIGIT .Or.  Eof() ))
+		dDia     := SD1->D1_DTDIGIT
+	Else
+		lNovoDia := ( nAcd1 > 0 .And.  ( dEmisAnt <> F2_EMISSAO .Or.  Eof() ))
+		dDia     := SD2->D2_EMISSAO
+	Endif
+
+	If lNovoDia
+		Li++
+		PrintOut(Li,0,"TOTAL DO DIA  ----> "+dtoc(dEmisAnt),,)
+        PrintOut(Li,81,nAcD1,PESQPICT("SD2","D2_QUANT",11,mv_par16),)
+		PrintOut(Li,113,nAcD2,TM(nAcD2,16,nDecs),)
+		PrintOut(Li,132,nAcDimpInc,TM(nAcDImpInc,16,nDecs),)
+		PrintOut(Li,150,nAcDimpNoInc,TM(nAcDImpNoInc,16,nDecs),)
+		PrintOut(Li,167,nAcD3,TM(nAcD3,17,nDecs),)
+
+		Li++
+		nTotNetoDia:=nAcD2+nAcD3+nAcDImpInc
+
+        PrintOut(Li,21,"TOTAL LIQUIDO DIA   ---->",,)
+
+        PrintOut(Li,53,nTotNetoDia,TM(nTotNetoDia,16,nDecs),)
+
+		Li+=2
+
+		nAcDImpInc  := 0
+		nAcDImpNoInc:= 0
+		nAcD1 := 0
+		nAcD2 := 0
+		nAcD3 := 0
+
+	Endif
+
+End
+
+IF li <> 80
+
+	If cAliasPrt   == "SF2"
+		dDia     := SD2->D2_EMISSAO
+	Else
+		dDia     := SD1->D1_DTDIGIT
+	Endif
+
+	Li++
+	PrintOut(Li,0,"TOTAL GERAL            ---->",,)
+    PrintOut(Li,81,nAcG1,PESQPICT("SD2","D2_QUANT",11,mv_par16),)
+	PrintOut(Li,113,nAcG2,TM(nAcG2,16,nDecs),)
+	PrintOut(Li,167,nAcG3,TM(nAcG3,16,nDecs),)
+	Li++
+
+	nTotNetoGeral:=nAcG2+nAcG3+nAcGImpInc
+
+    PrintOut(Li,21,"TOTAL LIQUIDO GERAL ---->",,)
+    PrintOut(Li,53,nTotNetoGeral,TM(nTotNetoGeral,18,nDecs),)
+	Li++
+	roda(cbcont,cbtxt,tamanho)
+
+EndIf
+
+
+
+
+RetIndex("SF2")
+dbSelectArea("SF2")
+dbClearFilter()
+dbSetOrder(1)
+
+RetIndex("SF1")
+dbSelectArea("SF1")
+dbClearFilter()
+dbSetOrder(1)
+
+
+
+
+
+
+
+
+
+
+
+
+dbSelectArea("SD2")
+dbSetOrder(1)
+
+dbSelectArea("SD1")
+dbSetOrder(1)
+
+Set( 20, "SCREEN" )
+
+If aReturn[5] = 1
+	Set( 24, "" )
+	dbcommitAll()
+	ourspool(wnrel)
+Endif
+
+MS_FLUSH()
+
+Return .T. 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+STATIC Function PRINTSD2(nCt)
+Local nTotImpInc  := 0
+Local nTotImpNoInc:= 0
+Local nImpInc:=0,nImpNoInc:=0
+Local cLocal   :=""
+Local cItemPv  :=""
+Local cNumPed  :=""
+Local nPrcVen  :=0
+Local nY       :=0
+Local cMascara :=GetMv("MV_MASCGRD")
+Local nTamRef  :=Val(Substr(cMascara,1,2))
+Local nTamLin  :=Val(Substr(cMascara,4,2))
+Local nTamCol  :=Val(Substr(cMascara,7,2))
+Local cNumRem, cItemRem
+
+
+While !Eof() .and.  D2_DOC+D2_SERIE == SF2->F2_DOC+SF2->F2_SERIE
+
+
+
+	If D2_COD < mv_par05 .Or.  D2_COD > mv_par06 .Or.  D2_GRUPO < mv_par11 .Or.  D2_GRUPO > mv_par12 .Or.  D2_TP < mv_par13 .Or.  D2_TP > mv_par14 .Or.  D2_SERIE < mv_par07 .Or.  D2_SERIE > mv_par08 .Or.  TRIM(D2_ESPECIE) <> TRIM(SF2->F2_ESPECIE)
+		dbSkip()
+		Loop
+	Endif
+
+
+
+	lRet:=ValidMasc(SD2->D2_COD,MV_PAR09)
+
+	If !lRet
+		dbSkip()
+		Loop
+	Endif
+
+	If li > 55
+		cabec(titulo,cabec1,cabec2,nomeprog,tamanho,15)
+	EndIf
+
+	If nCt == 1
+		dbSelectArea("SA1")
+		dbSetOrder(1)
+		dbSeek(xFilial()+SD2->D2_CLIENTE+SD2->D2_LOJA)
+        PrintOut(Li,0,"CLIENTE    : "+A1_COD+" "+A1_LOJA+" - "+A1_NOME+" "+"EMISSAO : "+DTOC(SF2->F2_EMISSAO)+" TIPO DA NOTA : "+If(SD2->D2_TIPO=="C","Nota de Debito","N.Fiscal"),,)
+		nCt++
+		Li++
+		dbSelectArea("SD2")
+	EndIf
+
+	PrintOut(Li,0,IIF(D2_GRADE=="S" .And. MV_PAR10==1,Substr(D2_COD,1,nTamRef),D2_COD),,)
+
+
+
+	IF mv_par15 == 1
+		dbSelectArea("SB1") ;dbSetOrder(1) ;dbSeek(xFilial()+SD2->D2_COD)
+        PrintOut(li,16,Substr(B1_DESC,1,30),,)
+	Else
+		dbSelectArea("SA7") ;dbSetOrder(2)
+		If dbSeek(xFilial()+SD2->D2_COD+SD2->D2_CLIENTE+SD2->D2_LOJA)
+            PrintOut(li,16,Substr(A7_DESCCLI,1,30),,)
+		Else
+			dbSelectArea("SB1") ;dbSetOrder(1) ;dbSeek(xFilial()+SD2->D2_COD)
+            PrintOut(li,16,Substr(B1_DESC,1,30),,)
+		Endif
+	Endif
+
+	dbSelectArea("SD2")
+	cCf         := D2_CF
+	cTes        := D2_TES
+	cLocal      := D2_LOCAL
+	cItemPv     := D2_ITEMPV
+	cNumPed     := D2_PEDIDO
+	cNumRem     := D2_REMITO
+	cItemRem    := D2_ITEMREM
+	nTotQuant   := 0
+	nTotal      := 0
+	nTotImpInc  := 0
+	nTotImpNoInc:= 0
+	nPrcVen     := xmoeda(D2_PRCVEN,SF2->F2_MOEDA,mv_par16,,nDecs+1,SF2->F2_TXMOEDA)
+
+	If SD2->D2_GRADE == "S" .And.  MV_PAR10 == 1
+		cProdRef:= Substr(SD2->D2_COD,1,nTamRef)
+
+		While !Eof() .And.  cProdRef == Substr(SD2->D2_COD,1,nTamRef) .And.  SD2->D2_GRADE == "S" .And.  cNumPed == D2_PEDIDO
+			nTotQuant+= D2_QUANT
+			nTotal   += IIF(!(SF2->F2_TIPO $ "IP"),xmoeda(D2_TOTAL,SF2->F2_MOEDA,mv_par16,SF2->F2_EMISSAO,nDecs+1,SF2->F2_TXMOEDA),0)
+
+			If SF2->F2_TIPO == "I"
+				nCompIcm+=xmoeda(D2_TOTAL,SF2->F2_MOEDA,mv_par16,SF2->F2_EMISSAO,nDecs+1,SF2->F2_TXMOEDA)
+			EndIf
+
+			nImpInc  := 0
+			nImpNoInc:= 0
+
+			aImpostos:=TesImpInf(SD2->D2_TES)
+
+			For nY:=1 to Len(aImpostos)
+				cCampImp:="SD2->"+(aImpostos[nY][2])
+				If ( aImpostos[nY][3]=="1" )
+					nImpInc     += xmoeda(&cCampImp,SF2->F2_MOEDA,mv_par16,SF2->F2_EMISSAO,nDecs+1,SF2->F2_TXMOEDA)
+				Else
+					nImpNoInc   += xmoeda(&cCampImp,SF2->F2_MOEDA,mv_par16,SF2->F2_EMISSAO,nDecs+1,SF2->F2_TXMOEDA)
+				EndIf
+			Next
+
+			nTotImpInc     += nImpInc
+			nTotImpNoInc   += nImpNoInc
+
+			nReg     := Recno()
+
+			dbSkip()
+
+
+			If SD2->D2_COD < mv_par05 .Or.  SD2->D2_COD > mv_par06 .Or.  SD2->D2_GRUPO < mv_par11 .Or.  SD2->D2_GRUPO > mv_par12
+				dbSkip()
+				Loop
+			Endif
+
+
+
+			lRet:=ValidMasc(SD2->D2_COD,MV_PAR09)
+			If !lRet
+				dbSkip()
+				Loop
+			Endif
+		End
+
+		If nReg > 0
+			dbGoto(nReg)
+			nReg:=0
+		Endif
+        PrintOut(Li,049,cLocal,,)
+        PrintOut(Li,054,cNumPed,,)
+        PrintOut(Li,061,cItemPV,,)
+        PrintOut(Li,065,cNumRem,,)
+        PrintOut(Li,078,cItemRem,,)
+        PrintOut(Li,81,nTotQuant,PESQPICT("SD2","D2_QUANT",11,mv_par16),)
+        PrintOut(Li,94,nPrcVen,PESQPICT("SD2","D2_PRCVEN",16,mv_par16),)
+		PrintOut(Li,113,nTotal,TM((D2_TOTAL),16,nDecs),)
+		PrintOut(Li,132,nTotImpInc,TM(nTotImpNoInc,16,nDecs),)
+		PrintOut(Li,150,nTotImpNoInc,TM(nTotImpInc,16,ndecs),)
+		PrintOut(Li,187,(nTotal+nTotImpInc),TM(nTOTAL,18,nDecs),)
+
+		nAcN1       += nTotQuant
+		nAcN2       += nTotal
+		nAcImpInc   += nTotImpInc
+		nAcImpNoInc += nTotImpNoInc
+
+	Else
+		nImpInc  := 0
+		nImpNoInc:= 0
+
+		aImpostos:=TesImpInf(SD2->D2_TES)
+
+		For nY:=1 to Len(aImpostos)
+			cCampImp:="SD2->"+(aImpostos[nY][2])
+			If ( aImpostos[nY][3]=="1" )
+				nImpInc     += xmoeda(&cCampImp,SF2->F2_MOEDA,mv_par16,SF2->F2_EMISSAO,nDecs+1,SF2->F2_TXMOEDA)
+			Else
+				nImpNoInc   += xmoeda(&cCampImp,SF2->F2_MOEDA,mv_par16,SF2->F2_EMISSAO,nDecs+1,SF2->F2_TXMOEDA)
+			EndIf
+		Next
+
+        PrintOut(Li,049,D2_LOCAL,,)
+        PrintOut(Li,054,D2_PEDIDO,,)
+        PrintOut(Li,061,D2_ITEMPV,,)
+        PrintOut(Li,065,D2_REMITO,,)
+        PrintOut(Li,078,D2_ITEMREM,,)
+        PrintOut(Li,81,D2_QUANT,PESQPICT("SD2","D2_QUANT",11,mv_par16),)
+        PrintOut(Li,94,xMoeda(D2_PRCVEN,SF2->F2_MOEDA,MV_PAR16,SF2->F2_EMISSAO,nDecs+1,SF2->F2_TXMOEDA),PESQPICT("SD2","D2_PRCVEN",16,mv_par16),)
+		PrintOut(Li,113,xMoeda(D2_TOTAL,SF2->F2_MOEDA,MV_PAR16,SF2->F2_EMISSAO,nDecs+1,SF2->F2_TXMOEDA),TM((D2_TOTAL),16,nDecs),)
+		PrintOut(Li,132,nImpInc,TM(nImpNoInc,16,nDecs),)
+		PrintOut(Li,150,nImpNoInc,TM(nImpInc,16,nDecs),)
+		PrintOut(Li,187,nImpInc+xMoeda(D2_TOTAL,SF2->F2_MOEDA,mv_par16,SF2->F2_EMISSAO,nDecs+1,SF2->F2_TXMOEDA),TM(D2_TOTAL,18,nDecs),)
+
+		nAcImpInc   += nImpInc
+		nAcImpNoInc += nImpNoInc
+
+		nAcN1  += D2_QUANT
+		nAcN2  += xmoeda(D2_TOTAL,SF2->F2_MOEDA,mv_par16,SF2->F2_EMISSAO,nDecs+1,SF2->F2_TXMOEDA)
+
+	Endif
+	Li++
+	dbSkip()
+End
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+STATIC Function PRINTSD1(nCt)
+Local nImpInc:=0,nImpNoInc:=0,nY:=0
+
+While !Eof() .and.  D1_DOC+D1_SERIE+D1_FORNECE+D1_LOJA == SF1->F1_DOC+SF1->F1_SERIE+SF1->F1_FORNECE+SF1->F1_LOJA
+
+
+
+	If D1_COD < mv_par05 .Or.  D1_COD > mv_par06 .Or.  D1_GRUPO < mv_par11 .Or.  D1_GRUPO > mv_par12 .Or.  D1_TP < mv_par13 .Or.  D1_TP > mv_par14 .Or.  D1_SERIE < mv_par07 .Or.  D1_SERIE > mv_par08 .Or.  TRIM(D1_ESPECIE) <> TRIM(SF1->F1_ESPECIE)
+
+		dbSkip()
+		Loop
+	Endif
+
+
+
+	lRet:=ValidMasc(SD1->D1_COD,MV_PAR09)
+
+	If !lRet
+		dbSkip()
+		Loop
+	Endif
+
+	If li > 55
+		cabec(titulo,cabec1,cabec2,nomeprog,tamanho,15)
+	EndIf
+
+	If nCt == 1
+		dbSelectArea("SA1")
+		dbSetOrder(1)
+		dbSeek(xFilial()+SD1->D1_FORNECE+SD1->D1_LOJA)
+		PrintOut(Li,0,"CLIENTE    : "+A1_COD+" "+A1_LOJA+" - "+A1_NOME+"  "+"EMISSAO : "+DTOC(SF1->F1_DTDIGIT)+" TIPO DA NOTA : "+"Nota de Credito",,)
+
+		nCt++
+		Li++
+		dbSelectArea("SD1")
+	EndIf
+
+	PrintOut(Li,0,D1_COD,,)
+
+
+
+	IF mv_par15 == 1
+		dbSelectArea("SB1") ;dbSetOrder(1) ;dbSeek(xFilial()+SD1->D1_COD)
+        PrintOut(li,16,Substr(B1_DESC,1,30),,)
+	Else
+		dbSelectArea("SA7") ;dbSetOrder(2)
+		If dbSeek(xFilial()+SD1->D1_COD+SD1->D1_FORNECE+SD1->D1_LOJA)
+            PrintOut(li,16,Substr(A7_DESCCLI,1,30),,)
+		Else
+			dbSelectArea("SB1") ;dbSetOrder(1) ;dbSeek(xFilial()+SD1->D1_COD)
+            PrintOut(li,16,Substr(B1_DESC,1,30),,)
+		Endif
+	Endif
+
+	dbSelectArea("SD1")
+
+	nTotQuant   := 0
+	nTotal      := 0
+	nImpInc  := 0
+	nImpNoInc:= 0
+
+	aImpostos:=TesImpInf(SD1->D1_TES)
+
+	For nY:=1 to Len(aImpostos)
+		cCampImp:="SD1->"+(aImpostos[nY][2])
+		If ( aImpostos[nY][3]=="1" )
+			nImpInc   += xmoeda(&cCampImp,SF1->F1_MOEDA,mv_par16,SF1->F1_DTDIGIT,nDecs+1,SF1->F1_TXMOEDA)
+		Else
+			nImpNoInc += xmoeda(&cCampImp,SF1->F1_MOEDA,mv_par16,SF1->F1_DTDIGIT,nDecs+1,SF1->F1_TXMOEDA)
+		EndIf
+	Next
+
+    PrintOut(Li,049,D1_LOCAL,,)
+    PrintOut(Li,054,D1_NUMPV,,)
+    PrintOut(Li,061,D1_ITEMPV,,)
+    PrintOut(Li,065,D1_REMITO,,)
+    PrintOut(Li,078,D1_ITEMREM,,)
+    PrintOut(Li,081,D1_QUANT,PESQPICT("SD1","D1_QUANT",11,mv_par16),)
+
+
+
+    PrintOut(Li,094,xMoeda((D1_VUNIT-(D1_VALDESC/D1_QUANT)),SF1->F1_MOEDA,mv_par16,SF1->F1_DTDIGIT,nDecs+1,SF1->F1_TXMOEDA),PESQPICT("SD1","D1_VUNIT",16,mv_par16),)
+	PrintOut(Li,113,xMoeda((D1_TOTAL-D1_VALDESC),SF1->F1_MOEDA,mv_par16,SF1->F1_DTDIGIT,nDecs+1,SF1->F1_TXMOEDA),TM((D1_TOTAL),16,nDecs),)
+
+	PrintOut(Li,132,nImpInc,TM(nImpNoInc,16,nDecs),)
+	PrintOut(Li,150,nImpNoInc,TM(nImpInc,16,nDecs),)
+	PrintOut(Li,187,nImpInc+xmoeda((D1_TOTAL-D1_VALDESC),SF1->F1_MOEDA,mv_par16,SF1->F1_DTDIGIT,nDecs+1,SF1->F1_TXMOEDA),TM(D1_TOTAL,18,nDecs),)
+
+	nAcImpInc   += nImpInc
+	nAcImpNoInc += nImpNoInc
+
+	nAcN1  += D1_QUANT
+	nAcN2  += xmoeda((D1_TOTAL - D1_VALDESC),SF1->F1_MOEDA,mv_par16,SF1->F1_DTDIGIT,nDecs+1,SF1->F1_TXMOEDA)
+	Li++
+	dbSkip()
+End
+Return

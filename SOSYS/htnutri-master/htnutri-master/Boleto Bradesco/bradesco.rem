@@ -1,0 +1,61 @@
+Ident.Reg      001001 0                                                           
+Ident.Remessa  002002 1                                                           
+Literal Remessa003009 'REMESSA'                                                   
+Codigo Servico 010011 01                                                          
+Literal Servico012026 "COBRANCA       "                                           
+Codigo Empresa 027046 u_codemp()                                                  
+Nome Empresa   047076 ALLTRIM(SM0->M0_NOMECOM)                                    
+Nr Bradesco COM077079 237                                                         
+Nome Banco     080094 "BRADESCO       "                                           
+Data Gravacao  095100 GravaData(Date(),.F.,1)                                     
+Branco         101108 SPACE(8)                                                    
+Id. Sistema    109110 'MX'                                                        
+Nr Remessa Cres111117 EXECBLOCK("SEQCNAB")                                        
+BRANCO         118394 SPACE(277)                                                  
+Nr Sequencial  395400 '000001'                                                    
+Id Registro    001001 1                                                           
+Dig. Debito    002006 '00000'                                                     
+Digito Agencia 007007 '0'                                                         
+Razao C/C      008012 '00000'                                                     
+Conta Corrente 013019 '0000000'                                                   
+Dig C/C        020020 '0'                                                         
+Id Emp Banco   021037 If(se1->e1_cart="02",00020368400477109,00090368400477095)   
+Nr Cont Partici038062 '01'+SE1->E1_PREFIXO+SE1->E1_NUM+SE1->E1_PARCELA            
+Cod Banco      063065 STRZERO(0,3)                                                
+Zeros          066070 '00000'                                                     
+Id Titulo Banco071082 SE1->E1_NOSSNUM                                             
+Desc Dia       083092 '0000000000'                                                
+Cond Em. Cob   093093 2                                                           
+Id. Emite Deb A094094 SPACE(1)                                                    
+Id Op Banco    095104 SPACE(10)                                                   
+Id Rateio Credi105105 SPACE(1)                                                    
+End Av. Debito 106106 SPACE(1)                                                    
+Branco         107108 SPACE(2)                                                    
+Id Ocorrencia  109110 01                                                          
+No Documento   111120 Execblock("DOCSACAD")                                       
+Data Venc Tit  121126 SE1->E1_VENCTO                                              
+Vlr Titulo     127139 STRZERO(((SE1->E1_VLBOLET)*100),13)                         
+Banc Cob       140142 STRZERO(0,3)                                                
+Ag Depositaria 143147 STRZERO(0,5)                                                
+Esp. Titulo    148149 01                                                          
+Identificacao  150150 'N'                                                         
+Dt. Emissao    151156 SE1->E1_EMISSAO                                             
+1a Instrucao   157158 If(SA1->A1_BOLESP<>"S",'06','13')                           
+2a Instrucao   159160 Iif(SA1->A1_BOLESP<>"S","07","00")                          
+Vlr Cobrado Dia161173 STRZERO(INT(SE1->E1_VJURBOL*100),13)                        
+Dt Limite Desc 174179 IF(SE1->E1_DESCFIN==0,0,(SE1->E1_VENCTO))                   
+Vlr Desconto   180192 STRZERO(SE1->E1_VLBOLET*SE1->E1_DESCFIN,13)                 
+Vlr IOF        193205 STRZERO(0,13)                                               
+Vlr Abatimento 206218 STRZERO(0,13)                                               
+ID Insc Sacado 219220 u_DADSACAD()                                                
+Insc. Sacado   221234 STRZERO(VAL(SA1->A1_CGC),14)                                
+Nome Sacado    235274 SA1->A1_NOME                                                
+End. Completo  275314 ALLTRIM(SA1->A1_END)+"-"+ALLTRIM(SA1->A1_MUN)               
+1a Mensagem    315326 SPACE(12)                                                   
+CEP            327331 SUBSTR(SA1->A1_CEP,1,5)                                     
+Sufixo CEP     332334 SUBSTR(SA1->A1_CEP,6,8)                                     
+Sacador Avalist335394                                                             
+Nr. Sequencial 395400 INCREMENTA()                                                
+Id  Registro   001001 9                                                           
+Branco         002394 SPACE(393)                                                  
+Nr. Sequencial 395400 INCREMENTA()                                                

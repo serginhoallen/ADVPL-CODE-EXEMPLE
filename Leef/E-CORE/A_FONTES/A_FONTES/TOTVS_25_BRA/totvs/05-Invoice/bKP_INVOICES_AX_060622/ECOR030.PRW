@@ -1,0 +1,984 @@
+#Include "Totvs.ch"
+#Include "RPTDEF.CH"
+#Include "FwPrintSetup.ch"
+
+#Define PRODUTO		01
+#Define PERIODO		02
+#Define BILLED      03
+#Define NOTBILLED   04
+#Define HOURS       05
+#Define RATE        06
+#Define TOTAL       07
+#Define DOC         08
+#Define EMISSAO     09
+#Define CLIENTE     10
+#Define TPWORK      11
+#Define VENCIMENTO  12
+#Define TAMTOTAL    12
+
+/*
+-----------------------------------------------------------------------------
+-----------------------------------------------------------------------------
+|| Programa  | ECOR030   | Autor | Leandro Marquardt    | Data |12/09/2016 ||
+||-------------------------------------------------------------------------||
+|| Descricao | Programa que faz a impressao da INVOICE.                    ||
+||           |                                                             ||
+||-------------------------------------------------------------------------||
+|| Sintaxe   | u_ECOR030()                                                 ||
+||-------------------------------------------------------------------------||
+|| Parametros|                                                             ||
+||-------------------------------------------------------------------------||
+|| Retorno   | Nenhum                                                      ||
+||-------------------------------------------------------------------------||
+||  Uso      | Especifico E-CORE                                           ||
+||-------------------------------------------------------------------------||
+||                           ULTIMAS ALTERACOES                            ||
+||-------------------------------------------------------------------------||
+|| Programador |  Data  | Motivo da Alteracao                              ||
+||-------------------------------------------------------------------------||
+||             |        |                                                  ||
+-----------------------------------------------------------------------------
+-----------------------------------------------------------------------------*/
+User Function ECOR030()
+
+	Local cPerg			:= PadR("ECOR030", Len(SX1->X1_GRUPO), "")
+	Local cFilePrint   	:= "invoice1"+ DtoS(MsDate())+StrTran(Time(),":","")
+	Local cPathInServer	:= "\spool\"
+	Local cSession     	:= GetPrinterSession()
+	Local aDevice      	:= {}
+	
+	Private nLinha		:= 0
+	Private oFont	 	:= TFont():New("Arial", , 10, , .F., , , , , .F. )
+	Private oFontNeg 	:= TFont():New("Arial", , 10, , .T., , , , , .F. )
+	Private oFontBig 	:= TFont():New("Arial", , 30, , .T., , , , , .F. )
+	Private oPrint
+	Private oSetup
+	
+	aAdd(aDevice,"DISCO") // 1
+	aAdd(aDevice,"SPOOL") // 2
+	aAdd(aDevice,"EMAIL") // 3
+	aAdd(aDevice,"EXCEL") // 4
+	aAdd(aDevice,"HTML" ) // 5
+	aAdd(aDevice,"PDF"  ) // 6
+	
+	nLocal       	:= If(GetProfString(cSession,"LOCAL","SERVER",.T.)=="SERVER",1,2 )
+	nOrientation	:= If(GetProfString(cSession,"ORIENTATION","PORTRAIT",.T.)=="PORTRAIT",1,2)
+	cDevice     	:= GetProfString(cSession,"PRINTTYPE","SPOOL",.T.)
+	nPrintType    	:= aScan(aDevice,{|x| x == cDevice })
+
+	R030Perg( cPerg )
+	
+	If Pergunte( cPerg, .T. )
+	
+		nFlags := PD_ISTOTVSPRINTER
+		oSetup := FWPrintSetup():New( nFlags , cFilePrint )
+		
+		oSetup:SetUserParms ( {|| Pergunte(cPerg)} )
+		
+		oSetup:SetPropert(PD_PRINTTYPE   , nPrintType)
+		oSetup:SetPropert(PD_ORIENTATION , nOrientation)
+		oSetup:SetPropert(PD_DESTINATION , nLocal)
+		oSetup:SetPropert(PD_MARGIN      , {5,5,5,5})
+		oSetup:SetPropert(PD_PAPERSIZE   , 2)
+		
+		lAdjustToLegacy := .F.
+		lDisableSetup   := .T.
+		lViewPDF        := .T.
+		lPdfAsPng       := .T.
+		
+		oPrint := FWMsPrinter():New( cFilePrint ,IMP_SPOOL , lAdjustToLegacy , cPathInServer , lDisableSetup , , oSetup , , , lPdfAsPng , , lViewPDF )
+		
+		//oPrint:SetFont(oFont)
+		oPrint:SetResolution()
+		oPrint:SetPortrait()
+		oPrint:SetPaperSize(9)
+		oPrint:SetMargin(5,5,5,5) //nEsquerda, nSuperior, nDireita, nInferior 
+	
+		If oSetup:Activate() == PD_OK // PD_OK =1
+	
+			// Define saida de impressão
+			oPrint:SetResolution( 72 )
+			oPrint:SetPortrait()
+			oPrint:SetPaperSize( DMPAPER_A4 )
+			oPrint:SetMargin( 5,5,5,5 ) //nEsquerda, nSuperior, nDireita, nInferior
+		
+			If	oSetup:GetProperty(PD_PRINTTYPE) = IMP_SPOOL
+				
+				oPrint:nDevice := IMP_SPOOL
+				// Salva impressora selecionada
+				fwWriteProfString(GetPrinterSession(),"DEFAULT", oSetup:aOptions[PD_VALUETYPE], .T.)
+				oPrint:cPrinter := oSetup:aOptions[PD_VALUETYPE]
+						
+			ElseIf oSetup:GetProperty(PD_PRINTTYPE) = IMP_PDF
+				
+				oPrint:nDevice := IMP_PDF
+				// Define para salvar o PDF
+				oPrint:cPathPDF := oSetup:aOptions[PD_VALUETYPE]
+				
+			EndIf
+			
+			Processa( {|| R030Imp( MV_PAR01,MV_PAR02,MV_PAR03,MV_PAR04,MV_PAR05,MV_PAR06,MV_PAR07,MV_PAR08 ) }, "Aguarde","Processando..." ) // Imprime Relatorio
+			oPrint:Preview() // Abre preview do PDF
+				
+		EndIf
+		
+		FreeObj( oPrint ) 
+		FreeObj( oSetup )
+		oPrint   := Nil
+		oSetup   := Nil
+	
+	EndIf
+			
+Return
+
+/*
+-----------------------------------------------------------------------------
+-----------------------------------------------------------------------------
+|| Funcao    | R030Imp    | Autor | Leandro Marquardt   | Data |12/09/2016 ||
+||-------------------------------------------------------------------------||
+|| Descricao | Faz a impressao da INVOICE.                                 ||
+||           |                                                             ||
+||-------------------------------------------------------------------------||
+|| Sintaxe   | R030Imp()                                                   ||
+||-------------------------------------------------------------------------||
+|| Parametros|                                                             ||
+||-------------------------------------------------------------------------||
+|| Retorno   |                                                             ||
+-----------------------------------------------------------------------------
+-----------------------------------------------------------------------------*/
+Static Function R030Imp()
+
+	Local cQuery		:= ""
+	Local cAliasTmp		:= GetNextAlias()
+	Local cDescPro		:= ""
+	Local cPais			:= AllTrim( SuperGetMV( "MV_PAISLOC",.F.,"" ) )
+	Local nBilled		:= 0
+	Local nNotBilled	:= 0
+	Local nTotHours		:= 0
+	Local nRate			:= 0
+	Local nTotal		:= 0
+	Local nX			:= 0
+	Local nReg			:= 0
+	Local nCont			:= 1
+	Local nTotaliza		:= 0
+	Local aDados		:= {} //Array(1,10)
+	Local lPrimeiro		:= .T.
+	Local lRodape		:= .F.
+	Local lOk			:= .F.
+	Local nContX
+
+	cQuery := " SELECT D2.D2_CLIENTE,"
+	cQuery += "        D2.D2_LOJA,"
+	cQuery += "        D2.D2_PEDIDO," 
+	cQuery += "        D2.D2_ITEMPV,"
+	cQuery += "        D2.D2_COD,"
+	cQuery += "        D2.D2_QUANT,"  
+	cQuery += "        C6_PRCVEN D2_PRCVEN,"
+	cQuery += "        C6_PRCVEN*D2_QUANT D2_TOTAL,"
+	cQuery += "        D2.D2_DOC,"
+	cQuery += "        D2.D2_SERIE,"
+	cQuery += "        F2.F2_EMISSAO,"
+	cQuery += "        D2_TES,"
+	cQuery += "        C6_TPWORK"
+	cQuery += "   FROM " + RetSQLName("SD2") + " D2,"
+	cQuery += "        " + RetSQLName("SF2") + " F2,"
+	cQuery += "        " + RetSQLName("SC6") + " C6"
+	cQuery += "  WHERE D2.D2_FILIAL   = '" + xFilial("SD2") + "'"
+	cQuery += "    AND D2.D2_DOC + D2.D2_SERIE    >= '" + MV_PAR01 + MV_PAR03 + "'"
+	cQuery += "    AND D2.D2_DOC + D2.D2_SERIE    <= '" + MV_PAR02 + MV_PAR04 + "'"	
+	cQuery += "    AND D2.D2_CLIENTE + D2.D2_LOJA >= '" + MV_PAR05 + "'"
+	cQuery += "    AND D2.D2_CLIENTE + D2.D2_LOJA <= '" + MV_PAR06 + "'"
+	cQuery += "    AND D2.D2_EMISSAO			  >= '" + DtoS(MV_PAR07) + "'"
+	cQuery += "    AND D2.D2_EMISSAO 			  <= '" + DtoS(MV_PAR08) + "'"
+	cQuery += "    AND F2.F2_FILIAL   			   = '" + xFilial("SF2") + "'"
+	cQuery += "    AND F2.F2_DOC      			   = D2.D2_DOC"
+	cQuery += "    AND F2.F2_SERIE    			   = D2.D2_SERIE"             // Adicionado por Assis em 13/10/21 - 16:40 para Seek na SE1
+	cQuery += "    AND D2.D_E_L_E_T_ 			  <> '*'"
+	cQuery += "    AND F2.D_E_L_E_T_ 			  <> '*'"
+	cQuery += "    AND C6.D_E_L_E_T_ 			  <> '*'"
+	cQuery += "    AND C6_FILIAL=D2_FILIAL"
+	cQuery += "    AND C6_NUM=D2_PEDIDO"
+	cQuery += "    AND C6_ITEM=D2_ITEMPV"			
+	
+	//cQuery += " ORDER BY D2.D2_DOC, D2.D2_PRCVEN" 
+	cQuery += " ORDER BY C6_DESCRI,C6_DTAINI, C6_TPWORK, C6_PRCVEN"
+	//aviso('cQuery'      ,cQuery , {"Ok"}, 3)
+	cQuery := ChangeQuery( cQuery )
+	dbUseArea( .T.,"TOPCONN",TcGenQry(,,cQuery),cAliasTmp,.F.,.T. )
+	
+	MemoWrite( "\queryivc1.sql", cQuery )
+	
+	Count To nReg
+	dbGoTop()   
+	
+	dDataI:=ctod("")
+	dDataF:=ctod("")
+	lAchei:=.f.
+	While !eof()
+	        
+		
+		
+		dbSelectArea("SC6")
+		dbSetOrder(1)
+		dbSeek( xFilial("SC6") + ( cAliasTmp )->D2_PEDIDO + ( cAliasTmp )->D2_ITEMPV )
+
+		dbSelectArea("SC5")
+		dbSetOrder(1)
+		dbSeek(xFilial("SC5")+ ( cAliasTmp )->D2_PEDIDO)
+
+		dbSelectArea("CND")
+		dbSetOrder(4)
+		dbSeek(xFilial("CND")+ SC5->C5_MDNUMED)
+		
+		dbSelectArea("CNF")
+		dbSetOrder(2)
+		dbSeek(xFilial("CNF")+ CND->CND_CONTRA+CND->CND_REVISA)
+		WHILE xFilial("CNF")+ CND->CND_CONTRA+CND->CND_REVISA == CNF_FILIAL+CNF_CONTRA+CNF_REVISA.and.!eof()
+			IF CNF_PARCEL==CND->CND_PARCEL
+				If CNF->CNF_DTAINI<dDataI.or.Empty(dDataI)
+					dDataI:=CNF->CNF_DTAINI
+				End
+				IF CNF->CNF_DTAFIM>dDataF.or.Empty(dDataF)
+					dDataF:=CNF->CNF_DTAFIM
+				end
+				lAchei:=.t.
+				Exit
+			End
+			dbSkip()
+		End
+		If lAchei
+			Exit
+		End
+            /*
+		If SC6->C6_DTAINI<dDataI.or.Empty(dDataI)
+			dDataI:=SC6->C6_DTAINI
+		End
+		IF SC6->C6_DTAFIM>dDataF.or.Empty(dDataF)
+			dDataF:=SC6->C6_DTAFIM
+		end                    */
+		
+		dbSelectArea(cAliasTmp)
+		dbSkip()
+	End
+	dbgotop()
+	If Empty(dDataI)
+
+		//nesta nota não tem medicoes, só pv avulso
+		lAchei:=.f.
+		While !eof()
+		
+			dbSelectArea("SC6")
+			dbSetOrder(1)
+			dbSeek( xFilial("SC6") + ( cAliasTmp )->D2_PEDIDO + ( cAliasTmp )->D2_ITEMPV )
+	
+			If SC6->C6_DTAINI<dDataI.or.Empty(dDataI)
+				dDataI:=SC6->C6_DTAINI
+			End
+			IF SC6->C6_DTAFIM>dDataF.or.Empty(dDataF)
+				dDataF:=SC6->C6_DTAFIM
+			end
+			
+			dbSelectArea(cAliasTmp)
+			dbSkip()
+		End
+	End
+		
+	cDtIni := Transform( GravaData( dDataI,.F.,6 ),"@R 99/99/9999" )
+	cDtFim := Transform( GravaData( dDataF,.F.,6 ),"@R 99/99/9999" )
+	
+	cPeriodo := cDtIni + " to " + cDtFim
+	
+	dbSelectArea(cAliasTmp)
+	dbGoTop()  
+	ProcRegua( nReg )
+	
+	While ( cAliasTmp )->( !EoF() )
+	    //alert(( cAliasTmp )->D2_PEDIDO + '  -  ' + ( cAliasTmp )->D2_COD)
+		lOk := .T.
+		IncProc()
+		
+		// Period
+		dbSelectArea("SC6")
+		dbSetOrder(1)
+		If dbSeek( xFilial("SC6") + ( cAliasTmp )->D2_PEDIDO + ( cAliasTmp )->D2_ITEMPV )
+			
+			/*cDtIni := Transform( GravaData( SC6->C6_DTAINI,.F.,6 ),"@R 99/99/9999" )
+			cDtFim := Transform( GravaData( SC6->C6_DTAFIM,.F.,6 ),"@R 99/99/9999" )
+			
+			cPeriodo := cDtIni + " to " + cDtFim*/
+			
+			// Billed - Not Billed
+			If SC6->C6_TPWORK <> "1" // Se nao for vacation
+				nBilled		:= ( cAliasTmp )->D2_QUANT
+				nNotBilled	:= 0
+			Else
+				nBilled		:= 0
+				nNotBilled	:= ( cAliasTmp )->D2_QUANT
+			EndIf
+			
+		EndIf
+			
+		IF     ( cAliasTmp )->C6_TPWORK =="1"
+			cAuxDesc:="Vacation"
+		ELSEIF ( cAliasTmp )->C6_TPWORK =="2"
+			cAuxDesc:="Oncall"
+		ELSEIF ( cAliasTmp )->C6_TPWORK =="3"
+			cAuxDesc:="Sunday"
+		ELSEIF ( cAliasTmp )->C6_TPWORK =="4"
+			cAuxDesc:="Holiday"
+		ELSEIF ( cAliasTmp )->C6_TPWORK =="5"
+			cAuxDesc:="Overtime"  
+		else
+			cAuxDesc:="Regular"  
+		End
+			
+		If MV_PAR09==2 //nao
+			cAuxDesc:=""
+		End
+		
+		cAuxDesc+=u_InfAdInv( ( cAliasTmp )->D2_PEDIDO, ( cAliasTmp )->D2_COD )
+			                                                                           
+		cCliLoja	:= ( cAliasTmp )->D2_CLIENTE + ( cAliasTmp )->D2_LOJA	// Cliente + loja
+		nTotHours	:= nBilled + nNotBilled 								// Total hours
+		nRate		:= ( cAliasTmp )->D2_PRCVEN								// Rate
+		nTotal		:= ( cAliasTmp )->D2_TOTAL								// Total
+		IF ( cAliasTmp )->D2_TES $ GetMv("EC_TESVCA")
+			nRate		:= 0							// Rate
+			nTotal		:= 0
+		END
+		cDoc		:= ( cAliasTmp )->D2_DOC								// Numero da nota
+		cEmissao	:= ( cAliasTmp )->F2_EMISSAO							// Data de emissao
+        // Adicionado por Assis em 13/10/21 - 16:40
+				dbSelectArea("SE1") //Busca pela data de vencimento
+				dbSetOrder(1) // E1_FILIAL + E1_PREFIXO + E1_NUM
+				dbSeek(xFilial("SE1") + ( cAliasTmp )->D2_SERIE + ( cAliasTmp )->D2_DOC)
+				cVencto:= DTOS(SE1->E1_VENCTO)
+		//		
+				
+
+
+		
+		dbSelectArea("SB1")
+		dbSetOrder(1)
+		If dbSeek( xFilial("SB1") + ( cAliasTmp )->D2_COD )
+			cDescPro := AllTrim( SB1->B1_DESC )							// Professional
+		EndIf
+
+		nCont:=0							//  01									  02								 06
+		For nContX:=1 to Len(aDados)
+		
+			If nRate <> 0
+				If cDescPro == aDados[nContX,PRODUTO] .And. ;
+				   cPeriodo == aDados[nContX,PERIODO] .And. ;
+				   nRate = aDados[nContX,RATE] 		  .and. ;
+					cAuxDesc==aDados[nContX,TPWORK]
+				   
+					nCont:=nContX
+					Exit
+					End
+			Else
+				If cDescPro == aDados[nContX,PRODUTO] .And. ;
+				   cPeriodo == aDados[nContX,PERIODO] 
+					nCont:=nContX
+					Exit
+					End
+				
+			End
+		Next
+			
+		If nCont==0
+				Aadd(aDados,ARRAY(TAMTOTAL))
+				nCont:=Len(aDados)
+				Afill(aDados[nCont],0)
+		End
+		aDados[nCont,PRODUTO]	:=cDescPro        //01
+		aDados[nCont,PERIODO]	:=cPeriodo			//02		
+		aDados[nCont,BILLED]	:=aDados[nCont,BILLED]+nBilled				// 03
+		aDados[nCont,NOTBILLED]	:=aDados[nCont,NOTBILLED]+nNotBilled		// 04
+		aDados[nCont,TOTAL]		:=aDados[nCont,TOTAL]+nTotal			// 07
+		If nRate<>0
+			aDados[nCont,RATE]		:= nRate
+		End
+		aDados[nCont,HOURS]		:= nTotHours	// 05
+		aDados[nCont,DOC]		:= cDoc			// 08
+		aDados[nCont,EMISSAO]	:= cEmissao		// 09
+		aDados[nCont,CLIENTE]	:= cCliLoja		// 10
+		aDados[nCont,TPWORK]	:= cAuxDesc    // 11
+		aDados[nCont,VENCIMENTO]:= cVencto		// 12
+
+		
+		( cAliasTmp )->( dbSkip() )
+		
+	EndDo
+	
+	( cAliasTmp )->( dbCloseArea() )
+	
+	cDoc		:= ""
+	cEmissao	:= ""
+	cVencto     := ""
+	nTotaliza	:= 0  
+	nPagina     :=1
+	nTotPag	    :=(int(Len(aDados)/25))+1
+	
+	If lOk
+
+		For nX := 1 to Len( aDados )
+			
+			If cDoc <> aDados[nX,DOC] .Or. nLinha > 610
+			    
+				If nLinha > 610 // Limite da pagina
+
+					R030Cabec( aDados[nX,CLIENTE],aDados[nX,EMISSAO],aDados[nX,DOC],cPais,aDados[nX,VENCIMENTO] )				
+                
+				ElseIf lPrimeiro
+
+					R030Cabec( aDados[nX,CLIENTE],aDados[nX,EMISSAO],aDados[nX,DOC],cPais,aDados[nX,VENCIMENTO] )
+					cDoc		:= aDados[nX,DOC]
+					cEmissao	:= aDados[nX,EMISSAO]
+					cVencto	    := aDados[nX,VENCIMENTO]
+					lPrimeiro	:= .F.
+	            
+				Else
+                
+					R030Rodape( nTotaliza )
+					U_EcoRodaPe("01",nLinha+1,30,330) 
+					nTotaliza := 0
+					lPrimeiro := .T.
+				
+				EndIf
+			
+			EndIf
+            
+			If lPrimeiro
+
+				R030Cabec( aDados[nX,CLIENTE],aDados[nX,EMISSAO],aDados[nX,DOC],cPais,aDados[nX,VENCIMENTO] )
+				cDoc		:= aDados[nX,DOC]
+				cEmissao	:= aDados[nX,EMISSAO]
+				cVencto	    := aDados[nX,VENCIMENTO]
+				lPrimeiro	:= .F.
+
+			EndIf
+	        
+			//If cPais == "BRA"
+				nRate	:= aDados[nX,RATE] //xMoeda( aDados[nX,RATE],1,2,SToD(aDados[nX,EMISSAO]) )
+				nTotal	:= aDados[nX,TOTAL]///xMoeda( aDados[nX,TOTAL],1,2,SToD(aDados[nX,EMISSAO]) )
+			//sEndIf
+	        	
+			R030Box()
+			oPrint:SayAlign( nLinha  ,010,aDados[nX,PRODUTO],oFont,150,30,,2,0 )
+			oPrint:SayAlign( nLinha+8,010,aDados[nX,TPWORK] ,oFont,150,30,,2,0 )
+			oPrint:SayAlign( nLinha+5,160,aDados[nX,PERIODO],oFont,130,30,,2,0 )
+			oPrint:SayAlign( nLinha+5,290,AllTrim( Transform( aDados[nX,BILLED],"@R 99,999,999.99" ) ),oFont,048,30,,2,0 )
+			oPrint:SayAlign( nLinha+5,338,AllTrim( Transform( aDados[nX,NOTBILLED],"@R 99,999,999.99" ) ),oFont,048,30,,2,0 )
+			oPrint:SayAlign( nLinha+5,386,AllTrim( Transform( aDados[nX,BILLED]+aDados[nX,NOTBILLED],"@R 99,999,999.99" ) ),oFont,064,30,,2,0 )
+			oPrint:SayAlign( nLinha+5,450,AllTrim( Transform( nRate,"@R 99,999,999.99" ) ),oFont,050,30,,2,0 )
+			oPrint:SayAlign( nLinha+5,500,AllTrim( Transform( aDados[nX,BILLED]*nRate,"@R 99,999,999.99" ) ),oFont,080,30,,2,0 )
+		    
+			nTotaliza += nTotal
+
+			If nX = Len( aDados )
+				lRodape := .T.
+			EndIf
+			
+		Next nX
+	
+	Else
+		oPrint:Say( nLinha+40,10,"Nenhum dado encontrado com os parâmetros informados.",oFont )
+	EndIf
+	
+	If lRodape
+		R030Rodape( nTotaliza )
+		U_EcoRodaPe("01",nLinha+1,30,330) 
+	EndIf
+		
+Return
+
+/*
+-----------------------------------------------------------------------------
+-----------------------------------------------------------------------------
+|| Funcao    | R030Cabec  | Autor | Leandro Marquardt   | Data |12/09/2016 ||
+||-------------------------------------------------------------------------||
+|| Descricao | Imprime cabecalho.                                          ||
+||           |                                                             ||
+||-------------------------------------------------------------------------||
+|| Sintaxe   | R030Cabec( cExp01,cExp02,cExp03 )                           ||
+||-------------------------------------------------------------------------||
+|| Parametros| cExp01 - Descricao do cliente                               ||
+||           | cExp02 - Data de emissao                                    ||
+||           | cExp03 - Numero da INVOICE                                  ||
+||-------------------------------------------------------------------------||
+|| Retorno   |                                                             ||
+-----------------------------------------------------------------------------
+-----------------------------------------------------------------------------*/
+Static Function R030Cabec( cCliente,cEmissao,cDoc,cPais,cVencto )
+
+	Local cLogo 	:= "\system\logo_inv.bmp"
+	Local cEnd		:= SUPERGETMV("EC_CABINV1",.F.,"466, Carlos Gomes, 9th floor") //AllTrim( SM0->M0_ENDCOB ) + ", " + AllTrim( SM0->M0_COMPCOB )
+	Local cCid		:= SUPERGETMV("EC_CABINV2",.F.,"Porto Alegre, RS, Brazil") //AllTrim( SM0->M0_CIDCOB ) + ", " + AllTrim( SM0->M0_ESTCOB ) + ", " + cPais
+	Local cCEP		:= SUPERGETMV("EC_CABINV3",.F.,"90480-000") //AllTrim( SM0->M0_CEPCOB )
+	Local cCli		:= ""
+	Local cCab		:= ""
+	Local nLinBox	:= 0
+	Local nQtdLin	:= 0
+	Local nLimite	:= 40
+	Local nX		:= 0
+	
+	/*If cEmpAnt=="02"
+	   	cEnd		:= "50 MAIN STREET SUITE 1000"
+		cCid		:= "WHITE PLAINS, NY, 10606, USA"
+		cCep		:=""
+ENd*/
+	
+	dbSelectArea("SA1")
+	dbSetOrder(1)
+If dbSeek( xFilial("SA1") + cCliente )
+		cCli := SA1->A1_NOME
+		cCab := SA1->A1_CABINV
+EndIf
+	
+	nLinha := 10
+    
+	oPrint:StartPage() //Inicia uma nova pagina
+
+	oPrint:SayBitmap( nLinha,10,cLogo,160,50 )
+	nLinha += 60
+	oPrint:Say( nLinha,250,"INVOICE",oFontBig )
+	nLinha += 10
+	oPrint:Say( nLinha,400,cCli,oFont )
+	oPrint:Say( nLinha,10,cEnd,oFont )
+	nLinha += 10
+	oPrint:Say( nLinha,10,cCid,oFont )
+    oPrint:Say( nLinha,400,AllTrim(SA1->A1_END),oFont,050)
+	nLinha += 10
+	oPrint:Say( nLinha,10,cCEP,oFont )
+	oPrint:Say( nLinha,400,AllTrim(SA1->A1_MUN)+", "+;
+	AllTrim(SA1->A1_EST)+" "+;
+	SA1->A1_CEP, oFont, 050)
+	nLinha += 10
+
+
+//	oPrint:Say( nLinha,10,cCid,oFont )
+	oPrint:Say( nLinha,400,"DATE: ",oFontNeg )
+	oPrint:Say( nLinha,500,Transform( GravaData( STOD(cEmissao),.F.,6 ),"@R 99/99/9999" ),oFont )
+	nLinha += 10
+//	oPrint:Say( nLinha,10,cCEP,oFont )
+	oPrint:Say( nLinha,400,"INVOICE #: ",oFontNeg )
+	oPrint:Say( nLinha,500,cDoc,oFont )
+
+    // Bloco inserido por Assis  em 13/10/21 - 17:00
+	nLinha += 10
+	oPrint:Say( nLinha,400,"DUE DATE: ",oFontNeg )
+	oPrint:Say( nLinha,500,Transform( GravaData( STOD(cVencto),.F.,6 ),"@R 99/99/9999" ),oFont )
+     // Fim
+	nLinha += 10
+	nQtLin  := MlCount( cCab,nLimite )
+For nX := 1 to nQtLin
+
+		oPrint:Say( nLinha,400,MemoLine( cCab , nLimite, nX ),oFont )
+		nLinha += 10
+
+Next nX
+	
+	// Box
+	oPrint:Box( nLinha,010,nLinha+30,160 ) // Professional
+	oPrint:Box( nLinha,160,nLinha+30,290 ) // Period
+	oPrint:Box( nLinha,290,nLinha+15,450 ) // Decimal
+	oPrint:Box( nLinha+15,290,nLinha+30,338 ) // Billed
+	oPrint:Box( nLinha+15,338,nLinha+30,386 ) // Not Billed
+	oPrint:Box( nLinha+15,386,nLinha+30,450 ) // Total Hours
+	oPrint:Box( nLinha,450,nLinha+30,500 ) // Rate
+	oPrint:Box( nLinha,500,nLinha+30,580 ) // Total
+    
+	// Titulos
+	oPrint:Say( nLinha+20,055,"PROFESSIONAL",oFontNeg )
+	oPrint:Say( nLinha+20,210,"PERIOD",oFontNeg )
+	oPrint:Say( nLinha+10,350,"DECIMAL",oFontNeg )
+	oPrint:Say( nLinha+25,305,"Billed",oFontNeg )
+	oPrint:Say( nLinha+25,345,"Not Billed",oFontNeg )
+	oPrint:Say( nLinha+25,395,"Total Hours",oFontNeg )
+	oPrint:Say( nLinha+20,465,"RATE",oFontNeg )
+	oPrint:Say( nLinha+20,525,"TOTAL",oFontNeg )
+	
+	nLinha += 10        
+	
+	
+	u_ECOR30PG(@nPagina,nTotPag,oPrint)
+	
+Return
+
+/*
+-----------------------------------------------------------------------------
+-----------------------------------------------------------------------------
+|| Funcao    | R030Rodape | Autor | Leandro Marquardt   | Data |13/09/2016 ||
+||-------------------------------------------------------------------------||
+|| Descricao | Imprime rodape.                                             ||
+||           |                                                             ||
+||-------------------------------------------------------------------------||
+|| Sintaxe   | R030Rodape( nExp01 )                                        ||
+||-------------------------------------------------------------------------||
+|| Parametros| nExp01 - Totalizador                                        ||
+||-------------------------------------------------------------------------||
+|| Retorno   |                                                             ||
+-----------------------------------------------------------------------------
+-----------------------------------------------------------------------------*/
+Static Function R030Rodape( nTotaliza )
+
+	Local aMVBanco	:= Separa(AllTrim( SuperGetMV( "EC_BCOIN",.F.,"" ) ),"|")
+	Local cBanco	:= ""
+	Local cEnd		:= ""
+	Local cAccNum	:= ""
+	Local cSwift    := AllTrim( SuperGetMV( "EC_SWIFTIN",.F.,"" ) )
+	Local cAccount	:= AllTrim( SuperGetMV( "EC_ACNAMIN",.F.,"" ) )
+	Local cIban		:= AllTrim( SuperGetMV( "EC_IBANIN",.F.,"" ) )
+	Local cBenef	:= AllTrim( SuperGetMV( "EC_BENEFIN",.F.,"" ) )
+	Local cCnpj		:= AllTrim( SuperGetMV( "EC_CNPJIN",.F.,"" ) )
+	Local cEmail	:= AllTrim( SuperGetMV( "EC_EMAILIN",.F.,"" ) )
+	Local cTel1		:= AllTrim( SuperGetMV( "EC_TEL1IN",.F.,"" ) )
+	Local cTel2		:= AllTrim( SuperGetMV( "EC_TEL2IN",.F.,"" ) )
+    
+	nLinha += 30
+	oPrint:Box( nLinha,500,nLinha+30,580 ) // Total	
+	oPrint:SayAlign( nLinha+5,440,"Total",oFont,080,20,,2,0 )	
+	oPrint:SayAlign( nLinha+5,500,"USD " + AllTrim( Transform( nTotaliza,"@R 99,999,999.99" ) ),oFontNeg,080,20,,2,0 )	
+	nLinha += 40
+/*
+	If cEmpAnt=="01"
+	dbSelectArea("SA6")
+	dbSetOrder(1)
+		If dbSeek( xFilial("SA6") + aMVBanco[1] + aMVBanco[2] + aMVBanco[4] )
+	
+		cBanco	:= SA6->A6_NOME
+		cEnd	:= "Agência " + AllTrim(SA6->A6_AGENCIA) + " - " + AllTrim(SA6->A6_END) + " - " + AllTrim(SA6->A6_MUN) + " - " + AllTrim(SA6->A6_EST)
+		cAccNum	:= "Ag.: " + AllTrim(SA6->A6_AGENCIA) +"-" + AllTrim(SA6->A6_DVAGE) + ", " + "Account " + AllTrim(SA6->A6_NUMCON) + "-" + AllTrim(SA6->A6_DVCTA)
+	
+		EndIf
+    
+	nLinha += 40
+	oPrint:Say( nLinha,10,"Deposit Information:",oFont )
+
+	nLinha += 10
+	oPrint:Say( nLinha,10,"Bank Name:",oFont )
+	oPrint:Say( nLinha,100,cBanco,oFont )
+	nLinha += 10
+	oPrint:Say( nLinha,10,"Bank Address:",oFont )
+	oPrint:Say( nLinha,100,cEnd,oFont )
+	nLinha += 10
+	oPrint:Say( nLinha,10,"SWIFT Address:",oFont )
+	oPrint:Say( nLinha,100,cSwift,oFont )
+	nLinha += 10
+	oPrint:Say( nLinha,10,"Account Name:",oFont )
+	oPrint:Say( nLinha,100,cAccount,oFont )
+	nLinha += 10
+	oPrint:Say( nLinha,10,"Account Number:",oFont )
+	oPrint:Say( nLinha,100,cAccNum,oFont )
+	nLinha += 10
+	oPrint:Say( nLinha,10,"IBAN:",oFont )
+	oPrint:Say( nLinha,100,cIban,oFont )
+	nLinha += 10
+	oPrint:Say( nLinha,10,"Beneficiary Customer:",oFont )
+	oPrint:Say( nLinha,100,cBenef,oFont )
+	nLinha += 10
+	oPrint:Say( nLinha,10,"CNPJ: ",oFont )
+	oPrint:Say( nLinha,100,cCnpj,oFont )    
+	else
+
+	nLinha += 40
+	oPrint:Say( nLinha,10,"WIRE INFORMATION",oFont )
+
+	nLinha += 10
+	oPrint:Say( nLinha,10,"Bank of America ",oFont )
+
+	nLinha += 10
+	oPrint:Say( nLinha,10,"Tracking/Routing Number: 026009593 ",oFont )
+
+	nLinha += 10
+	oPrint:Say( nLinha,10,"Account: 483039097601 ",oFont )
+
+	nLinha += 10
+	oPrint:Say( nLinha,10,"Name: e-Core IT Solutions",oFont )
+	nLinha += 10
+	
+	oPrint:Say( nLinha,10,"Tax ID 34-2064420",oFont )
+	End
+	
+	nLinha += 20
+	oPrint:Say( nLinha,10,"Any questions about this Invoice, please contact:",oFont )
+	nLinha += 10
+	oPrint:Say( nLinha,10,cemail,oFont )
+	nLinha += 10
+	oPrint:Say( nLinha,10,cTel1,oFont )
+	nLinha += 10
+	oPrint:Say( nLinha,10,cTel2,oFont )  
+     */           
+Return
+
+/*
+-----------------------------------------------------------------------------
+-----------------------------------------------------------------------------
+|| Funcao    | R030Perg   | Autor | Leandro Marquardt   | Data |12/09/2016 ||
+||-------------------------------------------------------------------------||
+|| Descricao | Cria grupo de perguntas                                     ||
+||           |                                                             ||
+||-------------------------------------------------------------------------||
+|| Sintaxe   | R030Perg( cExp01 )                                          ||
+||-------------------------------------------------------------------------||
+|| Parametros| cExp01 - Grupo de Perguntas                                 ||
+||-------------------------------------------------------------------------||
+|| Retorno   |                                                             ||
+-----------------------------------------------------------------------------
+-----------------------------------------------------------------------------*/
+Static Function R030Box()
+
+	nLinha += 20
+	oPrint:Box( nLinha,010,nLinha+30,160 ) // Professional
+	oPrint:Box( nLinha,160,nLinha+30,290 ) // Period
+	oPrint:Box( nLinha,290,nLinha+30,450 ) // Decimal
+	oPrint:Box( nLinha,290,nLinha+30,338 ) // Billed
+	oPrint:Box( nLinha,338,nLinha+30,386 ) // Not Billed
+	oPrint:Box( nLinha,386,nLinha+30,450 ) // Total Hours
+	oPrint:Box( nLinha,450,nLinha+30,500 ) // Rate
+	oPrint:Box( nLinha,500,nLinha+30,580 ) // Total
+
+Return
+
+/*
+-----------------------------------------------------------------------------
+-----------------------------------------------------------------------------
+|| Funcao    | R030Perg   | Autor | Leandro Marquardt   | Data |12/09/2016 ||
+||-------------------------------------------------------------------------||
+|| Descricao | Cria grupo de perguntas                                     ||
+||           |                                                             ||
+||-------------------------------------------------------------------------||
+|| Sintaxe   | R030Perg( cExp01 )                                          ||
+||-------------------------------------------------------------------------||
+|| Parametros| cExp01 - Grupo de Perguntas                                 ||
+||-------------------------------------------------------------------------||
+|| Retorno   |                                                             ||
+-----------------------------------------------------------------------------
+-----------------------------------------------------------------------------*/
+Static Function R030Perg( cPerg )
+
+	Local aP		:= {}
+	Local aHelp		:= {}
+	Local nI		:= 0
+	Local cSeq		:= ""
+	Local cMvCh		:= ""
+	Local cMvPar	:= ""
+	
+	aAdd(aP,{ "Documento de?"	,"C", TamSX3("D2_DOC")[1]	,0,	"G"  ,	"",	 ""	,  "",	  "",	 "",	  "",	 ""     })
+	aAdd(aP,{ "Documento até?"	,"C", TamSX3("D2_DOC")[1]	,0,	"G"  ,	"",	 ""	,  "",	  "",	 "",	  "",	 ""     })
+	aAdd(aP,{ "Série de?"		,"C", TamSX3("D2_SERIE")[1]	,0,	"G"  ,	"",	 ""	,  "",	  "",	 "",	  "",	 ""     })
+	aAdd(aP,{ "Série até?"		,"C", TamSX3("D2_SERIE")[1]	,0,	"G"  ,	"",	 ""	,  "",	  "",	 "",	  "",	 ""     })
+	aAdd(aP,{ "Cliente/Loja de?","C", TamSX3("A1_COD")[1]+TamSX3("A1_LOJA")[1]	,0,	"G"  ,	"",	 "CLL"	,  "",	  "",	 "",	  "",	 ""     })
+	aAdd(aP,{ "Cliente/Loja até?","C", TamSX3("A1_COD")[1]+TamSX3("A1_LOJA")[1]	,0,	"G"  ,	"",	 "CLL"	,  "",	  "",	 "",	  "",	 ""     })
+	aAdd(aP,{ "Emissão de?"		,"D", 10					,0,	"G"  ,	"",	 ""	,  "",	  "",	 "",	  "",	 ""     })
+	aAdd(aP,{ "Emissão até?"	,"D", 10					,0,	"G"  ,	"",	 ""	,  "",	  "",	 "",	  "",	 ""     })
+	aAdd(aP,{ "Worklog Type na Descrição?"	,"C", 1					,0,	"C"  ,	"",	 ""	,  "SIM",	  "",	 "",	  "",	 ""     })
+	
+	aAdd(aHelp,{"Documento Inicial."})
+	aAdd(aHelp,{"Documento Final."})
+	aAdd(aHelp,{"Série Inicial."})
+	aAdd(aHelp,{"Série Final."})
+	aAdd(aHelp,{"Cliente/Loja Inicial."})
+	aAdd(aHelp,{"Cliente/Loja Final."})
+	aAdd(aHelp,{"Data de Emissão Inicial."})
+	aAdd(aHelp,{"Data de Emissão Final."})
+	aAdd(aHelp,{"Incluir o Worklog Type junto a Descrição do Recurso?"})
+		
+	For nI := 1 To Len(aP)
+		
+		cSeq	:= StrZero(nI,2,0)
+		cMvPar	:= "mv_par"+cSeq
+		cMvCh	:= "mv_ch"+IIF(nI<=9,Chr(nI+48),Chr(nI+87))
+		
+		PutSx1(cPerg,;
+		cSeq,;
+		aP[nI,1],aP[nI,1],aP[nI,1],;
+		cMvCh,;
+		aP[nI,2],;
+		aP[nI,3],;
+		aP[nI,4],;
+		1,;
+		aP[nI,5],;
+		aP[nI,6],;
+		aP[nI,7],;
+		"",;
+		"",;
+		cMvPar,;
+		aP[nI,8],aP[nI,8],aP[nI,8],;
+		"",;
+		aP[nI,9],aP[nI,9],aP[nI,9],;
+		aP[nI,10],aP[nI,10],aP[nI,10],;
+		aP[nI,11],aP[nI,11],aP[nI,11],;
+		aP[nI,12],aP[nI,12],aP[nI,12],;
+		aHelp[nI],;
+		{},;
+		{},;
+		"")
+		
+	Next nI
+
+Return
+
+//------------------------------------------------------------------------------------------
+User Function EcoRodaPe(cModelo,XnLinha,XnColu,XnColuB)
+//------------------------------------------------------------------------------------------
+	Local aDados    :={}
+	local aDadoB	:={}
+	Local cEmail	:= AllTrim( SuperGetMV( "EC_EMAILIN",.F.,"" ) )
+	Local cTel1		:= AllTrim( SuperGetMV( "EC_TEL1IN",.F.,"" ) )
+	Local cTel2		:= AllTrim( SuperGetMV( "EC_TEL2IN",.F.,"" ) )
+	Local nK
+	Local nColuna:=10
+	Local nColunb:=0
+	if pcount()>1
+	  	nLinha:=XnLinha
+	endif
+	if pcount()>2
+		nColuna:=XnColu
+	endif
+	if pcount()>3
+		nColunb:=XnColuB
+	endif
+	For nK:=1 to 20
+		cLinha:=Strzero(nK,2)
+		cTexto:= GetNewPar("EC_INV"+cLinha+cModelo,"")
+		If Empty(cTexto)
+			cTexto:= GetNewPar("EC_INV"+cLinha,"")
+		End
+		If !Empty(cTExto)
+			Aadd(aDados,alltrim(cTexto))
+		End
+		// Coluna B  - Assis 56993 
+		cTexto:= GetNewPar("EC_INVB"+cLinha,"")
+		If !Empty(cTexto)
+			Aadd(aDadoB,alltrim(cTexto))
+		End
+		// Fim coluna B
+	Next
+	For nK:=1 to Len(aDados)
+		if '<b>'$aDados[nK]
+		    aDados[nK]:=StrTran(aDados[nK],'<b>','')
+		    aDados[nK]:=StrTran(aDados[nK],'</b>','')
+			oPrint:Say( nLinha,nColuna,aDados[nK],oFontNeg )
+		else
+			oPrint:Say( nLinha,nColuna,aDados[nK],oFont )
+		endif
+		if nColunb >0
+			if len(aDadoB)>0 .and. nK<=len(aDadoB)
+				if '<b>'$aDadoB[nK]
+				    aDadoB[nK]:=StrTran(aDadoB[nK],'<b>','')
+				    aDadoB[nK]:=StrTran(aDadoB[nK],'</b>','')
+					oPrint:Say( nLinha,nColunb,aDadoB[nK],oFontNeg )
+				else
+					oPrint:Say( nLinha,nColunb,aDadoB[nK],oFont )
+				endif
+			endif
+		endIf
+		nLinha += 10
+	Next
+	/*
+	oPrint:Say( nLinha,10,"Bank Name:",oFont )
+	oPrint:Say( nLinha,100,cBanco,oFont )
+	nLinha += 10
+	oPrint:Say( nLinha,10,"Bank Address:",oFont )
+	oPrint:Say( nLinha,100,cEnd,oFont )
+	nLinha += 10
+	oPrint:Say( nLinha,10,"SWIFT Address:",oFont )
+	oPrint:Say( nLinha,100,cSwift,oFont )
+	nLinha += 10
+	oPrint:Say( nLinha,10,"Account Name:",oFont )
+	oPrint:Say( nLinha,100,cAccount,oFont )
+	nLinha += 10
+	oPrint:Say( nLinha,10,"Account Number:",oFont )
+	oPrint:Say( nLinha,100,cAccNum,oFont )
+	nLinha += 10
+	oPrint:Say( nLinha,10,"IBAN:",oFont )
+	oPrint:Say( nLinha,100,cIban,oFont )
+	nLinha += 10
+	oPrint:Say( nLinha,10,"Beneficiary Customer:",oFont )
+	oPrint:Say( nLinha,100,cBenef,oFont )
+	nLinha += 10
+	oPrint:Say( nLinha,10,"CNPJ: ",oFont )
+	oPrint:Say( nLinha,100,cCnpj,oFont )    
+else
+
+	nLinha += 40
+	oPrint:Say( nLinha,10,"WIRE INFORMATION",oFont )
+
+	nLinha += 10
+	oPrint:Say( nLinha,10,"Bank of America ",oFont )
+
+	nLinha += 10
+	oPrint:Say( nLinha,10,"Tracking/Routing Number: 026009593 ",oFont )
+
+	nLinha += 10
+	oPrint:Say( nLinha,10,"Account: 483039097601 ",oFont )
+
+	nLinha += 10
+	oPrint:Say( nLinha,10,"Name: e-Core IT Solutions",oFont )
+	nLinha += 10
+	
+	oPrint:Say( nLinha,10,"Tax ID 34-2064420",oFont )
+End
+*/
+if cModelo <> '03'
+	nLinha += 20
+	oPrint:Say( nLinha,nColuna,"Any questions about this Invoice, please contact:",oFont )
+	nLinha += 10
+	oPrint:Say( nLinha,nColuna,cemail,oFont )
+	nLinha += 10
+	oPrint:Say( nLinha,nColuna,cTel1,oFont )
+	nLinha += 10
+	oPrint:Say( nLinha,nColuna,cTel2,oFont )
+endif
+RETURn
+
+//-------------------------------------------------
+User Function InfAdInv(cPedido,cProduto)
+//-------------------------------------------------
+	Local aArea:=GetArea()
+	Local cInfAd:=""
+
+	cContrato:=Posicione("SC5",1,xFilial('SC5')+cPedido,'C5_MDCONTR')
+
+	If Empty(cContrato)
+
+		cQuery := " SELECT Z2_CONTRAT "
+		cQuery += " FROM " + RetSQLName("SZ2") + " SZ2"
+		cQuery += " WHERE Z2_FILIAL='" + xFilial("SZ2") + "'"
+		cQuery += " AND Z2_PEDIDO='" + cPedido + "'"
+		cQuery += " AND Z2_PROMED='" + cProduto + "'"
+		cQuery += " AND SZ2.D_E_L_E_T_=''"
+
+		MemoWrite("\ecor030_1.sql",cQuery)
+
+		dbUseArea( .T.,"TOPCONN",TcGenQry(,,cQuery),"TMP",.F.,.T. )
+		dbSelectArea("TMP")
+
+		if !eof()
+			cContrato:=TMP->Z2_CONTRAT
+		End
+		dbCloseArea()
+
+	End
+	If !Empty(cContrato)
+		cInfAd	 :=Alltrim(Posicione("CN9",1,xFilial("CN9")+cContrato,'CN9_INFADI'))
+	End
+	RestArea(aArea)
+
+Return cInfAd
+
+//--------------------------------------------------------------------
+User Function ECOR30PG(nPag,nTotPag,oObj,nLinha,nColun)
+//--------------------------------------------------------------------
+
+	Default nLinha := 800
+	Default nColun := 250
+
+	If nTotPag<>0
+		oObj:Say( nLinha,nColun,"Page "+Str(nPag++,3)+"/"+Str(nTotPag,2),oFontNeg )
+	Else
+		oObj:Say( nLinha,nColun,"Page "+Str(nPag++,3),oFontNeg )
+	End
+Return

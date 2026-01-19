@@ -1,0 +1,507 @@
+#INCLUDE "TMKR009.CH"
+#INCLUDE "REPORT.CH"
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡„o    ³ TMKR009  ³ Autor ³ Armando M. Tessaroli  ³ Data ³ 14/03/003³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o ³ Relatorio do Cadastro de Operadores                        ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ TMKR009(void)                                              ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ ATUALIZACOES SOFRIDAS DESDE A CONSTRUCAO INICIAL.                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ANALISTA  ³ DATA   ³ BOPS ³MOTIVO DA ALTERACAO                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Michel    ³07/07/06³99184 ³Implementacao de relatorios do release 4    ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Function TMKR009()
+Local oReport	//Objeto relatorio TReport (Release 4)
+
+If !FindFunction("TRepInUse") .Or. !TRepInUse()
+	TMKR009R3()	
+Else
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Variaveis utilizadas para parametros                         ³		
+	//³ Mv_Par01           // Do Operador                            ³
+	//³ Mv_Par02           // Ate o Operador                         ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	Pergunte("TMK009",.F.)
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Interface de impressao³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	oReport := Tkr009RptDef()
+	oReport:PrintDialog()
+EndIf	
+
+Return(.T.)   
+
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³TMKR009R3 ³ Autor ³                       ³ Data ³          ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Rotina para criacao de relatorios do cadastro de operadores ³±±
+±±³          ³utilizando o release 3.                                     ³±±
+±±³          ³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ TMKR009R3()                                                ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ Generico                                                   ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Function TMKR009R3()
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Define Variaveis                                             ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Local wnrel   	:= "TMKR009"  	 	// Nome do Arquivo utilizado no Spool
+Local Titulo 	:= STR0022			// "Cadastro de Operadores"
+Local cDesc1 	:= STR0001 			// "Este programa ira emitir uma relacao dos operadores do sistema call center"
+Local cDesc2 	:= STR0002 			// "com acesso as rotinas de Telemarketing, Televendas e Telecobranca"
+Local cDesc3 	:= STR0003 			// "A emissao ocorrera baseada nos parametros do relatorio"
+
+Local nomeprog	:= "TMKR009.PRX"	// nome do programa
+Local cString 	:= "SU7"			// Alias utilizado na Filtragem
+Local lDic    	:= .F. 				// Habilita/Desabilita Dicionario
+Local lComp   	:= .F. 				// Habilita/Desabilita o Formato Comprimido/Expandido
+Local lFiltro 	:= .T. 				// Habilita/Desabilita o Filtro
+
+Private Tamanho := "M" 				// P/M/G
+Private Limite  := 132 				// 80/132/220
+Private aReturn := { STR0004,;		// [1] Reservado para Formulario	// "Zebrado"
+					 1,;			// [2] Reservado para N§ de Vias
+					 STR0005,;		// [3] Destinatario					// "Administracao"
+					 2,;			// [4] Formato => 1-Comprimido 2-Normal	
+					 2,;	    	// [5] Midia   => 1-Disco 2-Impressora
+					 1,;			// [6] Porta ou Arquivo 1-LPT1... 4-COM1...
+					 "",;			// [7] Expressao do Filtro
+					 1 } 			// [8] Ordem a ser selecionada
+					 				// [9]..[10]..[n] Campos a Processar (se houver)
+Private m_pag   := 1  				// Contador de Paginas
+Private nLastKey:= 0  				// Controla o cancelamento da SetPrint e SetDefault
+Private cPerg   := "TMK009"  		// Pergunta do Relatorio
+Private aOrdem  := {}  				// Ordem do Relatorio
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Verifica as perguntas selecionadas                           ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Pergunte("TMK009",.F.)
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Variaveis utilizadas para parametros                         ³
+//³ Mv_Par01           // Do Operador                            ³
+//³ Mv_Par02           // Ate o Operador                         ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+wnrel:=SetPrint(cString,wnrel,cPerg,@titulo,cDesc1,cDesc2,cDesc3,lDic,aOrdem,lComp,Tamanho,lFiltro)
+
+If (nLastKey == 27)
+	DbSelectArea(cString)
+	DbSetOrder(1)
+	DbClearFilter()
+	Return
+Endif
+
+SetDefault(aReturn,cString)
+
+If (nLastKey == 27)
+	DbSelectArea(cString)
+	DbSetOrder(1)
+	DbClearFilter()
+	Return
+Endif
+
+RptStatus({|lEnd| TR009Imp(@lEnd,wnRel,cString,nomeprog,Titulo)},Titulo)
+
+Return(.T.)
+
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡„o    ³ TR009Imp ³ Autor ³ armando M. Tessaroli  ³ Data ³ 28/02/03 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o ³ Chamada do Relatorio                                       ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ TMKR009			                                          ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ANALISTA  ³ DATA   ³ BOPS ³MOTIVO DA ALTERACAO                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³          ³        ³      ³                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function TR009Imp(lEnd,wnrel,cString,nomeprog,Titulo)
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Variaveis utilizadas para Impressao Do Cabecalho e Rodape    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Local nLi		:= 0			// Linha a ser impressa
+Local nMax		:= 58			// Maximo de linhas suportada pelo relatorio
+Local cbCont	:= 0			// Numero de Registros Processados
+Local cbText	:= SPACE(10)	// Mensagem do Rodape
+Local cCabec1	:= "" 			// Label dos itens
+Local cCabec2	:= "" 			// Label dos itens
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Declaracao de variaveis especificas para este relatorio³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Local aU7_TipoAte	:= TkSx3Box("U7_TIPOATE")	// Opcoes do campo do dd SX3
+Local aU7_Vend		:= TkSx3Box("U7_VEND")		// Opcoes do campo do dd SX3
+Local nI			:= 0 						// Contador
+
+#IFDEF TOP
+	Local aSetField		:= {}			// Parametros para SetField do alias principal
+	Local cCampos		:= ""			// Campos do alias principal para select
+	Local cQuery		:= ""			// Armazena a expressao da query para top
+#ENDIF
+
+DbSelectArea("SU7")
+DbSetOrder(1)
+SetRegua(RecCount())		// Total de Elementos da regua
+#IFDEF TOP
+	
+	TkSelect(cString, @cCampos, @aSetField)
+	
+	cQuery :=	" SELECT	" + cCampos +;
+				" FROM " + RetSqlName("SU7") + " SU7 " +;
+				" WHERE	SU7.U7_FILIAL = '" + xFilial("SU7") + "' AND" +;
+				"		SU7.U7_COD BETWEEN '" + Mv_Par01 + "' AND '" + Mv_Par02 + "' AND" +;
+				"		SU7.D_E_L_E_T_ = ' '" +;
+				" ORDER BY " + SqlOrder(IndexKey())
+		
+	cQuery	:= ChangeQuery(cQuery)
+	// MemoWrite("TMKR009.SQL", cQuery)
+	DbSelectArea("SU7")
+	DbCloseArea()
+	DbUseArea(.T., "TOPCONN", TCGenQry(,,cQuery), 'SU7', .F., .T.)
+	
+	For nI := 1 To Len(aSetField)
+		TCSetField(cString, aSetField[nI][1], aSetField[nI][2], aSetField[nI][3], aSetField[nI][4])
+	Next nI
+
+#ELSE
+	MsSeek(xFilial("SU7")+Mv_Par01, .T.)
+#ENDIF
+
+
+While	(!Eof())							.AND.;
+		SU7->U7_FILIAL == xFilial("SU7")	.AND.;
+		SU7->U7_COD >= Mv_Par01				.AND.;
+		SU7->U7_COD <= Mv_Par02
+	
+	IncRegua()
+	
+	If lEnd
+		@Prow()+1,000 PSay STR0006 //"CANCELADO PELO OPERADOR"
+		Exit
+	Endif
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Considera filtro do usuario                                  ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If (!Empty(aReturn[7])) .AND. (!&(aReturn[7]))
+		DbSkip()
+		Loop
+	Endif
+	
+		
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Funcao que incrementa a linha e verifica a quebra de pagina³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	TkIncLine(@nLi,3,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,000		PSay __PrtFatLine()
+	
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,000		PSay PadR(STR0007,20) //"Codigo do Operador"
+	@ nLi,PCol()+1	PSay PadR(SU7->U7_COD,40)
+	@ nLi,Limite/2	PSay PadR(STR0008,20) //"Nome do Operador"
+	@ nLi,PCol()+1	PSay PadR(SU7->U7_NOME,40)
+	
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,000		PSay __PrtThinLine()
+	
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,000		PSay PadR(STR0009,20) //"Nome Reduzido"
+	@ nLi,PCol()+1	PSay PadR(SU7->U7_NREDUZ,40)
+	@ nLi,Limite/2	PSay PadR(STR0010,20) //"Endereco"
+	@ nLi,PCol()+1	PSay PadR(SU7->U7_END,40)
+	
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,000		PSay PadR(STR0011,20) //"Nome do Bairro"
+	@ nLi,PCol()+1	PSay PadR(SU7->U7_BAIRRO,40)
+	@ nLi,Limite/2	PSay PadR(STR0012,20) //"Nome do Municipio"
+	@ nLi,PCol()+1	PSay PadR(SU7->U7_MUN,40)
+	
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,000		PSay PadR(STR0013,20) //"Estado"
+	@ nLi,PCol()+1	PSay PadR(SU7->U7_EST,40)
+	@ nLi,Limite/2	PSay PadR(STR0014,20) //"CEP"
+	@ nLi,PCol()+1	PSay PadR(SU7->U7_CEP,40)
+	
+	DbSelectArea("SU0")
+	DbSetOrder(1)
+	MsSeek(xFilial("SU0") + SU7->U7_POSTO)
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,000		PSay PadR(STR0015,20) //"Tipo de Atendimento"
+	@ nLi,PCol()+1	PSay PadR(aU7_TipoAte[IIF(Val(SU7->U7_TIPOATE)<>0,Val(SU7->U7_TIPOATE),4)],40)
+	@ nLi,Limite/2	PSay PadR(STR0016,20) //"Posto de Operacao"
+	@ nLi,PCol()+1	PSay PadR(SU0->U0_NOME,40)
+	
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,000		PSay PadR(STR0017,20) //"Vendedor / Codigo"
+	@ nLi,PCol()+1	PSay PadR(aU7_Vend[IIF(Val(SU7->U7_VEND)<>0,Val(SU7->U7_VEND),2)] + " / " + SU7->U7_CODVEN,40)
+	@ nLi,Limite/2	PSay PadR(STR0018,20) //"Regiao do Pais"
+	@ nLi,PCol()+1	PSay PadR(SU7->U7_REGIAO,40)
+	
+	DbSelectArea("SX5")
+	DbSetOrder(1)
+	MsSeek(xFilial("SX5") + "A4" + SU7->U7_HABIL)
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,000		PSay PadR(STR0019,20) //"Habilidade"
+	@ nLi,PCol()+1	PSay PadR(X5DESCRI(),40)
+	@ nLi,Limite/2	PSay PadR(STR0020,20) //"Tarefas Pendentes"
+	@ nLi,PCol()+1	PSay PadR(SU7->U7_TAREFA,40)
+	
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,000		PSay __PrtThinLine()
+	
+	DbSelectArea("SU7")
+	DbSkip()
+End
+
+If nLi == 0
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi+1,000 PSay STR0021 //"Nao ha informacoes para imprimir este relatorio"
+Endif
+
+
+Roda(cbCont,cbText,Tamanho)
+
+#IFDEF TOP
+	DbSelectArea("SU7")
+	DbCloseArea()
+	ChkFile("SU7")
+#ENDIF
+
+Set Device To Screen
+If ( aReturn[5] = 1 )
+	Set Printer To
+	dbCommitAll()
+	OurSpool(wnrel)
+Endif
+MS_FLUSH()
+
+Return(.T.)
+
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³TKR009RptDef ³ Autor ³Michel W. Mosca     ³ Data ³07/07/2006³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Rotina que define os itens que serao apresentados no relato-³±±
+±±³          ³rio de cadastro de operadores no release 4.                 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ Tkr009RptDef()                                             ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³                                                            ³±±
+±±³          ³                                                            ³±±
+±±³          ³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ Generico                                                   ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄ|ÄÄÄÄÄÄÄÄ|ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Fernando ³811   |11/10/06|Foi modificada a funcao Tkr009RptDef para   ³±±
+±±³			 |		|		 |criacao de string a ser visualizada na opcao³±±
+±±³			 |		|		 |Personalizar do relatorio TMKR009           ³±±                               
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄ|ÄÄÄÄÄÄÄÄ|ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/                       
+Static Function Tkr009RptDef()
+Local oReport				//Objeto relatorio TReport (Release 4)
+Local oSection1 			//Objeto secao 1 do relatorio (Cabecalho, campos da tabela SU7) 
+Local oSection2  			//Objeto secao 2 do relatorio (detalhes, campos das tabelas "SU7","SU0","SX5") 
+Local cAlias1 := "SU7"		//Alias da consulta Embedded SQL
+
+#IFDEF TOP
+	cAlias1		:= GetNextAlias()						// Pega o proximo Alias Disponivel
+#ENDIF	
+
+// "Cadastro de Operadores" # "Este programa ira emitir uma relacao dos operadores do sistema call center"
+// "com acesso as rotinas de Telemarketing, Televendas e Telecobranca" # "A emissao ocorrera baseada nos parametros do relatorio"
+DEFINE REPORT oReport NAME "TMKR009" TITLE STR0022 PARAMETER "TMK009" ACTION {|oReport| Tkr009PrtRpt( oReport, cAlias1 )} DESCRIPTION STR0001 + STR0002 + STR0003
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Define a secao1 do relatorio, informando que o arquivo principal ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+DEFINE SECTION oSection1 OF oReport TITLE STR0023 TABLES "SU7"      // "Operadores"
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Define as celulas que irao aparecer na secao1³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+DEFINE CELL NAME "U7_COD"		OF oSection1 ALIAS "SU7"
+DEFINE CELL NAME "U7_NOME"		OF oSection1 ALIAS "SU7"
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Define a secao2 do relatorio, informando que o arquivo principal ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+DEFINE SECTION oSection2 OF oSection1 TITLE STR0024 TABLES "SU7","SU0","SX5"	// "Dados do Operador"
+
+DEFINE CELL NAME "U7_NREDUZ"	OF oSection2 ALIAS "SU7"
+DEFINE CELL NAME "U7_END"		OF oSection2 ALIAS "SU7"
+DEFINE CELL NAME "U7_BAIRRO"	OF oSection2 ALIAS "SU7"
+DEFINE CELL NAME "U7_MUN" 		OF oSection2 ALIAS "SU7"
+DEFINE CELL NAME "U7_EST"		OF oSection2 ALIAS "SU7"
+DEFINE CELL NAME "U7_CEP"		OF oSection2 ALIAS "SU7"
+DEFINE CELL NAME "U7_TIPOATE"	OF oSection2 ALIAS "SU7" TITLE STR0015
+DEFINE CELL NAME "U0_NOME"		OF oSection2 ALIAS "SU0" TITLE STR0016
+DEFINE CELL NAME "U7_VEND"		OF oSection2 ALIAS "SU7"     
+DEFINE CELL NAME "U7_CODVEN"	OF oSection2 ALIAS "SU7"     
+DEFINE CELL NAME "U7_REGIAO"	OF oSection2 ALIAS "SU7" TITLE STR0018     
+DEFINE CELL NAME "U7_HABIL"		OF oSection2 ALIAS "SU7" TITLE STR0019 BLOCK {||GetX5Descri((cAlias1)->U7_HABIL)} SIZE 25	
+DEFINE CELL NAME "U7_TAREFA"	OF oSection2 ALIAS "SU7" TITLE STR0020
+
+
+
+Return oReport     
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³GetX5Descri  ³ Autor ³Michel W. Mosca     ³ Data ³07/07/2006³±±
+±±³          ³             ³       ³                    ³      ³          ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Rotina responsavel por obter a descricao em SX5 utlizando   ³±±
+±±³          ³o correto idioma.                                           ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ GetX5Descri(ExpN1)                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ ExpN1 = situacao do produto                                ³±±
+±±³          ³                                                            ³±±
+±±³          ³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ Generico                                                   ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function GetX5Descri(nSitProd)
+Local cDesc  	//String com as linhas do campo memmo
+If !Empty(TRIM(nSitProd))
+	DbSelectArea("SX5")
+	DbSetOrder(1)
+	If MsSeek(xFilial("SX5") + "A4" + nSitProd)
+		cDesc := X5DESCRI()
+	Endif	
+Endif
+Return(cDesc)
+
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³Tkr009PrtRpt ³ Autor ³Michel W. Mosca     ³ Data ³07/07/2006³±±
+±±³          ³             ³       ³                    ³      ³          ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Rotina responsavel pela impressao do relatorio do cadastro  ³±±
+±±³          ³de operadores no release 4.                                 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ Tkr009PrtRept(ExpO1,ExpC2)                                 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ ExpO1 = objeto relatorio                                   ³±±
+±±³          ³ ExpC1 = alias da query atual                               ³±±
+±±³          ³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ANALISTA  ³ DATA   ³ BOPS ³MOTIVO DA ALTERACAO                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Tatiana   ³03/10/06³109032³Alterada a query para R4 validacao X5 dupla ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function Tkr009PrtRpt(oReport, cAlias1)
+Local oSection1 := oReport:Section(1)		//Objeto secao 1 do relatorio (Cabecalho, campos da tabela SU7) 
+Local oSection2 := oSection1:Section(1) 	//Objeto secao 2 do relatorio (detalhes, campos das tabelas "SU7","SU0","SX5") 
+Local cFiltro	:= ""      					//String contendo o filtro de busca a ser utilizado com DBF
+
+
+#IFDEF TOP          
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Transforma parametros do tipo Range em expressao SQL para ser utilizada na query ³
+	//³Exemplo Word, nao intervalos pre definidos (mais utilizado pelo RH - Ferias)     ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	MakeSqlExpr("TMK009")      
+	
+
+	BEGIN REPORT QUERY oSection1 
+	 	BeginSQL alias cAlias1
+	           SELECT U7_COD,		U7_NOME,		U7_NREDUZ,		U7_END,
+					  U7_BAIRRO,	U7_MUN,			U7_EST,			U7_CEP,
+					  U7_TIPOATE,	U7_VEND,		U7_REGIAO,		U7_HABIL,
+					  U7_TAREFA,	U7_CODVEN,		U0_NOME,		U0_CODIGO
+					  				    
+	           FROM   %table:SU7% SU7, %table:SU0% SU0
+	           WHERE  	U7_FILIAL	=	%xfilial:SU7% 	AND
+	           			U0_FILIAL	=	%xfilial:SU0%	AND
+	           			U0_CODIGO	=	U7_POSTO		AND           			           			                  	           			
+	           			U7_COD 		>=	%exp:mv_par01% 	AND
+	           			U7_COD		<=	%exp:mv_par02% 	AND
+	           			SU7.%notDel% 					AND	           			
+	           			SU0.%notDel% 
+	           ORDER BY U7_COD
+	    EndSql    
+	END REPORT QUERY oSection1      
+	
+	oSection2:SetParentQuery()
+	oSection2:SetParentFilter({|cParam| (cAlias1)->U7_COD == cParam},{|| (cAlias1)->U7_COD })
+#ELSE 
+                                                           
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Utilizar a funcao MakeAdvlExpr, somente quando for utilizar o range de parametros³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	MakeAdvplExpr("TMK009")       
+	DbSelectArea("SU7")
+	DbSetOrder(1)
+
+	cFiltro	:= "U7_FILIAL = '"+ xFilial("SU7") +"' .AND. "
+	cFiltro += "U7_COD >= '" + MV_PAR01 + "' .AND. U7_COD <= '" + MV_PAR02 + "'"
+	
+	oSection1:SetFilter( cFiltro )
+
+	TRPosition():New( oSection2,"SU0",1,"xFilial('SU0') + SU7->U7_POSTO" )	
+	TRPosition():New( oSection2,"SX5",1,"xFilial('SX5') + 'A4' + SU7->U7_HABIL" )	
+	oSection2:SetParentFilter({|cParam| SU7->U7_COD == cParam},{|| SU7->U7_COD })
+
+#ENDIF
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Quebra a linha, caso existam muitas colunas³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+oSection2:SetLineBreak()
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Executa a impressao dos dados, de acordo com o filtro ou query³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+oSection1:Print()
+
+
+
+Return(.T.)

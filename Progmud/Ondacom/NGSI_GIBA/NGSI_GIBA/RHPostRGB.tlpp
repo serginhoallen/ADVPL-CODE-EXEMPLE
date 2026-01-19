@@ -1,0 +1,423 @@
+#include 'totvs.ch'
+#include "tlpp-core.th"
+#include "tlpp-rest.th"
+
+/*/{Protheus.doc} RHPostRGB
+(long_description)
+@type user function
+@author user
+@since 04/04/2025
+@version version
+@param param_name, param_type, param_descr
+@return return_var, return_type, return_description
+@example
+(examples)
+@see (links_or_references)
+/*/
+@POST('RHPostRGB')
+User Function RHPostRGB()
+    Local jBody         := jsonObject():New()
+	Local jRetorno      := JSonObject():New()
+    Local cRetorno      := ''
+    Local cBodyRequest  := ''
+
+	Local nX			:= 1
+    Local aArea         := {}
+	Local aDados		:= {}
+    Local nTblRec       := 0
+	Local cFilEmp		:= ''
+	Local aDadosRet		:= {}
+    Local cCodVerba     := ''
+	Local cMatricula    := ''
+
+    Private cRot        := ''
+	Private nDias       := 0
+	Private nHoras      := 0
+	Private nValor      := 0
+	Private cPeriodo    := ''
+    Private cNumPagto   := ''
+
+    oRest:setKeyHeaderResponse("Content-Type", "application/json")
+
+	cBodyRequest    := oRest:GetBodyRequest()
+
+	    jBody:fromJson(cBodyRequest)
+    If  jBody = Nil	
+		oRest:setStatusCode(400)
+
+		jRetorno['Sucesso']	:= "NAO"
+		jRetorno['Retorno']	:= "Body da requisicao vazio."
+		cRetorno := jRetorno:ToJson()
+		oRest:setResponse(cRetorno)
+
+        FreeObj(jBody)
+        FreeObj(jRetorno)
+        Return
+    Endif
+
+	aDados  := jBody['Dados']
+    aArea   := FWGetArea()
+
+	DbSelectArea("SRA")
+	SRA->(DbSetOrder(1))
+
+    DbSelectArea("SRV")
+    SRV->(DbSetOrder(1))
+
+    For nX := 1 To Len(aDados)
+
+        cFilEmp		:= PadR(AllTrim(aDados[nX]:GetJsonText("filial")),      TamSX3('RA_FILIAL')[1], ' ')
+        cMatricula	:= PadR(AllTrim(aDados[nX]:GetJsonText("matricula")),   TamSX3('RA_MAT')[1],    ' ')
+        cCodVerba	:= PadR(AllTrim(aDados[nX]:GetJsonText("verba")),       TamSX3('RV_COD')[1],    ' ')
+        cPeriodo    := PadR(AllTrim(aDados[nX]:GetJsonText("periodo")),     TamSX3('RGB_PERIOD')[1],' ')
+        cNumPagto   := PadR(AllTrim(aDados[nX]:GetJsonText("numPagto")),    TamSX3('RGB_SEMANA')[1],' ')
+        cRot        := PadR(AllTrim(aDados[nX]:GetJsonText("roteiro")),     TamSX3('RGB_ROTEIR')[1],' ')     
+        nValor		:= Val( aDados[nX]:GetJsonText("valor")     )
+        nDias       := Val( aDados[nX]:GetJsonText("qtdDias")   )
+        nHoras		:= Val( aDados[nX]:GetJsonText("qtdHoras")  )
+
+        aadd(aDadosRet, jsonObject():New()) 
+
+        If Empty(cFilEmp)
+            aDadosRet[nX]['Linha']      := nX
+            aDadosRet[nX]['Processado'] := "NAO"
+            aDadosRet[nX]['Retorno']    := "Atributo Filial obrigatorio para esta requisicao."
+            Loop
+        EndIf
+
+        If Empty(cMatricula)
+            aDadosRet[nX]['Linha']      := nX
+            aDadosRet[nX]['Processado'] := "NAO"
+            aDadosRet[nX]['Retorno']    := "Atributo Matricula obrigatorio para esta requisicao."
+            Loop
+        EndIf
+
+        If Empty(cCodVerba)
+            aDadosRet[nX]['Linha']      := nX
+            aDadosRet[nX]['Processado'] := "NAO"
+            aDadosRet[nX]['Retorno']    := "Atributo Codigo da Verba obrigatorio para esta requisicao."
+            Loop
+        EndIf
+
+        If Empty(cPeriodo)
+            aDadosRet[nX]['Linha']      := nX
+            aDadosRet[nX]['Processado'] := "NAO"
+            aDadosRet[nX]['Retorno']    := "Atributo Periodo obrigatorio para esta requisicao."
+            Loop
+        EndIf
+
+        If Empty(cNumPagto)
+            aDadosRet[nX]['Linha']      := nX
+            aDadosRet[nX]['Processado'] := "NAO"
+            aDadosRet[nX]['Retorno']    := "Atributo Numero do Pagamento obrigatorio para esta requisicao."
+            Loop
+        EndIf
+
+        If Empty(cRot)
+            aDadosRet[nX]['Linha']      := nX
+            aDadosRet[nX]['Processado'] := "NAO"
+            aDadosRet[nX]['Retorno']    := "Atributo Roteiro obrigatorio para esta requisicao."
+            Loop
+        EndIf
+
+        If !( FWFilExist(cEmpAnt, cFilEmp) )
+            aDadosRet[nX]['Linha']      := nX
+            aDadosRet[nX]['Processado'] := "NAO"
+            aDadosRet[nX]['Retorno']    := "Filial " + cFilEmp + " nao encontrada no ERP."
+            Loop
+        EndIf
+
+            SRA->(DbGoTop())
+        If  SRA->(!DbSeek(cFilEmp + cMatricula,.F.))
+            aDadosRet[nX]['Linha']      := nX
+            aDadosRet[nX]['Processado'] := "NAO"
+            aDadosRet[nX]['Retorno']    := "A matricula "+cMatricula+" nao foi encontrada na Filial " + cFilEmp + "."
+            Loop
+        EndIf
+
+            SRV->(DbGoTop())
+        If  SRV->(DbSeek(xFilial('SRV') + cCodVerba,.F.))        
+            Do  Case
+                Case SRV->RV_TIPO == "D" .And. nDias == 0
+                    aDadosRet[nX]['Linha']      := nX
+                    aDadosRet[nX]['Processado'] := "NAO"
+                    aDadosRet[nX]['Retorno']    := "A verba "+SRV->(RV_COD + ' - '+RV_DESC)+" recebe lancamentos em Dias e este atributo nao foi informado." + cFilEmp + "."
+                    Loop
+                Case SRV->RV_TIPO == "H" .And. nHoras == 0
+                    aDadosRet[nX]['Linha']      := nX
+                    aDadosRet[nX]['Processado'] := "NAO"
+                    aDadosRet[nX]['Retorno']    := "A verba "+SRV->(RV_COD + ' - '+RV_DESC)+" recebe lancamentos em Horas e este atributo nao foi informado." + cFilEmp + "."
+                    Loop
+                Case SRV->RV_TIPO == "V" .And. nValor == 0
+                    aDadosRet[nX]['Linha']      := nX
+                    aDadosRet[nX]['Processado'] := "NAO"
+                    aDadosRet[nX]['Retorno']    := "A verba "+SRV->(RV_COD + ' - '+RV_DESC)+" recebe lancamentos em Valor e este atributo nao foi informado." + cFilEmp + "."
+                    Loop
+            EndCase
+        Else
+            aDadosRet[nX]['Linha']      := nX
+            aDadosRet[nX]['Processado'] := "NAO"
+            aDadosRet[nX]['Retorno']    := "A verba "+cCodVerba+" nao foi encontrada no ERP."
+            Loop
+        EndIf
+
+        If (nTblRec := recnoLocate('RCH', "   RCH_FILIAL = '" + xFilial("RCH")   +;
+                                "' AND RCH_PROCES = '" + SRA->RA_PROCES +;
+                                "' AND RCH_PER    = '" + cPeriodo  +;
+                                "' AND RCH_NUMPAG = '" + cNumPagto +;
+                                "' AND RCH_ROTEIR = '" + cRot      + "' " )) == 0
+
+            aDadosRet[nX]['Linha']      := nX
+            aDadosRet[nX]['Processado'] := "NAO"
+            aDadosRet[nX]['Retorno']    := "O Roteiro "+cRot+" para o periodo "+cPeriodo+", numero de pagamento "+cNumPagto+" e processo "+SRA->RA_PROCES+", nao foi encontrado na filial "+cFilEmp+"."
+            Loop
+        Else
+                RCH->(dbGoTo(nTblRec))
+            If  RCH->(!Empty(RCH_DTFECH))
+
+                aDadosRet[nX]['Linha']      := nX
+                aDadosRet[nX]['Processado'] := "NAO"
+                aDadosRet[nX]['Retorno']    := "O Roteiro "+cRot+" para o periodo "+cPeriodo+", numero de pagamento "+cNumPagto+" e processo "+SRA->RA_PROCES+", se encontra FECHADO na filial "+cFilEmp+"."
+                Loop
+            EndIf
+        EndIf
+
+        procLancto(@aDadosRet, nX)    //-> Processa o lancamento na RGB.
+    Next nXs 
+
+    If !Empty(aDadosRet)
+        oRest:setStatusCode(200)
+        jRetorno['Resultado'] := aDadosRet
+    Else
+        oRest:setStatusCode(400)
+        jRetorno['Resultado'] := 'Falha geral na execucao do processo.'
+    EndIf
+
+	cRetorno := jRetorno:ToJson()
+	oRest:setResponse(cRetorno)
+
+    FreeObj(jBody)
+    FreeObj(jRetorno)
+    FwRestArea(aArea)
+Return
+
+
+/*/{Protheus.doc} recnoLocate
+    Localiza o RECNO de um determinado registro em uma tabela, conforme os parametros passados.
+    @type  Static Function
+    @author Alexandre AS.
+    @since 05/11/2023
+    @version version
+    @param cArqRef, caracter, Alias da tabela ser consultada.
+    @param cWhere, caracter, Filtro a ser passado na query.
+    @return nREC, numerico, Numero do registo (R_E_C_N_O_) encontrado na tabela.
+    @example
+    (examples)
+    @see (links_or_references)
+    /*/
+Static Function recnoLocate(cArqRef, cWhere)
+    Local cArqTRB   := GetNextAlias()
+    Local cQuery    := ''
+    Local nREC      := 0
+
+    cQuery := "SELECT R_E_C_N_O_ REC FROM "+RetSqlName(cArqRef)+" "
+    cQuery += "WHERE D_E_L_E_T_ <> '*' AND "+cWhere
+    cQuery := changeQuery(cQuery)
+
+    dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQuery),cArqTRB,.F.,.T.)
+
+    (cArqTRB)->(dbGoTop())
+
+    nREC := If( (cArqTRB)->(!EOF()), (cArqTRB)->REC, 0 )
+
+    (cArqTRB)->(dbCloseArea())
+    
+Return(nREC)
+
+/*/{Protheus.doc} procLancto
+    Processa o lancamento na tabela RGB.
+    @type  Static Function
+    @author Alexandre AS.
+    @since 03/04/2025
+    @version 12.1.2310
+    @param aDadosRet,   array,      Dados retornados para a API.
+    @param nPos,        numerico,   Posicao do registro a ser processado.
+    @return return_var, return_type, return_description
+    @example
+    (examples)
+    @see (links_or_references)
+/*/
+Static Function procLancto(aDadosRet, nPos)
+    Local aHead     := {}
+    Local aIten     := {}
+    Local cMsgAuto  := ''
+    Local lProcAut  := .F.
+    Local cFlAntBk  := cFilAnt
+    Local nOption   := chkOpGPE(SRA->RA_FILIAL, SRA->RA_PROCES, SRA->RA_MAT) //-> Verifica se ja existe lancamento para o funcionario na RGB e modula o numero da
+        
+    aadd( aHead,    {'RA_FILIAL'  , SRA->RA_FILIAL, nil } ) //-> Filial do funcionario.
+    aadd( aHead,    {'RA_MAT'     , SRA->RA_MAT,    nil } ) //-> Matricula do funcionario.
+    aadd( aHead,    {'CROTEIRO'   , cRot,           nil } ) //-> Roteiro de Calculo.
+    aadd( aHead,    {'CNUMPAGTO'  , cNumPagto,      nil } ) //-> Numero do Pagamento (Semana).
+    aadd( aHead,    {'CPERIODO'   , cPeriodo,       nil } ) //-> Periodo de Calculo da Folha.
+
+    aadd( aIten,    {   {'RGB_FILIAL' , SRA->RA_FILIAL,                                                         nil },;   //-> Filial do funcionario.
+                        {'RGB_MAT'    , SRA->RA_MAT,                                                            nil },;   //-> Matricula do funcionario.
+                        {'RGB_SEMANA' , cNumPagto,                                                              nil },;   //-> Numero do Pagamento ou Numero da Semana.
+                        {'RGB_PD'     , SRV->RV_COD,                                                            nil },;   //-> Codigo da Verba (PROTHEUS). 
+                        {'RGB_TIPO1'  , SRV->RV_TIPO,                                                           nil },;   //-> Tipo da Verba (H=Horas / V=Valor / D=Dias)
+                        {'RGB_HORAS'  , If( SRV->RV_TIPO = 'D', nDias, If( SRV->RV_TIPO = 'H', nHoras, 0 ) ),   nil },;   //-> Qtde. de Horas enviadas na verba.
+                        {'RGB_VALOR'  , If( SRV->RV_TIPO = 'V', nValor, 0 ),                                    nil },;   //-> Valor enviado na verba.
+                        {'RGB_DTREF'  , If(SRV->RV_LCTODIA == 'S', date(), CToD('//')),                         nil },;   //-> Data de lancaamento da verba.
+                        {'RGB_CC'     , SRA->RA_CC,                                                             nil },;   //-> Centro de Custo do Funcionario.
+                        {'RGB_PARCEL' , 1,                                                                      nil },;   //-> Parcela de lancamento na verba.
+                        {'RGB_CODFUN' , SRA->RA_CODFUNC,                                                        nil },;   //-> Codigo da Funcao do funcionario.
+                        {'RGB_TIPO2'  , 'G',                                                                    nil },;   //-> Tipo do Lancamento na RGB (G = Gerado)
+                        {'RGB_SEQ'    , '',                                                                     nil };    //-> Sequencia do lancamento na RGB.
+                    };
+        )
+
+    //-> Passa o Departamento apenas se o funcionario estiver lotado em algum.
+    If !Empty( SRA->RA_DEPTO )
+        AADD( aIten[len(aIten)],{'RGB_DEPTO', SRA->RA_DEPTO, nil } )
+    EndIf
+
+    //-> Reposiociona SM0, conforme a filial de destino de gravacao, antes de acionar a EXECAUTO.
+    cFilAnt := SRA->RA_FILIAL
+
+    FWSM0Util():setSM0PositionBycFilAnt()
+
+    //-> Aciona a EXECAUTO para gravacao da RGB.
+    grvLctRGB(aHead, aIten, nOption, @cMsgAuto, @lProcAut)
+
+    //-> Restaura o posiocionamento original da SM0.
+    cFilAnt := cFlAntBk
+
+    FWSM0Util():setSM0PositionBycFilAnt()
+
+    aDadosRet[nPos]['Linha']        := nPos
+    aDadosRet[nPos]['Processado']   := If(lProcAut, "SIM", "NAO")
+    aDadosRet[nPos]['Retorno']      := cMsgAuto
+Return
+
+/*/{Protheus.doc} chkOpGPE
+    Retorna a operacao de CRUD a ser realizada.
+    @type  Static Function
+    @author Alexandre AS.
+    @since 20/09/2023
+    @version 12.1.2310
+    @param cFilRGB,  Filial do Lancamento
+    @param cProcess, Processo
+    @param cMat,     Matricula do Funcionario
+    @param cPeriod,  Periodo do Pagamento
+    @param cRoteiro, Roteiro de Pagamento
+    @return nOper,   Codigo da Operacao
+    @example
+    (examples)
+    @see (links_or_references)
+/*/
+Static Function chkOpGPE(cFilRGB, cProcess, cMat)
+    Local aArea := GetArea()
+    Local cQry  := GetNextAlias()
+    Local nOper := 3
+
+	BeginSQL Alias cQry
+        SELECT R_E_C_N_O_ RGBRec
+        FROM %table:RGB% RGB
+        WHERE   RGB_FILIAL = %exp:cFilRGB%
+        AND     RGB_PROCES = %exp:cProcess%
+        AND     RGB_PERIOD = %exp:cPeriodo%
+        AND     RGB_ROTEIR = %exp:cRot%
+        AND     RGB_MAT    = %exp:cMat%
+        AND     RGB.%NotDel%
+	EndSQL
+
+    nOper := If( (cQry)->RGBRec == 0, 3, 4 )
+
+    If Select() > 0 
+	    (cQry)->(DbCloseArea())
+    EndIf
+	
+	RestArea(aArea)
+Return(nOper)
+
+/*/{Protheus.doc} grvLctRGB
+    Executa a Rotina Automatica GPEA580 para insercao de lancamentos para os funcionï¿½rios na folha (RGB).
+    @type  Static Function
+    @author Alexandre AS - CRM Service.
+    @since 02/09/2023
+    @version 12.1.33
+    @param aHead,   array,      Cabecalho do Lancamento a ser criado na RGB.
+    @param aIten,   array,      Item contendo o lancamento da RGB momntado.
+    @param nOpt,    numerico,   Indicador da operacao a ser realizada (3 - Inclusao | 4 - Alteracao | 5 - Exclusao).
+    @param cMsg,    caracter,   Mensagem de erro ou sucesso do processo.
+    @param lRet,    logico,     .T. = Processo bem sucedido | .F. = Processo falhou.
+    @example
+    (examples)
+    @see (links_or_references)
+    /*/
+Static Function grvLctRGB(aHead, aIten, nOpt, cMsg, lRet)
+    Local nX        := 0
+    Local aDadosRet := {}
+    
+    Private lMsErroAuto := .F.
+
+    DEFAULT aHead   := {}
+    DEFAULT aIten   := {}
+    DEFAULT nOpt    := 0
+
+    MsExecAuto({|w,x,y,z,t,u| GPEA580(w,x,y,z,t,u)},  nil ,aHead,  aIten,  nOpt, If(nOpt <> 5, 1, 2) ) // 3 - Inclusão, 4 - Alteração, 5 - Exclusão
+
+    If lMsErroAuto
+        cArqLog := 'LactRGB_' + Dtos(MsDate()) + "_" + StrTran(Time(),':','') + '.log'
+        cArqRec := "/spool/" + cArqLog
+        cError 	:= MostraErro("/spool/",cArqLog)
+
+        fFmtErr(cArqRec, @aDadosRet)
+        FErase(cArqRec)
+
+        For nX := 1 To Len(aDadosRet[1])
+            cMsg += aDadosRet[1][nX]
+        Next nX
+        lRet := .F.
+    Else
+        cMsg := 'LANCAMENTO PROCESSADO COM SUCESSO.'
+        lRet := .T.
+    EndIf
+Return
+
+/*/{Protheus.doc} fFmtErr
+    Realiza tratamento das mensagens de retorno da ExecAuto, para devolução via API.
+    @type  Static Function
+    @author Alexandre AS.
+    @since 24/05/2024
+    @version 12.1.2310
+    @param cArquivo,	caracter,   Nome do arquivo com a descarga do erro da ExecAuto.
+    @param aDados,	    array,      Detalhes das falhas registradas na EXECAUTO.
+    @return return_var, return_type, return_description
+    @example
+    (examples)
+    @see (links_or_references)
+    /*/
+Static Function fFmtErr(cArquivo, aDados)
+
+    Local aArqSrc  := {}
+    Local nX       := 0
+    Local nLenDados := 0
+
+        oFileImp := FWFileReader():New(cArquivo)
+    If  oFileImp:Open()
+        aArqSrc  := oFileImp:getAllLines()
+
+        Aadd(aDados,JsonObject():new())
+
+        nLenDados := If( len(aDados) <= 0, 1, len(aDados) )
+
+        For nX := 1 To Len(aArqSrc)
+            aDados[nLenDados]['Linha'+AllTrim(Str(nX))] := aArqSrc[nX]
+        Next nX
+    EndIf
+    
+    oFileImp:Close()
+    FreeObj(oFileImp)
+Return()

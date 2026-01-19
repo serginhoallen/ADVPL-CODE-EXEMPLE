@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 3 140 65">
+    <style>
+        .logo-pill-left { fill:url(#SVGID_1_); }
+        .logo-name { fill:url(#SVGID_2_); } 
+        .logo-umbrella { fill:url(#SVGID_3_); }         
+        .logo-pill-right { fill:url(#SVGID_4_); }
+    </style>
+    <linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="48.138" y1="26.259" x2="48.138" y2="41.678">
+        <stop offset="0" stop-color="#FFF"></stop>
+        <stop offset=".171" stop-color="#F6F8F9"></stop>
+        <stop offset=".45" stop-color="#DEE5E9"></stop>
+        <stop offset=".798" stop-color="#B7C6CF"></stop>
+        <stop offset="1" stop-color="#9DB2BE"></stop>
+    </linearGradient>
+    <linearGradient id="SVGID_2_" gradientUnits="userSpaceOnUse" x1="69.925" y1="16.21" x2="69.925" y2="47.052">
+        <stop offset="0" stop-color="#FFF"></stop>
+        <stop offset=".204" stop-color="#E5EAEE"></stop>
+        <stop offset=".551" stop-color="#BECCD4"></stop>
+        <stop offset=".829" stop-color="#A6B9C4"></stop>
+        <stop offset="1" stop-color="#9DB2BE"></stop>
+    </linearGradient>
+    <linearGradient id="SVGID_3_" gradientUnits="userSpaceOnUse" x1="150.613" y1="-.038" x2="150.613" y2="82.436">
+        <stop offset="0" stop-color="#00AEAC"></stop>
+        <stop offset=".603" stop-color="#00A2BE"></stop>
+        <stop offset="1" stop-color="#0099CD"></stop>
+    </linearGradient>
+    <linearGradient id="SVGID_4_" gradientUnits="userSpaceOnUse" x1="60.977" y1="29.312" x2="60.977" y2="41.161">
+        <stop offset="0" stop-color="#00AEAC"></stop>
+        <stop offset=".603" stop-color="#00A2BE"></stop>
+        <stop offset="1" stop-color="#0099CD"></stop>
+    </linearGradient>
+    <path class="logo-pill-left" d="M50.6 29.6h-4.8c-2.6 0-4.7 1.9-5 4.4.4-.2.9-.4 1.3-.4.7-.1 1.3-.1 2-.1h4.3l1.4 3.1h-5.7c-.7 0-1.4.1-2 .2-.4.1-.8.2-1.2.4.6 2.2 2.6 3.8 4.9 3.8h9.8l-5-11.4z">
+    </path>
+    <path class="logo-name" d="M95.8 46.4H99V24h-3.2v22.4zM21.6 23.7l1.2 2.8-4.9 10.1-6.1-12.8H8.1l1.2 2.8L0 46.4h3.8L11 30.2l7.7 16.2h3.9l-2.9-6.1 4.8-10.1 7.7 16.2h3.9L25.2 23.7h-3.6zm49.6 3.6c-.9-1-2-1.8-3.3-2.4-1.3-.6-2.7-.9-4.2-.9H51.2l1.4 3.3h11.1c1.2 0 2.2.2 3.1.6.9.4 1.6 1 2.3 1.7.6.7 1.1 1.6 1.4 2.6.3 1 .5 2 .5 3.1 0 1-.2 2-.5 3-.3.9-.8 1.8-1.4 2.5-.6.7-1.4 1.3-2.3 1.7-.9.4-1.9.6-2.9.6h-4.3l1.4 3.3h2.9c1.5 0 2.8-.2 3.9-.7 1.1-.4 2.2-1.2 3.2-2.3 1-1.1 1.8-2.4 2.4-3.8.6-1.5.9-2.9.9-4.5 0-1.5-.3-2.9-.8-4.3-.7-1.3-1.4-2.5-2.3-3.5zM45.5 43.1c-1.2 0-2.2-.2-3.1-.6-.9-.4-1.6-1-2.3-1.7-.6-.7-1.1-1.6-1.4-2.6-.3-1-.5-2-.5-3.1 0-1 .2-2 .5-3 .3-.9.8-1.8 1.4-2.5.6-.7 1.4-1.3 2.3-1.7.9-.4 1.9-.6 2.9-.6h4.3L48.2 24h-2.9c-1.5 0-2.8.2-3.9.7-1.1.4-2.2 1.2-3.2 2.3-1 1.1-1.8 2.4-2.4 3.8-.6 1.5-.9 2.9-.9 4.5 0 1.5.3 2.9.8 4.3.5 1.3 1.3 2.5 2.2 3.5.9 1 2 1.8 3.3 2.4 1.3.6 2.7.9 4.3.9h12.3l-1.4-3.3H45.5zM120.1 24l-7.7 18.7-7.7-18.7h-3.5l9.2 22.3h3.9l9.4-22.3h-3.6zm14.1 19.1c-1.2 0-2.3-.2-3.2-.6-.9-.4-1.6-1-2.3-1.7-.6-.7-1.1-1.6-1.4-2.6-.1-.2-.2-.5-.2-.7.6-.3 1.2-.5 1.8-.6.7-.1 1.4-.2 2.1-.2h6v-3.3h-6c-.7 0-1.5 0-2.2.1-.7.1-1.3.4-2 .8.1-.7.2-1.4.5-2.1.3-.9.8-1.8 1.4-2.5.6-.7 1.4-1.3 2.3-1.7.9-.4 2-.6 3.1-.6h4.6V24h-4.6c-1.5 0-2.9.2-4 .7-1.1.4-2.2 1.2-3.2 2.3-1 1.1-1.8 2.4-2.4 3.8-.6 1.5-.9 2.9-.9 4.5 0 1.5.3 2.9.8 4.3.5 1.3 1.3 2.5 2.2 3.5.9 1 2 1.8 3.3 2.4 1.3.6 4.2.9 5.8.9h4.1v-3.3h-5.6zM80.2 24h-4.7l1.4 3.3v19.1h16v-3.3H80.2V24z">
+    </path>
+    <path class="logo-umbrella" d="M139.9.7v3.7c10.8 6 18.1 17.5 18.1 30.6s-7.3 24.6-18.1 30.6v3.7C152.6 63 161.3 50 161.3 35c0-15-8.7-28-21.4-34.3z">
+    </path>    
+    <path class="logo-pill-right" d="M63.3 29.5h-9.8l4.9 11.3h4.8c2.8 0 5.1-2.3 5.1-5.1v-1.1c.1-2.8-2.2-5.1-5-5.1z">
+    </path>
+</svg>

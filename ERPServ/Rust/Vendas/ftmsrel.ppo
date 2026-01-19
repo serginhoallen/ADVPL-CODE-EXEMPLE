@@ -1,0 +1,28 @@
+Function U_FtMsRel
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Local aRet    := {}
+Local aChave  := ""
+Local cTabela := ""
+Local bMostra
+cTabela       := "SZP"
+aChave        := { "ZP_NUM" }
+bMostra       := { || "Projeto " + SZP->ZP_NUM }
+
+aadd( aRet, { cTabela, aChave, bMostra } )
+
+Return aRet

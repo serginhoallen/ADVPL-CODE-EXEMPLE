@@ -1,0 +1,77 @@
+#INCLUDE "TOTVS.CH"
+#INCLUDE "FWMVCDEF.CH"
+#INCLUDE "FWBROWSE.CH"
+#include 'tbiconn.ch'
+#Include "TopConn.ch"
+
+user function F666VLDP()
+
+	Local lRet := .T.
+
+	Private oModel  := FWModelActive() //Modelo de dados ativo.
+
+
+	dbSelectArea("RD0")
+	
+	cavlor:=  U_FN666gat('FW5_PARTIC')
+	
+	// oModel:getmodel('FW5DETAIL'):setvalue('FW5_PARTIC',cavlor)
+	
+	cavlor:=  U_FN666gat('FW6_CC')
+	
+	// oModel:getmodel('FW6DETAIL'):setvalue('FW6_CC',cavlor)
+	
+	// oModel:getmodel('FW4DETAIL'):setvalue('FW4_TIPO','6')
+	
+	Private cPartic := Alltrim( oModel:GetValue( "FW5DETAIL", "FW5_PARTIC" ) )
+	Private cSolic  := Alltrim( oModel:GetValue( "FW3MASTER", "FW3_USER" ) )
+	
+	If RD0->(dbSeek( xFilial("RD0") + cPartic ))
+
+		cSql := " Select * from "+ retSqlName("FLF")
+		cSql += " Where D_E_L_E_T_ != '*' "
+		cSql += " and FLF_PARTIC ='"+cPartic+"' "
+		cSql += " and FLF_STATUS = '1' "
+
+		nStatus := TCSqlExec(cSql)
+
+		If (nStatus < 0)
+			CONOUT("TCSQLError() " + TCSQLError())
+		Else
+			If select('TMP') > 0
+				TMP->(dbCloseArea())
+			EndIf
+			TCQuery cSql New Alias "TMP"
+		EndIf
+		DbSelectArea("TMP")
+		
+		If TMP->(!eof())
+			FWAlertWarning("Existe prestação de contas em aberto para o Participante.", "Bloqueio.")
+			lRet := .F.
+		EndIf
+
+		If lRet
+			cSql := " Select * from "+ retSqlName("RD0")
+			cSql += " Where D_E_L_E_T_ != '*' "
+			cSql += " and RD0_CODIGO ='"+cPartic+"' "
+
+			nStatus := TCSqlExec(cSql)
+
+			If (nStatus < 0)
+				CONOUT("TCSQLError() " + TCSQLError())
+			Else
+				If select('TMP') > 0
+					TMP->(dbCloseArea())
+				EndIf
+				TCQuery cSql New Alias "TMP"
+			EndIf
+			DbSelectArea("TMP")
+			If TMP->(!eof())
+				cCusto := RD0->RD0_CC
+			EndIf
+			oModel:setValue("FW6DETAIL","FW6_CC",cCusto)
+		Else
+			//alert("Parou!")
+		EndIf
+	EndIf
+Return lRet

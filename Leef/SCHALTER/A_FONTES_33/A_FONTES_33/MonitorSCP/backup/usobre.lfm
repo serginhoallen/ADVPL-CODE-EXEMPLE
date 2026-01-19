@@ -1,0 +1,46 @@
+object frmSobre: TfrmSobre
+  Left = 500
+  Height = 256
+  Top = 193
+  Width = 320
+  BorderIcons = [biSystemMenu]
+  BorderStyle = bsSingle
+  Caption = 'Sobre'
+  ClientHeight = 256
+  ClientWidth = 320
+  LCLVersion = '2.0.6.0'
+  object btnOk: TButton
+    Left = 120
+    Height = 25
+    Top = 224
+    Width = 75
+    Caption = 'OK'
+    OnClick = btnOkClick
+    TabOrder = 0
+  end
+  object Memo1: TMemo
+    Left = 8
+    Height = 202
+    Top = 8
+    Width = 304
+    Alignment = taCenter
+    Font.Height = 16
+    Font.Name = 'Courier New'
+    Lines.Strings = (
+      'MonSCP - Monitor de Solicitações ao Armazém.'
+      ''
+      'Leef Tecnologia Ltda'
+      'Paulo Machado'
+      '24/05/2021'
+      ''
+      'Lazarus v2.0.6  + Zeos 7.2.6'
+      ''
+      'Tabelas SCP (Protheus)'
+      'MONSCP'
+      ''
+    )
+    ParentFont = False
+    ReadOnly = True
+    TabOrder = 1
+  end
+end

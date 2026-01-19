@@ -1,0 +1,1185 @@
+#INCLUDE "LOJR780.CH"
+#INCLUDE "PROTHEUS.CH"
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³LOJR780   ºAutor  ³Hanna Caroline      º Data ³  25/05/06   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³ Ranking de Produtos por Preco ou por Quantidade			  º±±
+±±º          ³ Personalizavel                                             º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ Protheus - Relatorio                                       º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+
+Function Lojr780()
+Local oReport
+Local aArea := GetArea()                                 
+
+If !FindFunction("TRepInUse") .OR. !TRepInUse()
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Executa versao anterior do fonte³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	Lojr780R3()
+Else
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Variaveis utilizadas para parametros						 ³
+	//³ mv_par01				 // De Grupo						 ³
+	//³ mv_par02				 // Ate o Grupo						 ³
+	//³ mv_par03				 // De Data 						 ³
+	//³ mv_par04				 // Ate a Data 						 ³
+	//³ mv_par05				 // De Produto 						 ³
+	//³ mv_par06				 // Ate o Produto 					 ³
+	//³ mv_par07				 // Ranking p/ Preco ou Quant.		 ³
+	//³ mv_par08				 // Classificacao s 10 Mais,...      ³
+	//³         				 // ...os 20 mais,.                  ³
+	//³ mv_par09				 // Considera as devolucoes para a   ³
+	//³         				 // geracao do ranking               ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	Pergunte("LJR780",.F.)
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Interface de impressao³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	oReport := Ljr780RptDef()
+	oReport:PrintDialog()
+EndIf
+
+RestArea( aArea )
+Return
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ LOJR780  ³ Autor ³ Elaine F. T. Beraldo  ³ Data ³ 12.07.94 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Ranking de Produtos por Preco ou por Quantidade            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ LOJR780(void)                                              ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ SIGALOJA                                                   ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ DATA     ³ BOPS ³Prograd.³ALTERACAO                                   ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³27/12/02  ³061436³Edilson ³Alterado a verificacao da variavel Mv_Par07 ³±±
+±±³          ³      ³        ³onde passa a ser classificado corretamente  ³±±
+±±³          ³      ³        ³o relatorio por valor ou quantidade.        ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³10/09/06  ³108480³Danilo C³Retirado o "TOP" da Query e realizado trata-³±±
+±±³          ³      ³        ³mento por While no arquivo temporario, em   ³±±
+±±³          ³      ³        ³caso de utilizacao do Rel. Personalizavel.  ³±±  
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³12/10/06  ³110578|Tatiana |Alterada a ordem das tabelas na query para  ³±±
+±±³          ³      ³        ³correção de erro na inclusao de campos pelo ³±±
+±±³          ³      ³        ³Rel. Personalizavel. 					      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³22/02/07  ³119542|Conrado |Retirado ajuste de dicionário.              ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Function Lojr780R3()
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Define Variaveis 											 ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Local cDesc1  := STR0001  // Este programa ir  emitir um Ranking de Produtos por
+Local cDesc2  := STR0002  // Pre‡o ou Quantidade em Moeda Corrente.
+Local cDesc3  := ""
+Local cString := "SL2"
+Local aHelpPor:= {}
+Local aHelpEng:= {}
+Local aHelpSpa:= {}
+
+// Zebrado / Administracao
+Private aReturn := { STR0003, 1, STR0004, 1, 2, 1, "",1 }
+Private nomeprog:="LOJR780"
+Private cPerg	:="LJR780",nLastKey:=0
+Private Tamanho :=" ",nTamanho
+Private wnrel
+Private titulo  := STR0005   // RANKING DE PRODUTOS
+
+Pergunte("LJR780",.F.)
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Variaveis utilizadas para parametros						 ³
+//³ mv_par01				 // De Grupo						 ³
+//³ mv_par02				 // Ate o Grupo						 ³
+//³ mv_par03				 // De Data 						 ³
+//³ mv_par04				 // Ate a Data 						 ³
+//³ mv_par05				 // De Produto 						 ³
+//³ mv_par06				 // Ate o Produto 					 ³
+//³ mv_par07				 // Ranking p/ Preco ou Quant.		 ³
+//³ mv_par08				 // Classificacao s 10 Mais,...      ³
+//³         				 // ...os 20 mais,.                  ³
+//³ mv_par09				 // Considera as devolucoes para a   ³
+//³         				 // geracao do ranking               ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Envia controle para a funcao SETPRINT 						 ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+wnrel:="LOJR780"
+wnrel:=SetPrint(cString,wnrel,cPerg,@titulo,cDesc1,cDesc2,cDesc3,.F.,"")
+
+If  nLastKey = 27
+	Return
+Endif
+
+nTamanho:=IIF(aReturn[4]==1,Getmv("MV_COMP"),Getmv("MV_NORM"))
+
+SetDefault(aReturn,cString)
+If nLastKey = 27
+	Return
+Endif
+
+RptStatus({|lEnd| LJR780Imp(@lEnd,wnRel,cString)},Titulo)
+Return nil
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ LJR780Imp³ Autor ³ Elaine F. T. Beraldo  ³ Data ³ 12.07.94 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Impressao do Ranking de Produtos p/ Preco ou por Quantidade³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ LOJR780(void)                                              ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ SIGALOJA                                                   ³±±   
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ DATA     ³ BOPS ³Analista       ³ALTERACAO                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³19/07/05  ³082426³Marcos Andrade ³Efetuado a inclusao da verificacao do³±± 
+±±³          ³      ³               ³aReturn[7] para executar os filtros  ³±± 
+±±³          ³      ³               ³criados pelo usuario.                ³±±
+±±³31/10/06  ³109365³Guilherme      ³Inclusao das devolucoes, quando sele-³±± 
+±±³          ³      ³Santos         ³cionado o parametro 'Considera Devo- ³±± 
+±±³          ³      ³               ³lucoes'.                             ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Function LJR780Imp(lEnd,wnRel,cString)
+Local Cabec1 	:= ""				// Cabecalho 1
+Local Cabec2	:= ""				// Cabecalho 2
+Local aCampos	:= {}				// Campos do arquivo de vendas
+Local aCpoDev	:= {}				// Campos do arquivo de devolucoes
+Local aTam		:= {}				// Tamanho do Campo
+Local nTotVal 	:= 0				// Acumulador do total em valor por produto
+Local nTotQtd 	:= 0				// Acumulador do total em quantidade por produto
+Local nPReg 	:= 0				// Contador impressao
+Local cArqTra	:= ""				// Arquivo de trabalho para impressao
+Local cArqTra1	:= ""               // Resultado da Query de Vendas
+Local cArqTra2	:= ""				// Indice para o arquivo de impressao
+Local cArqTra3	:= ""				// Indice para o arquivo de impressao
+Local cArqTDev	:= ""				// Resultado da Query de Devolucoes
+#IFNDEF TOP
+Local nMoeda  	:= 1				// Moeda
+Local nDecs 	:= 2				// Decimais
+#ENDIF
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Monta o Cabecalho											 ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Cabec1 := STR0014  // Codigo do Produto       Descricao do Produto                                      Quantidade    Un                 Valor
+Cabec2 := ""
+
+///			1			 2 		  3			4			 5 		  6			7			 8 		  9			1			 2 		  3
+///1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901
+//"Clas  Cod. Produto            Descricao do Produto                              Quantidade       Un                 Valor"
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Variaveis utilizadas para Impressao do Cabecalho e Rodape	 ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+cbtxt 	:= SPACE(10)
+cbcont	:= 0
+li 		:= 80
+m_pag 	:= 1
+
+// PRECO / QUANTIDADE
+If (MV_PAR07 == 1)
+	titulo := titulo + " - " + STR0007
+Else
+	titulo := titulo + " - " + STR0008
+EndIf
+
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Gera arquivo de Trabalho											  	  ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+aCampos := {}
+aTam:=TamSX3("B1_COD")
+AADD(aCampos,{"COD" ,"C",aTam[1],aTam[2]})
+aTam:=TamSX3("B1_DESC")
+AADD(aCampos,{"DESCRI" ,"C",aTam[1],aTam[2]})
+aTam:=TamSX3("L2_QUANT")
+AADD(aCampos,{"QUANT" ,"N",aTam[1] + 4,aTam[2]})
+aTam:=TamSX3("L2_VLRITEM")
+AADD(aCampos,{"VALOR" ,"N",aTam[1] + 4,aTam[2]})
+cArqTra1 := CriaTrab(aCampos,.T.)
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Considera devolucoes.³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+If (MV_PAR09 == 1)
+	aCpoDev := {}
+	aTam := TamSX3("D1_COD")
+	AAdd(aCpoDev, {"COD","C",aTam[1],aTam[2]} )
+	aTam:=TamSX3("B1_DESC")
+	AADD(aCpoDev,{"DESCRI" ,"C",aTam[1],aTam[2]})
+	aTam := TamSX3("D1_QUANT")
+	AAdd(aCpoDev, {"QTD_DEV","N",aTam[1],aTam[2]} )
+	aTam := TamSX3("D1_TOTAL")
+	AAdd(aCpoDev, {"VLR_DEV","N",aTam[1],aTam[2]} )
+	cArqTDev := CriaTrab(aCpoDev,.T.)
+EndIf
+
+#IFDEF TOP
+
+	If Empty(aReturn[7])
+
+		cQuery := "SELECT "
+		cQuery += "SB1.B1_COD COD,"
+		cQuery += "SB1.B1_DESC DESCRI,"
+		cQuery += "SUM(SL2.L2_QUANT) QUANT,"
+		cQuery += "SUM(SL2.L2_VLRITEM+SL2.L2_VALIPI) VALOR "
+	
+		cQuery += "FROM "
+		cQuery += RetSqlName("SL2") + " SL2, "
+		cQuery += RetSqlName("SF4") + " SF4, "
+		cQuery += RetSqlName("SB1") + " SB1, "
+		cQuery += RetSqlName("SL1") + " SL1 "
+		cQuery += "WHERE "	
+		cQuery += "SL2.L2_FILIAL ='" + xFilial( "SL2" ) + "' "
+		cQuery += "AND SL2.L2_VENDIDO = 'S' "
+		cQuery += "AND SL2.L2_EMISSAO >= '"+DToS(mv_par03)+"' "
+		cQuery += "AND SL2.L2_EMISSAO <= '"+DToS(mv_par04)+"' "
+		cQuery += "AND SL2.L2_PRODUTO >= '" + mv_par05 + "' " 
+		cQuery += "AND SL2.L2_PRODUTO <= '" + mv_par06 + "' "
+		cQuery += "AND SF4.F4_DUPLIC  =  'S' "
+		cQuery += "AND SL2.D_E_L_E_T_ <> '*' "
+		cQuery += "AND SF4.D_E_L_E_T_ <> '*' "
+		cQuery += "AND SB1.D_E_L_E_T_ <> '*' "	
+		cQuery += "AND SL2.L2_TES = SF4.F4_CODIGO "
+		cQuery += "AND '"+ xFilial( "SF4" ) + "' = SF4.F4_FILIAL "
+		cQuery += "AND SB1.B1_GRUPO >= '" + mv_par01 + "' "
+		cQuery += "AND SB1.B1_GRUPO <= '" + mv_par02 + "' "
+		cQuery += "AND SL2.L2_PRODUTO = SB1.B1_COD "
+		cQuery += "AND '"+ xFilial( "SB1" ) + "' = SB1.B1_FILIAL "
+		cQuery += "AND SL1.L1_FILIAL = '" + xFilial( "SL1" ) + "' "
+		cQuery += "AND SL1.D_E_L_E_T_ <> '*' "
+		cQuery += "AND SL2.L2_NUM = SL1.L1_NUM "
+		cQuery += "AND SL2.L2_DOC = SL1.L1_NUMCFIS "
+		cQuery += "AND SL2.L2_PDV = SL1.L1_PDV "
+		cQuery += "AND SL1.L1_STORC <> 'C' "			
+		cQuery += "GROUP BY SL2.L2_PRODUTO, SB1.B1_COD, SB1.B1_DESC "
+		cQuery += "ORDER BY COD"
+
+		cQuery := ChangeQuery( cQuery )
+		
+		dbUseArea( .T., "TOPCONN", TCGENQRY(,,cQuery),"QVDA", .F., .T.)
+                       
+                        
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Prepara o arquivo temporario³
+		//³para Impressao do Relatorio.³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+		cArqTra  := CriaTrab(aCampos,.T.)
+		dbUseArea(.T.,,cArqTra,"TRB",.T.,.F.)
+		
+		dbSelectArea("QVDA")
+		
+		While !QVDA->(Eof())
+
+			Reclock("TRB",.T.)
+			TRB->COD	:= QVDA->COD
+			TRB->DESCRI	:= QVDA->DESCRI
+			TRB->QUANT	:= QVDA->QUANT
+			TRB->VALOR	:= QVDA->VALOR
+			MsUnlock()
+		
+			dbSelectArea("QVDA")
+			dbSkip()
+        End
+
+
+		QVDA->(dbCloseArea())
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Considera as devolucoes para a montagem do ranking.³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ				
+		If (MV_PAR09 == 1)
+			cQuery := "SELECT "
+			cQuery += "SD1.D1_COD COD, "
+			cQuery += "SB1.B1_DESC DESCRI, "
+			cQuery += "SUM(SD1.D1_QUANT) QTD_DEV, "
+			cQuery += "SUM(SD1.D1_TOTAL + SD1.D1_VALIPI) VLR_DEV "
+			cQuery += "FROM "
+			cQuery += RetSqlName("SD1") + "  SD1, "
+			cQuery += RetSqlName("SB1") + "  SB1 "
+			cQuery += "WHERE SD1.D1_FILIAL = '" + xFilial("SD1") + "' "
+			cQuery += "AND SD1.D1_COD BETWEEN '" + MV_PAR05 + "' AND '" + MV_PAR06 + "' "
+			cQuery += "AND	SD1.D1_COD	= SB1.B1_COD "
+			cQuery += "AND SD1.D1_EMISSAO BETWEEN '" + DToS(MV_PAR03) + "' AND '" + DToS(MV_PAR04) + "' "
+			cQuery += "AND SD1.D1_TIPO	= 'D' "
+			cQuery += "AND SD1.D_E_L_E_T_ <> '*' "
+			cQuery += "GROUP BY SD1.D1_COD, SB1.B1_DESC "
+			cQuery += "ORDER BY SD1.D1_COD "
+
+			cQuery := ChangeQuery( cQuery )
+
+			dbUseArea( .T., "TOPCONN", TCGENQRY(,,cQuery),cArqTDev, .F., .T.)
+		EndIf
+	Else
+
+#ENDIF
+
+		dbUseArea( .T.,, cArqTra1,"TRB", .T. , .F. )
+		dbSelectArea("TRB")
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Localiza registro inicial 									 ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		dbSelectArea("SL2")
+		SL2->(dbSetOrder (2))
+		SL2->(dbSeek( xFilial()+ MV_PAR05,.T. ))
+		
+		SetRegua(RecCount())
+		
+		While !SL2->(Eof()) .AND. SL2->L2_FILIAL == xFilial("SL2")
+		
+			If !(SL2->L2_PRODUTO >= MV_PAR05 .AND. SL2->L2_PRODUTO <= MV_PAR06 )
+				Exit
+			Endif
+			
+		    SB1->( dbSeek(xFilial("SB1")+SL2->L2_PRODUTO,.F.))
+			If SB1->B1_GRUPO < MV_PAR01 .OR. SB1->B1_GRUPO > MV_PAR02
+				SL2->(dbSkip())
+				Loop                         
+			EndIf         
+			                  
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³Executa o filtro criado pelo usuario³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			If !Empty(aReturn[7])
+				If !&(aReturn[7])
+					SL2->(dbSkip())
+					Loop
+				Endif
+			Endif
+			
+			cProduto := SL2->L2_PRODUTO
+			nQuant   := 0
+			nValor   := 0
+			
+			While !SL2->(Eof()).AND. cProduto == SL2->L2_PRODUTO .AND. SL2->L2_FILIAL == xFilial("SL2")
+			
+				//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+				//³Implementa Regua³
+				//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ				
+				IncRegua()
+
+				//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+				//³Verifica se o eh orcamento ou venda, se a venda esta dentro do periodo e se³
+				//³considera as devolucoes para a montagem do ranking...                      ³
+				//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	     		If 	(SL2->L2_VENDIDO <> "S") .OR. ;
+	     			(SL2->L2_EMISSAO < MV_PAR03 .OR. SL2->L2_EMISSAO > MV_PAR04)
+					SL2->(dbSkip())
+					Loop
+				EndIf
+	
+				dbSelectArea( "SF4" )
+				If SF4->(dbSeek( xFilial("SF4")+SL2->L2_TES ) ).AND. SF4->F4_DUPLIC <> "S"
+					SL2->(dbSkip())
+					Loop
+				EndiF
+				
+				nQuant += SL2->L2_QUANT
+				
+				If cPaisLoc == "BRA"
+					nValor+=SL2->L2_VLRITEM + SL2->L2_VALIPI
+				Else
+					nMoeda := Max(SL1->L1_MOEDA,1)
+					nDecs  := MsDecimais(1)
+					nValor += Round(xMoeda(SL2->L2_VLRITEM,nMoeda,1,SL1->L1_EMISSAO,nDecs+1),nDecs) + ;
+									 RetImposto( SL2->L2_TES )[1] // Imposto Discriminado
+				EndIf
+				
+				SL2->(dbSkip())
+				
+			End 
+			
+			If nQuant > 0.OR. nValor > 0
+			    dbSelectArea("TRB")
+		    	Reclock("TRB",.T.)
+			    REPLACE TRB->COD	With SB1->B1_COD
+			    REPLACE TRB->DESCRI	With SB1->B1_DESC
+				REPLACE TRB->QUANT	With nQuant
+				REPLACE TRB->VALOR	With nValor
+				msUnLock()
+			EndIf
+			
+			dbSelectArea("SL2")
+		End
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Processamento das Devolucoes.³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+		If (MV_PAR09 == 1)
+
+			dbUseArea( .T.,, cArqTDev,cArqTDev, .T. , .F. )
+			dbSelectArea(cArqTDev)
+
+			dbSelectArea("SD1")
+			SD1->(dbSetOrder(2))
+			SD1->(dbSeek( xFilial("SD1") + MV_PAR05,.T. ))
+		
+			SetRegua(RecCount())
+		
+			While !SD1->(Eof()) .AND. SD1->D1_FILIAL == xFilial("SD1")
+			
+				If !(SD1->D1_COD >= MV_PAR05 .AND. SD1->D1_COD <= MV_PAR06 )
+					Exit
+				Endif
+			
+		    	SB1->(dbSeek(xFilial("SB1") + SD1->D1_COD,.F.))
+				If SB1->B1_GRUPO < MV_PAR01 .OR. SB1->B1_GRUPO > MV_PAR02
+					SD1->(dbSkip())
+					Loop                         
+				EndIf         
+			                  
+				cProduto := SD1->D1_COD
+				nQuant   := 0
+				nValor   := 0
+			
+				While !SD1->(Eof()).AND. cProduto == SD1->D1_COD .AND. SD1->D1_FILIAL == xFilial("SD1")
+			
+					//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+					//³Implementa Regua³
+					//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ				
+					IncRegua()
+
+					//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+					//³Verifica se o e' devolucao, se a origem e'o loja e se esta dentro do periodo. ³
+					//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	     			If 	SD1->D1_TIPO <> "D" .OR. SD1->D1_ORIGLAN <> "LO" .OR.;
+						(SD1->D1_EMISSAO < MV_PAR03 .OR. SD1->D1_EMISSAO > MV_PAR04)
+						SD1->(dbSkip())
+						Loop
+					EndIf
+
+					nQuant += SD1->D1_QUANT
+				
+					If cPaisLoc == "BRA"
+						nValor += SD1->D1_TOTAL + SD1->D1_VALIPI
+					Else
+						dbSelectArea("SF1")
+						dbSetOrder(1)
+						If dbSeek(xFilial("SF1") + SD1->D1_DOC + SD1->D1_SERIE + SD1->D1_FORNECE + SD1->D1_LOJA + SD1->D1_TIPO)
+							nMoeda := 	Max(SF1->F1_MOEDA,1)
+							nDecs  := 	MsDecimais(1)
+							nValor += 	Round(xMoeda(SD1->D1_TOTAL,nMoeda,1,SD1->D1_EMISSAO,nDecs+1),nDecs) + ;
+										RetImposto( SD1->D1_TES )[1] // Imposto Discriminado
+						EndIf
+					EndIf
+				
+					SD1->(dbSkip())
+				
+				End 
+			
+				dbSelectArea("SB1")
+				If (nQuant > 0 .OR. nValor > 0) .AND. SB1->(dbSeek(xFilial("SB1") + cProduto))
+			    	dbSelectArea(cArqTDev)
+			    	Reclock(cArqTDev,.T.)
+				    REPLACE (cArqTDev)->COD		With cProduto
+					REPLACE (cArqTDev)->DESCRI	With SB1->B1_DESC
+					REPLACE (cArqTDev)->QTD_DEV	With nQuant
+					REPLACE (cArqTDev)->VLR_DEV	With nValor
+					MsUnLock()
+				EndIf
+				dbSelectArea("SD1")
+			End
+		    
+		EndIf
+
+#IFDEF TOP	
+	Endif	
+#ENDIF
+
+If (MV_PAR09 == 1)
+
+	dbSelectArea("TRB")
+	cArqTra2 := Substr(cArqTra,1,7) + "2"
+	IndRegua("TRB",cArqTra2,"COD",,,STR0011) //Classificando
+	
+	dbSelectArea(cArqTDev)
+	
+	While !(cArqTDev)->(Eof())
+
+	    dbSelectArea("TRB")
+	    dbSetOrder(1)
+	    
+		If dbSeek((cArqTDev)->COD)
+			If ((TRB->QUANT - (cArqTDev)->QTD_DEV) >= 0) .AND. ((TRB->VALOR - (cArqTDev)->VLR_DEV) >= 0)
+				Reclock("TRB",.F.)
+				REPLACE TRB->QUANT	With TRB->QUANT - (cArqTDev)->QTD_DEV
+				REPLACE TRB->VALOR	With TRB->VALOR - (cArqTDev)->VLR_DEV
+				MsUnlock()
+			EndIf
+		EndIf
+
+
+		dbSelectArea(cArqTDev)
+	    (cArqTDev)->(dbSkip())
+
+	End
+
+EndIf
+
+dbSelectArea("TRB")
+
+cArqTra3 := Substr(cArqTra,1,7) + "3"
+If (MV_PAR07 == 2)
+   IndRegua("TRB",cArqTra3,"Descend(Str(QUANT,9,3))",,,STR0011) //Classificando
+Else
+   IndRegua("TRB",cArqTra3,"Descend(STR(VALOR,11,2))",,,STR0011) // Classificando
+EndIf
+
+SetRegua(RecCount())
+
+While !(Eof())
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Implementa Regua³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ				
+	IncRegua()
+	
+	If (MV_PAR07 == 1 .AND. VALOR == 0) .OR. (MV_PAR07 == 2 .AND. QUANT == 0)
+		dbSkip()
+		Loop
+	EndIf
+	
+	If ( MV_PAR08 > 0 .AND. nPReg > MV_PAR08 )
+	   Exit
+    EndIf
+    
+	cCod := COD
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Localiza registro no SL2								     ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	dbSelectArea("SL2")
+	SL2 -> ( dbSetOrder ( 2 ) )
+	If !dbSeek(xFilial()+cCod)
+        // -> Se o produto foi filtrado pelo usuario deve ler o proximo
+		dbSelectArea("TRB")
+		dbSkip()
+		Loop
+    Endif
+
+	dbSelectArea("TRB")
+
+	IF lEnd
+		@PROW()+1,001 PSAY STR0009   // CANCELADO PELO OPERADOR
+		Exit
+	Endif
+
+	IF li > 55
+		cabec(titulo,cabec1,cabec2,nomeprog,tamanho,nTamanho)
+		li++
+	ENDIF
+	
+	@ li,000 PSAY Str(nPReg,5)+' '+SubsTr(SL2->L2_PRODUTO,1,23)
+	
+	dbSelectArea("SB1")
+	dbSetOrder(1)
+	dbSeek(xFilial("SB1")+SL2->L2_PRODUTO)
+	@ li,32 PSAY SubsTr(SB1->B1_DESC,1,50)
+	dbSelectArea("TRB")
+	
+	@ li,078 PSAY QUANT picture PesqPict( "SL2" , "L2_QUANT",14)
+	nTotQtd += QUANT  
+	@ li,099 PSAY SL2->L2_UM
+	@ li,108 PSAY VALOR picture PesqPict( "SL2" , "L2_VLRITEM",14)
+	nTotVal += VALOR
+	li++
+	
+	dbSelectArea("TRB")
+	dbSkip()
+	nPReg++
+End
+
+LJR780Tot(li,nTotQtd,nTotVal,titulo,cabec1,cabec2,nomeprog,tamanho,nTamanho)
+
+IF li <> 80
+	roda(cbcont,cbtxt,tamanho)
+EndIF
+
+dbSelectArea("TRB")
+dbCloseArea()
+
+cDelArq := cArqTra+GetDBExtension()
+FERASE(cDelArq)
+
+cDelArq := SubStr(cArqTra,1,7)+"*"+OrdBagExt()
+FERASE(cDelArq)
+
+RetIndex("SL1")
+RetIndex("SL2")
+
+dbSelectArea("SL2")
+Set Filter To
+Set Device To Screen
+If aReturn[5] = 1
+	Set Printer TO
+	dbcommitAll()
+	OurSpool(wnrel)
+Endif
+MS_FLUSH()
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ LJR780Tot³ Autor ³ Vendas e CRM          ³ Data ³ 21.04.01 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Totalizador por Preco e por Quantidade                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ LOJR780(void)                                              ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ SIGALOJA                                                   ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Function LJR780Tot(li,nTotQtd,nTotVal,titulo,cabec1,cabec2,nomeprog,tamanho,nTamanho)
+Local nLargura
+li++
+IF li > 55
+	li := cabec(titulo,"","",nomeprog,tamanho,nTamanho)
+	li++
+ENDIF
+nLargura := Iif(Tamanho=="P",80,Iif(Tamanho=="G",220,132))
+@ li,000 PSAY replicate("_",nLargura)
+li++
+@ li,000 PSAY STR0010
+li++
+@ li,078 PSAY nTotQtd picture PesqPict( "SL2" , "L2_QUANT",14)
+@ li,108 PSAY nTotVal picture PesqPict( "SL2" , "L2_VLRITEM",14)
+li++
+Return
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³Ljr780RptDefºAutor  ³Vendas e CRM      º Data ³  25/05/06   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³Funcao para informar as celulas que serao utilizadas no re- º±±
+±±º          ³latorio                                                     º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ LOJA780                                                    º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function Ljr780RptDef()
+Local oReport										// Objeto do relatorio
+Local oSection1										// Objeto da secao 1
+Local cAlias1	:= GetNextAlias()					// Pega o proximo Alias Disponivel
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Gera a tela com os dados para a confirmação da geracao do relatorio³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+// Ranking de Produtos
+//"Este programa irá emitir um Ranking de Produtos por" "Preço ou Quantidade em Moeda Corrente."
+oReport := TReport():New("LOJR780",STR0005,"LJR780",{|oReport| Ljr780PrtRpt(oReport,cAlias1)}, STR0001 + STR0002 )
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Define a secao1 do relatorio, informando que o arquivo principal utlizado eh o SL2 e o complementar o SB1³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+oSection1 := TRSection():New(oReport,STR0013,{"SB1"} )		// Detalhes dos Produtos
+oSection1:SetTotalText("")									// Inibe o texto da secao
+oSection1:SetTotalInLine(.F.)								// Imprime total em linha ou coluna (default .T. - linha )
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Define as celulas que irao aparecer na secao1³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+TRCell():New(oSection1,"COD"		,cAlias1,STR0012,"@!",13)					// "Código "
+TRCell():New(oSection1,"B1_DESC"	,"SB1")
+TRCell():New(oSection1,"QUANT"		,cAlias1,STR0008,"@E 999,999.99"		,9	,NIL,{|| Lj780QtdCalc(1) }) // "Quantidade")
+TRCell():New(oSection1,"B1_UM"		,"SB1")
+TRCell():New(oSection1,"VALOR"		,cAlias1,STR0007,"@E 999,999,999.9999"	,15 ,NIL,{|| Lj780QtdCalc(2) }) // "Valor"
+
+TRFunction():New(oSection1:Cell("QUANT"),,"SUM",,,,,,.F.)		// Ultimo parametro informa que nao deve imprimir o total no final da secao, somente no final do relatorio
+TRFunction():New(oSection1:Cell("VALOR"),,"SUM",,,,,,.F.)
+
+Return oReport
+
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³Ljr780PrtRptºAutor  ³Vendas e CRM        º Data ³  25/05/06   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³Funcao para impressao do relatorio personalizavel             º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ LOJR780                                                      º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function Ljr780PrtRpt( oReport, cAlias1 )
+Local oSection1 := oReport:Section(1)				// Define a secao 1 do relatorio
+Local cProduto	:= ""								// Codigo do produto
+Local cDelArq	:= ""								// Nome do arquivo que sera deletado
+Local cPart		:= ""								// Condicoes do IF, para ser incluido na query
+Local cArqTrb	:= ""								// Arquivo de trabalho
+Local cOrderBy	:= ""								// Indice que sera usado no order by
+Local cTop		:= ""								// Expressao com os registros que serao apresentados
+Local nQuant	:= 0								// Quantidade
+Local nValor	:= 0								// Valor
+Local nMoeda	:= 1								// Moeda utilizada na venda
+Local nDecs		:= 0								// Casas decimais
+Local nCont		:= 0								// Contador de acordo com o parametro mv_par08
+Local aTam		:= {}								// Tamanho dos campos
+Local aProd		:= {}								// Produtos
+Local aCampos	:= {}								// Campos
+
+#IFDEF TOP
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Transforma parametros do tipo Range em expressao SQL para ser utilizada na query ³
+	//³Exemplo Word, nao intervalos pre definidos (mais utilizado pelo RH - Ferias)     ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	MakeSqlExpr("LJR190")
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Valida se considera devolucao ou nao³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If MV_PAR09 == 2
+		cPart := "%L2_STATUS  <> 'D' AND %"
+	Else
+		cPart := "%%"
+	EndIf
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³De acordo com o parametro, monta a ordem do relatorio³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If MV_PAR07 == 1
+		cOrderBy := "%VALOR DESC, COD%"
+	Else
+		cOrderBy := "%QUANT DESC, COD%"
+	EndIf	
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Inicializa a secao 1³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	BEGIN REPORT QUERY oSection1
+
+	If MV_PAR09 == 2				// Parametro que define se considera devolucao
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Query utilizada para filtrar todos os dados necessarios ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		BeginSql alias cAlias1
+			SELECT	B1_COD COD,		B1_DESC,	B1_UM,	SUM(L2_QUANT) QUANT,	SUM(L2_VLRITEM+L2_VALIPI) VALOR
+			
+			FROM %table:SB1% SB1,%table:SF4% SF4,%table:SL1% SL1,%table:SL2% SL2 			
+			LEFT JOIN %table:SC6% SC6 ON (C6_FILIAL=L2_FILIAL AND C6_NUM=L2_PEDRES)									 
+			WHERE	B1_FILIAL	=	%xfilial:SB1%			AND	
+					L2_FILIAL	=	%xfilial:SL2%			AND
+					F4_FILIAL	=	%xfilial:SF4%			AND
+					L1_FILIAL	= 	%xfilial:SL1%			AND                  
+					SL1.%notDel%							AND                         
+					L2_NUM = L1_NUM                         AND
+					L2_DOC = L1_NUMCFIS                     AND
+					L2_PDV = L1_PDV                         AND
+					L1_STORC <> 'C'							AND
+					B1_GRUPO	>=	%exp:mv_par01%			AND
+					B1_GRUPO	<=	%exp:mv_par02%			AND
+					L2_EMISSAO	>=	%exp:DTOS(mv_par03)%	AND
+					L2_EMISSAO	<=	%exp:DTOS(mv_par04)%	AND
+					L2_PRODUTO	>=	%exp:mv_par05%			AND
+					L2_PRODUTO	<=	%exp:mv_par06%			AND
+					L2_TES		=	F4_CODIGO				AND
+					L2_PRODUTO	=	B1_COD					AND
+				    (L2_VENDIDO = 	'S'  OR (L2_ENTREGA = 3 AND L2_PEDRES <> " " AND C6_QTDVEN = C6_QTDENT)) AND
+					F4_DUPLIC	=	'S'						AND
+					SL2.%notDel%							AND
+					%exp:cPart%
+					SF4.%notDel%							AND
+					SB1.%notDel%												
+	                                                                                  
+			GROUP BY B1_COD, B1_DESC, B1_UM, L2_PRODUTO
+			ORDER BY %exp:cOrderBy%	
+
+		EndSql
+	Else
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Query utilizada para filtrar todos os dados necessarios ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		BeginSql alias cAlias1
+			SELECT	B1_COD COD,		B1_DESC,	B1_UM,	SUM(L2_QUANT) QUANT,	SUM(L2_VLRITEM+L2_VALIPI) VALOR 
+		
+			FROM %table:SB1% SB1,%table:SL2% SL2,%table:SF4% SF4, %table:SL1% SL1
+			WHERE	B1_FILIAL	=	%xfilial:SB1%			AND	
+					L2_FILIAL	=	%xfilial:SL2%			AND
+					F4_FILIAL	=	%xfilial:SF4%			AND
+					L1_FILIAL	= 	%xfilial:SL1%			AND
+					SL1.%notDel%							AND
+					L2_NUM = L1_NUM                         AND
+					L2_DOC = L1_NUMCFIS                     AND
+					L2_PDV = L1_PDV                         AND
+					L1_STORC <> 'C'							AND
+					B1_GRUPO	>=	%exp:mv_par01%			AND
+					B1_GRUPO	<=	%exp:mv_par02%			AND
+					L2_EMISSAO	>=	%exp:DTOS(mv_par03)%	AND
+					L2_EMISSAO	<=	%exp:DTOS(mv_par04)%	AND
+					L2_PRODUTO	>=	%exp:mv_par05%			AND
+					L2_PRODUTO	<=	%exp:mv_par06%			AND
+					L2_TES		=	F4_CODIGO				AND
+					L2_PRODUTO	=	B1_COD					AND
+					L2_VENDIDO	=	"S"						AND
+					F4_DUPLIC	=	"S"						AND
+					SL2.%notDel%							AND
+					%exp:cPart%
+					SF4.%notDel%							AND
+					SB1.%notDel%							
+	
+			GROUP BY B1_COD, B1_DESC, B1_UM, L2_PRODUTO
+	
+			UNION
+	
+			SELECT	D1_COD COD, 	B1_DESC,	B1_UM,	0 QUANT,	0 VALOR
+			
+			FROM %table:SD1% SD1,%table:SB1% SB1,%table:SL2% SL2,%table:SF4% SF4
+			WHERE	D1_FILIAL	=	%xfilial:SD1%			AND
+					B1_FILIAL	=	%xfilial:SB1%			AND
+					F4_FILIAL	=	%xfilial:SF4%			AND
+					D1_COD		=	B1_COD 		 			AND
+					B1_GRUPO	>=	%exp:mv_par01%			AND
+					B1_GRUPO	<=	%exp:mv_par02%			AND
+					D1_TIPO		=	"D"						AND
+					D1_ORIGLAN  =	"LO"					AND
+					D1_COD      >=	%exp:mv_par05%			AND
+					D1_COD      <=	%exp:mv_par06%			AND
+					D1_EMISSAO  >=	%exp:DTOS(MV_PAR03)%	AND
+					D1_EMISSAO  <=	%exp:DTOS(MV_PAR04)%	AND
+					F4_DUPLIC	=	"S"						AND
+					SD1.%notDel%							AND
+					SB1.%notDel%							AND
+					D1_COD		NOT IN (SELECT L2_PRODUTO FROM %table:SL2% SL2, %table:SD1% SD1, %table:SF4% SF4
+								WHERE	L2_PRODUTO	=	D1_COD					AND
+										L2_EMISSAO	>=	%exp:DTOS(MV_PAR03)%	AND
+										L2_EMISSAO	<=	%exp:DTOS(MV_PAR04)%	AND
+										L2_FILIAL	=	%xfilial:SB1%			AND
+										L2_TES		=	F4_CODIGO				AND
+										SL2.%notDel%
+										GROUP BY L2_PRODUTO	)
+			
+			GROUP BY D1_COD, B1_DESC, B1_UM
+			ORDER BY %exp:cOrderBy%
+	
+		EndSql
+	EndIf
+
+	END REPORT QUERY oSection1
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Se o parametro estiver 0, imprime todo o ranking.         ³
+	//³Se estiver com uma quantidade limitada deve ser controlado³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	DbSelectArea(cAlias1)
+	oSection1:Init()
+	While (cAlias1)->( !EOF() )
+		oSection1:PrintLine()
+		oReport:IncMeter()
+		(cAlias1)->( DbSkip() )
+		If MV_PAR08 > 0
+			nCont	:= nCont + 1
+			If nCont >= MV_PAR08
+				Exit
+			Endif
+		Endif
+	End
+
+	oSection1:Finish()
+
+#ELSE
+	aTam	:= TamSX3( "B1_COD" )
+	AADD(aCampos,{"COD" ,"C",aTam[1],aTam[2]})
+	aTam	:= TamSX3( "L2_QUANT" )
+	AADD(aCampos,{"QUANT" ,"N",aTam[1] + 4,aTam[2]})
+	aTam	:= TamSX3( "L2_VLRITEM" )
+	AADD(aCampos,{"VALOR" ,"N",aTam[1] + 4,aTam[2]})
+	cArqTrb := CriaTrab( aCampos,.T. )
+	dbUseArea( .T.,, cArqTrb,cAlias1, .T. , .F. )
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Localiza registro inicial 									 ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	DbSelectArea("SL2")
+	DbSetOrder(2)
+	MsSeek( xFilial( "SL2" ) + MV_PAR05, .T. )
+	
+	oReport:SetMeter( RecCount() )
+
+	While	SL2->( !Eof() ) .AND. xFilial("SL2") == SL2->L2_FILIAL .AND. ;
+			SL2->L2_PRODUTO >= MV_PAR05 .AND. SL2->L2_PRODUTO <= MV_PAR06
+
+		If oReport:Cancel()
+			Exit
+		EndIf
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Valida o grupo do produto³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		SB1->( DbSetOrder( 1 ) )
+		If SB1->( MsSeek( xFilial( "SB1" ) + SL2->L2_PRODUTO ) )
+			If SB1->B1_GRUPO < MV_PAR01 .OR. SB1->B1_GRUPO > MV_PAR02
+				SL2->( DbSkip() )
+				Loop
+			EndIf
+		Endif
+
+		cProduto := SL2->L2_PRODUTO
+		nQuant   := 0
+		nValor   := 0
+
+		While !SL2->( EOF() ) .AND. cProduto == SL2->L2_PRODUTO .AND. SL2->L2_FILIAL == xFilial("SL2")
+		
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³Considera nao considera devolucoes e o registro for devolucao, nao entra ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			If ( MV_PAR09 == 2 .AND. SL2->L2_STATUS == "D" ) .OR. SL2->L2_VENDIDO <> "S"
+				SL2->( DbSkip() )
+				Loop
+			Endif
+	
+			If	!( DTOS( SL2->L2_EMISSAO ) >=	DTOS( MV_PAR03 ) .AND. 	DTOS( SL2->L2_EMISSAO ) <=	DTOS( MV_PAR04 ) )
+				SL2->( DbSkip() )
+				Loop
+			Endif
+	
+			SF4->( DbSetOrder( 1 ) )
+			If SF4->( MsSeek( xFilial( "SF4" ) + SL2->L2_TES ) ) .AND. SF4->F4_DUPLIC <> "S"
+				SL2->( DbSkip() )
+				Loop
+			Endif
+
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³Soma os valores, caso esteja dentro das condicoes³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			nQuant += SL2->L2_QUANT		
+		
+			If cPaisLoc == "BRA"
+				nValor	+=SL2->L2_VLRITEM + SL2->L2_VALIPI
+			Else
+				DbSelectArea("SL1")
+				DbSetOrder(1)
+
+				If MsSeek( xFilial( "SL1" ) + SL2->L2_NUM )
+					nMoeda	:= Max(SL1->L1_MOEDA,1)
+					nDecs	:= MsDecimais(1)
+					nValor	+= Round(	xMoeda( SL2->L2_VLRITEM,nMoeda,1,SL1->L1_EMISSAO,nDecs + 1), nDecs ) + ;
+										RetImposto( SL2->L2_TES )[1] // Imposto Discriminado
+				Endif
+			EndIf
+				
+			SL2->( DbSkip() )
+		End 
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Se houver valor ou quantidade, grava no arquivo de trabalho³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If nQuant > 0 .OR. nValor > 0
+			DbSelectArea( cAlias1 )
+			Reclock( cAlias1, .T. )
+				(cAlias1)->COD 		:= SB1->B1_COD
+				(cAlias1)->QUANT   	:= nQuant
+				(cAlias1)->VALOR   	:= nValor
+			(cAlias1)->( MsUnLock() )
+
+			Aadd(aProd,SB1->B1_COD)
+		EndIf
+	End
+	DbSelectArea( cAlias1 )
+	cArqTrb2 := Substr( cArqTrb,1,7 ) + "2"
+
+	If MV_PAR09 == 1    		// Parametro que define se considera devolucao
+		DbSelectArea("SD1")
+		DbSetOrder(3)
+		DbSeek( xFilial("SD1") + DTOS(MV_PAR03), .T. )
+		While !Eof() .AND. SD1->D1_EMISSAO  >= MV_PAR03 .AND. SD1->D1_EMISSAO <= MV_PAR04
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³Verifica se o e' devolucao, e se esta dentro do periodo. ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+     		If 	SD1->D1_TIPO <> "D" .OR. SD1->D1_ORIGLAN <> "LO"
+				SD1->(dbSkip())
+				Loop
+			EndIf
+
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³Valida o produto³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			If SD1->D1_COD < MV_PAR05 .OR. SD1->D1_COD > MV_PAR06
+				SD1->(dbSkip())
+				Loop
+			EndIf
+
+			If Ascan(aProd, SD1->D1_COD) <> 0
+				SD1->(dbSkip())
+				Loop
+			EndIf
+
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³Valida o grupo do produto³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			SB1->( DbSetOrder( 1 ) )
+			If SB1->( MsSeek( xFilial( "SB1" ) + SD1->D1_COD ) )
+				If SB1->B1_GRUPO < MV_PAR01 .OR. SB1->B1_GRUPO > MV_PAR02
+					SD1->( DbSkip() )
+					Loop
+				EndIf
+			Endif
+
+			DbSelectArea( cAlias1 )
+			Reclock( cAlias1, .T. )
+				(cAlias1)->COD 		:= SD1->D1_COD
+				(cAlias1)->QUANT   	:= 0
+				(cAlias1)->VALOR   	:= 0
+			(cAlias1)->( MsUnLock() )
+
+			DbSelectArea("SD1")
+
+			SD1->(dbSkip())
+		End 
+	EndIf
+
+	If MV_PAR07 == 2
+		IndRegua( cAlias1,cArqTrb2,"Descend(Str(QUANT,9,3))",,,OemToAnsi(STR0011)) //Classificando
+	Else
+		IndRegua( cAlias1,cArqTrb2,"Descend(STR(VALOR,11,2))",,,OemToAnsi(STR0011)) // Classificando
+	Endif
+	
+	TRPosition():New(oSection1,"SB1",1,{|| xFilial("SB1") + (cAlias1)->COD })
+
+	(cAlias1)->( DbGotop() )
+	oSection1:Init()
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Se o parametro estiver 0, imprime todo o ranking.         ³
+	//³Se estiver com uma quantidade limitada deve ser controlado³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	While (cAlias1)->( !EOF() )
+		oSection1:PrintLine()
+		oReport:IncMeter()
+		(cAlias1)->( DbSkip() )
+		If MV_PAR08 > 0
+			nCont	:= nCont + 1
+			If nCont >= MV_PAR08
+				Exit
+			Endif
+		Endif
+	End
+	oSection1:Finish()
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Fecha o arquivo de trabalho e o índice³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	DbSelectArea(cAlias1)
+	DbCloseArea()
+
+	cDelArq := cArqTrb + GetDBExtension()
+	Ferase( cDelArq )
+	
+	cDelArq := SubStr(cArqTrb,1,7) + "*" + OrdBagExt()
+	Ferase( cDelArq )
+#ENDIF	
+
+Return
+
+/*ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Funcao    ³Lj780QtdCalc³ Autor ³ Vendas e CRM		³ Data ³ 04.07.08 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descricao ³ Calcula a quantidade e  o valor do produto que esta   	  ³±±
+±±³			 ³ posicionado na linha de impressao do relatorio			  ³±±	
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ LOJR780                                                    ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß*/
+Static Function Lj780QtdCalc( nTipo ) 
+
+Local nQuant	:= QUANT		// Recebe a quantidade do produto que esta sendo impresso 
+Local cCodPro	:= COD			// Recebe o Codigo do produto
+Local nQtdDev	:= 0			// Quantidade do produto que foi devolvida
+Local nValDev   := 0			// Valor que foi devolvido
+Local aArea 	:= GetArea()
+Local nMoeda  	:= 1			// Moeda
+Local nDecs 	:= 2			// Decimais
+
+Static nVlrAtu	                // Recebe o valor do produto que esta sendo impresso
+
+If nTipo == 1
+	nVlrAtu    := VALOR
+	If (MV_PAR09 == 1)    		// Parametro que define se considera devolucao
+		DbSelectArea("SD1")
+		DbSetOrder(2)
+		If DbSeek( xFilial("SD1") + cCodPro )
+			While !Eof() .AND. ( SD1->D1_FILIAL + SD1->D1_COD == xFilial("SD1") + cCodPro )
+				//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+				//³Verifica se o e' devolucao, e se esta dentro do periodo. ³
+				//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	     		If 	SD1->D1_TIPO <> "D" .OR. SD1->D1_ORIGLAN <> "LO".OR. ;
+	     		(SD1->D1_EMISSAO < MV_PAR03 .OR. SD1->D1_EMISSAO > MV_PAR04)
+					SD1->(dbSkip())
+					Loop
+				EndIf
+				//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+				//³Atualiza a quantidade do produto que foi devolvido ³
+				//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+				nQtdDev += SD1->D1_QUANT
+				//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+				//³Atualiza o Valor do produto que foi devolvido ³
+				//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+				If cPaisLoc == "BRA"
+					nValDev += SD1->D1_TOTAL + SD1->D1_VALIPI
+				Else
+					dbSelectArea("SF1")
+					dbSetOrder(1)
+					If dbSeek(xFilial("SF1") + SD1->D1_DOC + SD1->D1_SERIE + SD1->D1_FORNECE + SD1->D1_LOJA + SD1->D1_TIPO)
+						nMoeda := 	Max(SF1->F1_MOEDA,1)
+						nDecs  := 	MsDecimais(1)
+						nVlrAtu += 	Round(xMoeda(SD1->D1_TOTAL,nMoeda,1,SD1->D1_EMISSAO,nDecs+1),nDecs) + ;
+									RetImposto( SD1->D1_TES )[1] // Imposto Discriminado
+					EndIf
+				EndIf
+			
+				SD1->(dbSkip())
+			End 
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³Caso tenha algum produto devolvido atualiza a quantidade³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			If ( nQtdDev > 0 .OR. nValDev > 0 ) 
+		  		nQuant 	-= nQtdDev
+		  		nVlrAtu	-= nValDev
+			EndIf          		
+		EndIf
+	EndIf
+EndIf
+		
+RestArea( aArea )
+Return ( IIf( nTipo == 1 , nQuant , Abs(nVlrAtu) ) )  

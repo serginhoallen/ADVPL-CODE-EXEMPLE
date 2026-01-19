@@ -1,0 +1,34 @@
+
+
+
+
+
+
+
+
+
+
+Function U_Mata650()
+
+Local cWorkSZ2
+
+Begin Sequence
+
+
+
+
+   MsAguarde({|| cWorkSZ2 := U_WorkCreate("WorkSZ2")}, "Atenção", "Preparando Lotes para Ordem de Produção")
+
+
+
+
+   Mata650()
+
+
+
+
+   MsAguarde({|| U_WorkErase("WorkSZ2", cWorkSZ2)}, "Atenção", "Fechando Lotes de Produção")
+
+end
+
+Return(Nil)

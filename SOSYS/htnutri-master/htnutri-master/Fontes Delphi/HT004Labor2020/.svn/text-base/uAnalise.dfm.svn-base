@@ -1,0 +1,714 @@
+object frmAnalise: TfrmAnalise
+  Left = 317
+  Top = 149
+  Width = 800
+  Height = 600
+  Caption = 'Analise de Mat. Prima e Registro de Produ'#231#227'o'
+  Color = clBtnFace
+  Font.Charset = DEFAULT_CHARSET
+  Font.Color = clWindowText
+  Font.Height = -11
+  Font.Name = 'MS Sans Serif'
+  Font.Style = []
+  Icon.Data = {
+    0000010001002020000001002000A81000001600000028000000200000004000
+    0000010020000000000000000000000000000000000000000000000000000000
+    0000000000000000000000000000000000001E1522FF1C1721FF16181EFF161A
+    1EFF161A1FFF171820FF181B1CFF15210FFF161F12FF181D16FF1B191BFF1D16
+    21FF1F1425FF201329FF1E1525FF19191CFF161A1CFF171725FF181328FF1A14
+    26FF151318FF0000000000000000000000000000000000000000000000000000
+    000000000000000000000000000000000000201821FF1B1425FF16132FFF1011
+    36FF11153AFF111637FF0E1334FF0A0F34FF0C1032FF0E1131FF111230FF1311
+    2BFF14122AFF161723FF161B1AFF141C18FF141A20FF161625FF181420FF1D1A
+    19FF161415FF0000000000000000000000000000000000000000000000000000
+    000000000000000000000000000000000000161C1FFF0F1231FF292870FF2E2C
+    93FF2C2D9FFF29309CFF262C9FFF2724ADFF1E1D9AFF171A83FF0E1669FF0A16
+    53FF051544FF05123FFF041040FF060E44FF0C0E4DFF14104CFF1D1B3CFF1819
+    1DFF141414FF0000000000000000000000000000000000000000000000000000
+    000000000000000000000000000000000000091F1FFF040F37FF282C94FF2B2A
+    C7FF2525D4FF1F27D3FF1C2ACDFF1D2CC2FF212EC3FF232FC2FF2630C2FF242D
+    BCFF232AB9FF2429B5FF2529B3FF2928B9FF312ABDFF372EAEFF2C2777FF1112
+    32FF111318FF0000000000000000000000000000000000000000000000000000
+    000000000000000000000000000000000000061A22FF0F142EFF1F2273FF161F
+    9FFF161D9DFF12219CFF0B24A4FF1529A5FF182BABFF1A2CB5FF1D2CBEFF212C
+    C7FF212BCBFF2129CCFF2228CEFF2227D0FF2427CCFF3131BBFF272679FF1212
+    30FF111318FF0000000000000000000000000000000000000000000000000000
+    0000000000000000000000000000000000001B1727FF14162DFF274686FF2259
+    BBFF2D61BAFF3664B6FF2B5DB8FF2B56B1FF1E49A6FF133C9DFF143298FF0D27
+    92FF06238FFF0D2390FF122391FF122198FF111E9CFF182394FF1E2169FF1612
+    2EFF141318FF0000000000000000000000000000000000000000000000000000
+    000000000000000000000000000000000000171A21FF0F1728FF3E67A6FF2D76
+    DFFF2B78DEFF2679DEFF1E76E8FF2C76E6FF2C75E3FF2F76E1FF2C74DBFF2C73
+    D7FF276DCFFF2369C3FF2568BFFF2A68C4FF2E6BCCFF3671C3FF2A5581FF061A
+    22FF121314FF0000000000000000000000000000000000000000000000000000
+    000000000000000000000000000000000000051A1EFF091923FF2D4D80FF2259
+    AEFF1C58A6FF155FA6FF1261B2FF2E6BB8FF3472C4FF2F74CDFF2D77D7FF2977
+    DFFF2778E5FF187BE8FF147BE7FF2079E7FF237AE3FF317FD7FF29548BFF1115
+    2AFF181217FF0000000000000000000000000000000000000000000000000000
+    0000000000000000000000000000000000001A1920FF0D1B21FF286789FF2087
+    C2FF2393C2FF2795BFFF1B8DC1FF1585B5FF1176A8FF0D679DFF1B5E98FF1857
+    96FF1C5597FF21599CFF285C9FFF295A9EFF16569CFF135794FF103A64FF1318
+    2BFF171217FF0000000000000000000000000000000000000000000000000000
+    00000000000000000000000000000000000028181AFF0F1D1DFF3C99B6FF20BC
+    F7FF19BFF6FF1CBEF8FF19B8FDFF23B5FAFF27B8F8FF29B8EFFF2BB7E3FF2AB3
+    D7FF24ABC7FF18A2C7FF1A9BCAFF259BCCFF24A2D7FF2AABDFFF22719AFF0616
+    30FF111219FF0000000000000000000000000000000000000000000000000000
+    0000000000000000000000000000000000000F1C1BFF061D1BFF417C92FF2E8C
+    B5FF298AAAFF2B8EABFF269ABCFF2AACC6FF31B8D7FF30BEE3FF2AC0EEFF22BE
+    F4FF1EBDF9FF12BEFAFF17BFFAFF2ABEF5FF2ABEEEFF37C0E7FF2E7C94FF1119
+    25FF131316FF0000000000000000000000000000000000000000000000000000
+    000000000000000000000000000000000000161D18FF151B1BFF0F1922FF0A17
+    28FF081828FF081B28FF061B27FF031E2CFF022637FF0A384CFF165068FF1B6A
+    85FF217A98FF2587AAFF2188ADFF238AA9FF22839DFF257187FF1A4055FF0E14
+    27FF111218FF0000000000000000000000000000000000000000000000000000
+    000000000000000000000000000000000000161D18FF151B1BFF131921FF0F18
+    24FF0D1826FF091825FF0C1723FF181825FF111522FF111927FF0C1B2AFF041A
+    2AFF061A2CFF081A33FF091A37FF061931FF05192CFF0C1726FF181622FF2516
+    21FF161316FF0000000000000000000000000000000000000000000000000000
+    000000000000000000000000000000000000141C1AFF121B1CFF0F1A20FF2432
+    3DFF4D5E6BFF405562FF283946FF29323CFF6A727BFF363D46FF494F59FF141A
+    23FF111820FF343F4DFF536172FF55636FFF101B23FF0E1C1EFF0D1C1AFF0F1F
+    1AFF0F1514FF0000000000000000000000000000000000000000000000000000
+    000000000000000000000000000000000000141B1DFF121B1EFF0E1A20FF2637
+    3FFF556B77FF465F6EFF294554FF608592FF658794FF2D4651FF465C66FF0717
+    1FFF111F26FF6E858EFF011A26FF455A64FF3B4850FF111D21FF0B1D1CFF091E
+    1AFF0E1515FF0000000000000000000000000000000000000000000000000000
+    000000000000000000000000000000000000161A1EFF141A1EFF0F1A1FFF2636
+    3EFF556975FF486172FF516E82FF3B596EFF627F93FF2E4457FF637485FF4452
+    61FF16202FFF728796FF011929FF445464FF434855FF191722FF1B1721FF1C18
+    20FF131416FF0000000000000000000000000000000000000000000000000000
+    000000000000000000000000000000000000191721FF171920FF111A1FFF2536
+    3CFF586A77FF485C70FF758CA1FF132336FF738496FF354456FF4D5A6AFF0D17
+    27FF0F1A28FF657B89FF0E2632FF4F6A76FF273A44FF0C1923FF141821FF1918
+    20FF131317FF0000000000000000000000000000000000000000000000000000
+    000000000000000000000000000000000000191721FF19181FFF141A1FFF1E2C
+    33FF354553FF2B3C4FFF1B3041FF0B1B25FF41545FFF1D313CFF465A63FF3E53
+    5CFF253A43FF192832FF4A5760FF31444BFF0A1D23FF0B1B1FFF121A1EFF1B19
+    1EFF141316FF0000000000000000000000000000000000000000000000000000
+    0000000000000000000000000000000000000A1D23FF1B181CFF171B1DFF0A1B
+    22FF121725FF1A1A24FF0F1C1DFF131C20FF131523FF0C1C29FF0C1820FF2119
+    22FF111622FF0D1A21FF0B181EFF0D1926FF191824FF101B1DFF0B1C1DFF1F16
+    21FF181217FF0000000000000000000000000000000000000000000000000000
+    000000000000000000000000000000000000051B20FF15181BFF102223FF3F64
+    6BFF374857FF151821FF111D1CFF12161AFF272939FF496170FF24383FFF1E16
+    1EFF1A1824FF0B181FFF334950FF4C616FFF1E212CFF101C1CFF0A1D1DFF1F16
+    22FF181217FF0000000000000000000000000000000000000000000000000000
+    0000000000000000000000000000000000000B191FFF181C1FFF0D292BFF689D
+    A7FF577586FF131924FF121A1BFF1D1C22FF293042FF7AA0AFFF305159FF1B18
+    1FFF19131EFF0F1B23FF496A71FF7C9FACFF1E2732FF111B1CFF0C1C1DFF1E16
+    21FF181217FF0000000000000000000000000000000000000000000000000000
+    0000000000000000000000000000000000001B1B21FF1D181DFF0E272DFF649B
+    A9FF537186FF171828FF191B1FFF18171FFF283549FF6F9EB0FF2A515AFF1719
+    20FF201821FF0F1A22FF476E78FF71A0ADFF172734FF121B1DFF0F1C1CFF1B17
+    21FF161217FF0000000000000000000000000000000000000000000000000000
+    0000000000000000000000000000000000001F191EFF23171DFF12242FFF6A99
+    AEFF556E8BFF151629FF141A20FF111821FF23344BFF6FA0B5FF29505CFF1519
+    20FF1B181EFF101923FF466D7AFF6BA0AFFF152835FF151A1EFF111C1CFF1818
+    20FF151317FF0000000000000000000000000000000000000000000000000000
+    000000000000000000000000000000000000171B1CFF20171DFF132330FF6A97
+    B0FF536E8EFF09162BFF081D23FF081A22FF1E324AFF719DB6FF2A4E5DFF1519
+    20FF161A1CFF111923FF4A6B7BFF6AA0B0FF142836FF18191EFF131B1CFF1419
+    20FF131317FF0000000000000000000000000000000000000000000000000000
+    0000000000000000000000000000000000000B1E1CFF18191DFF102331FF6C9A
+    B4FF5F84A3FF3F5A6EFF3B5E60FF3E575EFF526781FF769FBAFF2F4E5FFF1419
+    21FF111B1BFF121923FF4E6A7DFF6B9FB2FF152738FF1B181FFF141B1CFF1219
+    20FF131317FF0000000000000000000000000000000000000000000000000000
+    000000000000000000000000000000000000081F1BFF131B1BFF18232FFF7399
+    AFFF4F8098FF23424CFF2D3E40FF2B3C46FF39526BFF749EB9FF394B5EFF0E1C
+    20FF0C1A19FF1C1925FF4E687FFF6C9DB3FF172639FF1E1821FF17191EFF1418
+    21FF131418FF0000000000000000000000000000000000000000000000000000
+    000000000000000000000000000000000000141B1DFF18191EFF192230FF7396
+    AEFF49748CFF061826FF1A1C1FFF151922FF1F324AFF739DB8FF3B4C61FF0B19
+    22FF101A1FFF1B1722FF4D6B7BFF6E9FAFFF182735FF1E1A1EFF171B1AFF1A1A
+    20FF141316FF0000000000000000000000000000000000000000000000000000
+    0000000000000000000000000000000000001E1721FF191720FF132331FF7298
+    AEFF4C718BFF0F192BFF231A20FF1F1820FF223348FF6F9DB5FF324B5FFF1A2C
+    39FF111B29FF121423FF486D79FF6DA0AEFF162835FF171B1EFF1C2625FF2425
+    2CFF141317FF0000000000000000000000000000000000000000000000000000
+    0000000000000000000000000000000000001E1625FF121721FF122D38FF729E
+    B1FF4F748BFF0D1728FF1C181DFF19171BFF223748FF6DA1B4FF314E5FFF4A66
+    72FF162A3BFF0F1C2EFF416D7EFF6CA0B5FF132B3EFF0F2029FF3F555DFF2F34
+    44FF14131AFF0000000000000000000000000000000000000000000000000000
+    0000000000000000000000000000000000001B1827FF2B3840FF507076FF6A90
+    9FFF4E6A7EFF0C1825FF151D1DFF111918FF1E343FFF5B8B98FF2F4852FF4966
+    6DFF64808CFF5E6F81FF5A8095FF6089A4FF5B6F88FF5F7684FF64838FFF232A
+    40FF14121AFF0000000000000000000000000000000000000000000000000000
+    0000000000000000000000000000000000001B1725FF111B21FF0E2225FF1122
+    2EFF192232FF121A21FF13201CFF121C1AFF0E1A23FF0A222DFF191C23FF1320
+    22FF0C2329FF18202DFF0E1F30FF0C1F35FF1B1E32FF11222AFF082229FF1819
+    2BFF17131AFF0000000000000000000000000000000000000000000000000000
+    0000000000000000000000000000000000001E1522FF17181DFF15191BFF1B16
+    21FF201524FF19181EFF131E19FF191C1BFF1A1821FF151923FF2D191EFF1F1B
+    1AFF0E1C1EFF1C191EFF1A1921FF171725FF231622FF141A1AFF0C1F1DFF1E16
+    20FF191318FF000000000000000000000000000000000000000000000000F800
+    003FF800003FF800003FF800003FF800003FF800003FF800003FF800003FF800
+    003FF800003FF800003FF800003FF800003FF800003FF800003FF800003FF800
+    003FF800003FF800003FF800003FF800003FF800003FF800003FF800003FF800
+    003FF800003FF800003FF800003FF800003FF800003FF800003FF800003F}
+  OldCreateOrder = False
+  OnCreate = FormCreate
+  OnKeyPress = FormKeyPress
+  OnShow = FormShow
+  PixelsPerInch = 96
+  TextHeight = 13
+  object pgcAnalise: TPageControl
+    Left = 0
+    Top = 0
+    Width = 792
+    Height = 573
+    ActivePage = tbsAnalise
+    Align = alClient
+    TabOrder = 0
+    object tbsAnalise: TTabSheet
+      Caption = 'Analise'
+      object Label1: TLabel
+        Left = 16
+        Top = 10
+        Width = 45
+        Height = 13
+        Caption = 'TICKET'
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = clWindowText
+        Font.Height = -11
+        Font.Name = 'MS Sans Serif'
+        Font.Style = [fsBold]
+        ParentFont = False
+      end
+      object dbgPatio: TDBGrid
+        Left = 8
+        Top = 40
+        Width = 753
+        Height = 281
+        DataSource = dtsPatio
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = clWindowText
+        Font.Height = -11
+        Font.Name = 'Courier New'
+        Font.Style = []
+        ParentFont = False
+        TabOrder = 0
+        TitleFont.Charset = DEFAULT_CHARSET
+        TitleFont.Color = clWindowText
+        TitleFont.Height = -11
+        TitleFont.Name = 'MS Sans Serif'
+        TitleFont.Style = []
+        Columns = <
+          item
+            Alignment = taCenter
+            Expanded = False
+            FieldName = 'ZBB_FILIAL'
+            ReadOnly = True
+            Title.Alignment = taCenter
+            Title.Caption = 'Filial'
+            Width = 30
+            Visible = True
+          end
+          item
+            Alignment = taCenter
+            Expanded = False
+            FieldName = 'ZBB_TCK'
+            Title.Alignment = taCenter
+            Width = 60
+            Visible = True
+          end
+          item
+            Expanded = False
+            FieldName = 'ZBB_PLACAV'
+            ReadOnly = True
+            Title.Alignment = taCenter
+            Title.Caption = 'Placa'
+            Width = 60
+            Visible = True
+          end
+          item
+            Expanded = False
+            FieldName = 'DataEn'
+            ReadOnly = True
+            Title.Alignment = taCenter
+            Visible = True
+          end
+          item
+            Expanded = False
+            FieldName = 'ZBB_PESONF'
+            Title.Alignment = taCenter
+            Visible = True
+          end
+          item
+            Expanded = False
+            FieldName = 'ZBB_CDPROD'
+            Title.Alignment = taCenter
+            Width = 70
+            Visible = True
+          end
+          item
+            Expanded = False
+            FieldName = 'ZBB_DSPROD'
+            Title.Alignment = taCenter
+            Width = 250
+            Visible = True
+          end
+          item
+            Expanded = False
+            FieldName = 'ZBB_DSFORN'
+            Title.Alignment = taCenter
+            Width = 250
+            Visible = True
+          end
+          item
+            Expanded = False
+            FieldName = 'ZBB_PESOLQ'
+            ReadOnly = True
+            Title.Alignment = taCenter
+            Visible = True
+          end>
+      end
+      object btnMedicao: TButton
+        Left = 64
+        Top = 401
+        Width = 217
+        Height = 57
+        Caption = 'MEDI'#199#213'ES'
+        TabOrder = 1
+        OnClick = btnMedicaoClick
+      end
+      object dbgCorrecoes: TDBGrid
+        Left = 368
+        Top = 336
+        Width = 401
+        Height = 195
+        DataSource = dtsSZ9
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = clWindowText
+        Font.Height = -11
+        Font.Name = 'MS Sans Serif'
+        Font.Style = [fsBold]
+        ParentFont = False
+        TabOrder = 2
+        TitleFont.Charset = DEFAULT_CHARSET
+        TitleFont.Color = clWindowText
+        TitleFont.Height = -11
+        TitleFont.Name = 'MS Sans Serif'
+        TitleFont.Style = []
+        OnKeyPress = FormKeyPress
+        Columns = <
+          item
+            Expanded = False
+            FieldName = 'Z9_TITULO'
+            ReadOnly = True
+            Title.Alignment = taCenter
+            Title.Caption = 'TITULO'
+            Width = 111
+            Visible = True
+          end
+          item
+            Expanded = False
+            FieldName = 'Z9_MEDICAO'
+            Title.Alignment = taCenter
+            Title.Caption = 'MEDI'#199#195'O %'
+            Width = 81
+            Visible = True
+          end
+          item
+            Expanded = False
+            FieldName = 'Z9_DESCONT'
+            ReadOnly = True
+            Title.Alignment = taCenter
+            Title.Caption = 'KG'
+            Width = 75
+            Visible = True
+          end
+          item
+            Expanded = False
+            FieldName = 'Z9_RESP'
+            ReadOnly = True
+            Title.Caption = 'RESPONSAVEL'
+            Visible = True
+          end>
+      end
+      object btnAtualiza: TButton
+        Left = 64
+        Top = 334
+        Width = 217
+        Height = 57
+        Caption = 'ATUALIZAR'
+        TabOrder = 3
+        OnClick = btnAtualizaClick
+      end
+      object edtTck: TEdit
+        Left = 67
+        Top = 7
+        Width = 121
+        Height = 21
+        MaxLength = 6
+        TabOrder = 4
+      end
+      object btnInc: TButton
+        Left = 196
+        Top = 0
+        Width = 197
+        Height = 33
+        Caption = 'INCLUIR TICKET'
+        TabOrder = 5
+        OnClick = btnIncClick
+      end
+      object btnExclui: TButton
+        Left = 64
+        Top = 469
+        Width = 217
+        Height = 57
+        Caption = 'CONCLUIR AN'#193'LISE DO TICKET'
+        TabOrder = 6
+        OnClick = btnExcluiClick
+      end
+      object Button2: TButton
+        Left = 653
+        Top = 2
+        Width = 105
+        Height = 33
+        Caption = 'Vers'#227'o'
+        TabOrder = 7
+        OnClick = Button2Click
+      end
+    end
+    object tbsLibera: TTabSheet
+      Caption = 'Libera'
+      ImageIndex = 5
+      object dbgLibera: TDBGrid
+        Left = -10
+        Top = 72
+        Width = 793
+        Height = 465
+        DataSource = dtsZBM
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = clWindowText
+        Font.Height = -16
+        Font.Name = 'Courier New'
+        Font.Style = []
+        ParentFont = False
+        TabOrder = 0
+        TitleFont.Charset = DEFAULT_CHARSET
+        TitleFont.Color = clWindowText
+        TitleFont.Height = -11
+        TitleFont.Name = 'MS Sans Serif'
+        TitleFont.Style = []
+        OnDrawColumnCell = dbgLiberaDrawColumnCell
+        Columns = <
+          item
+            Alignment = taCenter
+            Expanded = False
+            FieldName = 'ZBM_PLACA'
+            Title.Caption = 'PLACA'
+            Title.Font.Charset = DEFAULT_CHARSET
+            Title.Font.Color = clWindowText
+            Title.Font.Height = -16
+            Title.Font.Name = 'MS Sans Serif'
+            Title.Font.Style = [fsBold]
+            Width = 89
+            Visible = True
+          end
+          item
+            Alignment = taCenter
+            Expanded = False
+            FieldName = 'ZBM_STATUS'
+            PickList.Strings = (
+              '- - -'
+              'LIBER'
+              'REJEI')
+            Title.Caption = 'STATUS'
+            Title.Font.Charset = DEFAULT_CHARSET
+            Title.Font.Color = clWindowText
+            Title.Font.Height = -16
+            Title.Font.Name = 'MS Sans Serif'
+            Title.Font.Style = [fsBold]
+            Width = 93
+            Visible = True
+          end
+          item
+            Alignment = taCenter
+            Expanded = False
+            FieldName = 'ZBM_PRODUT'
+            Title.Caption = 'PRODUTO'
+            Title.Font.Charset = DEFAULT_CHARSET
+            Title.Font.Color = clWindowText
+            Title.Font.Height = -16
+            Title.Font.Name = 'MS Sans Serif'
+            Title.Font.Style = [fsBold]
+            Width = 280
+            Visible = True
+          end
+          item
+            Expanded = False
+            FieldName = 'ENTRADA'
+            Title.Caption = 'COLETA'
+            Title.Font.Charset = DEFAULT_CHARSET
+            Title.Font.Color = clWindowText
+            Title.Font.Height = -16
+            Title.Font.Name = 'MS Sans Serif'
+            Title.Font.Style = [fsBold]
+            Width = 151
+            Visible = True
+          end
+          item
+            Expanded = False
+            FieldName = 'SAIDA'
+            Title.Caption = 'ANALISE'
+            Title.Font.Charset = DEFAULT_CHARSET
+            Title.Font.Color = clWindowText
+            Title.Font.Height = -16
+            Title.Font.Name = 'MS Sans Serif'
+            Title.Font.Style = [fsBold]
+            Width = 143
+            Visible = True
+          end>
+      end
+      object btnAtualizar: TBitBtn
+        Left = 8
+        Top = 16
+        Width = 217
+        Height = 41
+        Caption = 'ATUALIZAR'
+        Font.Charset = ANSI_CHARSET
+        Font.Color = clWindowText
+        Font.Height = -16
+        Font.Name = 'Courier New'
+        Font.Style = []
+        ParentFont = False
+        TabOrder = 1
+        OnClick = btnAtualizarClick
+      end
+    end
+  end
+  object ADOConnection1: TADOConnection
+    Connected = True
+    ConnectionString = 
+      'Provider=SQLOLEDB.1;Password=b2l2nc2;Persist Security Info=True;' +
+      'User ID=balanca;Initial Catalog=DBTESTE;Data Source=PROTHEUS;Use' +
+      ' Procedure for Prepare=1;Auto Translate=True;Packet Size=4096;Wo' +
+      'rkstation ID=CLW373;Use Encryption for Data=False;Tag with colum' +
+      'n collation when possible=False'
+    LoginPrompt = False
+    Provider = 'SQLOLEDB.1'
+    Left = 104
+    Top = 56
+  end
+  object qryPatio: TADOQuery
+    Active = True
+    Connection = ADOConnection1
+    CursorType = ctStatic
+    AfterScroll = qryPatioAfterScroll
+    OnCalcFields = qryPatioCalcFields
+    Parameters = <>
+    SQL.Strings = (
+      'SELECT ZBB_FILIAL,ZBB_TCK, ZBB_DATAEN, ZBB_HORAEN,'
+      'ZBB_PESONF, ZBB_CDPROD, ZBB_DSPROD, ZBB_PLACAV,'
+      'ZBB_DSFORN, ZBB_CANCEL, ZBB_STATUS, ZBB_PESOLQ '
+      'FROM ZBB010'
+      'WHERE ZBB_DATAEN>DATEADD(DAY,-30,GETDATE())'
+      'AND ZBB_CANCEL<9'
+      'AND D_E_L_E_T_='#39' '#39
+      'AND ZBB_STATUS='#39'LABOR'#39
+      'ORDER BY ZBB_TCK DESC')
+    Left = 88
+    Top = 96
+    object qryPatioZBB_TCK: TFloatField
+      DisplayLabel = 'Ticket'
+      FieldName = 'ZBB_TCK'
+      ReadOnly = True
+    end
+    object qryPatioZBB_DATAEN: TStringField
+      DisplayLabel = 'Data Ent'
+      FieldName = 'ZBB_DATAEN'
+      ReadOnly = True
+      Size = 8
+    end
+    object qryPatioZBB_STATUS: TStringField
+      Alignment = taCenter
+      DisplayLabel = 'Status'
+      FieldName = 'ZBB_STATUS'
+      Size = 5
+    end
+    object qryPatioZBB_PESONF: TFloatField
+      DisplayLabel = 'Peso NF'
+      FieldName = 'ZBB_PESONF'
+      ReadOnly = True
+      DisplayFormat = '###,##0'
+    end
+    object qryPatioZBB_CDPROD: TStringField
+      DisplayLabel = 'C'#243'digo'
+      FieldName = 'ZBB_CDPROD'
+      ReadOnly = True
+      Size = 15
+    end
+    object qryPatioZBB_DSPROD: TStringField
+      DisplayLabel = 'Descri'#231#227'o'
+      FieldName = 'ZBB_DSPROD'
+      ReadOnly = True
+      Size = 50
+    end
+    object qryPatioZBB_DSFORN: TStringField
+      DisplayLabel = 'Fornecedor'
+      FieldName = 'ZBB_DSFORN'
+      ReadOnly = True
+      Size = 50
+    end
+    object qryPatioZBB_CANCEL: TFloatField
+      Alignment = taCenter
+      DisplayLabel = 'CANCEL'
+      FieldName = 'ZBB_CANCEL'
+      ReadOnly = True
+    end
+    object qryPatioZBB_HORAEN: TStringField
+      DisplayLabel = 'Hora Ent'
+      FieldName = 'ZBB_HORAEN'
+      ReadOnly = True
+      Size = 5
+    end
+    object qryPatioZBB_FILIAL: TStringField
+      FieldName = 'ZBB_FILIAL'
+      Size = 2
+    end
+    object qryPatioZBB_PESOLQ: TFloatField
+      FieldName = 'ZBB_PESOLQ'
+      DisplayFormat = '###,##0'
+    end
+    object qryPatioZBB_PLACAV: TStringField
+      Alignment = taCenter
+      FieldName = 'ZBB_PLACAV'
+      Size = 7
+    end
+    object qryPatioDataEn: TStringField
+      FieldKind = fkCalculated
+      FieldName = 'DataEn'
+      Size = 15
+      Calculated = True
+    end
+  end
+  object dtsPatio: TDataSource
+    DataSet = qryPatio
+    OnStateChange = dtsPatioStateChange
+    Left = 128
+    Top = 152
+  end
+  object dtsSZ9: TDataSource
+    DataSet = qrySZ9
+    OnStateChange = dtsSZ9StateChange
+    Left = 128
+    Top = 256
+  end
+  object qrySZ9: TADOQuery
+    Active = True
+    Connection = ADOConnection1
+    CursorType = ctStatic
+    BeforePost = qrySZ9BeforePost
+    AfterPost = qrySZ9AfterPost
+    Parameters = <>
+    SQL.Strings = (
+      'SELECT *  FROM SZ9010')
+    Left = 72
+    Top = 256
+    object qrySZ9Z9_TITULO: TStringField
+      FieldName = 'Z9_TITULO'
+      Size = 15
+    end
+    object qrySZ9Z9_MEDICAO: TFloatField
+      FieldName = 'Z9_MEDICAO'
+      DisplayFormat = '#0.00'
+    end
+    object qrySZ9Z9_INDAPLI: TFloatField
+      FieldName = 'Z9_INDAPLI'
+    end
+    object qrySZ9Z9_DESCONT: TFloatField
+      FieldName = 'Z9_DESCONT'
+      DisplayFormat = '###,##0'
+    end
+    object qrySZ9Z9_RESP: TStringField
+      FieldName = 'Z9_RESP'
+      Size = 5
+    end
+  end
+  object qryAux: TADOQuery
+    Connection = ADOConnection1
+    Parameters = <>
+    Left = 80
+    Top = 192
+  end
+  object qryAux2: TADOQuery
+    Connection = ADOConnection1
+    Parameters = <>
+    Left = 84
+    Top = 128
+  end
+  object dtsAna: TDataSource
+    AutoEdit = False
+    Left = 128
+    Top = 224
+  end
+  object qryZBM: TADOQuery
+    Active = True
+    Connection = ADOConnection1
+    CursorType = ctStatic
+    BeforePost = qryZBMBeforePost
+    AfterScroll = qryZBMAfterScroll
+    OnCalcFields = qryZBMCalcFields
+    Parameters = <>
+    SQL.Strings = (
+      'SELECT * FROM ZBM010  WHERE D_E_L_E_T_<>'#39'*'#39' '
+      'AND ZBM_DATAEN>DATEADD(DAY,-10,GETDATE()) '
+      'ORDER BY ZBM_DATAEN DESC')
+    Left = 80
+    Top = 160
+    object qryZBMZBM_FILIAL: TStringField
+      FieldName = 'ZBM_FILIAL'
+      Size = 2
+    end
+    object qryZBMZBM_PLACA: TStringField
+      FieldName = 'ZBM_PLACA'
+      Size = 7
+    end
+    object qryZBMZBM_DATAEN: TStringField
+      FieldName = 'ZBM_DATAEN'
+    end
+    object qryZBMZBM_DATAAN: TStringField
+      FieldName = 'ZBM_DATAAN'
+    end
+    object qryZBMZBM_PRODUT: TStringField
+      FieldName = 'ZBM_PRODUT'
+      Size = 30
+    end
+    object qryZBMZBM_STATUS: TStringField
+      FieldName = 'ZBM_STATUS'
+      Size = 5
+    end
+    object qryZBMD_E_L_E_T_: TStringField
+      FieldName = 'D_E_L_E_T_'
+      Size = 1
+    end
+    object qryZBMR_E_C_N_O_: TIntegerField
+      FieldName = 'R_E_C_N_O_'
+    end
+    object qryZBMENTRADA: TStringField
+      FieldKind = fkCalculated
+      FieldName = 'ENTRADA'
+      Size = 8
+      Calculated = True
+    end
+    object qryZBMSAIDA: TStringField
+      FieldKind = fkCalculated
+      FieldName = 'SAIDA'
+      Size = 8
+      Calculated = True
+    end
+  end
+  object dtsZBM: TDataSource
+    DataSet = qryZBM
+    OnStateChange = dtsZBMStateChange
+    Left = 128
+    Top = 184
+  end
+  object qrySZ9aux: TADOQuery
+    Connection = ADOConnection1
+    Parameters = <>
+    Left = 76
+    Top = 224
+  end
+end

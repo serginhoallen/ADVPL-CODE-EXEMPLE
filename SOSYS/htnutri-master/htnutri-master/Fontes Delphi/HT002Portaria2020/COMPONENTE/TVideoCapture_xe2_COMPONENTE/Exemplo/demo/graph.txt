@@ -1,0 +1,57 @@
+
+
+--------------------------------------
+ Filter : Video Renderer
+
+Video Renderer.Input     <--	MyBitmapGrabber.Output
+
+--------------------------------------
+ Filter : File Writer
+
+File Writer.in           <--	Mux.AVI Out
+
+--------------------------------------
+ Filter : MyBitmapGrabber
+
+MyBitmapGrabber.Input    <--	AVI Decompressor 0002.XForm Out
+MyBitmapGrabber.Output   -->	Video Renderer.Input
+
+--------------------------------------
+ Filter : Mux
+
+Mux.AVI Out              -->	File Writer.in
+Mux.Input 01             <--	MyVideoCompressor.Output
+Mux.Input 02             <--	
+Mux.Input 03             <--	
+
+--------------------------------------
+ Filter : AVI Decompressor 0002
+
+AVI Decompressor 0002.XForm In<--	MySmartTee.Preview
+AVI Decompressor 0002.XForm Out-->	MyBitmapGrabber.Input
+
+--------------------------------------
+ Filter : MyVideoCompressor
+
+MyVideoCompressor.Input  <--	AVI Decompressor.XForm Out
+MyVideoCompressor.Output -->	Mux.Input 01
+
+--------------------------------------
+ Filter : AVI Decompressor
+
+AVI Decompressor.XForm In<--	MySmartTee.Capture
+AVI Decompressor.XForm Out-->	MyVideoCompressor.Input
+
+--------------------------------------
+ Filter : MySmartTee
+
+MySmartTee.Input         <--	0001.Capturar
+MySmartTee.Capture       -->	AVI Decompressor.XForm In
+MySmartTee.Preview       -->	AVI Decompressor 0002.XForm In
+
+--------------------------------------
+ Filter : 0001
+
+0001.Capturar            -->	MySmartTee.Input
+0001.Video Camera Terminal<--	
+0001.Still               -->	

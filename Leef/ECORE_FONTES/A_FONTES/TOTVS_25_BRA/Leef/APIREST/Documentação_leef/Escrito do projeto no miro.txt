@@ -1,0 +1,88 @@
+KEY_USER do PROJETO = RAFAELA DATA_ALVO: 19/04 (prazo muito apertado)
+KEY_USER do PROJETO = RAFAELA DATA_ALVO: 
+
+
+PROJETO - NOVA REGRA DE INTEGRAÇÃO 
+CRITICAR FALTA DE ACCOUNT_ID NO PROTHEUS   
+ACCOUNT_ID EXISTE NO PROTHEUS 
+SIM = Segue as regras de integração
+NÃO = Gera mensagem na tela do comprador 
+Z2_PROBLEM = "Account_id não existe no Protheus"
+
+copia registro para tabela MON_JIRA
+WORKLOG_ID <> VAZIO
+
+REGRAS DE INTEGRAÇÃO MON_JIRA ==> SZ2
+
+NÃO
+Melhorias no processo de Medição
+
+EXISTE UM CAMPO CHAMADO PROBLEMA na MON_JIRA que mostra a log de problemas   
+EXISTE UM CAMPO SZ2_INTEGRA iniciado com "NÃO" e só será alterado para SIM após todas as validações   
+
+VERDE = INTEGRADO_SZ2  = SZ2_PROBLEMA=VAZIO INTEGRA=SIM 
+AMARELO = SZ2_PROBLEMA = SIM SZ2_PROBLEMA=VAZIO (pendente integração)  
+VERMELHO = NÃO INTEGRA = SZ2_PROBLEMA=SIM INTEGRA=NAO
+
+**** CONDIÇÃO EXISTE PARA PREVENIR INTEGRAÇÔES  QUE JÀ FORAM MEDIDAS E FATURADAS.  ALTERAÇÕES e EXCLUSÕES NO MESMO ID APÓS MEDIÇÃO NÃO SERÃO EXCLUÌDOS OU ALTERADOS (COMPORTAMENTO ESPERADO)   O QUE FAZER COM WORKLOGS EXCLUIDOS ??? PENDENTE DE DEFINIÇÃO em 11/04 SE JA FORAM MEDIDOS NÃO PODEM SER EXCLUIDOS SE NÂO FORAM MEDIDOS PODEM SER EXCLUIDOS MONJIRA TERÁ REGISTROS A MAIS E NÃO PODE SER USADA EM OUTRAS INTEGRAÇÔES - CUIDADO COM QUERY SQL DIRETAS   EXCLUSÃO_DO_JIRA: Ativar callback para verificar se as informações já foram excluídas    EXCLUSÃO_(a cada 15 min) que verifica exclusão no JIRA - verifica update de exclusão no JIRA, verifica em qual SZ2 (tem medição = SIM  AND tem pedido de venda = NAO => não exclui na SZ2 e no MON_JIRA   Tem_medição = NAO (excui na NON_JIRa e na SZ_2 correspondente da empresa em que esta registrado   Tem medição = ISM => não exclui na SZ, não exclui na MonJira e anota "não excluído com medição-ID)   ROTIMA DE EXCLUSÃO:    SZ2_JSON tem a log para análise histórica
+SIM
+VALIDADO em 09/04 *** Protheus ID é um campo obrigatório para realizar a integração (SIM) ou ele é apenas usado na população das colunas na SZ2? (NÃO) SEM PROTHEUS_ID NÃO INTEGRA e colocar msg de erro - validação incluída no fluxo em 09/04 Alterado em 11/04 para SB1_USER_ID    QUAL A DIFERENÇA ENTRE Z2_PRODUTO e Z2_PROMED Z2_PROMED = produto do contrato a ser medido - serviço incluído no contrato - vem do worklog Z2_PRODUTO = é pessoa GIRA_USER a ser convertido (para não afetar o quebrador) Z2_ROLE no JIRA é o PRODUTO (loop no Tab_CNV_PRODUT  _OU_ Tab_SB1 _OU_Tab_SZ3-  tem que gerar mensagem de erro na Z2_ERRO_PROBLEMA)     Dentro do mesmo mês existem duas parcelas ..... Em qual parcela integrar ? (regra colocada na validação) 10/abril = desenvolvedor logou horas porque o JIRA esta aberto 16/MAR a 15/ABRIL (período de cadastro da parcela no cronograma financeiro no Protheus) 16/ABRIL = medição AND DATA_WORKLOG TEM QUE ESTAR DENTRO DO PERÍODO DE UMA PARCELA AINDA NÃO MEDIDA NO CONTRATO  CNF) (já incluído nas condições) 
+ACCOUNT_ID EXISTE NO PROTHEUS ?
+NÃO
+SIM
+SB1_USER_ID traz o nome do usuário. Melhor usar o JIRA_USER pois é comum ao JIRA e ao TEMPO (melhor que usar o JIRA_USER (precisa implementar)
+LER DADOS DA TABELA MON_JIRA
+TABELA SZ2
+TABELAS SZ-xxx 010 = BR 020 = US 030 = MX 050 = MLV
+INTEGRA
+'-INTERNA   -BILLABLE   -NON_BILLABLE'
+MON_JIRA = Tabela unica SZ3 ====== Tabela unica SZ2 == são quatro tabelas para medição     SZ2_10 (BR)     SZ2_20 (US)     SZ2_30 (MX)     SZ2_50 (MLV)
+IMPORT a cada 5 min entre JIRA e MON_JIRA
+100% da  informação
+(tempo)
+SIM
+'-SEM ACCOUNT_ID   -SEM SB1_USER_ID no AD   -TODO O "RESTO" que não passou nos critérios de integração'
+Existe uma validação na integração entre JIRA e MON_JIRA WORKLOG_ID <> VAZIO = GRAVA NA NOM_JIRA WORKLOG_ID = VAZIO = NÃO GRAVA UPDATE (do (starter) das tabelas a cada 5min
+WORKLOG_ID EXISTE NA TABELA SZ2?
+JÁ FOI MEDIDO PARA FATURAMENTO ?
+TEM ACCOUNT-ID
+TEM SB1_USER_ID?
+NÃO INTEGRA
+GERA MENSAGEM NA TELA  DO COMPARADOR
+SIM
+NÃO
+SIM
+SIM
+De acordo com os critérios de validação estabelecidos a Mon_Jira atualiza a Jira. Caso um update na Jira atualize a Mon_Jira. Esse update deverá ser integrado para a SZ2 respeitando os critérios de validação. Um desses critérios é que o registro na SZ2 não tenha sido medido.
+REGRAS DE LIMPEZA das DIFERENÇAS encontradas em 29/04/2024   - WORKLOG DUPLICADO COM BASE DIFERENTE SEM MEDIÇÃO = Linha duplicada e será eliminado (apagado) - WORKLOG DUPLICADO COM BASE DREGRAS DE LIMPEZA das DIFERENÇAS encontradas em 29/04/2024   - WORKLOG DUPLICADO COM BASE DIFERENTE SEM MEDIÇÃO = Linha duplicada e será eliminado (apagado) - WORKLOG DUPLICADO COM BASE DIFERENTE COM MEDIÇÃO = Linha correta e será mantida - ASSIS vai montar uma rotina de execução em massa (nunca fazer acesso direto na base) - MARCOS verificar como montar call-back da exclusão/alteração do JIRA          Existe endpoint "UPDATE" na API do TEMPOIFERENTE COM MEDIÇÃO = Linha correta e será mantida - ASSIS vai montar uma rotina de execução em massa (nunca fazer acesso direto na base) - MARCOS verificar como montar call-back da exclusão/alteração do JIRA          Existe endpoint "UPDATE" na API do TEMPO
+NÃO
+NÃO
+NÃO
+são usados 2 endpoints para completar o  sb1_user_di
+A Mon_Jira é um espelho do Jira. Todos os Registros do Jira são atualizados na Mon_Jira. Caso algum update seja realizado na Jira esse Update é transportado para a Mon_Jira a cada 5 minutos
+Caso um arquivo já esteja medido e não possa ser atualizado na SZ2. Ou se um arquivo existe na SZ2 e não existe mais na Mon_Jira. Essa informação tem que ser trazida para a tela de críticas do comparador. 
+TEM SB1_USER_ID no AD ?
+CATEGORY = 0000
+LOGICA DOS CAMPOS HOJE (11/04/2024)   TABELA SZ2 SZ_2_MASTER <= sempre account da worklog (não importa se pai ou filha) SZ_2_EC_10 <= caso worklog tenha PAI, recebe a PAI, SE_NAO repete o valor   TABELA SZ3 (tabela de cadastro não atualizavel nesse loop) SZ_3_MASTER <= DEFINIÇÃO = se o valor <> VAZIO =  account_pai SE = VAZIO => não tem hierarquia SZ_3_EC_10 = <= código desta account_ID   considera para integração de horas 2 outros campos baseado na CATEGORY SZ2_GERAMED = (1=gera medição, 2=não gera medição) SZ2_HORAS_MED = (contem valor das horas=billable // grava zero se nonbillable)
+SIM
+SIM
+CONDIÇÃO INTERNAL
+NÃO
+NÃO
+REGRA ANTIGA (até março/24)     Z2_EC10     Z2_MASTER = numero do account mãe     começa com 000000   Nova definição : Z2_MASTER  sempre irá conter a Account do Worklog 1 -Z2_EC10 Receberá a Account do Worklog. 2- Busca na tabela SZ3 esta Account. 3- Caso tenha preenchido o campo (Z3_MASTER) irá ser trocada pela account do Campo Z3_MASTER (Assis).
+VERIFICA SE O DADO GRAVADO NA SZ2 EXISTE NA MON_JIRA
+aAdd(aCampos,{"CNB_CC"     ,"CNB_CLVL"        ,"CNB_ITEMCT"     ,"CNB_EC05DB"      ,"CNB_EC06DB"     ,"CNB_EC07DB"      ,"CNB_EC08DB"    ,"CNB_EC09DB"   ,"CNB_CLORCD"  ,"CNB_CLORCC"   ,"CNB_OPERC"  ,"CNB_OPERC"    } )    aAdd(aCampos,{"SZ3->Z3_CC" ,"SZ3->Z3_CLVL"   ,"SZ3->Z3_ITEMCT" ,"SZ3->Z3_EC05DB" ,"SZ3->Z3_EC06DB" ,"SZ3->Z3_EC07DB" ,"SZ3->Z3_EC08DB","SZ3->Z3_EC09DB" ,"SZ3->Z3_CLORCD" ,"SZ3->Z3_CLORCC","SZ3->Z3_OPERC","SZ3->Z3_OPERD"} )    aAdd(aCampos,{"SB1->B1_CC" ,"SB1->B1_CLORCAM","SB1->B1_ITEMCC
+SIM
+GATEGORY  TERMINA <> 0
+NÃO
+SIM
+CONDIÇÃO NON_BILLABLE
+Tabela SZ2
+Todos os campos: na Z2   Z2_FILIAL Z2_PRODUTO Z2_ROLE Z2_CLIENTE Z2_DATA Z2_DTINI Z2_DTFIM Z2_LOJA Z2_CONTRAT Z2_REVISA Z2_CC Z2_CLASSE Z2_ITEM Z2_EC05 (00-04 por padrão - entidades contábeis) Z2_EC06 Z2_EC07 Z2_EC08 Z2_EC09 Z2_EC10 (não existe no protheus / não importa) Z2_MEDICAO Z2_GERAME Z2_WORKLOG D_E_L_E_T_ R_E_C_N_O_ Z2_CATCODE Z2_ONCALL Z2_HORAS Z2_PEDIDO Z2_USERID Z2_DTENV Z2_DTREC Z2_PROMED Z2_MASTER Z2_CLORCD Z2_CLORCC Z2_OPERD Z2_OPERC Z2_UNIDORC Z2_HRSMED Z2_PLANILH Z2_HRSOVER
+NÃO
+NOVA REGRA - planilha financeira do contrato (VALE AS DUAS CONDIÇÕES)   INICIO e FIM DO CONTRATO (não vamos usar a CN9 em 11/04/24) CNF_DTINIC CNF_DTFIM   INICIO e FIM DO PARCELA CNF_DTAINI CNF_DTAFIM 
+ATENDE AOS CRITÉRIOS DE VALIDAÇÃO ?
+05 - Country 06 - Rev. sub-type 07 - Role 08 - Employee 09 - Category
+SIM
+CONDIÇÃO BILLABLE
+NÃO

@@ -1,0 +1,11 @@
+08/02/2021 - Guilherme Barrios
+    FONTES: 
+        BancoBrasil
+        BolCaixa
+        Itau
+        Santander
+        Amatr968
+        FatZenvia
+    SERVIDOR:
+        Criação de um novo appserver D:\TOTVS\PROD\Protheus12\Bin\PDF para gerar arquivos pdf com senha
+        Uso do smartclient com printer.exe modificado em D:\TOTVS\PROD\Protheus12\Bin\Smartclientpdf

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema version="1.0"
+	xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	xmlns:cou="http://www.accurate.com/acec/coupon"
+	targetNamespace="http://www.accurate.com/acec/VoucherServices"
+	xmlns:jaxb="http://java.sun.com/xml/ns/jaxb"
+	xmlns:xjc="http://java.sun.com/xml/ns/jaxb/xjc"
+	jaxb:extensionBindingPrefixes="xjc"
+	jaxb:version="1.0">
+	
+	<!-- FORCE ALL CLASSES IMPLEMENTS SERIALIZABLE -->
+  	<xs:annotation>
+    	<xs:appinfo>
+      	<jaxb:globalBindings generateIsSetMethod="true">
+	        <xjc:serializable uid="1"/>
+    	  </jaxb:globalBindings>
+    	</xs:appinfo>
+  	</xs:annotation>
+	
+	
+	<xs:import schemaLocation="../../DataModel/AcecCoupon.xsd" namespace="http://www.accurate.com/acec/coupon"/>
+	
+	<xs:element name="replaceVoucherRequest">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="cou:coupons" minOccurs="1"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	
+	<xs:element name="replaceVoucherResponse">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="success" type="xs:boolean"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	
+</xs:schema>

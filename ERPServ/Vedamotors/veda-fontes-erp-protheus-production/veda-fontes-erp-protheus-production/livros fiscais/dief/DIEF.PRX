@@ -1,0 +1,893 @@
+#include "rwmake.ch"
+
+User Function Dief()
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Declaracao de variaveis utilizadas no programa atraves da funcao    ³
+//³ SetPrvt, que criara somente as variaveis definidas pelo usuario,    ³
+//³ identificando as variaveis publicas do sistema utilizadas no codigo ³
+//³ Incluido pelo assistente de conversao do AP5 IDE                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+SetPrvt("CPERG10,C010CPF,C010CRC,C010NOME,C010TEL,C010END")
+SetPrvt("C010NUM,C010BAIR,C010CMUN,C010MUN,C010CEP,C010UF")
+SetPrvt("CPERG12,C012LOG,C012END,C012NUM,C012COMP,C012CMUN")
+SetPrvt("C012CAE,C012ESP,NDEF01,CPERG13,C013CPF,C013NOME")
+SetPrvt("C013END,C013NUM,C013BAIR,C013CEP,C013CMUN,C013MUN")
+SetPrvt("C013TEL,CPERG21,C021EXER,C021BASE,C021SUBS,C021ECON")
+SetPrvt("C021LFIS,C021NFIS,C021IBM,C021NEMP,C021DTEN,C021QDRT")
+SetPrvt("C021REQ,NDEF02,NDEF03,NDEF04,NDEF05,NDEF06")
+SetPrvt("NDEF07,ACAMPOS,CNOMARQ,ACHOICE,NREGEMP,ABRW")
+SetPrvt("CTITULO,CTEXT1,CTEXT2,CTEXT3,CTEXT4,CTEXT5")
+SetPrvt("AMS,CSAVCOR,NCHOICE,CESCOL,ACORI,NOPCA")
+SetPrvt("NOPG,AREGISTROS,I,J,CSVTELA,ACRA")
+SetPrvt("NOPCB,ARESP,_P,CALIAS,CARQSX1,NORDEM")
+SetPrvt("AITENS,NPOSX1,NPOSX2,CRESP,AITENS1,AITENS2")
+
+/*SIGAVILLE
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³ Cliente     ³ TODOS DA SIGAVILLE                                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Programa     ³ DIEF.PRX         ³ Responsavel ³ CRELE C. DA COSTA      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o    ³ GERACAO DA DIEF ANUAL                                   ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Data        ³ 08/04/99         ³ Implantacao ³                        ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Programador ³ CRELE C. DA COSTA                                       ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Objetivos   ³ GERACAO DA DIEF ANUAL                                   ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Arquivos    ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Indices     ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Parametros  ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Observacoes ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Cuidados na ³                                                         ³±±
+±±³ Atualizacao ³                                                         ³±±
+±±³ de versao   ³                                                         ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ DEFINICAO DE VARIAVEIS                                       ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+//Dados do Contabilista
+cPerg10 := "DIEF10"
+c010CPF :=space(11)
+c010CRC :=space(11)
+c010NOME:=space(40)
+c010TEL :=space(24)
+c010END :=space(30)
+c010NUM :=space(05)
+c010BAIR:=space(20)
+c010CMUN:=space(05)
+c010MUN :=space(25)
+c010CEP :=space(08)
+c010UF  :=space(02)
+
+//Dados do Contribuinte
+//cPerg12 := "DIEF12"
+c012LOG :=space(03)
+c012END :=space(30)
+c012NUM :=space(05)
+c012COMP:=space(20)
+c012CMUN:=space(05)
+c012CAE :=space(05)
+c012ESP :=0
+nDef01  := 0
+
+//Dados do Responsavel
+//cPerg13 := "DIEF13"
+c013CPF :=space(11)
+c013NOME:=space(40)
+c013END :=space(30)
+c013NUM :=space(05)
+c013BAIR:=space(20)
+c013CEP :=space(08)
+c013CMUN:=space(05)
+c013MUN :=space(25)
+c013TEL :=space(24)
+
+//Dados Iniciais
+//cPerg21 := "DIEF21"
+c021EXER:=Strzero(Year(dDataBase),4)
+c021BASE:=Strzero(Year(dDataBase)-1,4)
+c021SUBS:=0
+c021ECON:=0
+c021LFIS:=0
+c021NFIS:=0
+c021IBM :=0
+c021NEMP:=0
+c021DTEN:=ctod("")
+c021QDRT:=0
+c021REQ :=0
+nDef01  :=nDef02:=nDef03:=nDef04:=nDef05:=nDef06:=nDef07:=0
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Cria arquivo de Trabalho para escolha das empresas cadastradas  ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+aCAMPOS:={}
+AADD(aCampos,{ "INSC"   ,"C",11,0 } )
+AADD(aCampos,{ "CODIGO" ,"C",02,0 } )
+AADD(aCampos,{ "FILIAL" ,"C",02,0 } )
+AADD(aCampos,{ "NOMEEMP","C",15,0 } )
+AADD(aCampos,{ "NOMEFIL","C",15,0 } )
+AADD(aCampos,{ "NOMECOM","C",40,0 } )
+AADD(aCampos,{ "OK"     ,"C",02,0 } )
+
+cArqTRB := CriaTrab(aCampos)
+IF (SELECT("TRB") <> 0)
+	DBSELECTAREA("TRB")
+	DBCLOSEAREA()
+ENDIF
+DBUSEAREA(.T.,,cArqTRB,"TRB",nil,.F.)
+IndRegua("TRB",cArqTRB,"CODIGO+FILIAL",,,"Selecionando Registros...")
+
+dbSelectArea("SM0")
+nRegEmp := recno()
+dbGotop()
+While !eof()
+	if SM0->M0_codigo#"99"
+		dbSelectArea("TRB")
+		RecLock("TRB",.t.)
+		TRB->insc   := SM0->M0_insc
+		TRB->codigo := SM0->M0_codigo
+		TRB->filial := SM0->M0_codfil
+		TRB->nomeemp:= SM0->M0_nome
+		TRB->nomefil:= SM0->M0_filial
+		TRB->nomecom:= SM0->M0_nomecom
+		MsUnlock("TRB")
+	endif
+	dbSelectArea("SM0")
+	dbSkip()
+End
+dbSelectArea("SM0")
+dbGoto(nRegEmp)
+dbSelectArea("TRB")
+dbGotop()
+
+// Para Utilizacao de um arquivo qualquer sem o SX3 em um browse padrao
+aBRW := {}
+AADD(aBRW,{"OK"     ," "})
+AADD(aBRW,{"INSC"   ,"Insc.Estad."})
+AADD(aBRW,{"CODIGO" ,"Emp"})
+AADD(aBRW,{"FILIAL" ,"Fil"})
+AADD(aBRW,{"NOMEEMP","Nome"})
+AADD(aBRW,{"NOMEFIL","Filial"})
+AADD(aBRW,{"NOMECOM","Razao Social"})
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Janela Principal                                             ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+cTitulo:="DIEF Anual Eletronica"
+cText1:="Este programa gera arquivo para"
+cText2:="ser importado pelo programa DIEF"
+cText3:="Eletr“nica da Secr.da Fazenda,"
+cText4:="conforme parƒmetros informados"
+cText5:="pelo usu rio."
+
+While .T.
+	@ 165,115 TO 500,625 DIALOG oDlg TITLE cTitulo
+	@  10, 15 SAY OemToAnsi(cText1) SIZE  85, 8
+	@  20, 15 SAY OemToAnsi(cText2) SIZE  85, 8
+	@  30, 15 SAY OemToAnsi(cText3) SIZE  85, 8
+	@  40, 15 SAY OemToAnsi(cText4) SIZE  85, 8
+	@  50, 15 SAY OemToAnsi(cText5) SIZE  85, 8
+	
+	//Browse para escolha das empresas cadastradas
+	@  10,108 SAY "Marque as empresas p/ geracao:" SIZE 100,10
+	@  20,108 TO 140,255 BROWSE "TRB" FIELDS aBRW ENABLE "!INSC" MARK "OK"
+	
+	@  80, 10 SAY OemToAnsi("Digite os Dados: ") SIZE 100,10
+	@  90, 10 BUTTON "Contabilista" SIZE 40,10 ACTION Contab()// Substituido pelo assistente de conversao do AP5 IDE em 24/04/00 ==>              @  90, 10 BUTTON "Contabilista" SIZE 40,10 ACTION Execute(Contab)
+	@  90, 55 BUTTON "Contribuinte" SIZE 40,10 ACTION Contri()// Substituido pelo assistente de conversao do AP5 IDE em 24/04/00 ==>              @  90, 55 BUTTON "Contribuinte" SIZE 40,10 ACTION Execute(Contri)
+	@ 108, 10 BUTTON "Responsavel"  SIZE 40,10 ACTION Respon()// Substituido pelo assistente de conversao do AP5 IDE em 24/04/00 ==>              @ 108, 10 BUTTON "Responsavel"  SIZE 40,10 ACTION Execute(Respon)
+	@ 108, 55 BUTTON "Iniciais"     SIZE 40,10 ACTION Inicia()// Substituido pelo assistente de conversao do AP5 IDE em 24/04/00 ==>              @ 108, 55 BUTTON "Iniciais"     SIZE 40,10 ACTION Execute(Inicia)
+	@ 126, 10 SAY "Serao solicitados os dados do" SIZE 100,10
+	@ 136, 10 SAY "responsavel/contribuinte/iniciais para" SIZE 100,10
+	@ 146, 10 SAY "cada empresa marcada." SIZE 100,10
+	
+	@ 146,105 BUTTON "Montar Arquivo" SIZE 50,10 ACTION ExecBlock("DIEFMTA",.f.,.f.)
+	@ 146,170 BUTTON "Sair"           SIZE 50,10 ACTION Close(oDlg)
+	ACTIVATE DIALOG oDlg CENTERED
+	
+	Exit
+End
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Restaura area                                                ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+RETURN
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Digitacao dos dados do contabilista                          ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Static FUNCTION CONTAB()
+cPerg10 := "DIEF10"
+aRegistros := {}
+
+AADD(aRegistros,{cPerg10,"01","CPF               ?","mv_ch1","C",11,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+AADD(aRegistros,{cPerg10,"02","CRC               ?","mv_ch2","C",11,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+AADD(aRegistros,{cPerg10,"03","NOME              ?","mv_ch3","C",30,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+AADD(aRegistros,{cPerg10,"04","NOME (parte 2)    ?","mv_ch4","C",10,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+AADD(aRegistros,{cPerg10,"05","TELEFONE          ?","mv_ch5","C",24,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+AADD(aRegistros,{cPerg10,"06","ENDERECO          ?","mv_ch6","C",30,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+AADD(aRegistros,{cPerg10,"07","NUMERO            ?","mv_ch7","C",05,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+AADD(aRegistros,{cPerg10,"08","BAIRRO            ?","mv_ch8","C",20,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+AADD(aRegistros,{cPerg10,"09","CODIGO MUNICIPIO  ?","mv_ch9","C",05,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+AADD(aRegistros,{cPerg10,"10","MUNICIPIO         ?","mv_chA","C",25,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+AADD(aRegistros,{cPerg10,"11","CEP               ?","mv_chB","C",08,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+AADD(aRegistros,{cPerg10,"12","UF                ?","mv_chC","C",02,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+
+//Cria as perguntas no SX1
+cAlias := "SX1"
+CriaSX1(cPerg10,aRegistros)
+
+Pergunte(cPerg10,.f.)
+
+c010CPF  := Space(11) ; c010CPF  := mv_par01
+c010CRC  := Space(11) ; c010CRC  := mv_par02
+c010NOME := Space(40) ; c010NOME := mv_par03+mv_par04
+c010TEL  := Space(24) ; c010TEL  := mv_par05
+c010END  := Space(30) ; c010END  := mv_par06
+c010NUM  := Space(05) ; c010NUM  := mv_par07
+c010BAIR := Space(20) ; c010BAIR := mv_par08
+c010CMUN := Space(05) ; c010CMUN := mv_par09
+c010MUN  := Space(25) ; c010MUN  := mv_par10
+c010CEP  := Space(08) ; c010CEP  := mv_par11
+c010UF   := Space(02) ; c010UF   := mv_par12
+
+@ 165,115 TO 415,525 DIALOG oContab TITLE "Identificacao do Contabilista (Reg. tipo 10)"
+@  08, 10 SAY "CPF"  SIZE 100,10
+@  08,100 SAY "CRC" SIZE 100,10
+@  23, 10 SAY "NOME" SIZE 100,10
+@  38, 10 SAY "TELEFONE" SIZE 100,10
+@  53, 10 SAY "ENDERECO" SIZE 100,10
+@  53,150 SAY "NR." SIZE 100,10
+@  68, 10 SAY "BAIRRO" SIZE 100,10
+@  68,150 SAY "CEP " SIZE 100,10
+@  83, 10 SAY "COD.MUN." SIZE 100,10
+@  83, 82 SAY "MUNICIPIO" SIZE 100,10
+@  98, 10 SAY "UF" SIZE 100,10
+
+@  08, 45 GET c010CPF  PICTURE "@ 99999999999" VALID NAOVAZIO() SIZE  40,10
+@  08,115 GET c010CRC  PICTURE "@K!"           VALID NAOVAZIO() SIZE  40,10
+@  23, 45 GET c010NOME PICTURE "@K!"           VALID NAOVAZIO() SIZE 125,10
+@  38, 45 GET c010TEL  PICTURE "@K!"           VALID NAOVAZIO() SIZE  80,10
+@  53, 45 GET c010END  PICTURE "@K!"           VALID NAOVAZIO() SIZE  95,10
+@  53,170 GET c010NUM  PICTURE "@K!"           VALID NAOVAZIO() SIZE  20,10
+@  68, 45 GET c010BAIR PICTURE "@K!"           VALID NAOVAZIO() SIZE  70,10
+@  68,170 GET c010CEP  PICTURE "@K!"           VALID NAOVAZIO() SIZE  30,10
+@  83, 45 GET c010CMUN PICTURE "@K!"           VALID NAOVAZIO() SIZE  20,10
+@  83,112 GET c010MUN  PICTURE "@K!"           VALID NAOVAZIO() SIZE  85,10
+@  98, 45 GET c010UF   PICTURE "@K!"           VALID NAOVAZIO() SIZE  10,10
+
+@  98,112 BMPBUTTON TYPE 1 ACTION GrvPar10()// Substituido pelo assistente de conversao do AP5 IDE em 24/04/00 ==>        @  98,112 BMPBUTTON TYPE 1 ACTION Execute(GrvPar10)
+@  98,142 BMPBUTTON TYPE 2 ACTION Close(oContab)
+ACTIVATE DIALOG oContab CENTERED
+dbSelectArea("TRB")
+dbgotop()
+dlgRefresh(oDlg)
+RETURN
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Grava as perguntas  do contabilista                          ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+// Substituido pelo assistente de conversao do AP5 IDE em 24/04/00 ==> FUNCTION GRVPAR10
+Static FUNCTION GRVPAR10()
+
+Local _p
+
+aResp    := array(12)
+aResp[01]:= c010CPF
+aResp[02]:= c010CRC
+aResp[03]:= subs(c010NOME,01,30)
+aResp[04]:= subs(c010NOME,31,10)
+aResp[05]:= c010TEL
+aResp[06]:= c010END
+aResp[07]:= c010NUM
+aResp[08]:= c010BAIR
+aResp[09]:= c010CMUN
+aResp[10]:= c010MUN
+aResp[11]:= c010CEP
+aResp[12]:= c010UF
+For _p:=1 to len(aResp)
+	dbSelectArea("SX1")
+	if dbSeek(cPerg10+strzero(_p,2))
+		recLock("SX1",.f.)
+		SX1->X1_cnt01 := aResp[_p]
+		msUnlock("SX1")
+	endif
+Next
+Close(oContab)
+RETURN
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Digitacao dos dados do contribuinte                          ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+// Substituido pelo assistente de conversao do AP5 IDE em 24/04/00 ==> FUNCTION Contri
+Static FUNCTION Contri()
+dbSelectArea("TRB")
+dbGotop()
+While !eof()
+	
+	if !Marked("OK")
+		dbSelectArea("TRB")
+		DbSkip()
+		Loop
+	endif
+	if empty(TRB->insc)
+		dbSelectArea("TRB")
+		DbSkip()
+		Loop
+	endif
+	
+	cPerg12 := "DF12"+subs(TRB->filial,1,2)   //Dados do Contribuinte
+	aRegistros := {}
+	
+	AADD(aRegistros,{cPerg12,"01","LOGRADOURO        ?","mv_ch1","C",03,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+	AADD(aRegistros,{cPerg12,"02","ENDERECO          ?","mv_ch2","C",30,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+	AADD(aRegistros,{cPerg12,"03","NUMERO            ?","mv_ch3","C",05,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+	AADD(aRegistros,{cPerg12,"04","COMPLEMENTO       ?","mv_ch4","C",20,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+	AADD(aRegistros,{cPerg12,"05","COD.MUNICIPIO     ?","mv_ch5","C",05,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+	AADD(aRegistros,{cPerg12,"06","CAE               ?","mv_ch6","C",05,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+	AADD(aRegistros,{cPerg12,"07","ESPECIE           ?","mv_ch7","N",01,0,1,"C","","","Normal","","","Microempresa","","","Pequeno porte","","","","","","","",""})
+	
+	cAlias := "SX1"
+	if TRB->codigo #SM0->M0_codigo
+		cAlias := "SX1X"
+		If ( Select ( cAlias ) <> 0 )
+			dbSelectArea ( cAlias )
+			dbCloseArea ()
+		End
+		cArqSX1:="SX1"+TRB->codigo+"0"
+		dbUseArea(.T.,,cArqSX1,cAlias,.T.,.F.)
+		dbSetIndex(cArqSX1+".CDX")
+		dbSelectarea(cAlias)
+		dbGotop()
+	endif
+	
+	//Cria as perguntas no SX1
+	CriaSX1(cPerg12,aRegistros)
+	
+	c012LOG  := Space(03)
+	c012END  := Space(30)
+	c012NUM  := Space(05)
+	c012COMP := Space(20)
+	c012CMUN := Space(05)
+	c012CAE  := Space(05)
+	
+	nOrdem := 1
+	dbSelectArea(cAlias)
+	While X1_GRUPO==cPerg12.and.!Eof()
+		if nOrdem == 1
+			c012LOG :=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+		endif
+		if nOrdem == 2
+			c012END :=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+		endif
+		if nOrdem == 3
+			c012NUM :=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+		endif
+		if nOrdem == 4
+			c012COMP:=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+		endif
+		if nOrdem == 5
+			c012CMUN:=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+		endif
+		if nOrdem == 6
+			c012CAE :=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+		endif
+		if nOrdem == 7
+			nDef01 := X1_presel
+			c012ESP :=iif(X1_presel==1,"Normal       ",iif(X1_presel==2,"Microempresa ","Pequeno Porte"))
+		endif
+		nOrdem := nOrdem + 1
+		dbSkip()
+	End
+	aItens  :={"Normal       ","Microempresa ","Pequeno Porte"}
+	
+	@ 165,115 TO 415,525 DIALOG oContri TITLE "Identificacao do Contribuinte (Reg. tipo 12)"
+	@  08, 08 SAY "LOGRADOURO"  SIZE 100,10
+	@  23, 08 SAY "ENDERECO" SIZE 100,10
+	@  23,150 SAY "NR." SIZE 100,10
+	@  38, 08 SAY "COMPLEMENTO" SIZE 100,10
+	@  53, 08 SAY "COD.MUN." SIZE 100,10
+	@  53, 80 SAY "CAE" SIZE 100,10
+	@  53,128 SAY "ESPECIE" SIZE 100,10
+	
+	@  70,08 SAY "Empresa: "+TRB->CODIGO+"/"+TRB->FILIAL+" - "+TRB->NOMEEMP+"/"+TRB->NOMEFIL SIZE 160,10
+	@  80,08 SAY "         "+TRB->NOMECOM SIZE 160,10
+	
+	@  08, 48 GET c012LOG  PICTURE "@K!" VALID NAOVAZIO() SIZE  20,10
+	@  23, 48 GET c012END  PICTURE "@K!" VALID NAOVAZIO() SIZE  95,10
+	@  23,170 GET c012NUM  PICTURE "@K!" VALID NAOVAZIO() SIZE  20,10
+	@  38, 48 GET c012COMP PICTURE "@K!"                  SIZE  70,10
+	@  53, 48 GET c012CMUN PICTURE "@K!" VALID NAOVAZIO() SIZE  20,10
+	@  53, 95 GET c012CAE  PICTURE "@K!" VALID NAOVAZIO() SIZE  20,10
+	@  53, 150 COMBOBOX c012ESP ITEMS aItens SIZE 50,50
+	
+	@  98,112 BMPBUTTON TYPE 1 ACTION GrvPar12()// Substituido pelo assistente de conversao do AP5 IDE em 24/04/00 ==>              @  98,112 BMPBUTTON TYPE 1 ACTION Execute(GrvPar12)
+	@  98,142 BMPBUTTON TYPE 2 ACTION Close(oContri)
+	ACTIVATE DIALOG oContri CENTERED
+	
+	if TRB->codigo #SM0->M0_codigo
+		If ( Select ( cAlias ) <> 0 )
+			dbSelectArea ( cAlias )
+			dbCloseArea ()
+		End
+	endif
+	
+	if TRB->codigo #SM0->M0_codigo
+		If ( Select ( cAlias ) <> 0 )
+			dbSelectArea ( cAlias )
+			dbCloseArea ()
+		End
+	endif
+	
+	dbSelectArea("TRB")
+	dbSkip()
+End
+dbSelectArea("TRB")
+dbgotop()
+dlgRefresh(oDlg)
+RETURN
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Grava as perguntas  do contribuinte                          ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Static FUNCTION GRVPAR12()
+
+Local _p
+aResp    := array(07)
+aResp[01]:=c012LOG
+aResp[02]:=c012END
+aResp[03]:=c012NUM
+aResp[04]:=c012COMP
+aResp[05]:=c012CMUN
+aResp[06]:=c012CAE
+aResp[07]:=c012ESP
+For _p:=1 to len(aResp)
+	dbSelectArea(cAlias)
+	if dbSeek(cPerg12+strzero(_p,2))
+		dbSelectArea(cAlias)
+		nPosX1 := FieldPos("X1_CNT01")
+		nPosX2 := FieldPos("X1_PRESEL")
+		if _p < 7
+			recLock(cAlias,.f.)
+			FieldPut(nPosX1,aResp[_p])
+			msUnlock(cAlias)
+		else
+			recLock(cAlias,.f.)
+			cResp:=iif(aResp[_p]=="Normal       ",1,iif(aResp[_p]=="Microempresa ",2,3))
+			FieldPut(nPosX2,cResp)
+			msUnlock(cAlias)
+		endif
+	endif
+Next
+Close(oContri)
+RETURN
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Digitacao dos dados do responsavel                           ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Static FUNCTION Respon()
+dbSelectArea("TRB")
+dbGotop()
+While !eof()
+	
+	if !Marked("OK")
+		dbSelectArea("TRB")
+		DbSkip()
+		Loop
+	endif
+	if empty(TRB->insc)
+		dbSelectArea("TRB")
+		DbSkip()
+		Loop
+	endif
+	
+	cPerg13 := "DF13"+subs(TRB->filial,1,2)   //Dados do Responsavel
+	aRegistros := {}
+	
+	AADD(aRegistros,{cPerg13,"01","CPF               ?","mv_ch1","C",11,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+	AADD(aRegistros,{cPerg13,"02","NOME              ?","mv_ch2","C",30,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+	AADD(aRegistros,{cPerg13,"03","NOME (parte 2)    ?","mv_ch3","C",10,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+	AADD(aRegistros,{cPerg13,"04","ENDERECO          ?","mv_ch4","C",30,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+	AADD(aRegistros,{cPerg13,"05","NUMERO            ?","mv_ch5","C",05,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+	AADD(aRegistros,{cPerg13,"06","BAIRRO            ?","mv_ch6","C",20,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+	AADD(aRegistros,{cPerg13,"07","CEP               ?","mv_ch7","C",08,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+	AADD(aRegistros,{cPerg13,"08","CODIGO MUNICIPIO  ?","mv_ch8","C",05,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+	AADD(aRegistros,{cPerg13,"09","MUNICIPIO         ?","mv_ch9","C",25,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+	AADD(aRegistros,{cPerg13,"10","TELEFONE          ?","mv_chA","C",24,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+	
+	cAlias := "SX1"
+	
+	if TRB->codigo #SM0->M0_codigo
+		cAlias := "SX1X"
+		If ( Select ( cAlias ) <> 0 )
+			dbSelectArea ( cAlias )
+			dbCloseArea ()
+		End
+		cArqSX1:="SX1"+TRB->codigo+"0"
+		dbUseArea(.T.,,cArqSX1,cAlias,.T.,.F.)
+		dbSetIndex(cArqSX1+".CDX")
+		dbSelectarea(cAlias)
+		dbGotop()
+	endif
+	
+	//Cria as perguntas no SX1
+	CriaSX1(cPerg13,aRegistros)
+
+	c013CPF  := Space(11)
+	c013NOME := Space(40)
+	c013END  := Space(30)
+	c013NUM  := Space(05)
+	c013BAIR := Space(20)
+	c013CEP  := Space(08)
+	c013CMUN := Space(05)
+	c013MUN  := Space(25)
+	c013TEL  := Space(24)
+	
+	nOrdem := 1
+	dbSelectArea(cAlias)
+	While X1_GRUPO==cPerg13.and.!Eof()
+		if nOrdem == 1
+			c013CPF :=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+		endif
+		if nOrdem == 2
+			c013NOME:=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+		endif
+		if nOrdem == 3
+			c013NOME:=c013NOME+iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+		endif
+		if nOrdem == 4
+			c013END :=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+		endif
+		if nOrdem == 5
+			c013NUM :=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+		endif
+		if nOrdem == 6
+			c013BAIR:=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+		endif
+		if nOrdem == 7
+			c013CEP :=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+		endif
+		if nOrdem == 8
+			c013CMUN:=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+		endif
+		if nOrdem == 9
+			c013MUN :=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+		endif
+		if nOrdem == 10
+			c013TEL :=iif(X1_tipo#"D",subs(X1_cnt01,1,X1_tamanho),ctod(alltrim(X1_cnt01)))
+		endif
+		nOrdem := nOrdem + 1
+		dbSkip()
+	End
+	
+	@ 165,115 TO 415,525 DIALOG oRespon TITLE "Identificacao do Responsavel (Reg. tipo 13)"
+	@  08, 10 SAY "CPF"  SIZE 100,10
+	@  23, 10 SAY "NOME" SIZE 100,10
+	@  38, 10 SAY "ENDERECO" SIZE 100,10
+	@  38,150 SAY "NR." SIZE 100,10
+	@  53, 10 SAY "BAIRRO" SIZE 100,10
+	@  53,150 SAY "CEP " SIZE 100,10
+	@  68, 10 SAY "COD.MUN." SIZE 100,10
+	@  68, 82 SAY "MUNICIPIO" SIZE 100,10
+	@  83, 10 SAY "TELEFONE" SIZE 100,10
+	
+	@  95,08 SAY "Empresa: "+TRB->CODIGO+"/"+TRB->FILIAL+" - "+TRB->NOMEEMP+"/"+TRB->NOMEFIL SIZE 160,10
+	@ 105,08 SAY "         "+TRB->NOMECOM SIZE 160,10
+	
+	@  08, 45 GET c013CPF  PICTURE "@ 99999999999" VALID NAOVAZIO() SIZE  40,10
+	@  23, 45 GET c013NOME PICTURE "@K!"           VALID NAOVAZIO() SIZE 125,10
+	@  38, 45 GET c013END  PICTURE "@K!"           VALID NAOVAZIO() SIZE  95,10
+	@  38,170 GET c013NUM  PICTURE "@K!"           VALID NAOVAZIO() SIZE  20,10
+	@  53, 45 GET c013BAIR PICTURE "@K!"           VALID NAOVAZIO() SIZE  70,10
+	@  53,170 GET c013CEP  PICTURE "@K!"           VALID NAOVAZIO() SIZE  30,10
+	@  68, 45 GET c013CMUN PICTURE "@K!"           VALID NAOVAZIO() SIZE  20,10
+	@  68,112 GET c013MUN  PICTURE "@K!"           VALID NAOVAZIO() SIZE  85,10
+	@  83, 45 GET c013TEL  PICTURE "@K!"           VALID NAOVAZIO() SIZE  80,10
+	
+	@  98,142 BMPBUTTON TYPE 1 ACTION GrvPar13()// Substituido pelo assistente de conversao do AP5 IDE em 24/04/00 ==>              @  98,142 BMPBUTTON TYPE 1 ACTION Execute(GrvPar13)
+	@  98,172 BMPBUTTON TYPE 2 ACTION Close(oRespon)
+	ACTIVATE DIALOG oRespon CENTERED
+	
+	if TRB->codigo #SM0->M0_codigo
+		If ( Select ( cAlias ) <> 0 )
+			dbSelectArea ( cAlias )
+			dbCloseArea ()
+		End
+	endif
+	
+	dbSelectArea("TRB")
+	dbSkip()
+End
+dbSelectArea("TRB")
+dbgotop()
+dlgRefresh(oDlg)
+RETURN
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Grava as perguntas  do responsavel                           ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Static FUNCTION GRVPAR13()
+Local _p
+aResp    := array(10)
+aResp[01]:=c013CPF
+aResp[02]:= subs(c013NOME,01,30)
+aResp[03]:= subs(c013NOME,31,10)
+aResp[04]:=c013END
+aResp[05]:=c013NUM
+aResp[06]:=c013BAIR
+aResp[07]:=c013CEP
+aResp[08]:=c013CMUN
+aResp[09]:=c013MUN
+aResp[10]:=c013TEL
+For _p:=1 to len(aResp)
+	dbSelectArea(cAlias)
+	if dbSeek(cPerg13+strzero(_p,2))
+		dbSelectArea(cAlias)
+		nPosX1 := FieldPos("X1_CNT01")
+		recLock(cAlias,.f.)
+		FieldPut(nPosX1,aResp[_p])
+		msUnlock(cAlias)
+	endif
+Next
+Close(oRespon)
+RETURN
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Digitacao dos dados iniciais                                 ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+// Substituido pelo assistente de conversao do AP5 IDE em 24/04/00 ==> FUNCTION Inicia
+Static FUNCTION Inicia()
+dbSelectArea("TRB")
+dbGotop()
+While !eof()
+	
+	if !Marked("OK")
+		dbSelectArea("TRB")
+		DbSkip()
+		Loop
+	endif
+	if empty(TRB->insc)
+		dbSelectArea("TRB")
+		DbSkip()
+		Loop
+	endif
+	
+	cPerg21 := "DF21"+subs(TRB->filial,1,2)   //Dados Iniciais
+	aRegistros := {}
+	
+	AADD(aRegistros,{cPerg21,"01","SUBSTITUTIVA      ?","mv_ch1","N",01,0,1,"C","","","Sim","","","Nao","","","","","","","","","","",""})
+	AADD(aRegistros,{cPerg21,"02","ESCR.CONTABIL     ?","mv_ch2","N",01,0,1,"C","","","Sim","","","Nao","","","","","","","","","","",""})
+	AADD(aRegistros,{cPerg21,"03","LIVROS FISCAIS    ?","mv_ch3","N",01,0,1,"C","","","Sim","","","Nao","","","","","","","","","","",""})
+	AADD(aRegistros,{cPerg21,"04","NOTAS FISCAIS     ?","mv_ch4","N",01,0,1,"C","","","Sim","","","Nao","","","","","","","","","","",""})
+	AADD(aRegistros,{cPerg21,"05","IBM PC XT/AT      ?","mv_ch5","N",01,0,1,"C","","","Sim","","","Nao","","","","","","","","","","",""})
+	AADD(aRegistros,{cPerg21,"06","NR. EMPREGADOS    ?","mv_ch6","N",04,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+	AADD(aRegistros,{cPerg21,"07","DATA ENTREGA      ?","mv_ch7","D",08,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+	AADD(aRegistros,{cPerg21,"08","QUADRO T          ?","mv_ch8","N",01,0,1,"C","","","Sim","","","Nao","","","","","","","","","","",""})
+	AADD(aRegistros,{cPerg21,"09","REQUERIMENTO      ?","mv_ch9","N",01,0,1,"C","","","Emp.Normal","","","Manut.ME","","","Excl.ME","","","Manut.EPP","","","Excl.EPP","",""})
+	
+	cAlias := "SX1"
+	if TRB->codigo #SM0->M0_codigo
+		cAlias := "SX1X"
+		If ( Select ( cAlias ) <> 0 )
+			dbSelectArea ( cAlias )
+			dbCloseArea ()
+		End
+		cArqSX1:="SX1"+TRB->codigo+"0"
+		dbUseArea(.T.,,cArqSX1,cAlias,.T.,.F.)
+		dbSetIndex(cArqSX1+".CDX")
+		dbSelectarea(cAlias)
+		dbGotop()
+	endif
+	
+	//Cria as perguntas no SX1
+	CriaSX1(cPerg21,aRegistros)
+
+	c021DTEN := ctod("//")
+	
+	nOrdem := 1
+	dbSelectArea(cAlias)
+	While X1_GRUPO==cPerg21.and.!Eof()
+		if nOrdem == 1
+			nDef01  :=X1_presel
+			c021SUBS :=iif(X1_presel==1,"Sim","Nao")
+		endif
+		if nOrdem == 2
+			nDef02  :=X1_presel
+			c021ECON :=iif(X1_presel==1,"Sim","Nao")
+		endif
+		if nOrdem == 3
+			nDef03  :=X1_presel
+			c021LFIS :=iif(X1_presel==1,"Sim","Nao")
+		endif
+		if nOrdem == 4
+			nDef04  :=X1_presel
+			c021NFIS :=iif(X1_presel==1,"Sim","Nao")
+		endif
+		if nOrdem == 5
+			nDef05  :=X1_presel
+			c021IBM :=iif(X1_presel==1,"Sim","Nao")
+		endif
+		if nOrdem == 6
+			c021NEMP:=iif(X1_tipo#"D",val(X1_cnt01),ctod(alltrim(X1_cnt01)))
+		endif
+		if nOrdem == 7
+			c021DTEN:=iif(X1_tipo#"D",alltrim(X1_cnt01),ctod(alltrim(X1_cnt01)))
+		endif
+		if nOrdem == 8
+			nDef06  :=X1_presel
+			c021QDRT :=iif(X1_presel==1,"Sim","Nao")
+		endif
+		if nOrdem == 9
+			nDef07  :=X1_presel
+			c021REQ :=iif(X1_presel==1,"Emp.Normal",iif(X1_presel==2,"Manut.ME  ",iif(X1_presel==3,"Excl.ME   ",iif(X1_presel==4,"Manut.EPP ","Excl.EPP  "))))
+		endif
+		nOrdem := nOrdem + 1
+		dbSkip()
+	End
+	c021EXER:=Strzero(Year(dDataBase),4)
+	c021BASE:=Strzero(Year(dDataBase)-1,4)
+	aItens1  :={"Sim","Nao"}
+	aItens2  :={"Emp.Normal","Manut.ME  ","Excl.ME   ","Manut.EPP ","Excl.EPP  "}
+	
+	@ 165,115 TO 430,525 DIALOG oInicia TITLE "Informacoes Iniciais da DIEF (Reg. tipo 21)"
+	@  08, 08 SAY "EXERCICIO"  SIZE 100,10
+	@  08, 90 SAY "ANO-BASE" SIZE 100,10
+	@  23, 08 SAY "SUBSTITUTIVA" SIZE 100,10
+	@  23, 90 SAY "ESCR.CONTABIL" SIZE 100,10
+	@  38, 08 SAY "LVR.FISCAIS" SIZE 100,10
+	@  38, 90 SAY "NOTAS FISCAIS" SIZE 100,10
+	@  53, 08 SAY "IBM PC XT/AT" SIZE 100,10
+	@  53, 90 SAY "NR.EMPREGADOS" SIZE 100,10
+	@  68, 08 SAY "DT.ENTREGA" SIZE 100,10
+	@  68, 90 SAY "QUADRO T" SIZE 100,10
+	@  83, 08 SAY "REQUERIMENTO" SIZE 100,10
+	
+	@  98,08 SAY "Empresa: "+TRB->CODIGO+"/"+TRB->FILIAL+" - "+TRB->NOMEEMP+"/"+TRB->NOMEFIL SIZE 160,10
+	@ 108,08 SAY "         "+TRB->NOMECOM SIZE 160,10
+	
+	@  08, 48 GET c021EXER  PICTURE "@ 9999" VALID NAOVAZIO() SIZE  15,10
+	@  08,135 GET c021BASE  PICTURE "@ 9999" VALID NAOVAZIO() SIZE  15,10
+	@  23, 48 COMBOBOX c021SUBS ITEMS aItens1 SIZE 30,50
+	@  23,135 COMBOBOX c021ECON ITEMS aItens1 SIZE 30,50
+	@  38, 48 COMBOBOX c021LFIS ITEMS aItens1 SIZE 30,50
+	@  38,135 COMBOBOX c021NFIS ITEMS aItens1 SIZE 30,50
+	@  53, 48 COMBOBOX c021IBM  ITEMS aItens1 SIZE 30,50
+	@  53,135 GET c021NEMP  PICTURE "@E 9999" VALID NAOVAZIO() SIZE  30,10
+	@  68, 48 GET c021DTEN                   VALID NAOVAZIO() SIZE  40,10
+	@  68,135 COMBOBOX c021QDRT ITEMS aItens1 SIZE 30,50
+	@  83, 48 COMBOBOX c021REQ  ITEMS aItens2 SIZE 50,50
+	
+	@  113,112 BMPBUTTON TYPE 1 ACTION GrvPar21()// Substituido pelo assistente de conversao do AP5 IDE em 24/04/00 ==>              @  113,112 BMPBUTTON TYPE 1 ACTION Execute(GrvPar21)
+	@  113,142 BMPBUTTON TYPE 2 ACTION Close(oInicia)
+	ACTIVATE DIALOG oInicia CENTERED
+	
+	if TRB->codigo #SM0->M0_codigo
+		If ( Select ( cAlias ) <> 0 )
+			dbSelectArea ( cAlias )
+			dbCloseArea ()
+		End
+	endif
+	
+	dbSelectArea("TRB")
+	dbSkip()
+End
+dbSelectArea("TRB")
+dbgotop()
+dlgRefresh(oDlg)
+RETURN
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Grava as perguntas  dos dados iniciais                       ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+// Substituido pelo assistente de conversao do AP5 IDE em 24/04/00 ==> FUNCTION GRVPAR21
+Static FUNCTION GRVPAR21()
+Local _p
+aResp    := array(09)
+aResp[01]:=c021SUBS
+aResp[02]:=c021ECON
+aResp[03]:=c021LFIS
+aResp[04]:=c021NFIS
+aResp[05]:=c021IBM
+aResp[06]:=c021NEMP
+aResp[07]:=c021DTEN
+aResp[08]:=c021QDRT
+aResp[09]:=c021REQ
+For _p:=1 to len(aResp)
+	dbSelectArea(cAlias)
+	if dbSeek(cPerg21+strzero(_p,2))
+		dbSelectArea(cAlias)
+		nPosX1 := FieldPos("X1_CNT01")
+		nPosX2 := FieldPos("X1_PRESEL")
+		if _p==6
+			recLock(cAlias,.f.)
+			FieldPut(nPosX1,alltrim(str(aResp[_p])))
+			msUnlock(cAlias)
+		elseif _p == 7
+			recLock(cAlias,.f.)
+			If !Empty(aResp[_p])
+				FieldPut(nPosX1,dtoc(aResp[_p]))
+			Endif
+			msUnlock(cAlias)
+		elseif _p == 9
+			recLock(cAlias,.f.)
+			cResp:=iif(alltrim(aResp[_p])=="Emp.Normal",1,iif(alltrim(aResp[_p])=="Manut.ME",2,iif(alltrim(aResp[_p])=="Excl.ME",3,iif(alltrim(aResp[_p])=="Manut.EPP",4,5))))
+			FieldPut(nPosX2,cResp)
+			msUnlock(cAlias)
+		else
+			recLock(cAlias,.f.)
+			cResp:=iif(aResp[_p]=="Sim",1,2)
+			FieldPut(nPosX2,cResp)
+			msUnlock(cAlias)
+		endif
+	endif
+Next
+Close(oInicia)
+RETURN
+
+Static Function CriaSX1(cGrupo,aPer)
+**********************************
+LOCAL lRetu := .T.
+LOCAL aReg  := {}
+Local _l,_m,_k
+dbSelectArea(cAlias)
+If (FCount() == 39)
+	For _l := 1 to Len(aPer)
+		Aadd(aReg,{cGrupo,aPer[_l,2],aPer[_l,3],"","",aPer[_l,4],aPer[_l,5],;
+		aPer[_l,6],aPer[_l,7],aPer[_l,8],aPer[_l,9],aPer[_l,10],;
+		aPer[_l,11],aPer[_l,12],"","",aPer[_l,13],aPer[_l,14],;
+		aPer[_l,15],"","",aPer[_l,16],aPer[_l,17],aPer[_l,18],"","",;
+		aPer[_l,19],aPer[_l,20],aPer[_l,21],"","",aPer[_l,22],;
+		aPer[_l,23],aPer[_l,24],"","",aPer[_l,25],aPer[_l,26],""})
+	Next _l
+Elseif (FCount() == 40)
+	For _l := 1 to Len(aPer)
+		Aadd(aReg,{cGrupo,aPer[_l,2],aPer[_l,3],"","",aPer[_l,4],aPer[_l,5],;
+		aPer[_l,6],aPer[_l,7],aPer[_l,8],aPer[_l,9],aPer[_l,10],;
+		aPer[_l,11],aPer[_l,12],"","",aPer[_l,13],aPer[_l,14],;
+		aPer[_l,15],"","",aPer[_l,16],aPer[_l,17],aPer[_l,18],"","",;
+		aPer[_l,19],aPer[_l,20],aPer[_l,21],"","",aPer[_l,22],;
+		aPer[_l,23],aPer[_l,24],"","",aPer[_l,25],aPer[_l,26],"",""})
+	Next _l
+Elseif (FCount() == 41)
+	For _l := 1 to Len(aPer)
+		Aadd(aReg,{cGrupo,aPer[_l,2],aPer[_l,3],"","",aPer[_l,4],aPer[_l,5],;
+		aPer[_l,6],aPer[_l,7],aPer[_l,8],aPer[_l,9],aPer[_l,10],;
+		aPer[_l,11],aPer[_l,12],"","",aPer[_l,13],aPer[_l,14],;
+		aPer[_l,15],"","",aPer[_l,16],aPer[_l,17],aPer[_l,18],"","",;
+		aPer[_l,19],aPer[_l,20],aPer[_l,21],"","",aPer[_l,22],;
+		aPer[_l,23],aPer[_l,24],"","",aPer[_l,25],aPer[_l,26],"","",""})
+	Next _l
+Elseif (FCount() == 26)
+	aReg := aPer
+Endif
+
+dbSelectArea(cAlias)
+For _l := 1 to Len(aReg)
+	If !dbSeek(cGrupo+StrZero(_l,02,00))
+		RecLock(cAlias,.T.)
+		For _m := 1 to FCount()
+			FieldPut(_m,aReg[_l,_m])
+		Next _m
+		MsUnlock(cAlias)
+	Elseif Alltrim(aReg[_l,3]) <> Alltrim(SX1->X1_PERGUNT)
+		RecLock(cAlias,.F.)
+		For _k := 1 to FCount()
+			FieldPut(_k,aReg[_l,_k])
+		Next _k
+		MsUnlock(cAlias)
+	Endif
+Next _l
+dbSeek(cGrupo)
+Return lRetu

@@ -1,0 +1,147 @@
+#include "rwmake.ch"
+
+User Function ml_aut()
+
+SetPrvt("CSTRING,CDESC1,CDESC2,CDESC3,TAMANHO,ARETURN")
+SetPrvt("ALINHA,NLASTKEY,CPERG,TITULO,WNREL,NTIPO")
+SetPrvt("NLIN,NTAMNF,LI,M_PAG,_ZMAT,_XMAT")
+SetPrvt("CALIAS,AREGS,I,J,")
+
+// Programa..: ML_AUT.PRX
+// Autor.....: Fernando Possoli
+// Data......: 23/08/2000
+// Nota......: Emissao Relatorio Autorizacao Desconto
+
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Variaveis utilizadas para parametros                         ³
+//³ mv_par01     // Matricula De                                 ³
+//³ mv_par02     // Matricula Ate                                ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+cString :="SRA"
+cDesc1  :="Este programa tem como objetivo, Imprimir o Formulario "
+cDesc2  :="de Autorizacao de Descontos"
+cDesc3  :=""
+tamanho :="P"
+aReturn :={ "Zebrado", 1,"Administracao", 2, 2, 1, "",1 }
+aLinha  :={ }
+nLastKey:=0
+cPerg   :=Padr("ML_AUT",Len(SX1->X1_GRUPO))
+titulo  :="Autorizacao de Descontos"
+wnrel   :="ML_AUT"
+nTipo   :=0
+nLin    :=0
+nTamNf  :=32
+
+ValidPerg()
+Pergunte(cPerg,.F.)      // Pergunta no SX1
+
+wnrel:=SetPrint(cString,wnrel,cPerg,titulo,cDesc1,cDesc2,cDesc3,.F.)
+
+If nLastKey == 27
+	Return
+Endif
+
+fErase(__RelDir + wnrel + '.##r')
+SetDefault(aReturn,cString)
+If nLastKey == 27
+	Return
+Endif
+
+RptStatus({|| RptDetail()})
+
+Return
+
+/////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////
+Static Function RptDetail()
+///////////////////
+SetRegua(LastRec())
+
+nTipo := IIF(aReturn[4]==1,15,18)
+li    := 0
+m_pag := 1
+
+_zMAT:="######"
+DbSelectArea("SRA")                // * Cadastro de Funcionarios
+DbSetOrder(1)
+DbSeek(xFilial()+mv_par01,.T.)
+Do While !Eof() .and. xFilial() == SRA->RA_FILIAL .And. SRA->RA_MAT <= mv_par02
+	_xMat:=SRA->RA_MAT
+	If _zMAT <> _xMAT
+		If _zMAT <> "######"
+			li := 0
+		Endif
+		_zMAT:=_xMAT
+	Endif
+	li := li + 10
+	@ li, 010 PSAY "A U T O R I Z A C A O     D E    D E S C O N T O S"
+	li := li + 6
+	@ li, 000 PSAY "Para..:"+Left(SM0->M0_NOMECOM,30) + Space(10) + "CGC..:"+SM0->M0_CGC
+	li := li + 2
+	@ li, 000 PSAY "De....:"+Left(SRA->RA_NOME,30) + Space(10) + "CTPS..:"+SRA->RA_NUMCP+"/"+SRA->RA_SERCP
+	li := li + 2
+	@ li, 000 PSAY replicate("-",70)
+	li := li + 4
+	@ li, 000 PSAY "Autorizo a empresa  supra citada a lancar em minha Folha de Pagamento"
+	li := li + 1
+	@ li, 000 PSAY "Mensal, o valor dos descontos provenientes de gastos  com  Farmacias,"
+	li := li + 1
+	@ li, 000 PSAY "Vale Transporte, Adiantamento Salarial, Contr.Sindical, Confederativa"
+	li := li + 1
+	@ li, 000 PSAY "e Assistencial, Assist. Medica e de outros servicos, beneficios  e/ou"
+	li := li + 1
+	@ li, 000 PSAY "fornecimentos por mim utilizados e que  vierem  a ser  posteriormente"
+	li := li + 1
+	@ li, 000 PSAY "criados,  ou cujos programas tenhame/ou venham a ter  a minha  adesao"
+	li := li + 1
+	@ li, 000 PSAY "na vigencia do Contrato de Trabalho, nos termos do Dissidio  Coletivo"
+	li := li + 1
+	@ li, 000 PSAY "da Categoria."
+	li := li + 5
+	@ li, 000 PSAY LEFT(SM0->M0_CIDCOB,30)+","+DTOC(DDATABASE)
+	li := li + 4
+	@ li, 045 PSAY "_________________________"
+	li := li + 1
+	@ li, 046 PSAY "Assinatura do Empregado"
+	DbSelectArea("SRA")
+	DbSkip()
+Enddo
+
+Set Device To Screen
+
+If aReturn[5]==1
+	Set Printer TO
+	dbcommitAll()
+	ourspool(wnrel)
+Endif
+
+MS_FLUSH()
+
+/////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////
+Static Function ValidPerg()
+///////////////////////////
+cAlias := Alias()
+aRegs  :={}
+
+// Grupo/Ordem/Pergunta/Variavel/Tipo/Tamanho/Decimal/Presel/GSC/Valid/Var01/Def01/Cnt01/Var02/Def02/Cnt02/Var03/Def03/Cnt03/Var04/Def04/Cnt04/Var05/Def05/Cnt05
+AADD(aRegs,{cPerg,"01","Matricula Inicial  ?","","","mv_ch1","C",06,0,0,"G","","mv_par01","","","","","","","","","","","","","","","","","","","","","","","","","SRA",""})
+AADD(aRegs,{cPerg,"02","Matricula Final    ?","","","mv_ch2","C",06,0,0,"G","","mv_par02","","","","","","","","","","","","","","","","","","","","","","","","","SRA",""})
+
+DbSelectArea("SX1")
+DbSetOrder(1)
+For i:=1 to Len(aRegs)
+	If !DbSeek(cPerg+aRegs[i,2])
+		RecLock("SX1",.T.)
+		For j:=1 to FCount()
+			If j<=Len(aRegs[i])
+				FieldPut(j,aRegs[i,j])
+			Endif
+		Next
+		MsUnlock()
+	Endif
+Next
+DbSelectArea(cAlias)
+Return

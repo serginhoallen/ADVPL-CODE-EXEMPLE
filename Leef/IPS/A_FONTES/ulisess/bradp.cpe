@@ -1,0 +1,74 @@
+Registro Header00100100                                                           
+Ident. Empresa 0020090Right(Repli("0",8) +Alltrim(See->ee_Codemp),8)              
+Tipo Identf.   01001002                                                           
+Ident.Do Client0110190"0" +Substr(Sm0->m0_CGC,1,9)                                
+Filial CGC     0200230Substr(Sm0->m0_CGC,9,4)                                     
+Controle CGC   0240250Substr(Sm0->m0_CGC,13,2)                                    
+Nome Empresa   0260650UPPER(Substr(Sm0->m0_nomecom,1,40))                         
+Tipo Servico   0660670"20"                                                        
+Codigo Origem  06806801                                                           
+Numero Remessa 0690730Subs(See->ee_Ultdsk,2,6)                                    
+Numero Retorno 074078000000                                                       
+Data Gravaca   0790860DTOS(DdataBase)                                             
+Hora Gravacao  0870920Substr(time(),1,2) + Substr(Time(),4,2)+Substr(time(),7,2)  
+Densidade      0930970                                                            
+Uni Densidade  0981000"BPI"                                                       
+Ind. Micro     1011050                                                            
+Tipo Processa  1061060                                                            
+Reserva Empresa1071800                                                            
+Reserva2       1812600                                                            
+Reserva Expansa2614940                                                            
+Numero Sequenci4955000000001                                                      
+Registro Detalh0010010"1"                                                         
+Tipo Indent    0020020Execblock("DMTPGF01",.f.)                                   
+Indent. CGC    0030170Execblock("DMTPGF02",.f.)                                   
+Nome Fornecedor0180470UPPER(Substr(Sa2->a2_nome,1,30))                            
+End. Fornecedor0480870UPPER(SUBSTR(sa2->a2_End,1,40))                             
+Cep Fornecedor 0880950Substr(Sa2->a2_cep ,1,5) + Substr(Sa2->a2_cep,6,3)          
+Codigo banco   0960980Execblock("FITFIN20",.f.)                                   
+Codigo agencia 0991030Execblock("FITFIN19",.f.)                                   
+Dig.Agencia    1041040ExecBlock("FITFIN22",.f.)                                   
+Conta Corrente 1051170Execblock("FITFIN21",.f.)                                   
+Dig.Conta      1181190ExecBlock("FITFIN23",.f.)                                   
+Base           1201350ExecBlock("FITFIN35",.F.)                                   
+Sufixo         1361380Execblock("FITFIN14",.f.)                                   
+Ano Nosso Nume 1391410Execblock("FITFIN12",.f.)                                   
+Nosso Numero   1421500Execblock("FITFIN13",.f.)                                   
+Seu Numero     1511652Se2->e2_prefixo + se2->e2_num + se2->e2_parcela             
+Data Vcto      1661730Dtos(Se2->E2_VENCREA)                                       
+Data Emissao   1741810Dtos(Se2->e2_emis1)                                         
+Data Desconto  1821890Execblock("FITFIN32",.f.)                                   
+Fator Vencto   1901940Execblock("FITFIN24",.f.)                                   
+Valor Doc      1952042Execblock("FITFIN15",.f.)                                   
+Valor Pagto    2052190Execblock("FITFIN28",.f.)                                   
+Valor desconto 2202340ExecBlock("FITFIN30",.f.)                                   
+Valor Acrescimo2352490ExecBlock("FITFIN31",.f.)                                   
+Tipo Doc       2502510"01"                                                        
+Numero         2522610Execblock("FITFIN01",.f.)                                   
+Serie Doc      2622630Execblock("FITFIN02",.f.)                                   
+Mod. Pagto     2642650Execblock("FITFIN16",.f.)                                   
+Data pgto      2662730Dtos(SE2->E2_VENCREA)                                       
+Moeda          2742760Space(3)                                                    
+Situacao       2772780"01"                                                        
+Informacao     2792880Space(10)                                                   
+Cod.Mov        2892890"0"                                                         
+Cod Mov        2902910"00"                                                        
+End. Sacador   2923310UPPER(SUBSTR(Sm0->m0_EndCob,1,40))                          
+Sacador        3323710UPPER(SUBSTR(Sm0->m0_NomeCom,1,40))                         
+Reserva        3723720Space(1)                                                    
+Nivel          3733730Space(1)                                                    
+Informacoes Com3744130Execblock("FITFIN18",.f.)                                   
+Cod.Area Em    4144150"00"                                                        
+Campo Uso Empre4164500Space(35)                                                   
+Reserva        4514720Space(22)                                                   
+Cod.Lancamento 4734770"00000"                                                     
+Reserva        4784780Space(01)                                                   
+Tipo Cta For   4794790"1"                                                         
+Cta Compl      4804860"0009050"                                                   
+Reserva        4874940Space(7)                                                    
+Numero Seq     4955000Incrementa()                                                
+Reg Trailer    00100109                                                           
+Quant.Registro 0020070INCREMENTA()                                                
+Somat Vlr Orig 0080242Strzero(SOMAVALOR(),17)                                     
+Reserva        0254940                                                            
+No. Sequenc    4955000Incrementa()                                                

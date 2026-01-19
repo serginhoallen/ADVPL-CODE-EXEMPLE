@@ -1,0 +1,8 @@
+08/03/2022 - Eduardo e Guilherme
+    Fontes:
+        PE_F040GRCOM - AMBIENTE master - Mensagem de aviso de erro, caso o vencimento seja alterado pra uma data maior que 90 dias 
+        SO_LerXml.PRW - Ambiente master - Número do item corrigido
+    SIGACFG:
+        
+    Patch:
+        --

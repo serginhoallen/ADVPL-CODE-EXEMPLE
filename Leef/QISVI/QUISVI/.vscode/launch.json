@@ -1,0 +1,41 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"name": "TOTVS Language Debug",
+			"program": "${command:AskForProgramName}",
+			"cwb": "${workspaceFolder}",
+			"smartclientBin": "../totvs/bin/smartclient/smartclient.exe",
+			"isMultiSession": true,
+			"enableTableSync": true
+		},
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"cwb": "${workspaceRoot}",
+			"name": "TOTVS Language QISVI",
+			"smartclientBin": "C:\\Users\\Sérgio\\OneDrive - Leef Tecnologia em Negocios\\TOTVS\\QISVI\\smartclient_QUISVI_PRODUÇÃO\\smartclient.exe",
+			"program": "${command:AskForProgramName}",
+			"programArguments": [],
+			"enableMultiThread": true,
+			"enableProfile": true,
+			"isMultiSession": true,
+			"isAccessibilityMode": false,
+			"doNotShowSplash": false,
+			"openglMode": false,
+			"dpiMode": false,
+			"olddpiMode": false,
+			"language": "",
+			"ignoreFiles": false,
+			"enableTableSync": true
+		}
+	],
+	"lastPrograms": [
+		{
+			"label": "SIGAFAT"
+		}
+	],
+	"lastProgramExecuted": "SIGAFAT"
+}

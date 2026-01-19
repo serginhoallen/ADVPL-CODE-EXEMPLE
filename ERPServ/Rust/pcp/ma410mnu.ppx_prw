@@ -1,0 +1,28 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\RWMAKE.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "RWMAKE.CH"
+#line 16 "e:\protheus12\rdmake\vendas\ma410mnu.prw"
+Function U_MA410MNU
+
+Local _aArea    := GetArea()
+Local _aAreaSC5 := SC5->(GetArea())
+Local _aAreaSC6 := SC6->(GetArea())
+
+
+
+If SM0->M0_CODIGO == "01"
+	aadd(aRotina,{"Pre-Nota Rust","MATR730",0,2,0,NIL})
+ElseIf SM0->M0_CODIGO == "02"
+	aadd(aRotina,{"Entrada Pedidos","U_TMTR730A",0,2,0,NIL})
+	aadd(aRotina,{"Pre-Nota Resinar","U_TMTR730",0,2,0,NIL})
+ElseIf SM0->M0_CODIGO == "04"
+	aadd(aRotina,{"Pre-Nota Ananse","MATR730",0,2,0,NIL})
+ElseIf SM0->M0_CODIGO == "05"
+	aadd(aRotina,{"Pre-Nota Yan","MATR730",0,2,0,NIL})
+Endif
+
+SC5->(RestArea(_aAreaSC5))
+SC6->(RestArea(_aAreaSC6))
+RestArea(_aArea)
+
+Return(NIL)

@@ -1,0 +1,7 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "Rwmake.ch"
+#line 2 "e:\protheus12\rdmake\ponto de entrada\mt250tok.prw"
+Function U_MT250TOK()
+
+return

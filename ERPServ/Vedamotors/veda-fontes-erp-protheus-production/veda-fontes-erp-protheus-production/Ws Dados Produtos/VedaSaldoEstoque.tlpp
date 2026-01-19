@@ -1,0 +1,356 @@
+#INCLUDE "TOTVS.CH"
+#INCLUDE "PROTHEUS.CH"
+#INCLUDE "rwmake.ch"
+
+/*/{Protheus.doc} VedaSaldoEstoque
+Consulta de saldos de estoque da VedaMotors
+@type function
+@version  
+@author caiomgarcia
+@since 25/07/2024
+@param cJson, character, param_description
+@param dData, date, param_description
+@param cTime, character, param_description
+@return variant, return_description
+/*/
+User Function VedaSaldoEstoque(cJson,dData,cTime)
+
+	Local aArea    := FWGetArea()
+	Local aAreaSB2 := SB2->( FWGetArea() )
+	Local cQuery   := ""
+    Local cJSonRet := ''
+	Local jPayload   := JsonObject():New()
+	Local cAlias := GetNextAlias()
+    Local cArm := "%"+FormatIn( GetMV('ES_ARMAPI', .F., '01|02|03|04|05' ), "|" )+"%"
+	Local cTipo := "%"+FormatIn( GetMV('ES_TIPAPI', .F., 'ME|PA' ), "|" )+"%"
+	Local nMax := GetMV('ES_QTMAXAP', .F., 5 )
+	Local nSaldo := 0
+	Local nMore5 := 0
+    
+    Private cPrd   := ""
+	Private cEmpresa := '01'
+	Private cFil     := '01'
+    
+	Default cEmpresa := '01'
+	Default cFil     := '01'
+    Default cTime := Time()
+    Default dData := Date()
+	Default cJson := ''
+
+    CHKFILE('Z64')
+   
+	jPayload:FromJson( cJson )
+
+	aRet := ValidaJson(jPayload)
+
+	If aRet[1]
+
+		aArea    := FWGetArea()
+		aAreaSB2 := SB2->( FWGetArea() )
+		cArm := "%"+FormatIn( GetMV('ES_ARMAPI', .F., '01|02|03|04|05' ), "|" )+"%"
+		cTipo := "%"+FormatIn( GetMV('ES_TIPAPI', .F., 'ME|PA' ), "|" )+"%"
+		nMax := GetMV('ES_QTMAXAP', .F., 5 )
+
+		BeginSql Alias cAlias
+
+            SELECT B2_COD, B2_LOCAL, SUM(B2_QATU - B2_RESERVA -  B2_QEMP ) SALDO
+            FROM %table:SB2% SB2
+			INNER JOIN %table:SB1% SB1 ON B1_FILIAL = %Exp:xFilial("SB1")% AND B2_COD = B1_COD AND SB1.D_E_L_E_T_ = ''
+            WHERE SB2.D_E_L_E_T_ = ''
+            AND B2_FILIAL = %Exp:xFilial("SB2")%
+            AND B2_COD IN %exp:cPrd%
+            AND B2_LOCAL IN %exp:cArm%
+			AND B1_TIPO IN %exp:cTipo%
+			AND ( B2_QATU - B2_RESERVA - B2_QEMP ) > 0
+            GROUP BY B2_COD, B2_LOCAL
+            ORDER BY B2_COD, B2_LOCAL
+
+		EndSql
+
+        cQuery := GetLastQuery()[2]
+
+        cJSonRet := ' { "products":[ '+CRLF
+
+        (cAlias)->( DbGoTop() )
+
+		If (cAlias)->( !Eof() )
+			
+            While (cAlias)->( !Eof() )
+
+				nSaldo := 0
+				nMore5 := 0
+
+				If (cAlias)->SALDO > nMax
+					nMore5 := 1
+					nSaldo := nMax
+				Else
+					nMore5 := 0
+					nSaldo := (cAlias)->SALDO
+				EndIf	
+
+                cJsonRet += ' {"produto":"'
+                cJsonRet += AllTrim( (cAlias)->B2_COD )+'"'+CRLF
+				cJsonRet += InfoAdcProduto( AllTrim( (cAlias)->B2_COD ) )
+                cJsonRet += ',"local":"'
+                cJsonRet += cValToChar( (cAlias)->B2_LOCAL )+'"'+CRLF
+                cJsonRet += ',"saldo":'
+                cJsonRet += cValToChar( nSaldo )+CRLF
+				cJsonRet += ',"more5":'
+                cJsonRet += cValToChar( nMore5 )								
+                cJsonRet += "}'
+
+                (cAlias)->( DbSkip() )
+
+                If (cAlias)->( !Eof() )
+                    cJsonRet += ', '+CRLF
+                EndIf
+
+            EndDo
+        
+		Else
+
+			aRet := {.F.,"Não foram localizados dados com os filtros informados"}
+
+		EndIf
+
+		If aRet[1]
+
+			cJSonRet += ' ] } ' +CRLF
+
+			(cAlias)->( DbCloseArea() )
+
+			aRet[2] := cJSonRet
+
+		EndIf	
+
+	EndIf
+
+	Begin Transaction
+		RecLock("Z64",.T. )
+		Z64->Z64_FILIAL := FwXFilial( "Z64" )
+		Z64->Z64_COD    := GetSxeNum( "Z64", "Z64_COD" )
+		Z64->Z64_WSNAME := 'WSGETSLD'
+		Z64->Z64_OK     := IIF( aRet[1],'S','N' )
+		Z64->Z64_DATA   := dData
+		Z64->Z64_HORA   := cTime
+		Z64->Z64_DATARE := Date()
+		Z64->Z64_HORARE := Time()
+		Z64->Z64_JSONE  := cJson
+		Z64->Z64_JSONS  := IIF( aRet[1], cJsonRet, aRet[2] )
+		Z64->Z64_CODUSR := RetCodUsr()
+		Z64->Z64_USRNOM := FwGetUserName(RetCodUsr())
+		Z64->Z64_QUERY  := IIF( ! Empty( Alltrim( cQuery ) ), cQuery, 'Não executado' )
+		Z64->( MsUnLock() )
+		Z64->( ConfirmSX8() )
+	End Transaction	
+
+	FWRestArea( aAreaSB2 )
+	FWRestArea( aArea )
+
+Return aRet
+
+/*/{Protheus.doc} ValidaJson
+Valida o JSon recebido
+@type function
+@version  
+@author caiomgarcia
+@since 09/07/2024
+@param jPayload, json, param_description
+@return variant, return_description
+/*/
+Static Function ValidaJson(jPayload)
+
+	Local nY   := 0
+	Local lRet := .T.
+	Local cMsgRet := ''
+	Local aArea := FWGetArea()
+
+	//Valido que recebi os dados do cliente
+	If ValType(jPayload['empresa']) == 'J'
+
+		If jPayload['empresa']['cnpj'] != Nil
+
+			If ! TenantByCNPJ( AllTrim( jPayload['empresa']['cnpj'] ) )
+				cMsgRet += 'CNPJ '+AllTrim( jPayload['empresa']['cnpj'] )+' não localizado na base de dados. Informe um CNPJ válido.' + CRLF
+				lRet := .F.
+			ElseIf ! ( AllTrim( jPayload['empresa']['cnpj'] ) $ GetMv( 'ES_CNPJAPI' ) )
+				cMsgRet += 'Consulta não autorizada para o CNPJ informado.' + CRLF
+				lRet := .F.
+			ElseIf Alltrim(cEmpAnt)+Alltrim(cFilAnt) <> Alltrim(cEmpresa)+Alltrim(cFil)
+				ChangeEmp(Alltrim(cEmpresa), Alltrim( cFil ) )	
+			EndIf
+
+		Else
+			cMsgRet += 'Informar cnpj da empresa que deseja consultar.' + CRLF
+			lRet := .F.
+		EndIf
+
+	Else
+		cMsgRet += 'Informar dados da empresa.' + CRLF
+		lRet := .F.
+	EndIf
+
+	If lRet .And. Len( jPayload["products"] ) > 0
+
+		For nY := 1 To Len(jPayload["products"])
+
+			If ValType(jPayload["products"][nY]['produto']) <> 'C' .Or. Empty(Alltrim(jPayload["products"][nY]['produto']))
+				cMsgRet += 'Produto não foi informado!' + CRLF
+				lRet := .F.
+			EndIf
+
+			DbSelectArea("SB1")
+			SB1->( DbSetOrder(1) )
+
+			If lRet
+
+				If SB1->( !DbSeek( FwXFilial("SB1")+jPayload["products"][nY]['produto'] ) )
+					cMsgRet += 'Produto '+Alltrim(jPayload["products"][nY]['produto'])+' não foi encontrado na base de dados (SB1)!' + CRLF
+					lRet := .F.
+                Else
+                    If Empty( AllTrim( cPrd ) )
+                        cPrd += "% ( '"+AllTrim( SB1->B1_COD )+"'"
+                    Else
+                        cPrd += ",'"+AllTrim( SB1->B1_COD )+"'"
+                    EndIf    
+
+				EndIf
+
+			EndIf
+
+		Next nY
+
+	EndIf
+
+    cPrd += " ) %"
+	aRet := {lRet,cMsgRet}
+	FWRestArea( aArea )
+
+Return aRet
+
+/*/{Protheus.doc} TenantByCNPJ
+Valida o CNPJ
+@type function
+@version  
+@author caiomgarcia
+@since 09/07/2024
+@param cCNPJ, character, param_description
+@return variant, return_description
+/*/
+Static Function TenantByCNPJ( cCNPJ )
+
+	Local lRet := .T.
+	Local cAliasCnpj := GetNextAlias()
+
+	BeginSql Alias cAliasCnpj
+
+        SELECT M0_CODIGO, M0_CODFIL
+        FROM SYS_COMPANY SM0 
+        WHERE SM0.D_E_L_E_T_ = ''
+        AND M0_CGC = %exp:cCnpj%
+
+	EndSql
+
+	If (cAliasCnpj)->( !Eof() )
+		cEmpresa := (cAliasCnpj)->M0_CODIGO
+		cFil     := (cAliasCnpj)->M0_CODFIL
+	Else
+		lRet := .F.
+	EndIf
+
+	(cAliasCnpj)->( DbCloseArea() )
+
+Return lRet
+
+/*/{Protheus.doc} ChangeEmp
+Muda Empresa logada
+@type function
+@version  
+@author caiomgarcia
+@since 25/07/2024
+@param cEmp, character, param_description
+@param cFil, character, param_description
+@return variant, return_description
+/*/
+Static Function ChangeEmp(cEmp, cFil)
+
+	Default cEmp := cEmpAnt
+	Default cFil := cFilAnt
+
+	ConOut('Mudando para a empresa '+cEmp+' filial '+cFil)
+
+	cEmpAnt := cEmp
+	cFilAnt := cFil
+
+	dbCloseAll() //Fecho todos os arquivos abertos
+	OpenSM0() //Abrir Tabela SM0 (Empresa/Filial)
+
+	//Opensm0(cEmpAnt+cFilAnt)
+	Openfile(cEmpAnt+cFilAnt)
+
+Return
+
+/*/{Protheus.doc} InfoAdcProduto
+Retorna informações adicionais do Produto
+@type function
+@version  
+@author caiomgarcia
+@since 25/07/2024
+@param cProd, character, param_description
+@return variant, return_description
+/*/
+Static Function InfoAdcProduto( cProd )
+
+	Local cRet := ''
+	Local cAliasPrd := GetNextAlias()
+	Local lImprime := GetMV('ES_IADCAPI', .F., .T. )
+
+	cRet += ',"familia":""'+CRLF
+	cRet += ',"agrupador":""'+CRLF
+	cRet += ',"grupo_venda":""'+CRLF
+	cRet += ',"segmento":""'+CRLF
+
+	If lImprime
+
+		BeginSql Alias cAliasPrd
+
+			SELECT 
+					grupo.ACU_COD  AS codigo_grupo_venda, 
+					grupo.ACU_DESC AS descricao_grupo_venda, 
+					agrupador.ACU_COD AS codigo_agrupador, 
+					agrupador.ACU_DESC AS descricao_agrupador,  
+					familia.ACU_COD AS codigo_familia,
+					familia.ACU_DESC AS descricao_familia,
+					amarracao.ACV_CODPRO AS produto,
+					cad_segmento.Z36_DESCRI as segmento
+					FROM %table:ACU% grupo      
+				LEFT JOIN %table:ACU% agrupador
+					ON grupo.ACU_CODPAI = agrupador.ACU_COD
+				LEFT JOIN %table:ACU% familia
+					ON agrupador.ACU_CODPAI = familia.ACU_COD
+
+				LEFT JOIN %table:ACV% amarracao
+					ON grupo.ACU_COD = amarracao.ACV_CATEGO
+				LEFT JOIN %table:SB1% produto 
+					ON produto.B1_COD = amarracao.ACV_CODPRO AND produto.B1_MSBLQL = 2 AND produto.D_E_L_E_T_ = ' '
+				LEFT JOIN %table:SB5% comp_produto 
+					ON comp_produto.B5_COD = produto.B1_COD AND comp_produto.B5_FILIAL = produto.B1_FILIAL AND comp_produto.D_E_L_E_T_ = ' '
+				LEFT JOIN %table:Z36% cad_segmento
+					ON cad_segmento.Z36_CODIGO = comp_produto.B5_SEGPROD AND cad_segmento.D_E_L_E_T_ = ' '
+				WHERE grupo.D_E_L_E_T_ = ' '
+				AND amarracao.ACV_CODPRO =  %exp:cProd%
+
+		EndSql
+
+		If (cAliasPrd)->( !Eof() )
+			cRet := ',"familia":"'+Alltrim( (cAliasPrd)->descricao_familia )+'"'+CRLF
+			cRet += ',"agrupador":"'+Alltrim( (cAliasPrd)->descricao_agrupador )+'"'+CRLF
+			cRet += ',"grupo_venda":"'+Alltrim( (cAliasPrd)->descricao_grupo_venda )+'"'+CRLF
+			cRet += ',"segmento":"'+Alltrim( (cAliasPrd)->segmento )+'"'+CRLF
+		EndIf
+
+	EndIf	
+
+	(cAliasPrd)->( DbCloseArea() )
+
+Return cRet

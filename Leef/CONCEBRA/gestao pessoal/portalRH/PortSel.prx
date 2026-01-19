@@ -1,0 +1,14 @@
+#INCLUDE "PROTHEUS.CH"
+
+// Este ponto de entrada foi criado para configurar quais portais deverão aparecer no campo Tipo (combo) da tela de Login dos Portais
+
+//0 - Para exibir todos os portais
+//1 - Para exibir somente o primeiro Portal (RH)
+//2 - Para exibir somente o segundo Portal (PMS)
+//3 - Para exibir somente o terceiro Portal (PLS)
+//4 - Para exibir somente o quarto Portal (Portal Protheus)
+
+User Function PORTSEL()
+
+
+Return "1"

@@ -1,0 +1,6 @@
+09/05/2021 - Guilherme Barrios
+    Fontes:
+        ANALISE_EFD - Adição de combo box de data
+        Brasil - Tratamento do zero nos campos CNPJ e CEP
+        
+    

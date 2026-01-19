@@ -1,0 +1,40 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 16 "e:\protheus12\rdmake\vendas\nomclifor.prw"
+Function U_NOMCLIFOR(n_Op)
+Private cConteudo
+cConteudo := ""
+
+IF n_Op = 2
+	If INCLUI
+		IF(M->C5_TIPO$"DB")
+			cConteudo := POSICIONE("SA2",1,XFILIAL("SA2")+M->C5_CLIENTE+M->C5_LOJACLI,"A2_NOME")
+		Else
+			cConteudo := POSICIONE("SA1",1,XFILIAL("SA1")+M->C5_CLIENTE+M->C5_LOJACLI,"A1_NOME")
+		Endif
+	Else
+		IF(SC5->C5_TIPO$"DB")
+			cConteudo := POSICIONE("SA2",1,XFILIAL("SA2")+SC5->C5_CLIENTE+SC5->C5_LOJACLI,"A2_NOME")
+		Else
+			cConteudo := POSICIONE("SA1",1,XFILIAL("SA1")+SC5->C5_CLIENTE+SC5->C5_LOJACLI,"A1_NOME")
+		Endif
+	Endif
+ELSE
+	If INCLUI
+		IF(M->C5_TIPO$"DB")
+			cConteudo := POSICIONE("SA2",1,XFILIAL("SA2")+M->C5_CLIENTE+M->C5_LOJAENT,"A2_NOME")
+		Else
+			cConteudo := POSICIONE("SA1",1,XFILIAL("SA1")+M->C5_CLIENTE+M->C5_LOJAENT,"A1_NOME")
+		Endif
+	Else
+		IF(SC5->C5_TIPO$"DB")
+			cConteudo := POSICIONE("SA2",1,XFILIAL("SA2")+SC5->C5_CLIENTE+SC5->C5_LOJAENT,"A2_NOME")
+		Else
+			cConteudo := POSICIONE("SA1",1,XFILIAL("SA1")+SC5->C5_CLIENTE+SC5->C5_LOJAENT,"A1_NOME")
+		Endif
+	Endif
+ENDIF
+
+
+Return(cConteudo)

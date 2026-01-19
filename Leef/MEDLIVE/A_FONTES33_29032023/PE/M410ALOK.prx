@@ -1,0 +1,22 @@
+//{IX} ================================================================================
+//{IX} 000013 = User Function M410ALOK
+//{IX} ================================================================================
+#include "protheus.ch"
+///*/{Protheus.doc} M410ALOK
+//description
+//@type function
+//@version
+//@author Carlos Galimberti
+//@since 09/11/2020
+//@return return_type, return_description
+///*/
+User Function M410ALOK
+   Local lRet as logical
+   lRet :=  .t.
+   if SuperGetMV("MV_SPARK",.F.)
+      lRet :=  .t.
+      if !INCLUI .or. ALTERA
+         lRet := u_pe_M410ALOK() // valida se há ordem de separação em aberto para dar continuidade na alteração.
+      Endif
+   endif
+Return lRet

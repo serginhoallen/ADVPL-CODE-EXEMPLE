@@ -1,0 +1,49 @@
+#Include "protheus.ch"
+
+/*
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+-----Programa: TITICMST   Autor: MCS-THAIS          Data: 13/10/2025 --------
+-----------------------------------------------------------------------------
+----- Desc.    Alterar data de Vencimento da Guia de Difal  ICMS       ------
+-----          Gravada no Financeiro para dt digitada pelo usuario     ------
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+*/
+
+User Function TITICMST
+	Local cOrigem  := PARAMIXB[1]
+	Local cTipoImp := PARAMIXB[2]
+	Local lDifal   := PARAMIXB[3]	
+	Local dHoje	   := dDataBase
+	Local dVenc9   := Ctod( "09/" + StrZero(Month(dHoje),2) + "/" + StrZero(Year(dHoje),4))	
+
+	// DIFAL POR OPERAÇÃO, VENCIMENTO DATA BASE
+	If lDifal .AND. cOrigem= 'MATA460A'// DIFAL POR OPERAÇÃO PEDIDO DE VENDAS
+		SE2->E2_NUM := SE2->(Soma1(E2_NUM,Len(E2_NUM)))
+		SE2->E2_VENCTO := DataValida(dDataBase,.T.)
+		SE2->E2_VENCREA := DataValida(dDataBase,.T.)		
+		SE2->E2_NATUREZ := '5021'
+	EndIf
+
+	//ICMS VENCIMENTO IMPUTADO PELO USUARIO
+	
+	If AllTrim(cOrigem)='MATA953'//Apuracao de ICMS
+		SE2->E2_NUM := SE2->(Soma1(E2_NUM,Len(E2_NUM)))
+		SE2->E2_VENCTO := DataValida(SE2->E2_VENCTO,.T.)
+		SE2->E2_VENCREA := DataValida(SE2->E2_VENCREA,.T.)
+		SE2->E2_NATUREZ := 'ICMS'
+	EndIf
+
+	//DIFAL POR APURAÇÃO, VENCIMENTO TODO DIA 09
+
+	If AllTrim(cOrigem)='MATA953' .AND. lDifal=.T.  //Difal Apuracao de ICMS
+		SE2->E2_NUM := SE2->(Soma1(E2_NUM,Len(E2_NUM)))
+		SE2->E2_VENCTO := DataValida(dVenc9,.T.)		
+		SE2->E2_VENCREA := DataValida(dVenc9,.T.)		
+		SE2->E2_NATUREZ := '5021'
+	EndIf
+
+Return {SE2->E2_NUM,SE2->E2_VENCTO}

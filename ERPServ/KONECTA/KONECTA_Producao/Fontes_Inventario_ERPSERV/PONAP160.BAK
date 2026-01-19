@@ -1,0 +1,20 @@
+#include "rwmake.ch"
+#Include "topconn.ch" 
+
+User Function PONAP160()
+
+Local   cUpd__  := ""
+Local nHDia_  	:= 0
+Local cEsc__  	:= ""
+
+nHDia_ := POSICIONE("SR6",1,xFilial("SR6")+SPF->PF_TURNOPA,"R6_XHRSDIA")
+cEsc__ := POSICIONE("SR6",1,xFilial("SR6")+SPF->PF_TURNOPA,"R6_XCDESCA")
+
+cUpd__ := ""       
+cUpd__ := "UPDATE " + RETSQLNAME("SRA") + " SET RA_XHRSDIA  = " + AllTrim(Str(nHDia_)) + " , RA_XCDESCA = '" + cEsc__ + "' "
+cUpd__ += "WHERE RA_FILIAL = '" + SPF->PF_FILIAL + "' "
+cUpd__ += "AND RA_MAT = '" + SPF->PF_MAT + "' "  
+cUpd__ += "AND D_E_L_E_T_ <> '*' "
+TcSqlExec(cUpd__)
+
+Return

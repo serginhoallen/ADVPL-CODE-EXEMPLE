@@ -1,0 +1,29 @@
+program htview;
+
+uses
+  Forms,
+  MDI_balanca in 'MDI_balanca.pas' {MDI},
+  dados in 'dados.pas' {DataModulo: TDataModule},
+  busca in 'busca.pas' {pop_busca},
+  grid_consulta in 'grid_consulta.pas' {consulta},
+  Mostra in 'Mostra.pas' {frmMostra},
+  Relata in 'Relata.pas' {frmRelata},
+  Qreport1 in 'Qreport1.pas' {QuickReport1: TQuickRep},
+  uBibliotecaUtil in '..\htutil\uBibliotecaUtil.pas',
+  uAbout in '..\htutil\uAbout.pas' {frmAbout};
+
+{$R *.res}
+
+begin
+  Application.Initialize;
+  Application.Title := 'HTBALVIEW';
+  Application.CreateForm(TMDI, MDI);
+  Application.CreateForm(TDataModulo, DataModulo);
+  Application.CreateForm(TQuickReport1, QuickReport1);
+  Application.CreateForm(TfrmMostra, frmMostra);
+  Application.CreateForm(Tpop_busca, pop_busca);
+  Application.CreateForm(TfrmRelata, frmRelata);
+  Application.CreateForm(Tconsulta, consulta);
+  Application.CreateForm(TfrmAbout, frmAbout);
+  Application.Run;
+end.

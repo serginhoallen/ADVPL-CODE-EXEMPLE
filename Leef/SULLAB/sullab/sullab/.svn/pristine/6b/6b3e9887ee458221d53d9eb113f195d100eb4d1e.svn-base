@@ -1,0 +1,38 @@
+#include 'protheus.ch'
+
+/*/{Protheus.doc} M460Fim
+//Ponto de entrada na geracao da nota fiscal de saida 
+@author celso.junior
+@since 07/06/2019
+@version 1.0
+@type function
+/*/
+User Function M460Fim()
+
+
+	//////transmissao documento e impressao
+	If (cEmpAnt == "01" .and. SF2->F2_SERIE <> "NFS" .and. SF2->F2_SERIE <> "LC "  ) 
+
+		_nMens:= AVISO("Transmissão Doc e Impres. Danfe", "Selecione a opção abaixo para o documento de saída: " + Alltrim(SF2->F2_DOC) + "? " ;
+		+ chr(10) + chr(10) + "Transmitir - Gerar Danfe + Boleto - tela | Transmitir - Gerar Danfe + Boleto - cliente | Cancelar " ;
+		, {"Cancelar","Trans. Danfe + Bol","Enviar Danfe + Bol"}, 3)  
+
+		Do Case
+
+			Case (_nMens == 2)
+			//transmissao automatica
+			MsAguarde({|| AutoNfeEnv(cEmpAnt,SF2->F2_FILIAL,"0","1",SF2->F2_SERIE,SF2->F2_DOC,SF2->F2_DOC)},"Transmitindo NFe-Sefaz","Aguarde transmitindo...")
+			Sleep( 3200 ) //3 segundos espera - transmissão do documento
+			u_xAutoDanfe( SF2->F2_DOC, SF2->F2_SERIEadmin , "N" )
+
+			Case (_nMens == 3)	
+			MsAguarde({|| AutoNfeEnv(cEmpAnt,SF2->F2_FILIAL,"0","1",SF2->F2_SERIE,SF2->F2_DOC,SF2->F2_DOC)},"Transmitindo NFe-Sefaz","Aguarde transmitindo...")
+			Sleep( 3200 ) //3 segundos espera - transmissão do documento
+			u_xAutoDanfe( SF2->F2_DOC, SF2->F2_SERIE , "S" )
+
+		EndCase
+
+	EndIf
+
+
+Return()

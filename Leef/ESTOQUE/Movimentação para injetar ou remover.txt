@@ -1,0 +1,2 @@
+TM 999 = TIRA
+TM 499 = COLOCA

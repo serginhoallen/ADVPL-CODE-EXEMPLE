@@ -1,0 +1,28 @@
+#include 'protheus.ch'
+#include 'parmtype.ch'
+#INCLUDE "TOTVS.CH"
+#INCLUDE "TOPCONN.CH"
+#INCLUDE "TBICONN.CH"
+#INCLUDE "PARMTYPE.CH"
+#INCLUDE "FILEIO.CH"
+#INCLUDE "FWCOMMAND.CH"
+
+
+/*/{Protheus.doc} xConout
+Função que substitui a rotina original Conout
+
+@type function
+@author Rafael Scheibler
+@since 17/03/2021
+@version P12.1.25
+
+@return char
+/*/
+
+User function xConout(cMensagem)
+
+Private nStart    := Seconds()
+
+    FwLogMsg("INFO" , /*cTransactionId*/, "KLL", FunName(), "", "01",cMensagem, 0, (nStart - Seconds()), {}) // nStart é declarada no inicio da função
+
+Return

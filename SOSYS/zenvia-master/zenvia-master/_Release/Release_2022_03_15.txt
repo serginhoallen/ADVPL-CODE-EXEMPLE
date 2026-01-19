@@ -1,0 +1,11 @@
+08/03/2022 - Eduardo e Guilherme
+    Fontes:
+        RegrasApi.prw - MASTER - Tratamento no indice para procurar descrição se receber caracters
+        ReguaCob.PRW - Nova régua de cobrança Zenvia        - MASTER - Precisam ser compilados em todos RPO's (compila, WS, compila2, pdf, master, schedule)
+        FA070TIT     - Retirado SZY e desbloqueio de contas - MASTER - Precisam ser compilados em todos RPO's (compila, WS, compila2, pdf, master, schedule)
+        PE_F200TIT   - Retirado SZY e desbloqueio de contas - MASTER - Precisam ser compilados em todos RPO's (compila, WS, compila2, pdf, master, schedule)
+        ZENWS030     - MASTER - Tratamento do valor do desconto igual o valor do item
+    SIGACFG:
+        MV's Regua de Cobrança - Léo Irá fazer
+    Patch:
+        --

@@ -1,0 +1,26 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\RWMAKE.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "RWMAKE.CH"
+#line 16 "e:\protheus12\rdmake\vendas\mt415cpy.prw"
+Function U_MT415CPY
+
+Local _aArea    := GetArea()
+Local _aAreaSCJ := SCJ->(GetArea())
+Local _aAreaSCK := SCK->(GetArea())
+
+
+
+If MsgYesNo(oemtoansi("Definir Proposta como Revisada ?"))
+
+	If Reclock("SCJ", .f. )
+		SCJ->CJ_STATUS := "R"
+		MsUnlock()
+    Endif
+
+Endif
+
+SCJ->(RestArea(_aAreaSCJ))
+SCK->(RestArea(_aAreaSCK))
+RestArea(_aArea)
+
+Return(NIL)

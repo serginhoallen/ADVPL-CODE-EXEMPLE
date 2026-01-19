@@ -1,0 +1,21 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 16 "e:\protheus12\rdmake\crm\cad_szr.prw"
+Function U_CAD_SZR()
+
+
+
+
+
+Local cVldAlt := ".T."
+Local cVldExc := ".T."
+
+Private cString := "SZR"
+
+dbSelectArea("SZR")
+dbSetOrder(1)
+
+AxCadastro(cString,oemtoansi("Cadastro de Eventos"),cVldExc,cVldAlt)
+
+Return

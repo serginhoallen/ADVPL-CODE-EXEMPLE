@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<schema xmlns:ts="http://www.accurate.com/acec/TrackingServices" xmlns:track="http://www.accurate.com/acec/Tracking" xmlns:err="http://www.accurate.com/acec/ErrorLog" attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="http://www.accurate.com/acec/TrackingServices" xmlns="http://www.w3.org/2001/XMLSchema">
+  <import schemaLocation="ErrorLog.xsd" namespace="http://www.accurate.com/acec/ErrorLog" />
+  <import schemaLocation="../../DataModel/AcecTracking.xsd" namespace="http://www.accurate.com/acec/Tracking" />
+  <element name="captureTrackingRequest">
+    <complexType>
+      <sequence>
+        <element ref="track:trackingList" />
+        <element name="storeId" minOccurs="1" type="string"/>
+        <element name="generateEventsInSameTransaction" minOccurs="0" type="boolean"/>
+      </sequence>
+    </complexType>
+  </element>
+  <element name="captureTrackingResponse">
+    <complexType>
+      <sequence>
+        <element minOccurs="1" maxOccurs="1" name="success" type="boolean" />
+      </sequence>
+    </complexType>
+  </element>
+</schema>

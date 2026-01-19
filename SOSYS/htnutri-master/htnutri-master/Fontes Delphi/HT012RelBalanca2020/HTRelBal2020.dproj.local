@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<BorlandProject>
+	<Transactions>
+    <Transaction>2012/08/13 10:16:21.000.449,=C:\Users\halyson\Desktop\htview\Unit1.pas</Transaction>
+    <Transaction>2012/08/13 10:16:48.000.275,C:\Users\halyson\Desktop\htview\relatorio.pas=C:\Users\halyson\Desktop\htview\Unit1.pas</Transaction>
+    <Transaction>2012/08/13 10:16:48.000.275,C:\Users\halyson\Desktop\htview\relatorio.dfm=C:\Users\halyson\Desktop\htview\Unit1.dfm</Transaction>
+    <Transaction>2012/08/13 10:17:02.000.125,C:\Users\halyson\Desktop\htview\fastreport.pas=C:\Users\halyson\Desktop\htview\relatorio.pas</Transaction>
+    <Transaction>2012/08/13 10:17:02.000.125,C:\Users\halyson\Desktop\htview\fastreport.dfm=C:\Users\halyson\Desktop\htview\relatorio.dfm</Transaction>
+    <Transaction>2012/08/13 10:33:02.000.571,=C:\Users\halyson\Desktop\htview\Unit1.pas</Transaction>
+    <Transaction>2012/08/13 11:18:54.000.401,C:\Users\halyson\Desktop\htview\Qreport1.pas=</Transaction>
+    <Transaction>2014/04/02 14:57:43.000.541,=T:\CPD\FONTES\httec\htview\uPrtBal.pas</Transaction>
+    <Transaction>2014/04/09 11:24:19.000.847,T:\CPD\FONTES\httec\htview\uPrtBal.pas=</Transaction>
+    <Transaction>2015/01/09 14:50:51.000.447,T:\DES\FONTES\httec\HT012RelBalanca\Unit1.pas=</Transaction>
+    <Transaction>2016/04/07 15:07:55.000.336,=T:\DES\FONTES\httec\HTLIB\uLib.pas</Transaction>
+    <Transaction>2019/01/22 14:05:48.000.680,\\10.0.0.5\DiscoT\DES\FONTES\httec\HT012RelBalanca2019\HTRelBal2019.dproj=\\10.0.0.5\DiscoT\DES\FONTES\httec\HT012RelBalanca2019\HTRelBal.dproj</Transaction>
+    <Transaction>2019/11/17 08:26:17.000.154,T:\DES\FONTES\httec\HT012RelBalanca2020\HTRelBal2020.dproj=T:\DES\FONTES\httec\HT012RelBalanca2020\HTRelBal2019.dproj</Transaction>
+  </Transactions>
+</BorlandProject>

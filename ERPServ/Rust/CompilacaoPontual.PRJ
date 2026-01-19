@@ -1,0 +1,63 @@
+Group Compilacao Pontual
+   Version=7.0
+   VSSDB=
+   HasProperties=1
+   Properties
+      BeforeApply=
+      AfterApply=
+      Icon=
+      ID=
+      Version=
+      PalmName=
+      OutPut=
+   End
+   ProjectsCount=1
+   Project Novo Projeto
+      FoldersCount=2
+      Folder Fontes
+         VSSPath=Fontes
+         FilesCount=12
+         File \Protheus12\rdmake\pcp\mtr820.PRW
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\RGV.PRW
+             Type=T
+         End
+         File \Protheus12\rdmake\rh\TGPEWORD.PRW
+             Type=T
+         End
+         File \Protheus12\rdmake\pcp\ETIQYAN.PRW
+             Type=T
+         End
+         File \Protheus12\rdmake\pcp\relgraf.PRW
+             Type=T
+         End
+         File \Protheus12\rdmake\pcp\QIER901.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\pcp\mtr821.PRW
+             Type=T
+         End
+         File \PROTHEUS12\RDMAKE\PCP\CERTIF.PRW
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\RUSR0002.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\RUSR0001.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\ORCRES.PRW
+             Type=T
+         End
+         File \Protheus12\rdmake\pericul1.prw
+             Type=T
+         End
+      End
+      Folder Definições
+         VSSPath=Definições
+         FilesCount=0
+      End
+   End
+   BatchBuild_Item0=Rdmakes · Producao
+End

@@ -1,0 +1,10 @@
+TVideoCapture component with sources
+to capture video and bitmaps.
+D5, D6 and BCB5 compatible.
+Requires DirectShow.
+To capture single frames you need DX8.
+
+version 1.15
+
+(c) Egor Averchenkov, 2001-02
+e_g_o_r@mail.ru

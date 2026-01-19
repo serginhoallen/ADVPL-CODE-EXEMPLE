@@ -1,0 +1,379 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 2 "e:\protheus12\rdmake\pcp\pror9001.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\TOPCONN.CH"
+#line 21 "e:\protheus12\rdmake\pcp\pror9001.prw"
+Function U_PROR9001()
+
+Local   cDesc1      := "Este programa tem como objetivo imprimir o relatorio "
+Local   cDesc2      := "de Movimentação de produtos."
+Local   cDesc3      := ""
+Local   titulo      := ""
+Local   nLin        := 80
+local _cEmpresa     := SM0->M0_CODIGO+SM0->M0_CODFIL
+
+Private Cabec1      := " "
+Private Cabec2      := " "
+Private nTipo       := 18
+Private aReturn     := {"Zebrado", 1, "Administracao", 2, 2, 1, "", 1}
+Private nomeprog    := "PROR9001"
+Private cPerg       := "PRORPE"
+Private wnrel       := "PRO9001"
+Private cString     := "SD3"
+Private nLastKey    := 0
+Private cbTxt       := "registro(s) lido(s)"
+Private nCont       := 01
+Private m_pag       := 01
+private aOrd        := {}
+
+IF _cEmpresa = "0101"
+	Iw_MsgBox("Empresa Rust não está configurada para este relatório !", "Atenção", "INFO")
+	RETURN
+Endif
+
+ValidPerg()
+Pergunte(cPerg, .F. )
+
+
+IF MV_PAR09 = 1
+	Private limite      := 220
+	Private tamanho     := "G"
+ELSE
+	Private limite      := 132
+	Private tamanho     := "M"
+ENDIF
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+If mv_par09 = 1
+
+	Cabec1      := oemtoansi("Produto      Descrição                        DT Emissão  Tipo Mov  Grupo   UM  Local   Quantidade     Custo Unit.    Custo Total    Documento   2.UM     2.QTD   OP+Sequencia    ")
+
+	Cabec2      := oemtoansi(" ")
+
+	titulo      := "FECHAMENTO DIÁRIO DA PRODUÇÃO - Analitico"
+
+Else
+
+
+	Cabec1      := oemtoansi(" Produto      Descrição                                  Tipo Mov  Grupo  UM  Local     Quantidade   Custo Total   Custo Unit. ")
+
+	Cabec2      := oemtoansi("")
+
+	titulo      := "FECHAMENTO DIÁRIO DA PRODUÇÃO - Sintético "
+Endif
+
+
+
+
+wnrel := SetPrint(cString,NomeProg,cperg,@titulo,cDesc1,cDesc2,cDesc3, .T. ,aOrd, .T. ,Tamanho,, .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+If nLastKey == 27
+	Return
+Endif
+
+SetDefault(aReturn,cString)
+
+
+
+
+
+nTipo := Iif(aReturn[4] == 1, 15, 18)
+
+
+
+
+
+If nLastKey == 27
+	Return
+Endif
+
+
+
+
+
+RptStatus({|lEnd| R10RunReport(Cabec1,Cabec2,Titulo,nLin,@lEnd) }, "Aguarde...", "Imprimindo os dados...", .T. )
+
+
+
+
+Return Nil
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function R10RunReport(Cabec1,Cabec2,Titulo,nLin)
+
+
+
+Local nOrdem    := 0
+Local _cQry     := ""
+LOCAL _cFilial  := SM0->M0_CODFIL
+LOCAL _cQTD     := _cQTDSeg := 0
+LOCAL _cCTotal  := _cTotUni := 0
+LOCAL _cProduto := " "
+local _lCont    := .T. 
+
+
+
+IF MV_PAR09 = 1
+	_cQry := "SELECT D3.D3_EMISSAO DT, D3.D3_TM TM, D3.D3_GRUPO GP, D3.D3_COD CD, B1.B1_DESC DC, D3.D3_UM UM, D3.D3_LOCAL LO, D3.D3_QUANT QT, D3.D3_CUSTO1 CT, "
+	_cQry += "      (D3.D3_CUSTO1/(D3.D3_QUANT+D3.D3_PERDA)) CTU, D3.D3_OP OP, D3.D3_DOC DOC, D3.D3_SEGUM UMS, D3.D3_QTSEGUM QTS, D3.D3_ITEM IT, D3.D3_TRT TR, "
+	_cQry += "       D3.D3_LOTECTL LT, D3.D3_NUMLOTE NT "
+	_cQry += "FROM " + retsqlname("SD3") + " D3 INNER JOIN " + retsqlname("SB1") + " B1 ON D3_COD = B1_COD AND D3_ESTORNO <> 'S' "
+	_cQry += " AND D3.D_E_L_E_T_ <> '*' AND B1.D_E_L_E_T_ <> '*' "
+	_cQry += "WHERE D3.D3_EMISSAO BETWEEN '" + DTOS(MV_PAR01) + "'  AND '" + DTOS(MV_PAR02) + "'  AND "
+	_cQry += "	    D3.D3_GRUPO BETWEEN '" + (MV_PAR03) + "'  AND '" + (MV_PAR04) + "'  AND "
+	_cQry += "	    D3.D3_COD BETWEEN '" + (MV_PAR05) + "'  AND '" + (MV_PAR06) + "'  AND "
+	_cQry += "      D3.D3_TM = '001' AND  D3.D3_CF = 'PR0' AND"
+	_cQry += "      D3.D3_LOCAL BETWEEN '" + (MV_PAR07) + "' AND '" + (MV_PAR07) + "'"
+	_cQry += "ORDER BY D3.D3_COD, D3.D3_EMISSAO"
+ELSE
+	_cQry := "SELECT DISTINCT D3.D3_COD CD, B1.B1_DESC DC, D3.D3_TM TM, D3.D3_GRUPO GP, D3.D3_UM UM, D3.D3_LOCAL LO, SUM(D3.D3_QUANT)QT, SUM(D3.D3_CUSTO1)CT  "
+	_cQry += "FROM " + retsqlname("SD3") + " D3 INNER JOIN " + retsqlname("SB1") + " B1 ON D3_COD = B1_COD AND D3_ESTORNO <> 'S' AND"
+	_cQry += " D3.D_E_L_E_T_ <> '*' AND B1.D_E_L_E_T_ <> '*' "
+	_cQry += "WHERE D3.D3_EMISSAO BETWEEN '" + DTOS(MV_PAR01) + "'  AND '" + DTOS(MV_PAR02) + "'  AND "
+	_cQry += "	  D3.D3_GRUPO BETWEEN '" + (MV_PAR03) + "'  AND '" + (MV_PAR04) + "'  AND "
+	_cQry += "	  D3.D3_COD BETWEEN '" + (MV_PAR05) + "'  AND '" + (MV_PAR06) + "'  AND "
+	_cQry += "    D3.D3_TM = '001' AND  D3.D3_CF = 'PR0' AND "
+	_cQry += "    D3.D3_LOCAL BETWEEN '" + (MV_PAR07) + "' AND '" + (MV_PAR08) + "'"
+	_cQry += "GROUP BY D3.D3_COD, B1.B1_DESC, D3.D3_TM, D3.D3_GRUPO, D3.D3_UM, D3.D3_LOCAL "
+	_cQry += "ORDER BY D3.D3_COD"
+ENDIF
+
+dbUseArea( .T. , "TOPCONN", TcGenQry(,,_cQry), "FXP", .F. , .T. )
+dbEval( { || nCont := nCont + 1 })
+SetRegua(nCont)
+
+
+
+FXP->(dbGotop())
+
+
+
+_cCodPro := FXP->CD
+If mv_par09 = 1
+	While !Eof()
+
+
+
+		If lEnd
+			PrintOut(nLin,00,"*** CANCELADO PELO OPERADOR ***",)
+			Exit
+		Endif
+
+
+
+		If nLin >= 62
+			   Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+			nLin := 7
+
+			nlin++
+		Endif
+
+		_dEMISSAO   := FXP->DT
+		_cTIPOM     := FXP->TM
+		_cGrupo     := FXP->GP
+		_cCodPro    := FXP->CD
+		_cDescr     := FXP->DC
+		_cUm        := FXP->UM
+		_cLocal     := FXP->LO
+		_nQtdpri    := FXP->QT
+		_nCusto1    := FXP->CT
+		_nCustoU    := FXP->CTU
+		_cOP        := FXP->OP
+		_cDOC       := FXP->DOC
+		_nQtdseg    := FXP->QTS
+		_cUniseg    := FXP->UMS
+		_nQtdseg    := FXP->QTS
+		_cItem      := FXP->IT
+		_cSequen    := FXP->TR
+		_cLote      := FXP->LT
+		_cNumlot    := FXP->NT
+
+
+
+
+
+		PrintOut(nLin,001,_cCodPro,"@E 99.99.999XX")
+		PrintOut(nLin,014,_cDescr,"XXXXXXXXXXXXXXXXXXXXXXXXXXXX")
+		PrintOut(NLIN,047,SUBSTR(_dEMISSAO,7,2)+"/"+SUBSTR(_dEMISSAO,5,2)+"/"+SUBSTR(_dEMISSAO,3,2),)
+		PrintOut(NLIN,060,_cTIPOM,"XXX")
+		PrintOut(NLIN,069,_cGrupo,"XXXX")
+		PrintOut(nLin,076,_cUm,"XX")
+		PrintOut(nLin,081,_cLocal,"XX")
+		PrintOut(nLin,087,_nQtdpri,"@E 99999999.99")
+		PrintOut(nLin,100,_nCustoU,"@E 999,999,999.99")
+		PrintOut(nLin,115,_nCusto1,"@E 999,999,999.99")
+		PrintOut(nLin,133,_cDOC,"@!")
+		PrintOut(nLin,146,_cUniseg,"@!")
+		PrintOut(nLin,148,_nQtdseg,"@E 99999999.99")
+    	PrintOut(nLin,162,_cOP,"@9")
+
+
+
+
+
+
+
+
+
+
+
+		nLin++
+		dbskip()
+
+	ENDDO
+Else
+	While !Eof()
+
+
+
+		If lEnd
+			PrintOut(nLin,00,"*** CANCELADO PELO OPERADOR ***",)
+			Exit
+		Endif
+
+
+
+		If nLin >= 65
+			Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+			nLin := 7
+
+			nlin++
+		Endif
+
+		_cCodPro 	:= FXP->CD
+		_cDescr     := FXP->DC
+		_cTIPOM     := FXP->TM
+		_cGrupo     := FXP->GP
+		_cUm        := FXP->UM
+		_cLocal     := FXP->LO
+		_nQtdpri    := FXP->QT
+		_nCusto1    := FXP->CT
+
+
+
+
+
+		PrintOut(nLin,001,_cCodPro,"XXXXXXXXXXX")
+		PrintOut(nLin,014,_cDescr,"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX")
+		PrintOut(nLin,062,_cTIPOM,"XXX")
+		PrintOut(nLin,067,_cGrupo,"XXXX")
+		PrintOut(nLin,074,_cUm,"XX")
+		PrintOut(nLin,080,_cLocal,"XX")
+		PrintOut(nLin,084,_nQtdpri,"@E 99,999,999.99")
+		PrintOut(nLin,099,_nCusto1,"@E 99,999,999.99")
+  		PrintOut(nLin,113,(_nCusto1/_nQtdpri),"@E 99,999,999.99")
+		nLin++
+
+		dbskip()
+
+	ENDDO
+Endif
+
+If nLin >= 65
+	Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+	nLin := 9
+	if mv_par09 = 1
+		PrintOut(nlin,000,replicate("_",220),)
+	else
+		PrintOut(nlin,000,replicate("_",132),)
+	endif
+	nlin++
+Endif
+
+
+
+
+Set( 20, "SCREEN" )
+
+
+
+If aReturn[5]==1
+	dbCommitAll()
+	Set( 24, "" )
+	OurSpool(wnrel)
+Endif
+
+MS_FLUSH()
+dbclosearea( "FXP" )
+
+Return .T. 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+STATIC FUNCTION VALIDPERG()
+
+Local aArea := GetArea()
+PutSx1(cPerg,"01"	,"Data de 		  ?","Data de 		?","Data de		 ?","mv_ch1"	,"D",08,00,00,"G","" ,"","","","mv_par01",""		  ,""		   ,""   		,"20110101" ," "		,""			,""				,"","","","","","","","","","","","","")
+PutSx1(cPerg,"02"	,"Data ate 		  ?","Data ate 		?","Data ate	 ?","mv_ch2"	,"D",08,00,00,"G","" ,"","","","mv_par02",""		  ,""		   ,""   		,"20110427" ," "		,""			,""				,"","","","","","","","","","","","","")
+PutSx1(cPerg,"03"	,"Grupo de 		  ?","Grupo de 		?","Grupo de	 ?","mv_ch3"	,"C",15,00,00,"G","" ,"","","","mv_par03",""		  ,""		   ,""   		,"   	  "	," "		,""			,""				,"","","","","","","","","","","","","")
+PutSx1(cPerg,"04"	,"Grupo ate 	  ?","Grupo ate 	?","Grupo ate 	 ?","mv_ch4"	,"C",15,00,00,"G","" ,"","","","mv_par04",""		  ,""		   ,""   		,"  	  " ," "		,""			,""				,"","","","","","","","","","","","","")
+PutSx1(cPerg,"05"	,"Produto de 	  ?","Produto de 	?","produto de 	 ?","mv_ch5"	,"C",15,00,00,"G","" ,"","","","mv_par05",""		  ,""		   ,""   		,"   	  "	," "		,""			,""				,"","","","","","","","","","","","","")
+PutSx1(cPerg,"06"	,"Produto ate 	  ?","Produto ate 	?","Produto ate  ?","mv_ch6"	,"C",15,00,00,"G","" ,"","","","mv_par06",""		  ,""		   ,""   		,"  	  " ," "		,""			,""				,"","","","","","","","","","","","","")
+PutSx1(cPerg,"07"	,"Armazem de	  ?","Armazem de	?","Armazem de	 ?","mv_ch7"	,"C",02,00,00,"G","" ,"","","","mv_par07",""		  ,""		   ,""   		,"   	  "	," "		,""			,""				,"","","","","","","","","","","","","")
+PutSx1(cPerg,"08"	,"Armazem até 	  ?","Armazem até 	?","Armazem até	 ?","mv_ch8"	,"C",02,00,00,"G","" ,"","","","mv_par08",""		  ,""		   ,""   		,"  	  " ," "		,""			,""				,"","","","","","","","","","","","","")
+PutSx1(cPerg,"09"	,"Imp. Tipo       ?","Imp. Tipo 	?","Imp. Tipo 	 ?","mv_ch9"	,"N",01,00,01,"C","" ,"","","","mv_par09","Analitico","Analitico","Analitico"	,""			,"Sintetico","Sintetico","Sintetico"	,"","","","","","","","","","","","","")
+
+RestArea(aArea)
+RETURN

@@ -1,0 +1,380 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 2 "e:\protheus12\rdmake\faturamento\rprod.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\topconn.ch"
+#line 22 "e:\protheus12\rdmake\faturamento\rprod.prw"
+Function U_RPROD()
+
+
+
+
+
+Local cDesc1         := "Este programa tem como objetivo imprimir uma lista "
+Local cDesc2         := "de Produtos cadastrados pelo dia da inclusão."
+Local cDesc3         := ""
+Local cPict          := ""
+Local titulo         := "RESINAR MATERIAIS COMPOSTOS LTDA"
+Local nLin           := 80
+
+
+Local Cabec1         := "                          REGISTRO DE CADASTRO DE PRODUTOS "
+Local Cabec2         := "                                                           "
+Local aOrd           := {}
+
+Private lAbortPrint  := .F. 
+Private CbTxt        := ""
+Private limite       := 132
+Private tamanho      := "P"
+Private nomeprog     := "RPROD"
+Private nTipo        := 18
+Private aReturn      := { "Zebrado", 1, "Administracao", 2, 2, 1, "", 1}
+Private nLastKey     := 0
+PRIVATE M_PAG        := 1
+Private cPerg        := "RPROD    "
+Private wnrel        := "RPROD"
+Private cString      := "SB1"
+Private nCont        := 1
+
+dbSelectArea("SB1")
+dbSetOrder(1)
+
+
+
+
+
+
+
+
+
+
+
+ValidPerg()
+
+pergunte(cPerg, .F. )
+
+
+
+
+
+wnrel := SetPrint(cString,NomeProg,cPerg ,@titulo,cDesc1,cDesc2,cDesc3, .F. ,aOrd, .T. ,Tamanho)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+If nLastKey == 27
+	Return
+Endif
+
+SetDefault(aReturn,cString)
+
+If nLastKey == 27
+	Return
+Endif
+
+nTipo := If(aReturn[4]==1,15,18)
+
+
+
+
+
+RptStatus({|| RunReport(Cabec1,Cabec2,Titulo,nLin) },Titulo)
+
+RPR->(dbCloseArea())
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function RunReport(Cabec1,Cabec2,Titulo,nLin)
+
+Local nOrdem
+local cAlias := alias()
+local nInd := indexord()
+local nRec := recno()
+local l_cont := .T. 
+LOCAL c_DC  := SPACE(6)
+LOCAL c_CC  := SPACE(9)
+LOCAL cFILIAL := SPACE(2)
+
+
+
+
+
+cSQL := "SELECT B1_COD BCOD, B1_DESC BDESC, B1_ESPECIF BESP, B1_XCOMP BXCPM, B1_TIPO BTIPO, B1_UM BUM, B1_GRUPO BGP, B1_XSUBFAM BXSUB, B1_ONU BONU,  "
+cSQL += " B1_CLARISC BCLAR, B1_ORIGEM BORI,B1_XGREMB BXGRE, B1_XNEMB BXNEM, B1_SEGUM BSEG, B1_CONV BCONV, B1_TIPCONV BTPC, "
+IF SM0->M0_CODIGO <> "04"
+	cSQL += " B1_XDENS BXDE, B1_XPERDA BXPER, B1_XDCLASS BXDCLAS, "
+	cSQL += " B1_RLEMB01 BRLEM01, B1_XPESO01 XPESO01, B1_XVOL01 BXVOL01,"
+	cSQL += " B1_RLEMB02 BRLEM02, B1_XPESO02 XPESO02, B1_XVOL02 BXVOL02,"
+	cSQL += " B1_RLEMB03 BRLEM03, B1_XPESO03 XPESO03, B1_XVOL03 BXVOL03,"
+	cSQL += " B1_RLEMB04 BRLEM04, B1_XPESO04 XPESO04, B1_XVOL04 BXVOL04,"
+	cSQL += " B1_XRELPER BXRPER, B1_XRELEMB BXRLEM, "
+ELSE
+	PRIVATE BXDE    := BXPER   := BXDCLAS := 0
+	PRIVATE BRLEM01 := XPESO01 := BXVOL01 := 0
+	PRIVATE BRLEM02 := XPESO02 := BXVOL02 := 0
+	PRIVATE BRLEM03 := XPESO03 := BXVOL03 := 0
+	PRIVATE BRLEM04 := XPESO04 := BXVOL04 := 0
+	PRIVATE BXRPER  := BXRLEM  := 0
+ENDIF
+cSQL += " B1_POSIPI BPIPI, B1_IPI BIPI , B1_PICM BICM, B1_PICMRET BICMR, B1_GRTRIB BGRTRI "
+cSQL += " FROM " + retsqlname("SB1")
+IF !EMPTY(MV_PAR01)
+    cSQL += " WHERE B1_DATREF BETWEEN '" + DTOS(MV_PAR01) + "' AND '" + DTOS(MV_PAR02)  + "' AND D_E_L_E_T_ <> '*'"
+ELSE
+    cSQL += " WHERE B1_COD BETWEEN '"    +(MV_PAR03)+ "' AND '" + (MV_PAR04) +"' AND D_E_L_E_T_ <> '*'"
+
+ENDIF
+dbUseArea( .T. , "TOPCONN", TcGenQry(,,cSQL), "RPR", .F. , .T. )
+
+dbEval( { || nCont := nCont + 1 })
+
+SetRegua(nCont)
+
+RPR->(dbGotop())
+
+
+
+
+
+If lAbortPrint
+	PrintOut(nLin,00,"*** CANCELADO PELO OPERADOR ***",)
+	RETURN
+Endif
+
+
+
+
+
+IncRegua()
+
+SetPrc(0,0)
+While !EOF()
+
+	If nLin >= 54
+		Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+		nLin := 8
+	Endif
+    PrintOut(nlin,00,"Parte A - Geral",)
+    nlin+= 2
+    PrintOut(nlin,00,"Codigo : ",)
+    PrintOut(NLIN,09,BCOD,("99.99.999XXX"))
+    nlin++
+    PrintOut(nlin,00,"Descrição: ",)
+    PrintOut(NLIN,11,ALLTRIM(BDESC),("@!"))
+    nlin++
+    PrintOut(nlin,00,"Descrição Espec: ",)
+    PrintOut(NLIN,16,SUBSTR(ALLTRIM(BESP),1,50),("@!"))
+    nlin++
+    PrintOut(nlin,00,"Componente: ",)
+    PrintOut(NLIN,11,BXCPM,("@!"))
+    PrintOut(nlin,20,"Tipo: ",)
+    PrintOut(NLIN,26,BTIPO,("XX"))
+    PrintOut(nlin,40,"Unidade: ",)
+    PrintOut(NLIN,49,BUM,("XX"))
+    nlin++
+    PrintOut(nlin,00,"Grupo: ",)
+    PrintOut(NLIN,07,BGP,"@R 9999")
+    PrintOut(nlin,15,"Sub-Grupo: ",)
+    PrintOut(NLIN,26,BXSUB,"@R 999")
+    PrintOut(nlin,40,"Origem: ",)
+    PrintOut(nlin,48,BORI,"@R 9")
+    nlin++
+    PrintOut(nlin,00,"ONU: ",)
+    PrintOut(NLIN,06,BONU,"@X XXXXXXXXXXXXX")
+    PrintOut(nlin,25,"Classe de Risco: ",)
+    PrintOut(NLIN,43,BCLAR,"@X XXXXXXXXXXXX")
+    nlin++
+    PrintOut(nlin,00,"Descrição Classe: ",)
+    PrintOut(NLIN,19,BXDCLAS,"@!")
+    PrintOut(nlin,35,"Grupo Embalagem: ",)
+    PrintOut(nlin,51,BXGRE,"XXXXXX")
+    nlin++
+    PrintOut(nlin,00,"Nome Emb: ",)
+    PrintOut(NLIN,11,BXNEM,"@!")
+    nlin++
+    PrintOut(nlin,00,"Segunda UM: ",)
+    PrintOut(NLIN,12,BSEG,"@!")
+    PrintOut(nlin,20,"Fator Conversão: ",)
+    PrintOut(NLIN,37,BCONV,"@E 999.99")
+    PrintOut(nlin,45,"Tipo Conversão: ",)
+    PrintOut(NLIN,61,BTPC,"@!")
+    nlin++
+    PrintOut(nlin,00,"Densidade: ",)
+    PrintOut(NLIN,11,BXDE,"@E 999.99")
+    PrintOut(nlin,20,"Perda: ",)
+    PrintOut(NLIN,28,BXPER,"@E 999.99")
+    nlin++
+    PrintOut(nlin,00,"Rel Emb 01: ",)
+    PrintOut(nlin,12,BRLEM01,"@E")
+    PrintOut(nlin,20,"Peso 01: ",)
+    PrintOut(nlin,29,XPESO01,"@E@Z 999,999.99")
+    PrintOut(nlin,45,"Volume 01: ",)
+    PrintOut(nlin,56,BXVOL01,"@E@Z 999,999.99")
+    nlin++
+    PrintOut(nlin,00,"Rel Emb 02: ",)
+    PrintOut(nlin,12,BRLEM02,"@E")
+    PrintOut(nlin,20,"Peso 02: ",)
+    PrintOut(nlin,29,XPESO02,"@E@Z 999,999.99")
+    PrintOut(nlin,45,"Volume 02: ",)
+    PrintOut(nlin,56,BXVOL02,"@E@Z 999,999.99")
+    nlin++
+    PrintOut(nlin,00,"Rel Emb 03: ",)
+    PrintOut(nlin,12,BRLEM03,"@E")
+    PrintOut(nlin,20,"Peso 03: ",)
+    PrintOut(nlin,29,XPESO03,"@E@Z 999,999.99")
+    PrintOut(nlin,45,"Volume 03: ",)
+    PrintOut(nlin,56,BXVOL03,"@E@Z 999,999.99")
+    nlin++
+    PrintOut(nlin,00,"Rel Emb 04: ",)
+    PrintOut(nlin,12,BRLEM04,"@E")
+    PrintOut(nlin,20,"Peso 04: ",)
+    PrintOut(nlin,29,XPESO04,"@E@Z 999,999.99")
+    PrintOut(nlin,45,"Volume 04: ",)
+    PrintOut(nlin,56,BXVOL04,"@E@Z 999,999.99")
+    nlin++
+    PrintOut(nlin,00,"Relação %: ",)
+    PrintOut(nlin,11,BXRPER,"@!")
+    PrintOut(nlin,25,"Comp Emb A+B: ",)
+    PrintOut(nlin,42,BXRLEM,"@!")
+    nlin +=2
+    PrintOut(nlin,00,"( )Cadastro   ( )Revisão Data: ___/___/___  Visto Responsável: _________________",)
+    nlin +=2
+    PrintOut(nlin,00,"Parte B - Impostos",)
+    nlin +=2
+    PrintOut(nlin,00,"Pos IPI/NCM: ",)
+    PrintOut(nlin,13,BPIPI,"@!")
+    nlin++
+    PrintOut(nlin,00,"Alíquota IPI: ",)
+    PrintOut(nlin,14,BIPI,"@!")
+    nlin++
+    PrintOut(nlin,00,"Alíquota ICMS: ",)
+    PrintOut(nlin,15,BICM,"@!")
+    nlin++
+    PrintOut(nlin,00,"Solidário Saída: ",)
+    PrintOut(nlin,17,BICMR,"@!")
+    nlin++
+    PrintOut(nlin,00,"Grupo Trib: ",)
+    PrintOut(nlin,12,BGRTRI,"@!")
+    nlin +=2
+    PrintOut(nlin,00,"( )Cadastro   ( )Revisão Data: ___/___/___  Visto Responsável: __________________",)
+    nlin+=2
+    PrintOut(nlin,00,"Visto do Responsável na Conferência Cadastro RUST/Matriz e RUST/Bahia: _________",)
+    nlin+=2
+    PrintOut(nlin,00,"Observações:",)
+    nlin+=2
+    PrintOut(nlin,00,replicate("_",80),)
+    nlin+=2
+    PrintOut(nlin,00,replicate("_",80),)
+    nlin+=2
+    PrintOut(nlin,00,replicate("_",80),)
+    nlin+=2
+    PrintOut(nlin,00,replicate("_",80),)
+    nlin+=2
+    PrintOut(nlin,00,replicate("_",80),)
+    nlin+=2
+    PrintOut(nlin,00,replicate("_",80),)
+    nlin+=2
+    PrintOut(nlin,00,replicate("_",80),)
+
+	DBSKIP()
+
+ENDDO
+
+
+
+
+
+Set( 20, "SCREEN" )
+
+
+
+
+
+If aReturn[5]==1
+	dbCommitAll()
+	Set( 24, "" )
+	OurSpool(wnrel)
+Endif
+
+MS_FLUSH()
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+STATIC FUNCTION VALIDPERG()
+
+Local _sAlias := ALIAS()
+Local aRegs := {}
+Local i,j
+
+dbSelectArea("SX1")
+dbSetOrder(1)
+
+cPerg :=Padr(cPerg,10)
+
+
+
+aAdd(aRegs,{cPerg,"01","DT Cadastro de ?"	,"" ,"" ,"MV_CH1","D" ,08  ,0 ,0 ,"G","","mv_par01","","","","","","","","","","","","","","","","","Data Inicial","Data Inicial","Data Inicial","","","",""})
+aAdd(aRegs,{cPerg,"02","DT Cadastro até?"  	," "," ","mv_CH2","D" ,08  ,0 ,0 ,"G","","mv_par02","","","","","","","","","","","","","","","","","Data Final"  ,"Data Final"  ,"Data Final"  ,"","","",""})
+aAdd(aRegs,{cPerg,"03","Produto de     ?"	,""	,""	,"MV_CH3","C" ,15  ,0 ,0 ,"G","","MV_PAR03","","","","","","","","","","","","","","","","",""            ,""            ,""            ,"","","","","","SB1","","","",""})
+aAdd(aRegs,{cPerg,"04","Produto Ate    ?"	,""	,""	,"MV_CH4","C" ,15  ,0 ,0 ,"G","","MV_PAR04","","","","","","","","","","","","","","","","",""            ,""            ,""            ,"","","","","","SB1","","","",""})
+
+For i:= 1 to Len(aRegs[i,2])
+	If !dbSeek(cPerg+aRegs[i,2])
+		RecLock("SX1", .T. )
+		For j:= 1 to FCount()
+			If j <= Len(aRegs[i])
+				FieldPut(j,aRegs[i,j])
+			Endif
+		next
+		MsUnlock()
+	Endif
+next
+
+dbSelectArea(_sAlias)
+
+RETURN

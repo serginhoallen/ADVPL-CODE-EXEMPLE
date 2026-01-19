@@ -1,0 +1,369 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projectDescription>
+	<name>Convip</name>
+	<comment></comment>
+	<projects>
+	</projects>
+	<buildSpec>
+		<buildCommand>
+			<name>org.eclipse.dltk.core.scriptbuilder</name>
+			<arguments>
+			</arguments>
+		</buildCommand>
+	</buildSpec>
+	<natures>
+		<nature>br.com.totvs.tds.TotvsNature</nature>
+	</natures>
+	<linkedResources>
+		<link>
+			<name>Alexandre/Programas de Acerto/Acerta.Prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Acerta.Prw</location>
+		</link>
+		<link>
+			<name>Compras/Ponto de Entrada/SF1100I.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/SF1100I.PRW</location>
+		</link>
+		<link>
+			<name>Compras/Ponto de Entrada/wfw120p.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/revisao/wfw120p.prw</location>
+		</link>
+		<link>
+			<name>Compras/Programa/CVPCOM01.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Compras/Programa/CVPCOM01.prw</location>
+		</link>
+		<link>
+			<name>Compras/Programa/purchase_order_workflow.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/revisao/purchase_order_workflow.prw</location>
+		</link>
+		<link>
+			<name>Compras/Relatorios/MATR110_AP6.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/MATR110_AP6.PRW</location>
+		</link>
+		<link>
+			<name>Compras/Relatorios/MATR440_AP6.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/MATR440_AP6.PRW</location>
+		</link>
+		<link>
+			<name>Estoque/Programa/AcertaSaldo.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Estoque/Programa/AcertaSaldo.PRW</location>
+		</link>
+		<link>
+			<name>Estoque/Programa/CVSALDLOTE.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Estoque/Programa/CVSALDLOTE.PRW</location>
+		</link>
+		<link>
+			<name>Estoque/Relatorio/CVENTRADA.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Estoque/Relatorio/CVENTRADA.prw</location>
+		</link>
+		<link>
+			<name>Estoque/Relatorio/MATR460a.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Estoque/Relatorio/MATR460a.prw</location>
+		</link>
+		<link>
+			<name>Estoque/Relatorio/xmatr425.prx</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Estoque/Relatorio/xmatr425.prx</location>
+		</link>
+		<link>
+			<name>Faturamento/Gatilho/AFATG001.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Faturamento/Programas/AFATG001.PRW</location>
+		</link>
+		<link>
+			<name>Faturamento/Ponto de Entrada/SF2460I.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Faturamento/Ponto de Entrada/SF2460I.PRW</location>
+		</link>
+		<link>
+			<name>Faturamento/Ponto de Entrada/SF2520E.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Faturamento/Ponto de Entrada/SF2520E.PRW</location>
+		</link>
+		<link>
+			<name>Faturamento/Programas/AFATA001.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Faturamento/Programas/AFATA001.PRW</location>
+		</link>
+		<link>
+			<name>Faturamento/Programas/AjustaTES.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/faturamento/AjustaTES.prw</location>
+		</link>
+		<link>
+			<name>Faturamento/Programas/BOLITCV_AP5.PRX</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/BOLITCV_AP5.PRX</location>
+		</link>
+		<link>
+			<name>Faturamento/Programas/CVFATAJPRC.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Faturamento/Programas/CVFATAJPRC.PRW</location>
+		</link>
+		<link>
+			<name>Faturamento/Programas/CVTABCOMIS.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Faturamento/Programas/CVTABCOMIS.PRW</location>
+		</link>
+		<link>
+			<name>Faturamento/Programas/CVTABPRC.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Faturamento/Programas/CVTABPRC.PRW</location>
+		</link>
+		<link>
+			<name>Faturamento/Programas/ConvClie.Prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/ConvClie.Prw</location>
+		</link>
+		<link>
+			<name>Faturamento/Programas/ConvCond.Prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/ConvCond.Prw</location>
+		</link>
+		<link>
+			<name>Faturamento/Programas/ConvPrec.Prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/ConvPrec.Prw</location>
+		</link>
+		<link>
+			<name>Faturamento/Programas/ConvPrecOrc.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/ConvPrecOrc.PRW</location>
+		</link>
+		<link>
+			<name>Faturamento/Programas/ConvProd.Prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/ConvProd.Prw</location>
+		</link>
+		<link>
+			<name>Faturamento/Programas/ExpSabo.Prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Faturamento/Programas/ExpSabo.Prw</location>
+		</link>
+		<link>
+			<name>Faturamento/Programas/ExportF2.Prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/ExportF2.Prw</location>
+		</link>
+		<link>
+			<name>Faturamento/Programas/VldPed.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/VldPed.prw</location>
+		</link>
+		<link>
+			<name>Faturamento/Programas/bolfc1_AP5.prx</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/bolfc1_AP5.prx</location>
+		</link>
+		<link>
+			<name>Faturamento/Programas/dupcv2_AP5.prx</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/dupcv2_AP5.prx</location>
+		</link>
+		<link>
+			<name>Faturamento/Programas/letxt2.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/letxt2.PRW</location>
+		</link>
+		<link>
+			<name>Faturamento/Programas/nfcv4_AP5.prx</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/nfcv4_AP5.prx</location>
+		</link>
+		<link>
+			<name>Faturamento/Relatorios/CFATR001.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Faturamento/Relatorios/CFATR001.PRW</location>
+		</link>
+		<link>
+			<name>Faturamento/Relatorios/CVDIVPRC.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/CVDIVPRC.PRW</location>
+		</link>
+		<link>
+			<name>Faturamento/Relatorios/CVRFAT01.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Faturamento/Relatorios/CVRFAT01.prw</location>
+		</link>
+		<link>
+			<name>Faturamento/Relatorios/EtiqVol.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Faturamento/Relatorios/EtiqVol.prw</location>
+		</link>
+		<link>
+			<name>Faturamento/Relatorios/RFATR02.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Faturamento/Relatorios/RFATR02.PRW</location>
+		</link>
+		<link>
+			<name>Faturamento/Relatorios/WTABPRC.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Faturamento/Relatorios/WTABPRC.PRW</location>
+		</link>
+		<link>
+			<name>Faturamento/Relatorios/etqvolume.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Eltron/etqvolume.PRW</location>
+		</link>
+		<link>
+			<name>Faturamento/Relatorios/xMatr265.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Faturamento/Relatorios/xMatr265.PRW</location>
+		</link>
+		<link>
+			<name>Faturamento/Relatorios/xmatr730.prx</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Faturamento/Relatorios/xmatr730.prx</location>
+		</link>
+		<link>
+			<name>Faturamento/Validacao de Campo/AFATV001.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Faturamento/Programas/AFATV001.PRW</location>
+		</link>
+		<link>
+			<name>Financeiro/Programas/AjustComis.Prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/AjustComis.Prw</location>
+		</link>
+		<link>
+			<name>Financeiro/Programas/AjustaComissao.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/comissoes_convip/AjustaComissao.PRW</location>
+		</link>
+		<link>
+			<name>Financeiro/Programas/AjustaSE3.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/comissoes_convip/AjustaSE3.PRW</location>
+		</link>
+		<link>
+			<name>Financeiro/Programas/CVImpostos.Prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Financeiro/Programas/CVImpostos.Prw</location>
+		</link>
+		<link>
+			<name>Financeiro/Programas/CVTabImpo.Prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Financeiro/Programas/CVTabImpo.Prw</location>
+		</link>
+		<link>
+			<name>Financeiro/Programas/F200PORT.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/F200PORT.prw</location>
+		</link>
+		<link>
+			<name>Financeiro/Programas/xCONA120.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/xCONA120.prw</location>
+		</link>
+		<link>
+			<name>Financeiro/Relatorios/CVDespNat.Prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Financeiro/Relatorios/CVDespNat.Prw</location>
+		</link>
+		<link>
+			<name>Financeiro/Relatorios/CvPosTit.Prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Financeiro/Relatorios/CvPosTit.Prw</location>
+		</link>
+		<link>
+			<name>Financeiro/Relatorios/FINR130_ap7.PRX</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Financeiro/Relatorios/FINR130_ap7.PRX</location>
+		</link>
+		<link>
+			<name>Financeiro/Relatorios/FINR140_ap.PRX</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Financeiro/Relatorios/FINR140_ap.PRX</location>
+		</link>
+		<link>
+			<name>Financeiro/Relatorios/rfinr006.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Financeiro/Relatorios/rfinr006.PRW</location>
+		</link>
+		<link>
+			<name>Financeiro/SisPag/Codbar.prx</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/SISPAG ITAU/Codbar.prx</location>
+		</link>
+		<link>
+			<name>Financeiro/SisPag/ConvLD.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/SISPAG ITAU/ConvLD.prw</location>
+		</link>
+		<link>
+			<name>Livro Fiscal/Excel/ConvExcel.Prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Livros Fiscais/ConvExcel.Prw</location>
+		</link>
+		<link>
+			<name>Livro Fiscal/Relatorios/RELSLIVROS.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/Livro Fiscal/Relatorios/RELSLIVROS.PRW</location>
+		</link>
+		<link>
+			<name>Manifesto/fontes/CteSefaz.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/CteSefaz.prw</location>
+		</link>
+		<link>
+			<name>Manifesto/fontes/MDFSEFAZ.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/MDFSEFAZ.PRW</location>
+		</link>
+		<link>
+			<name>Manifesto/fontes/RTMSR27.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/RTMSR27.PRW</location>
+		</link>
+		<link>
+			<name>Manifesto/fontes/RTMSR28.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/RTMSR28.PRW</location>
+		</link>
+		<link>
+			<name>NFE/Programas/GetMsgForm.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/GetMsgForm.PRW</location>
+		</link>
+		<link>
+			<name>NFE/Programas/PE01NFESEFAZ.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/nfe/convip/PE01NFESEFAZ.PRW</location>
+		</link>
+		<link>
+			<name>NFE/Programas/danfeii.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/nfe/convip/danfeii.PRW</location>
+		</link>
+		<link>
+			<name>NFE/Programas/danfeiii.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/nfe/convip/danfeiii.prw</location>
+		</link>
+		<link>
+			<name>NFE/Programas/nfesefaz.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/nfe/convip/nfesefaz.prw</location>
+		</link>
+		<link>
+			<name>Processos/Nova Pasta1/CVPROCESS.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/CVPROCESS.prw</location>
+		</link>
+		<link>
+			<name>_Lib/Fontes/purchase_order_aprovals_email.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/revisao/purchase_order_aprovals_email.prw</location>
+		</link>
+	</linkedResources>
+</projectDescription>

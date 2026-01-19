@@ -1,0 +1,557 @@
+#INCLUDE "TMKR010.CH"
+#INCLUDE "REPORT.CH"
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡„o    ³ 	TMKR010  ³ Autor ³ Vendas Clientes       ³ Data ³ 13/03/03 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o ³ Relatorio do Cadastro de Contatos e entidades associadas   ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ TMKR010(void)                                              ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso		 ³ Relatorio Personalizavel									  ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Function TMKR010()
+Local oReport				// Objeto para geracao do relatorio
+Local aArea := GetArea()	// Salva a area
+
+If !FindFunction("TRepInUse") .OR. !TRepInUse()
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Executa versao anterior do fonte³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	TMKR010R3()
+Else
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Variaveis utilizadas para parametros                         ³
+	//³ Mv_Par01           // Entidade                               ³
+	//³ Mv_Par02           // Do Contato                             ³
+	//³ Mv_Par03           // Ate o Contato                          ³
+	//³ Mv_Par04           // Status do Contato - Atualizado,Nao,Ambs³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	Pergunte("TMK010",.F.)
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Interface de impressao³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	oReport := TKR010RptDef()
+	oReport:PrintDialog()
+EndIf
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Restaura a area³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+RestArea( aArea )
+Return
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡„o    ³ TMKR010R3³ Autor ³ Vendas Clientes       ³ Data ³ 13/03/03 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o ³ Relatorio do Cadastro de Contatos e entidades associadas   ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ TMKR010(void)                                              ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Function TMKR010R3()
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Define Variaveis                                             ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Local wnrel   	:= "TMKR010"  	 	// Nome do Arquivo utilizado no Spool
+Local Titulo 	:= STR0023			// "Cadastro de Contatos e entidades"
+Local cDesc1 	:= STR0001			// "Emissao dos contatos do Call Center complementando todos as"
+Local cDesc2 	:= STR0002			// "respectivas entidades representadas por eles."
+Local cDesc3 	:= STR0003			// "A emissao ocorrera baseada nos parametros do relatorio"
+Local nomeprog	:= "TMKR010.PRX"	// nome do programa
+Local cString 	:= "SU5"			// Alias utilizado na Filtragem
+Local lDic    	:= .F. 				// Habilita/Desabilita Dicionario
+Local lComp   	:= .F. 				// Habilita/Desabilita o Formato Comprimido/Expandido
+Local lFiltro 	:= .T. 				// Habilita/Desabilita o Filtro
+
+Private Tamanho := "G" 				// P/M/G
+Private Limite  := 220 				// 80/132/220
+Private aReturn := { STR0004,;		//[1] Reservado para Formulario		//"Zebrado"
+					 1,;			//[2] Reservado para N§ de Vias
+					 STR0005,;		//[3] Destinatario					//"Administracao"
+					 2,;			//[4] Formato => 1-Comprimido 2-Normal	
+					 2,;	    	//[5] Midia   => 1-Disco 2-Impressora
+					 1,;			//[6] Porta ou Arquivo 1-LPT1... 4-COM1...
+					 "",;			//[7] Expressao do Filtro
+					 1 } 			//[8] Ordem a ser selecionada
+					 				//[9]..[10]..[n] Campos a Processar (se houver)
+Private m_pag   := 1  				// Contador de Paginas
+Private nLastKey:= 0  				// Controla o cancelamento da SetPrint e SetDefault
+Private cPerg   := "TMK010"  		// Pergunta do Relatorio
+Private aOrdem  := {}  				// Ordem do Relatorio
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Verifica as perguntas selecionadas                           ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Pergunte("TMK010",.F.)
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Variaveis utilizadas para parametros                         ³
+//³ Mv_Par01           // Entidade                               ³
+//³ Mv_Par02           // Do Contato                             ³
+//³ Mv_Par03           // Ate o Contato                          ³
+//³ Mv_Par04           // Status do Contato - Atualizado,Nao,Ambs³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+wnrel:=SetPrint(cString,wnrel,cPerg,@titulo,cDesc1,cDesc2,cDesc3,lDic,aOrdem,lComp,Tamanho,lFiltro)
+
+If (nLastKey == 27)
+	DbSelectArea(cString)
+	DbSetOrder(1)
+	DbClearFilter()
+	Return
+Endif
+
+SetDefault(aReturn,cString)
+
+If (nLastKey == 27)
+	DbSelectArea(cString)
+	DbSetOrder(1)
+	DbClearFilter()
+	Return
+Endif
+
+RptStatus({|lEnd| TR010Imp(@lEnd,wnRel,cString,nomeprog,Titulo)},Titulo)
+
+Return(.T.)
+
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡„o    ³ TR010Imp ³ Autor ³ Vendas Clientes       ³ Data ³ 03/03/00 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o ³ Chamada do Relatorio                                       ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ TMKR010			                                          ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function TR010Imp(lEnd,wnrel,cString,nomeprog,Titulo)
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Variaveis utilizadas para Impressao Do Cabecalho e Rodape    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Local nLi		:= 0			// Linha a ser impressa
+Local nMax		:= 58			// Maximo de linhas suportada pelo relatorio
+Local cbCont	:= 0			// Numero de Registros Processados
+Local cbText	:= SPACE(10)	// Mensagem do Rodape
+Local cCabec1	:= "" 			// Label dos itens
+Local cCabec2	:= "" 			// Label dos itens
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Declaracao de variaveis especificas para este relatorio³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Local cCodCont		:= ""		// Quebra do relatorio por codigo do contato
+Local cAC8			:= "AC8"	// Gerencia o alias entre top e dbf
+Local cSU5			:= "SU5"	// Gerencia o alias entre top e dbf
+
+#IFDEF TOP
+	Local cQuery		:= ""		// Guarda a expressao da query para top
+	Local aSetField		:= {}		// Parametros para SetField do alias principal
+	Local cCampos		:= ""		// Campos do alias principal para select
+	Local nI			:= 0		// Controle
+#ENDIF
+
+DbSelectArea("AC8")
+DbSetOrder(1)
+SetRegua(RecCount())		// Total de Elementos da regua
+#IFDEF TOP
+	
+	TkSelect(cAC8, @cCampos, @aSetField)
+	
+	cSU5 := "AC8"
+	cQuery :=	" SELECT	" + cCampos + ", " +;
+				" 			U5_CODCONT, U5_CONTAT, U5_DDD, U5_EMAIL, U5_END, U5_EST, U5_FAX, U5_FCOM1, U5_FONE, " +;
+				" 			U5_STATUS, U5_URL, U5_CEP, U5_MUN, U5_BAIRRO, U5_CELULAR " +;
+				" FROM " + RetSqlName("AC8") + " AC8, "+ RetSqlName("SU5") + " SU5 " +;
+				" WHERE		AC8.AC8_FILIAL = '" + xFilial("SU2") + "' AND" +;
+				"			AC8.AC8_CODCON BETWEEN '" + Mv_Par02 + "' AND '" + Mv_Par03 + "' AND"
+	
+	If !Empty(Mv_Par01)
+		cQuery +=	"	AC8.AC8_ENTIDA = '" + Mv_Par01 + "' AND"
+	Endif
+
+	cQuery +=	"	AC8.D_E_L_E_T_ = ' ' AND"
+	
+	cQuery +=	"	SU5.U5_FILIAL = '" + xFilial("SU5") + "' AND" +;
+				"	SU5.U5_CODCONT = AC8.AC8_CODCON AND"
+	
+	If Mv_Par04 <> 3
+		cQuery +=	"	(SU5.U5_STATUS = '" + Str(Mv_Par04,1) + "' OR SU5.U5_STATUS = '') AND"
+	Endif
+	
+	cQuery +=	"	SU5.D_E_L_E_T_ = ' '"
+	
+	cQuery +=	" ORDER BY " + SqlOrder(IndexKey())
+		
+	cQuery	:= ChangeQuery(cQuery)
+	// MemoWrite("TMKR010.SQL", cQuery)
+	DbSelectArea("AC8")
+	DbCloseArea()
+	DbUseArea(.T., "TOPCONN", TCGenQry(,,cQuery), 'AC8', .F., .T.)
+	
+	For nI := 1 To Len(aSetField)
+		TCSetField(cString, aSetField[nI][1], aSetField[nI][2], aSetField[nI][3], aSetField[nI][4])
+	Next nI
+
+#ELSE
+	MsSeek(xFilial("AC8")+Mv_Par02, .T.)
+#ENDIF
+
+While	(!Eof())								.AND.;
+		(cAC8)->AC8_FILIAL == xFilial(cAC8)	.AND.;
+		(cAC8)->AC8_CODCON >= Mv_Par02			.AND.;
+		(cAC8)->AC8_CODCON <= Mv_Par03
+	
+	IncRegua()
+	
+	If lEnd
+		@ Prow()+1,000 PSay STR0006 //"CANCELADO PELO OPERADOR"
+		Exit
+	Endif
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Considera filtro do usuario                                  ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	DbSelectArea("SU5")
+	DbSetOrder(1)
+	If !MsSeek(xFilial("SU5") + (cAC8)->AC8_CODCON)
+		If (!Empty(aReturn[7])) .AND. (!&(aReturn[7]))
+			DbSelectArea(cAC8)
+			DbSkip()
+			Loop
+		Endif
+	Endif
+	DbSelectArea(cAC8)
+	
+	#IFNDEF TOP
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Seleciona somente a entidade do parametro³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If !Empty(Mv_Par01) .AND. (cAC8)->AC8_ENTIDA <> AllTrim(Mv_Par01)
+			DbSkip()
+			Loop
+		Endif
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Posiciona no cadastro da entidade selecionada³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		DbSelectArea(cSU5)
+		DbSetOrder(1)
+		If !MsSeek(xFilial(cSU5) + (cAC8)->AC8_CODCON)
+			DbSelectArea(cAC8)
+			DbSkip()
+			Loop
+		Endif
+		DbSelectArea(cAC8)
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Seleciona o status da entidade posicionada³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If Mv_Par04 <> 3 .AND. Mv_Par04 <> Val((cSU5)->U5_STATUS)
+			DbSkip()
+			Loop
+		Endif
+	#ENDIF
+	
+	If cCodCont <> (cAC8)->AC8_CODCON
+		cCodCont := (cAC8)->AC8_CODCON
+		
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Funcao que incrementa a linha e verifica a quebra de pagina³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		TkIncLine(@nLi,3,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000		PSay __PrtFatLine()
+		
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000		PSay PadR(STR0007,25) //"Codigo do contato"
+		@ nLi,PCol()+1	PSay PadR((cSU5)->U5_CODCONT,80)
+		@ nLi,Limite/2	PSay PadR(STR0008,25) //"Nome do contato"
+		@ nLi,PCol()+1	PSay PadR((cSU5)->U5_CONTAT,80)
+		
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000		PSay PadR(STR0009,25) //"Endereco do contato"
+		@ nLi,PCol()+1	PSay PadR((cSU5)->U5_END,80)
+		@ nLi,Limite/2	PSay PadR(STR0010,25) //"Bairro do contato"
+		@ nLi,PCol()+1	PSay PadR((cSU5)->U5_BAIRRO,80)
+		
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000		PSay PadR(STR0011,25) //"Municipio do contato"
+		@ nLi,PCol()+1	PSay PadR((cSU5)->U5_MUN,80)
+		@ nLi,Limite/2	PSay PadR(STR0012,25) //"CEP do contato"
+		@ nLi,PCol()+1	PSay PadR((cSU5)->U5_CEP,80)
+		
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000		PSay PadR(STR0013,25) //"UF do contato"
+		@ nLi,PCol()+1	PSay PadR((cSU5)->U5_EST,80)
+		@ nLi,Limite/2	PSay PadR(STR0014,25) //"DDD do contato"
+		@ nLi,PCol()+1	PSay PadR((cSU5)->U5_DDD,80)
+		
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000		PSay PadR(STR0015,25) //"Telefone Residêncial"
+		@ nLi,PCol()+1	PSay PadR((cSU5)->U5_FONE,80)
+		@ nLi,Limite/2	PSay PadR(STR0016,25) //"Telefone Celular"
+		@ nLi,PCol()+1	PSay PadR((cSU5)->U5_CELULAR,80)
+		
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000		PSay PadR(STR0017,25) //"Fax do contato"
+		@ nLi,PCol()+1	PSay PadR((cSU5)->U5_FAX,80)
+		@ nLi,Limite/2	PSay PadR(STR0018,25) //"Telefone Comercial"
+		@ nLi,PCol()+1	PSay PadR((cSU5)->U5_FCOM1,80)
+		
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000		PSay PadR(STR0019,25) //"e-mail do contato"
+		@ nLi,PCol()+1	PSay PadR((cSU5)->U5_EMAIL,80)
+		@ nLi,Limite/2	PSay PadR(STR0020,25) //"Home Page do contato"
+		@ nLi,PCol()+1	PSay PadR((cSU5)->U5_URL,80)
+		
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000		PSay __PrtThinLine()
+		
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000		PSay STR0021 //"Entidade  Codigo  Nome                            Endereco                        Municipio             UF  CEP         Fone Cial        e-mail                          Home Page                       DDD"
+		
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000		PSay __PrtThinLine()
+	Endif
+	
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,000		PSay PadR((cAC8)->AC8_ENTIDA,8)
+	@ nLi,PCol()+2	PSay PadR((cAC8)->AC8_CODENT,TkEntTam((cAC8)->AC8_ENTIDA)[1])
+	@ nLi,PCol()+2	PSay PadR(TkEntidade((cAC8)->AC8_ENTIDA, (cAC8)->AC8_CODENT, 1),30)		// Nome
+	@ nLi,PCol()+2	PSay PadR(TkEntidade((cAC8)->AC8_ENTIDA, (cAC8)->AC8_CODENT, 2),30)		// Endereco
+	@ nLi,PCol()+2	PSay PadR(TkEntidade((cAC8)->AC8_ENTIDA, (cAC8)->AC8_CODENT, 3),20)		// Municipio
+	@ nLi,PCol()+2	PSay PadR(TkEntidade((cAC8)->AC8_ENTIDA, (cAC8)->AC8_CODENT, 4),02)		// Etado
+	@ nLi,PCol()+2	PSay PadR(TkEntidade((cAC8)->AC8_ENTIDA, (cAC8)->AC8_CODENT, 5),10)		// CEP
+	@ nLi,PCol()+2	PSay PadR(TkEntidade((cAC8)->AC8_ENTIDA, (cAC8)->AC8_CODENT, 6),15)		// Telefone comercial 1
+	@ nLi,PCol()+2	PSay PadR(TkEntidade((cAC8)->AC8_ENTIDA, (cAC8)->AC8_CODENT, 7),30)		// e-mail
+	@ nLi,PCol()+2	PSay PadR(TkEntidade((cAC8)->AC8_ENTIDA, (cAC8)->AC8_CODENT, 8),30)		// Home page
+	@ nLi,PCol()+2	PSay PadR(TkEntidade((cAC8)->AC8_ENTIDA, (cAC8)->AC8_CODENT, 9),05)		// DDD
+	
+	DbSelectArea(cAC8)
+	DbSkip()
+End
+
+If nLi == 0
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi+1,000 PSay STR0022 //"Nao ha informacoes para imprimir este relatorio. Verifique os parametros informados."
+Endif
+
+Roda(cbCont,cbText,Tamanho)
+
+#IFDEF TOP
+	DbSelectArea(cAC8)
+	DbCloseArea()
+	ChkFile(cAC8)
+#ENDIF
+
+Set Device To Screen
+If ( aReturn[5] = 1 )
+	Set Printer To
+	dbCommitAll()
+	OurSpool(wnrel)
+Endif
+MS_FLUSH()
+
+Return(.T.)
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³TKR010RptDºAutor  ³ Vendas Clientes    º Data ³  30/06/06   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³Funcao para informar as celulas que serao utilizadas no relaº±±
+±±º          ³latorio                                                     º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ Call Center                                                º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function TKR010RptDef()
+Local oReport											// Objeto do relatorio
+Local oSection1											// Objeto da secao 1	
+Local oSection2											// Objeto da secao 2
+Local cAlias1	:= "AC8"								// Pega o proximo Alias Disponivel
+
+#IFDEF TOP
+	cAlias1		:= GetNextAlias()						// Pega o proximo Alias Disponivel
+#ENDIF	
+
+DEFINE REPORT oReport NAME "TMKR010" TITLE STR0023 PARAMETER "TMK010" ACTION {|oReport| TKR010PrtRpt(oReport, cAlias1)} DESCRIPTION STR0001 + STR0002
+
+DEFINE SECTION oSection1 OF oReport TITLE STR0034 TABLES "SU5" //Contatos
+
+DEFINE CELL NAME "U5_CODCONT" 	OF oSection1 ALIAS "SU5"
+DEFINE CELL NAME "U5_CONTAT" 	OF oSection1 ALIAS "SU5"
+DEFINE CELL NAME "U5_END" 		OF oSection1 ALIAS "SU5"
+DEFINE CELL NAME "U5_BAIRRO" 	OF oSection1 ALIAS "SU5"
+DEFINE CELL NAME "U5_MUN" 		OF oSection1 ALIAS "SU5"
+DEFINE CELL NAME "U5_CEP" 		OF oSection1 ALIAS "SU5"
+DEFINE CELL NAME "U5_EST" 		OF oSection1 ALIAS "SU5"
+DEFINE CELL NAME "U5_DDD" 		OF oSection1 ALIAS "SU5"
+DEFINE CELL NAME "U5_FONE" 		OF oSection1 ALIAS "SU5"
+DEFINE CELL NAME "U5_CELULAR"	OF oSection1 ALIAS "SU5"
+DEFINE CELL NAME "U5_FAX" 		OF oSection1 ALIAS "SU5"
+DEFINE CELL NAME "U5_FCOM1" 	OF oSection1 ALIAS "SU5"
+DEFINE CELL NAME "U5_EMAIL" 	OF oSection1 ALIAS "SU5"
+
+DEFINE SECTION oSection2 OF oSection1 TITLE STR0035 TABLES "AC8" //Entidades
+
+DEFINE CELL NAME "AC8_ENTIDA" 	OF oSection2 ALIAS "AC8"																											//Entidade
+DEFINE CELL NAME "AC8_CODENT" 	OF oSection2 ALIAS "AC8" TITLE STR0024			SIZE 08	BLOCK {|| Padr((cAlias1)->AC8_CODENT,TkEntTam((cAlias1)->AC8_ENTIDA)[1]) }	//Codigo
+DEFINE CELL NAME "NOME"			OF oSection2 			 TITLE STR0025 	  		SIZE 30 BLOCK {|| TkEntidade( (cAlias1)->AC8_ENTIDA, (cAlias1)->AC8_CODENT,1 ) }	//Nome
+DEFINE CELL NAME "ENDERECO"		OF oSection2 			 TITLE STR0026  		SIZE 30 BLOCK {|| TkEntidade( (cAlias1)->AC8_ENTIDA, (cAlias1)->AC8_CODENT,2 ) }	//Endereco
+DEFINE CELL NAME "MUNICIPIO"	OF oSection2 			 TITLE STR0027 			SIZE 20 BLOCK {|| TkEntidade( (cAlias1)->AC8_ENTIDA, (cAlias1)->AC8_CODENT,3 ) }	//Municipio
+DEFINE CELL NAME "UF"			OF oSection2 			 TITLE STR0028 	  		SIZE 02 BLOCK {|| TkEntidade( (cAlias1)->AC8_ENTIDA, (cAlias1)->AC8_CODENT,4 ) }	//UF
+DEFINE CELL NAME "CEP"			OF oSection2 			 TITLE STR0029 	  		SIZE 10 BLOCK {|| TkEntidade( (cAlias1)->AC8_ENTIDA, (cAlias1)->AC8_CODENT,5 ) }	//CEP
+DEFINE CELL NAME "F_COMERCIAL"	OF oSection2 			 TITLE STR0030			SIZE 15 BLOCK {|| TkEntidade( (cAlias1)->AC8_ENTIDA, (cAlias1)->AC8_CODENT,6 ) }	//Fone Comercial
+DEFINE CELL NAME "EMAIL"		OF oSection2 			 TITLE STR0031			SIZE 30 BLOCK {|| TkEntidade( (cAlias1)->AC8_ENTIDA, (cAlias1)->AC8_CODENT,7 ) }	//e-mail
+DEFINE CELL NAME "HPAGE"		OF oSection2 			 TITLE STR0032			SIZE 30 BLOCK {|| TkEntidade( (cAlias1)->AC8_ENTIDA, (cAlias1)->AC8_CODENT,8 ) }	//Home Page
+DEFINE CELL NAME "DDD"			OF oSection2 			 TITLE STR0033			SIZE 05 BLOCK {|| TkEntidade( (cAlias1)->AC8_ENTIDA, (cAlias1)->AC8_CODENT,9 ) }	//DDD
+
+Return oReport
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³TMKR010   ºAutor  ³ Vendas Clientes    º Data ³  30/06/06   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³Funcao para impressao do relatorio personalizavel           º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ Call Center                                                º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function TKR010PrtRpt(oReport, cAlias1)
+Local cQuery		:= "%%"								// Primeira Query
+Local cQuery1		:= "%%"								// Segunda Query
+Local oSection1		:= oReport:Section(1)		   		// Define a secao 1 do relatorio
+Local oSection2		:= oSection1:Section(1)				// Define que a secao 2 serah filha da secao 1
+Local cFiltro		:= ""								// Filtro para DBF
+	
+#IFDEF TOP
+
+	DbSelectArea("AC8")
+	DbSetOrder(1)
+	
+	If !Empty(Mv_Par01)
+		cQuery := "%AC8.AC8_ENTIDA = '"+Mv_Par01+ "' AND%"
+	Endif
+
+	If Mv_Par04 <> 3
+		cQuery1 := "%(SU5.U5_STATUS = '" + Str(Mv_Par04,1) +"' OR SU5.U5_STATUS = '') AND%"
+	Endif
+	
+	MakeSqlExpr("TMKR010")
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Inicializa a secao 1³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	BEGIN REPORT QUERY oSection1
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Query da secao 1³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	BeginSql alias cAlias1
+		SELECT	AC8_ENTIDA, AC8_CODCON,	AC8_CODENT,	U5_CODCONT, U5_CONTAT,	U5_DDD,
+				U5_END,		U5_END, 	U5_FAX,		U5_FCOM1,	U5_FONE,	U5_STATUS,	
+				U5_URL,		U5_CEP,		U5_MUN,		U5_BAIRRO,	U5_CELULAR,	U5_EMAIL
+		FROM %table:SU5% SU5,%table:AC8% AC8
+		WHERE	AC8.AC8_FILIAL	= %xfilial:AC8% AND 
+				AC8.AC8_CODCON BETWEEN %exp:mv_par02% AND %exp:mv_par03% AND
+				AC8.%notDel%						AND
+				SU5.U5_FILIAL	= %xfilial:SU5% 	AND
+	  			%exp:cQuery%   					
+				SU5.U5_CODCONT  = AC8.AC8_CODCON 	AND				
+				%exp:cQuery1%     
+				SU5.%notDel%				     
+
+		ORDER BY %Order:AC8%
+
+	EndSql
+
+	END REPORT QUERY oSection1
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Baseada na query da secao1, utiliza filtro para saber quando deve sair do laco de impressao³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	oSection2:SetParentQuery()
+	oSection2:SetParentFilter( { | cParam | (cAlias1)->AC8_CODCON == cParam},{|| (cAlias1)->U5_CODCONT } )
+
+	oSection1:SetHeaderSection(.T.)		//Define que o header vai ser apresentado
+#ELSE
+    
+	DbSelectArea("SU5")
+	DbSetOrder(1)
+
+	MakeSqlExpr("TMKR010")
+    
+  	cFiltro := "U5_FILIAL = '" + xFilial(cAlias1) + "'"
+	If Mv_Par04 == 3 
+		cFiltro += " .AND. U5_STATUS < '" + Str(Mv_Par04,1) + "' .OR. Empty(U5_STATUS)"
+	Else
+		cFiltro += " .AND. U5_STATUS = '" + Str(Mv_Par04,1) + "' .OR. Empty(U5_STATUS)"
+	EndIf
+
+	oSection1:SetFilter( cFiltro )
+
+	oSection1:SetLineCondition({|| TkrChk_AC8() })
+
+	oSection2:SetParentFilter( { | cParam | AC8->AC8_CODCON == cParam},{|| SU5->U5_CODCONT } )
+	oSection1:SetHeaderSection(.T.)
+	If !Empty(Mv_Par01)
+		oSection2:SetRelation({|| xFilial("AC8") + SU5->U5_CODCONT + alltrim(Mv_Par01)},"AC8",1,.T.)
+	Else
+		oSection2:SetRelation({|| xFilial("AC8") + SU5->U5_CODCONT },"AC8",1,.T.)	
+	EndIf
+#ENDIF	
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Executa a impressao dos dados, de acordo com o filtro ou query³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+oSection1:Print()
+
+Return
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºFuncao    ³TcrChk_AC8 ºAutor  ³ Vendas Clientes    º Data ³  30/06/06   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³Funcao para considerar o grupo de produtos, informado no pa- º±±
+±±º          ³rametro do SetLineCondition em Codebase                      º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ TECR010                                                     º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function TkrChk_AC8()
+
+DbSelectArea("AC8")
+DbSetOrder(1)
+If !Empty(Mv_Par01)
+	Return MsSeek(	xFilial("AC8") + SU5->U5_CODCONT + alltrim(Mv_Par01)) .AND. ;
+					Mv_Par04 == 3 .AND. AC8->AC8_CODCON >= Mv_Par02 .AND. ;
+					AC8_CODCON <=  Mv_Par03
+Else
+	Return MsSeek(	xFilial("AC8") + SU5->U5_CODCONT) .AND. Mv_Par04 == 3 .AND. ;
+					AC8->AC8_CODCON >= Mv_Par02 .AND. AC8_CODCON <=  Mv_Par03
+EndIf

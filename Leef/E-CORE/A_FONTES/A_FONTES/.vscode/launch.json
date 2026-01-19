@@ -1,0 +1,157 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"name": "TOTVS Language Debug",
+			"program": "${command:AskForProgramName}",
+			"cwb": "${workspaceFolder}",
+			"smartclientBin": "C:\\TOTVS\\ERP\\PROTHEUS_PRD\\Protheus\\bin\\SMARTCLIENTRDS\\SmartClient_Produção\\smartclient.exe",
+			"isMultiSession": true,
+			"enableTableSync": true,
+			"programArguments": [],
+			"enableMultiThread": true,
+			"enableProfile": false,
+			"isAccessibilityMode": false,
+			"doNotShowSplash": false,
+			"language": "",
+			"ignoreFiles": true,
+			"openglMode": false,
+			"dpiMode": false
+		},
+		{
+			"type": "totvs_tdsreplay_debug",
+			"request": "launch",
+			"cwb": "${workspaceRoot}",
+			"ignoreSourcesNotFound": true,
+			"name": "teste1",
+			"tdsReplayFile": "C:\\TOTVS\\ERP\\PROTHEUS_PRD\\Protheus\\bin\\SMARTCLIENTRDS\\Replay_20220623_161944_without_lib.trplay",
+			"password": "",
+			"includeSources": "*",
+			"excludeSources": ""
+		},
+		{
+			"type": "totvs_tdsreplay_debug",
+			"request": "launch",
+			"cwb": "${workspaceRoot}",
+			"ignoreSourcesNotFound": true,
+			"name": "teste2",
+			"tdsReplayFile": "C:\\TOTVS\\ERP\\PROTHEUS_PRD\\Protheus\\bin\\SMARTCLIENTRDS\\replay_20220623_161944_without_lib.trplay",
+			"password": "",
+			"includeSources": "*",
+			"excludeSources": ""
+		}
+	],
+	"lastPrograms": [
+		{
+			"args": [],
+			"label": "SIGAMDI",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "SIGACFG",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "APSDU",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "SIFAFIN",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "SIGAFIN",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "SIGAADV",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "SIGACGT",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "SIGAFAT",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "SCHEDULE",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "SIGAFIS",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "SIGACOM",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "SIGACTB",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "SIGAGCT",
+			"description": ""
+		},
+		{
+			"label": "SIGAFIN",
+			"description": "<nil>"
+		},
+		{
+			"args": [],
+			"label": "SIGASCFG",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "SIGAKJD",
+			"description": ""
+		},
+		{
+			"label": "SIGACFG",
+			"description": "<nil>"
+		},
+		{
+			"label": "SIGAGCT",
+			"description": "<nil>"
+		},
+		{
+			"label": "APSDU",
+			"description": "<nil>"
+		},
+		{
+			"label": "SIGAGC",
+			"description": "<nil>"
+		},
+		{
+			"label": "SIGACOM",
+			"description": "<nil>"
+		},
+		{
+			"label": "SIGAFAT",
+			"description": "<nil>"
+		},
+		{
+			"label": "U_UPDSZ8"
+		}
+	],
+	"lastProgramExecuted": "SIGACFG",
+	"lastProgramArgumens": [],
+	"lastProgramArguments": []
+}

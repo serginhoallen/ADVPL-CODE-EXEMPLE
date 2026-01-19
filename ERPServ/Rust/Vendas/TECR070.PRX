@@ -1,0 +1,689 @@
+#IFNDEF WINDOWS
+	#DEFINE PSAY SAY
+#ENDIF
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡„o    ³ TECR070  ³ Autor ³ Elizabeth A. Eguni    ³ Data ³ 10/12/97 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o ³ Impressao de Ordens de Servico                             ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ SIGATEC 						                              ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+
+cString	:= "AA9"
+wnRel	:= "TECR070"
+Tamanho	:= "M"
+Titulo  := "Impressao de Orcamentos                          "
+cDesc1	:= ""
+cDesc2	:= ""
+cDesc3	:= ""
+aReturn	:= { "Zebrado", 1,"Administracao", 1, 2, 1, "",1 }
+cNomePrg := "TECR070"
+nLastKey := 0
+cPerg := ""
+
+If Alltrim(ProcName(19)) == "TECA070"
+	nPrograma := 1
+	cPerg     := ""
+Else
+	nPrograma := 2
+	cPerg := "TCR701"
+	Pergunte( cPerg,.F.)
+Endif
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Variaveis utilizadas para parametros                         ³
+//³ mv_par01    // Da Orcamento                           ³
+//³ mv_par02    // Ate Orcamento                          ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Verifica as perguntas selecionadas                           ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+wnRel:=SetPrint(cString,wnRel,cPerg,Titulo,cDesc1,cDesc2,cDesc3,.F.,,.T.,Tamanho)
+
+If nLastKey == 27
+   Return(.T.)
+Endif
+
+SetDefault(aReturn,cString)
+
+If nLastKey == 27
+   Return(.T.)
+Endif
+
+If nPrograma == 1
+	#IFDEF WINDOWS	
+		RptStatus({|| Execute(At070REL1) })
+		Return(.T.)
+	#ELSE
+		At070Rel1()
+	#ENDIF
+ElseIf nPrograma == 2
+	#IFDEF WINDOWS	
+		RptStatus({|| Execute(At070REL2) })
+		Return(.T.)
+	#ELSE
+		At070Rel2()
+	#ENDIF
+Endif
+
+Return
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡„o    ³ At070REL1³ Autor ³ Henry Fila            ³ Data ³ 10/12/97 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o ³ Emissao das Ordens de Servico Individuais                  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ TECR070                                                    ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Revis„o  ³                                          ³ Data ³          ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+
+Function At070Rel1
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Variaveis utilizadas para impressao do cabecalho e rodape    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+cbTxt  := "Orcamento"
+cbCont := 00
+Limite := 132
+li     := 0
+m_pag  := 1
+aChave := {}
+
+nPosProd  := AsCan( aHeader,{|aVal| aVal[2] == "AA9_CODPRO" })
+nPosQuant := AsCan( aHeader,{|aVal| aVal[2] == "AA9_QUANT " })
+nPosVlUnt := AsCan( aHeader,{|aVal| aVal[2] == "AA9_VLUNIT" })
+nPosTpSrv := AsCan( aHeader,{|aVal| aVal[2] == "AA9_CODSER" })
+nPosVlTot := AsCan( aHeader,{|aVal| aVal[2] == "AA9_VLTOT " })
+nPosDPrd  := AsCan( aHeader,{|aVal| aVal[2] == "AA9_DESCPR" })
+nPosFabr  := AsCan( aHeader,{|aVal| aVal[2] == "AA9_FABRIC" })
+
+aDriver := ReadDriver()
+@ 0,0 PSAY &(aDriver[3])
+
+@ li,0 PSAY "*----------------------------------------------------------------------------------------------------------------------------------*"
+li := li + 1
+@ li,000 PSAY "|"
+@ li,002 PSAY "NR."+M->AA9_NUMORC
+@ li,057 PSAY "** ORCAMENTO **"
+@ li,112 PSAY "EMISSAO : "+Dtoc(dDatabase)
+@ li,131 PSAY "|"
+li := li + 1
+@ li,000 PSAY "|----------------------------------------------------------------------------------------------------------------------------------|"
+li := li + 1
+
+@ li,000 PSAY "|                                                                                                                                  |"
+li := li + 1
+
+@ li,000 PSAY "|"
+@ li,002 PSAY "CLIENTE : " +M->AA9_CODCLI + "-" + M->AA9_LOJA + "  " + SA1->A1_NOME
+@ li,131 PSAY "|"
+li := li + 1
+
+@ li,000 PSAY "|"
+@ li,002 PSAY "CONTATO : " + M->AA9_CONTAT
+@ li,131 PSAY "|"
+li := li + 1
+@ li,000 PSAY "|----------------------------------------------------------------------------------------------------------------------------------|"
+li := li + 1
+
+@ li,000 PSAY "|"
+@ li,002 PSAY "NUMERO DE SERIE : " + M->AA9_NUMSER + " - " + M->AA9_DESPRO
+@ li,078 PSAY "|"
+@ li,080 PSAY "TIPO DO PROBLEMA : "+M->AA9_TPPROB + " - "  + M->AA9_DESCPR
+@ li,131 PSAY "|"
+li := li + 1
+
+@ li,000 PSAY "|"
+@ li,002 PSAY "FABRICANTE      :" + M->AA9_FABRIC
+@ li,078 PSAY "|"
+@ li,080 PSAY "TECNICO  : "+ M->AA9_CODTEC + " - "  + M->AA9_NOME
+@ li,131 PSAY "|"
+li := li + 1
+
+@ li,000 PSAY "|"
+@ li,002 PSAY "GARANTIA DO PRODUTO :" + DtoC(M->AA9_DTGARA)
+@ li,078 PSAY "|"
+@ li,080 PSAY "GARANTIA DO SERVICO : "+ DtoC(M->AA9_GASERV)
+@ li,131 PSAY "|"
+li := li + 1
+
+@ li,000 PSAY "|"
+@ li,002 PSAY "ATENDENTE           :" + M->AA9_ATEND
+@ li,078 PSAY "|"
+@ li,131 PSAY "|"
+li := li + 1
+
+@ li,000 PSAY "|----------------------------------------------------------------------------------------------------------------------------------|"
+li := li + 1
+
+@ li,056 PSAY "** ITENS DO ORCAMENTO **"
+li := li + 1
+
+@ li,000 PSAY "*----------------------------------------------------------------------------------------------------------------------------------*"
+li := li + 1
+@ li,000 PSAY "| PRODUTO          DESCRICAO                       TP. SERVICO     FABRICANTE                  QUANT        V.UNIT          TOTAL  |"
+li := li + 1
+@ li,000 PSAY "|----------------------------------------------------------------------------------------------------------------------------------|"
+li:= li + 1
+
+@ li,000 PSAY "|                                                                                                                                  |"
+li := li + 1
+
+nAcumula := 0
+
+For nC := 1 to Len( aCols )
+	@ li,000 PSAY "|"
+	@ li,002 PSAY aCols[nC][nPosProd]
+	@ li,020 PSAY aCols[nC][nPosDPrd]
+	@ li,056 PSAY aCols[nC][nPosTpSrv]	
+	@ li,067 PSAY SubStr(aCols[nC][nPosFabr],1,15)
+	@ li,090 PSAY aCols[nC][nPosQuant] PICTURE "@E 999,999.99"
+	@ li,102 PSAY aCols[nC][nPosVlUnt] PICTURE "@E 9,999,999.99"
+	@ li,116 PSAY aCols[nC][nPosVlTot] PICTURE "@E 99,999,999.99"
+	@ li,131 PSAY "|"
+
+	If nC != Len( aCols )
+		li := li + 1
+		@ li,000 PSAY "|----------------------------------------------------------------------------------------------------------------------------------|"
+		li:= li + 1
+	Else
+		li := li + 1
+		@ li,000 PSAY "*----------------------------------------------------------------------------------------------------------------------------------*"
+		li:= li + 1
+	Endif
+
+	nAcumula := nAcumula + aCols[nC][nPosVlTot]
+
+Next
+
+@ li,099 PSAY "TOTAL GERAL -> "
+@ li,115 PSAY nAcumula PICTURE "@E 999,999,999.99"
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Verifica se imprime com apontamento de horas                 ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+At070IAp()
+
+Set Device To Screen
+
+If aReturn[5] == 1
+	Set Printer To
+	dbCommitAll()
+	OurSpool(wnRel)
+Endif
+
+MS_FLUSH()
+
+Return
+
+
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡„o    ³ At070REL2³ Autor ³ Henry Fila            ³ Data ³ 10/12/97 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o ³ Emissao das Ordens de Servico por lote                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ TECR070                                                    ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Revis„o  ³                                          ³ Data ³          ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+
+Function At070Rel2
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Variaveis utilizadas para impressao do cabecalho e rodape    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+cbTxt  := "ORCAMENTOS"
+cbCont := 00
+Limite := 132
+li     := 0
+m_pag  := 1
+aChave := {}
+
+aDriver := ReadDriver()
+@ 0,0 PSAY &(aDriver[3])
+
+Set SoftSeek On
+
+dbSelectArea("AA9")
+dbSetOrder(1)
+dbSeek(xFilial()+mv_par02)
+
+SetRegua(LastRec())
+
+Set SoftSeek Off
+
+While !Eof() .And. AA9_FILIAL+AA9_NUMORC <= mv_par03
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Posiciona nos arquivos auxiliares para buscar informacoes    ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	At070Busca()
+
+	@ li,0 PSAY "*----------------------------------------------------------------------------------------------------------------------------------*"
+	li := li + 1
+	@ li,000 PSAY "|"
+	@ li,002 PSAY "NR."+AA9->AA9_NUMORC
+	@ li,057 PSAY "** ORCAMENTO **"
+	@ li,112 PSAY "EMISSAO : "+Dtoc(dDatabase)
+	@ li,131 PSAY "|"
+	li := li + 1
+	@ li,000 PSAY "|----------------------------------------------------------------------------------------------------------------------------------|"
+	li := li + 1
+
+	@ li,000 PSAY "|                                                                                                                                  |"
+	li := li + 1
+
+	@ li,000 PSAY "|"
+	@ li,002 PSAY "CLIENTE : " +AA9->AA9_CODCLI + "-" + AA9->AA9_LOJA + "  " + cNomeCli
+	@ li,131 PSAY "|"
+	li := li + 1
+
+	@ li,000 PSAY "|"
+	@ li,002 PSAY "CONTATO : " + AA9->AA9_CONTAT
+	@ li,131 PSAY "|"
+	li := li + 1
+	@ li,000 PSAY "|----------------------------------------------------------------------------------------------------------------------------------|"
+	li := li + 1
+	
+	@ li,000 PSAY "|"
+	@ li,002 PSAY "NUMERO DE SERIE : " + AA9->AA9_NUMSER + " - " + cDescPrd
+	@ li,078 PSAY "|"
+	@ li,080 PSAY "TIPO DO PROBLEMA : "+AA9->AA9_TPPROB + " - "  + cDescProb
+	@ li,131 PSAY "|"
+	li := li + 1
+	
+	@ li,000 PSAY "|"
+	@ li,002 PSAY "FABRICANTE      :" + cFabric
+	@ li,078 PSAY "|"
+	@ li,080 PSAY "TECNICO  : "+ AA9->AA9_CODTEC + " - "  + cNomTec
+	@ li,131 PSAY "|"
+	li := li + 1
+	
+	@ li,000 PSAY "|"
+	@ li,002 PSAY "GARANTIA DO PRODUTO :" + DtoC(dDtGara)
+	@ li,078 PSAY "|"
+	@ li,080 PSAY "GARANTIA DO SERVICO : "+ DtoC(AA9->AA9_GASERV)
+	@ li,131 PSAY "|"
+	li := li + 1
+	
+	@ li,000 PSAY "|"
+	@ li,002 PSAY "ATENDENTE           :" + AA9->AA9_ATEND
+	@ li,078 PSAY "|"
+	@ li,131 PSAY "|"
+	li := li + 1
+
+	@ li,000 PSAY "|----------------------------------------------------------------------------------------------------------------------------------|"
+	li := li + 1
+	
+	@ li,056 PSAY "** ITENS DA ORCAMENTO **"
+	li := li + 1
+
+	@ li,000 PSAY "*----------------------------------------------------------------------------------------------------------------------------------*"
+	li := li + 1
+	@ li,000 PSAY "| PRODUTO          DESCRICAO                       TP. SERVICO     FABRICANTE                  QUANT        V.UNIT          TOTAL  |"
+	li := li + 1
+	@ li,000 PSAY "|----------------------------------------------------------------------------------------------------------------------------------|"
+	li:= li + 1
+
+	@ li,000 PSAY "|                                                                                                                                  |"
+	li := li + 1
+
+	nAcumula := 0
+
+	dbSelectarea("AA9")
+	dbSetOrder(1)
+	dbSeek(xFilial()+AA9->AA9_NUMORC)
+	
+	While !Eof() .And. AA9_FILIAL+AA9_NUMORC == xFilial()+AA9->AA9_NUMORC	
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Posiciona nos arquivos auxiliares para buscar informacoes    ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		At070Busc2()
+
+		@ li,000 PSAY "|"
+		@ li,002 PSAY AA9->AA9_CODPRO
+
+		@ li,020 PSAY cDescPrd
+		@ li,056 PSAY AA9->AA9_CODSER
+		@ li,067 PSAY cFabric
+		@ li,090 PSAY AA9->AA9_QUANT PICTURE "@E 999,999.99"
+		@ li,102 PSAY AA9->AA9_VUNIT PICTURE "@E 9,999,999.99"
+		@ li,116 PSAY AA9->AA9_TOTAL PICTURE "@E 99,999,999.99"
+		@ li,131 PSAY "|"
+		li := li + 1
+
+		@ li,000 PSAY "|----------------------------------------------------------------------------------------------------------------------------------|"
+		li:= li + 1
+
+		nAcumula := nAcumula + AA9->AA9_TOTAL
+		dbSelectArea("AA9")
+		dbSkip()
+	
+	Enddo
+
+	@ li,099 PSAY "TOTAL GERAL -> "
+	@ li,115 PSAY nAcumula PICTURE "@E 999,999,999.99"
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Verifica se imprime com apontamento de horas                 ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If mv_par01 == 1
+		At070IAp()
+	Endif
+
+Enddo
+
+Set Device To Screen
+
+If aReturn[5] == 1
+	Set Printer To
+	dbCommitAll()
+	OurSpool(wnRel)
+Endif
+
+MS_FLUSH()
+
+Return
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡„o    ³ At070REL2³ Autor ³ Henry Fila            ³ Data ³ 10/12/97 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o ³ Emissao das Ordens de Servico por lote                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ TECR070                                                    ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Revis„o  ³                                          ³ Data ³          ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+
+Function At070Busca
+
+cAlias := Alias()
+nSavReg := Recno()
+cNomTec := ""
+dDtGara := Ctod("  /  /  ")
+cFabric := ""
+cDescPrd := ""
+cNomeCli := ""
+dbSelectArea("AAG")
+dbSetOrder(1)
+If dbSeek(xFilial()+AA9->AA9_TPPROB)
+	cDescProb := AAG->AAG_DESCRI
+Endif
+
+dbSelectArea("AAE")
+dbSetOrder(1)
+If dbSeek(xFilial()+AA9->AA9_CODCLI+AA9->AA9_LOJA+AA9->AA9_NUMSER)
+	cFabric := AAE->AAE_FABRIC
+	dDtGara := AAE->AAE_DTGAR
+	dbSelectArea("SB1")
+	dbSetOrder(1)
+	If dbseek(xFilial()+AAE->AAE_CODPRO)
+		cDescPrd := SB1->B1_DESC
+	Endif
+Endif
+
+dbSelectArea("SA1")	
+dbSetOrder(1)
+If dbSeek(xFilial()+AA9->AA9_CODCLI+AA9->AA9_LOJA)
+	cNomeCli := SA1->A1_NOME
+Endif
+
+dbSelectArea("AA1")
+dbSetOrder(1)
+If dbSeek(xFilial()+AA9->AA9_CODTEC)
+	cNomTec := AA1->AA1_NOMTEC
+Endif
+
+
+dbSelectarea(cAlias)
+dbGoto(Recno())
+
+Return
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡„o    ³ At070REL2³ Autor ³ Henry Fila            ³ Data ³ 10/12/97 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o ³ Emissao das Ordens de Servico por lote                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ TECR070                                                    ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Revis„o  ³                                          ³ Data ³          ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+
+Function At070Busc2
+
+cAlias := Alias()
+nSavReg := Recno()
+
+cFabric := ""
+cDescPrd := ""
+
+dbSelectArea("SB1")
+dbSetOrder(1)
+If dbSeek(xFilial()+AA9->AA9_CODPRO)
+	cDescPrd := SB1->B1_DESC
+	cFabric  := SB1->B1_FABRIC
+Endif
+
+dbSelectarea(cAlias)
+dbGoto(Recno())
+
+Return
+
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡„o    ³ At070REL2³ Autor ³ Henry Fila            ³ Data ³ 10/12/97 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o ³ Emissao das Ordens de Servico por lote                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ TECR070                                                    ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Revis„o  ³                                          ³ Data ³          ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+
+Function At070IAp
+
+cAlias := Alias()
+nSavReg := Recno()
+
+li := 0
+
+If nPrograma == 1
+
+	nPosProd  := AsCan( aHeadAp,{|aVal| aVal[2] == "AAB_CODPRO" })
+	nPosDPrd  := AsCan( aHeadAp,{|aVal| aVal[2] == "AAB_DESCPR" })
+	nPosHrIni := AsCan( aHeadAp,{|aVal| aVal[2] == "AAB_HRINI " })
+	nPosHrFim := AsCan( aHeadAp,{|aVal| aVal[2] == "AAB_HRFIM " })
+	nPosHrTot := AsCan( aHeadAp,{|aVal| aVal[2] == "AAB_HRTOTA" })
+	nPosAtiv  := AsCan( aHeadAp,{|aVal| aVal[2] == "AAB_ATIVID" })
+	nPosTServ := AsCan( aHeadAp,{|aVal| aVal[2] == "AAB_CODSER" })
+	nPosTec   := AsCan( aHeadAP,{|aVal| aVal[2] == "AAB_CODTEC" })
+	nPosPedr  := AsCan( aHeadAP,{|aVal| aVal[2] == "AAB_NUMPED" })
+	nPosNTec  := AsCan( aHeadAP,{|aVal| aVal[2] == "AAB_NOME  " })
+
+	@ li,056 PSAY "** APONTAMENTO DE HORAS **"
+	li := li + 1
+
+	@ li,002 PSAY "ORCAMENTO NR. :" + M->AA9_NUMORC
+	li := li + 1
+
+	@ li,000 PSAY "*----------------------------------------------------------------------------------------------------------------------------------*"
+	li := li + 1
+	@ li,000 PSAY "| PRODUTO          DESCRICAO                      HR.INIC  HR.FINAL  HR.TOT  ATIV.  TP.SERV  TECNICO NOME                  PEDIDO  |"
+	li := li + 1
+	@ li,000 PSAY "|----------------------------------------------------------------------------------------------------------------------------------|"
+	li:= li + 1
+
+	@ li,000 PSAY "|                                                                                                                                  |"
+	li := li + 1
+
+	For nC := 1 to Len( aColsAp )
+		@ li,000 PSAY "|"
+		@ li,002 PSAY aColsAp[nC][nPosProd]
+		@ li,019 PSAY aCols[nC][nPosDPrd]
+		@ li,052 PSAY aCols[nC][nPosHrIni]	
+		@ li,062 PSAY aCols[nC][nPosHrFim]	
+		@ li,070 PSAY aCols[nC][nPosHrTot]
+		@ li,080 PSAY aCols[nC][nPosAtiv]
+		@ li,089 PSAY aCols[nC][nPosTServ]
+		@ li,094 PSAY aCols[nC][nPosTec]
+		@ li,101 PSAY aCols[nC][nPosNTec]
+		@ li,123 PSAY aCols[nC][nPosPed]
+		@ li,131 PSAY "|"
+
+		If nC != Len( aCols )
+			li := li + 1
+			@ li,000 PSAY "|----------------------------------------------------------------------------------------------------------------------------------|"
+			li:= li + 1
+		Else
+			li := li + 1
+			@ li,000 PSAY "*----------------------------------------------------------------------------------------------------------------------------------*"
+			li:= li + 1
+		Endif
+
+	Next
+
+Else
+
+	dbSelectArea("AAB")
+	dbSetOrder(1)
+	If dbSeek(xFilial()+AA9->AA9_NUMORC)
+
+		While !Eof() .And. AAB_FILIAL+AAB_NUMORC == xFilial()+AA9->AA9_NUMORC
+
+			@ li,056 PSAY "** APONTAMENTO DE HORAS **"
+			li := li + 1
+
+			@ li,002 PSAY "ORCAMENTO NR. :" + M->AA9_NUMORC
+			li := li + 1
+
+			@ li,000 PSAY "*----------------------------------------------------------------------------------------------------------------------------------*"
+			li := li + 1
+			@ li,000 PSAY "| PRODUTO          DESCRICAO                      HR.INIC  HR.FINAL  HR.TOT  ATIV.  TP.SERV  TECNICO NOME                  PEDIDO  |"
+			li := li + 1
+			@ li,000 PSAY "|----------------------------------------------------------------------------------------------------------------------------------|"
+			li:= li + 1
+
+			@ li,000 PSAY "|                                                                                                                                  |"
+			li := li + 1
+
+			@ li,000 PSAY "|"
+			@ li,002 PSAY AAB_CODPRO
+			@ li,019 PSAY ""
+			@ li,052 PSAY AAB_HRINI
+			@ li,062 PSAY AAB_HRFIM
+			@ li,070 PSAY AAB_HRTOT
+			@ li,080 PSAY AAB_ATIVID
+			@ li,089 PSAY AAB_CODSER
+			@ li,094 PSAY AAB_CODTEC
+			@ li,101 PSAY ""
+			@ li,123 PSAY AAB_NUMPED
+			@ li,131 PSAY "|"
+	
+			dbSkip()
+		Enddo
+	Endif
+
+Endif
+
+dbSelectArea(cAlias)
+dbGoto(nSavReg)
+Return
+
+
+/*
+012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901
+          1         2         3         4         5         6         7         8         9         10        11        12        13
+*----------------------------------------------------------------------------------------------------------------------------------*
+| NR. 000001                                             ** ORCAMENTO **                              DATA :XX/XX/XX               |
+|----------------------------------------------------------------------------------------------------------------------------------|
+|																			                                                       |
+| CLIENTE : XXXXXX-XX - XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX                                                                  |
+|                                                                                                                                  |
+| CONTATO : XXXXXXXXXXXXXXXXXXXX                                                                                                   |
+|----------------------------------------------------------------------------------------------------------------------------------|
+| NUMERO DE SERIE : XXXXXXXXXXXXXXXXXXXX - XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX | TIPO DO PROBLEMA: XX - XXXXXXXXXXXXXXXXXXXXXXXXXXXX|
+| FABRICANTE      : XXXXXXXXXXXXXXXXXXXX                                      | TECNICO :XXXXXX - XXXXXXXXXXXXXXXXXXXXXXXXXXX      |
+| GARANTIA DO PRODUTO : XX/XX/XX                                              | GARANTIA DO SERVICO : XX/XX/XX                     |
+| ATENDENTE : XXXXXXXXXXXXXXXXXXXX                                            |                                                    |
+*----------------------------------------------------------------------------------------------------------------------------------*
+
+/*
+012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901
+          1         2         3         4         5         6         7         8         9         10        11        12        13
+				    	                               	ITENS DA Orcamento
+*----------------------------------------------------------------------------------------------------------------------------------*
+| PRODUTO          DESCRICAO                       TP. SERVICO     FABRICANTE                  QUANT        V.UNIT          TOTAL  |
+|----------------------------------------------------------------------------------------------------------------------------------|
+|                                                                                                                                  |
+| XXXXXXXXXXXXXXX  XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX       XXXXXX     XXXXXXXXXXXXXX         999.999,99  9,999.999,99  99,999,999,99  |
+*----------------------------------------------------------------------------------------------------------------------------------*
+                                                                                                   TOTAL GERAL ->  999,999,999.99
+*/
+
+
+
+
+
+/*
+012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901
+          1         2         3         4         5         6         7         8         9         10        11        12        13
+				    	                               	APONTAMENTOS DE HORAS
+
+ORDEM DE SERVICO NR. XXXXXX
+
+*----------------------------------------------------------------------------------------------------------------------------------*
+| PRODUTO          DESCRICAO                      HR.INIC  HR.FINAL  HR.TOT  ATIV.  TP.SERV  TECNICO NOME                  PEDIDO  |
+|----------------------------------------------------------------------------------------------------------------------------------|
+|                                                                                                                                  |
+| XXXXXXXXXXXXXXX  XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX   XX:XX     XX:XX   XX:XX     XX       XX   XXXXXX XXXXXXXXXXXXXXXXXXXX  XXXXXX  |
+*----------------------------------------------------------------------------------------------------------------------------------*
+                                                                                                   TOTAL GERAL ->  999,999,999.99
+*/
+
+
+

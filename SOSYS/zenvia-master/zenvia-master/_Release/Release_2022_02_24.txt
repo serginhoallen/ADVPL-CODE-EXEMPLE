@@ -1,0 +1,8 @@
+24/02/2022 - Eduardo e Guilherme
+    Fontes:
+        F430COMP.prw - AMBIENTE master - DESCOMPILAR O FONTE
+        CNABTRANSF - AMBIENTE DEVELOP - CNAB TRANSFERENCIA BANCARIA ITAU
+    SIGACFG:
+        
+    Patch:
+        --

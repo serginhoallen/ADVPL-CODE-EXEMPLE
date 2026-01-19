@@ -1,0 +1,306 @@
+## 1 
+cUrl1 "api/latest/worklog/updated?since="          
+// Lista WorklogID   Retorna Array com lista 
+https://jira.e-core.com/rest/api/latest/worklog/updated?since=1638337600000
+Retorno :
+{
+    "values": [
+        {
+            "worklogId": 796159,
+            "updatedTime": 1638355293000
+        },
+        {
+            "worklogId": 796160,
+            "updatedTime": 1638355681000
+        },
+
+## 2 
+de Posse do WorkLogId 
+Busca na URL :
+https://jira.e-core.com/rest/tempo-timesheets/4/worklogs/787452
+					cURLWL:=strtran(cUrl2 ,'%IDWORKLOG%',cWorklogId)   // consulta do worklogid
+					cWorklog:=u_e_rest(cURLWL)
+					if !('error'$cWorklog)
+						if (FWJsonDeserialize(cWorklog,@oWorklog))
+							cIssueId  :=cValtochar(oWorklog['issue']['id'])
+							cAccKey   :=cValtochar(oWorklog['issue']['accountKey'])
+							cOnCall   :=lower(cValtochar(oWorklog['attributes']['_OnCall_']['value']))
+							cOnRole   :=lower(cValtochar(oWorklog['attributes']['_Role_']['value']))
+							cDataIni  :=left(cValtochar(oWorklog['started']),10)
+							cTempoBil :=strzero(((oWorklog['billableSeconds']/60)/60),4,2)
+							cTempoSpt :=strzero(((oWorklog['timeSpentSeconds']/60)/60),4,2)
+							cCliente  :=left(cAccKey,6)
+
+## 3 
+							// DICA DO INACIO EM UMA VIEW DO BANCO  15/12/21
+							cCodEmp:=''
+							cCodFil:=''
+							cQry := " SELECT ECE.EMPRESA,ECE.FILIAL,ECE.CLIENTE "
+							cQry += " FROM  VW_PROTHEUSEMPFIL ECE "
+							cQry += " WHERE ECE.ACCOUNTID = '"+cAccKey+"' "
+							If Select("TMP") <> 0
+								DBSelectArea("TMP")
+								TMP->( DBCloseArea() )
+							EndIf
+							TCQUERY cQry NEW ALIAS "TMP"
+							dbSelectArea("TMP")
+							cCodEmp:=TMP->EMPRESA
+							cCodFil:=TMP->FILIAL
+							cCodCli:=TMP->CLIENTE
+							TMP->( dbCloseArea() )
+							if Empty(cCodEmp)
+								cCodEmp:='01'
+								cCodFil:='0101'
+							endif
+
+## 4                              
+                            /* CONSULTA  cUrl5 "https://jira.e-core.com/rest/tempo-accounts/1/account/key/%AccountKey%"    //  Lista das Contas (Clientes)*/
+								cURLWL:=strtran(cUrl5 ,'%AccountKey%',cAccKey)
+								cGeratxt:= U_e_Rest(cURLWL)
+								oGerame := JsonObject():New()
+								cError:= oGerame:FromJson(cGeratxt)
+								if Empty(cError) //  (FWJsonDeserialize(cIssue,@oIssue))
+									cGerame:=iif(upper(oGerame['category']['categorytype']['name'])='BILLABLE','true','false')
+									cCatCod:=iif(oGerame['category']['key']$('0110#0310'),'true','false')
+								else
+									cGerame:='false'
+									cCatCod:='false'
+								endif
+								FreeObj(oGerame)
+
+
+## 5 
+                        		/* CONSULTA  cUrl4 'api/2/issue/%IDISSUE%/worklog/%IDWORKLOG%` */
+								cURLWL:=strtran(cUrl4 ,'%IDWORKLOG%',cWorklogId)
+								cURLWL:=strtran(cURLWL ,'%IDISSUE%',cIssueId)
+								cIssue:=U_e_Rest(cURLWL)
+								if !("errorMessages"$cIssue)
+									oIssue := JsonObject():New()
+									cError:= oIssue:FromJson(cIssue)
+									if Empty(cError)
+										cUserId:=oIssue['updateAuthor']['name']
+									else
+										cUserId:=''
+									endif
+									FreeObj(oIssue)
+## 6 	
+    			            		/* CONSULTA  cUrl3 "intenso/ad/1.0/public/connection/AWS_LDAP/user/%VARIAVELNOME%/field/employeeNumber" */
+									cURLWL:=strtran(cUrl3 ,'%VARIAVELNOME%',cUserId)   // consulta do worklogid
+									cProduto :=u_e_rest(cURLWL)
+									oProdu := JsonObject():New()
+									cError:= oProdu:FromJson(cProduto)
+									if Empty(cError)
+										cProdu:=oProdu['employeeNumber']
+									else
+										cProdu:=''
+									endif
+									FreeObj(oProdu)
+	
+#### DADOS ACUMULADOS PARA FAZER O LANCAMENTO     
+    								/*
+									cTxtJson := "{'Z2_EMPRESA':'"+cCodEmp+"',"
+									cTxtJson += "'Z2_FILIAL':'"+cCodFil+"',"
+									cTxtJson += "'Z2_ACCOUNT':'"+cAccKey+"',"
+									cTxtJson += "'Z2_CLIENTE':'"+cCliente+"',"
+									cTxtJson += "'Z2_DATA':'"+cDataIni+"',"
+									cTxtJson += "'Z2_ONCALL':"+cOnCall+","
+									cTxtJson += "'Z2_ROLE':'"+cOnRole+"',"
+									cTxtJson += "'Z2_USERID':'"+ cUserId +"',"
+									cTxtJson += "'Z2_WORKLOG':'"+cWorklogId+"',"
+									cTxtJson += "'Z2_HORAS':"+cTempoBil+","
+									cTxtJson += "'Z2_GERAME':"+cGerame+","
+									cTxtJson += "'Z2_CATCODE':"+cCatCod+","
+									cTxtJson += "'Z2_PRODUTO':'"+cProdu+"',"
+									cTxtJson += "'Z2_DTENV':'"+left(dtos(date()),4)+"-"+SUBSTR(dtos(date()),5,2)+"-"+right(dtos(date()),2)+"'},"
+
+
+
+
+API do plugin Active Directory Attributes Sync.
+Dados sobre esta API podem ser encontrados em: https://deviniti.com/support/addon/server/active-directory/latest/rest-api/
+
+A variável $LDAPSERVER na URL da API é o nome da conexão definido em: https://jira.e-core.com/secure/admin/ADIntegrationConfiguration.jspa
+
+Este plugin mapeia o atributo employeeNumber do AD para que seja exibido no perfil de usuário do Jira, por exemplo: https://jira.e-core.com/secure/ViewProfile.jspa
+
+
+
+
+// A função ParamBox cria uma tela de interação com usuário com os parâmetros passado pra ela como array.
+// Essa informação não está mais disponivel no TDN, a totvs não recomenda o uso da ParamBox por ser uma função interna. O conteúdo publicado aqui é de origem do ano de 2012 e pode ter sofrido alterações. Fica de responsabilidade do desenvolvedor querer usá-lo ou não.
+// Segue alguns tipos de ParamBox: 
+// aAdd(aParamBox,{1,"Data"  ,Ctod(Space(8)),"","","","",50,.F.}) // Tipo data
+// // Tipo 1 -> MsGet()
+// //           [2]-Descricao
+// //           [3]-String contendo o inicializador do campo
+// //           [4]-String contendo a Picture do campo
+// //           [5]-String contendo a validacao
+// //           [6]-Consulta F3
+// //           [7]-String contendo a validacao When
+// //           [8]-Tamanho do MsGet
+// //           [9]-Flag .T./.F. Parametro Obrigatorio ?
+// 
+// aAdd(aParamBox,{2,"Informe o mês",1,aCombo,50,"",.F.})
+// // Tipo 2 -> Combo
+// //           [2]-Descricao
+// //           [3]-Numerico contendo a opcao inicial do combo
+// //           [4]-Array contendo as opcoes do Combo
+// //           [5]-Tamanho do Combo
+// //           [6]-Validacao
+// //           [7]-Flag .T./.F. Parametro Obrigatorio ?
+// // Cuidado, há um problema nesta opção quando selecionado a 1ª opção.
+// 
+// aAdd(aParamBox,{3,"Mostra deletados",1,{"Sim","Não"},50,"",.F.})
+// // Tipo 3 -> Radio
+// //           [2]-Descricao
+// //           [3]-Numerico contendo a opcao inicial do Radio
+// //           [4]-Array contendo as opcoes do Radio
+// //           [5]-Tamanho do Radio
+// //           [6]-Validacao
+// //           [7]-Flag .T./.F. Parametro Obrigatorio ?
+// 
+// aAdd(aParamBox,{4,"Marca todos ?",.F.,"Marque todos se necessário for.",90,"",.F.})
+// // Tipo 4 -> Say + CheckBox
+// //           [2]-Descricao
+// //           [3]-Indicador Logico contendo o inicial do Check
+// //           [4]-Texto do CheckBox
+// //           [5]-Tamanho do Radio
+// //           [6]-Validacao
+// //           [7]-Flag .T./.F. Parametro Obrigatorio ?
+// 
+// aAdd(aParamBox,{5,"Marca todos ?",.F.,50,"",.F.})
+// // Tipo 5 -> Somente CheckBox
+// //           [2]-Descricao
+// //           [3]-Indicador Logico contendo o inicial do Check
+// //           [4]-Tamanho do Radio
+// //           [5]-Validacao
+// //           [6]-Flag .T./.F. Parametro Obrigatorio ?
+// 
+// aAdd(aParamBox,{6,"Buscar arquivo",Space(50),"","","",50,.F.,"Todos os arquivos (*.*) |*.*"})
+// // Tipo 6 -> File
+// //           [2]-Descricao
+// //           [3]-String contendo o inicializador do campo
+// //           [4]-String contendo a Picture do campo
+// //           [5]-String contendo a validacao
+// //           [6]-String contendo a validacao When
+// //           [7]-Tamanho do MsGet
+// //           [8]-Flag .T./.F. Parametro Obrigatorio ?
+// //           [9]-Texto contendo os tipos de arquivo, exemplo: "Arquivos .CSV |*.CSV"
+// //           [10]-Diretorio inicial do cGetFile
+// //           [11]-Número relativo a visualização, podendo ser por diretório ou por arquivo (0,1,2,4,8,16,32,64,128)
+// 
+// aAdd(aParamBox,{7,"Monte o filtro","SX5","X5_FILIAL==xFilial('SX5')"})
+// // Tipo 7 -> Montagem de expressao de filtro
+// //           [2]-Descricao
+// //           [3]-Alias da tabela
+// //           [4]-Filtro inicial
+// 
+// aAdd(aParamBox,{8,"Digite a senha",Space(15),"","","","",80,.F.})
+// // Tipo 8 -> MsGet Password
+// //           [2]-Descricao
+// //           [3]-String contendo o inicializador do campo
+// //           [4]-String contendo a Picture do campo
+// //           [5]-String contendo a validacao
+// //           [6]-Consulta F3
+// //           [7]-String contendo a validacao When
+// //           [8]-Tamanho do MsGet
+// //           [9]-Flag .T./.F. Parametro Obrigatorio ?
+// 
+// aAdd(aParamBox,{9,"Texto aleatório, apenas demonstrativo.",150,7,.T.})
+// // Tipo 9 -> Somente uma mensagem, formato de um titulo
+// //           [2]-Texto descritivo
+// //           [3]-Largura do texto
+// //           [4]-Altura do texto
+// //           [5]-Valor lógico sendo: .T. => fonte tipo VERDANA e .F. => fonte tipo ARIAL
+// 
+// aAdd(aParamBox,{10,"Cliente",Space(6),"SA1",40,"C",6,".T."})
+// // Tipo 10 -> Range de busca
+// //            [2] = Titulo
+// //            [3] = Inicializador padrão
+// //            [4] = Consulta F3
+// //            [5] = Tamanho do GET
+// //            [6] = Tipo do dado, somente (C=caractere e D=data)
+// //            [7] = Tamanho do espaço
+// //            [8] = Condição When
+// 
+// aAdd(aParamBox,{11,"Informe o motivo","",".T.",".T.",.T.})
+// // Tipo 11 -> MultiGet (Memo)
+// //            [2] = Descrição
+// //            [3] = Inicializador padrão
+// //            [4] = Validação
+// //            [5] = When
+// //            [6] = Campo com preenchimento obrigatório .T.=Sim .F.=Não (incluir a validação na função ParamOk)
+
+// Parametros da função Parambox()
+// -------------------------------
+// 1 - < aParametros > - Vetor com as configurações
+// 2 - < cTitle >      - Titulo da janela
+// 3 - < aRet >        - Vetor passador por referencia que contém o retorno dos parâmetros
+// 4 - < bOk >         - Code block para validar o botão Ok
+// 5 - < aButtons >    - Vetor com mais botões além dos botões de Ok e Cancel
+// 6 - < lCentered >   - Centralizar a janela
+// 7 - < nPosX >       - Se não centralizar janela coordenada X para inicio
+// 8 - < nPosY >       - Se não centralizar janela coordenada Y para inicio
+// 9 - < oDlgWizard >  - Utiliza o objeto da janela ativa
+//10 - < cLoad >       - Nome do perfil se caso for carregar
+//11 - < lCanSave >    - Salvar os dados informados nos parâmetros por perfil
+//12 - < lUserSave >   - Configuração por usuário
+
+// Caso alguns parâmetros para a função não seja passada será considerado DEFAULT as seguintes abaixo:
+// DEFAULT bOk   := {|| (.T.)}
+// DEFAULT aButtons := {}
+// DEFAULT lCentered := .T.
+// DEFAULT nPosX  := 0
+// DEFAULT nPosY  := 0
+// DEFAULT cLoad     := ProcName(1)
+// DEFAULT lCanSave := .T.
+// DEFAULT lUserSave := .F.
+
+// M2Z;01;M2Z_FILIAL;C;4;0;Filial;Sucursal;Branch;Filial do Sistema;Sucursal;Branch of the System;@!;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x;; ,1, XXXXXX X;;;U;N;;;;;;;;;;;033;;;;;;;;;;;; 
+// M2Z;02;M2Z_INTEGR;C;3;0;Integrado;Integrado;Integrado;Integrado;Integrado;Integrado;;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;A;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;03;M2Z_EMPRE;C;2;0;Empresa;Empresa;Empresa;Empresa;Empresa;Empresa;;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;A;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;04;M2Z_EC10;C;16;0;Account ID;Account ID;Account ID;Account ID;Account ID;Account ID;@!;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;V;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;05;M2Z_IDWORK;C;10;0;Worklog;Worklog;Worklog;Worklog;Worklog;Worklog;@!;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;V;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;06;M2Z_DATA;D;8;0;Data Worklog;Data Worklog;Data Worklog;Data Worklog;Data Worklog;Data Worklog;;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;V;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;07;M2Z_HORAS;N;11;3;Horas;Horas;TimeSheet;Horas;Horas;Horas;@E 9,999,999.999;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;A;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;08;M2Z_CONTRA;C;15;0;Num. Ctr.;Num. Ctr.;Num. Ctr.;Número do Contrato;Número do Contrato;Número do Contrato;@!;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;V;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;09;M2Z_REVISA;C;3;0;Revisão CTR.;Revisão CTR.;Revisão CTR.;Revisão do Contrato;Revisão do Contrato;Revisão do Contrato;@!;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;V;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;10;M2Z_CLIENT;C;6;0;Cód. Cliente;Cód. Cliente;Cód. Cliente;Código do Cliente;Código do Cliente;Código do Cliente;@!;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;V;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;11;M2Z_LOJA;C;2;0;Loja Cliente;Loja Cliente;Loja Cliente;Loja do Cliente;Loja do Cliente;Loja do Cliente;@!;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;V;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;12;M2Z_ROLE;C;15;0;Role;Role;Role;Role;Role;Role;@!;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;A;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;13;M2Z_PRODUT;C;15;0;Cod. Produto;Cod. Produto;Cod. Produto;Cod. Produto;Cod. Produto;Cod. Produto;@!;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;V;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;14;M2Z_PROJET;C;15;0;Projeto;Projecto;Project;Projeto Jira;Projecto Jira;Jira Project;;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;A;R;;;;;;;;;;;;;;;N;N;;;;2;2 
+// M2Z;15;M2Z_GERAME;C;1;0;Gera Medição;Gera Medição;Gera Medição;Gera Medição ?;Gera Medição ?;Gera Medição ?;@!;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;A;R;;;1=Sim;2=Nao;1=Sim;2=Nao;1=Sim;2=Nao;;;1=Sim;2=Nao;;;;;;;N;N;;;;; 
+// M2Z;16;M2Z_MEDICA;C;6;0;Num Medição;Num Medição;Num Medição;Num Medição;Num Medição;Num Medição;@!;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;V;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;17;M2Z_PEDIDO;C;6;0;Pedido Venda;Pedido Venda;Pedido Venda;Pedido de Venda;Pedido de Venda;Pedido de Venda;;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;N;A;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;18;M2Z_DTINI;D;8;0;Data Inicial;Data Inicial;Data Inicial;Data Inicial;Data Inicial;Data Inicial;;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;V;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;19;M2Z_DTFIM;D;8;0;Data Final;Data Final;Data Final;Data Final;Data Final;Data Final;;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;V;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;20;M2Z_CC;C;9;0;Centro Custo;Centro Custo;Centro Custo;Centro de Custo;Centro de Custo;Centro de Custo;@!;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;V;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;21;M2Z_CLASSE;C;9;0;Area;Area;Area;Area;Area;Area;@!;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;V;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;22;M2Z_CATCOD;C;10;0;Non Billable;Non Billable;Non Billable;Non Billable Invoiced;Non Billable Invoiced;Non Billable Invoiced;@!;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;V;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;23;M2Z_ITEM;C;9;0;Office;Office;Office;Office;Office;Office;@!;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;V;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;24;M2Z_EC05;C;16;0;Pais;Pais;Country;Pais;Pais;Country;@!;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;V;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;25;M2Z_EC06;C;16;0;Regiao;Regiao;Region;Region;Region DB;Region;@!;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;V;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;26;M2Z_EC07;C;16;0;Role;Role DB;Role;Role;Role DB;Role;@!;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;V;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;27;M2Z_EC08;C;16;0;Employee;Employee DB;Employee;Employee;Employee DB;Employee;@!;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;V;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;28;M2Z_EC09;C;16;0;Category;Category DB;Category;Category;Category DB;Category;@!;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;V;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;29;M2Z_USERID;C;20;0;Usuario JIRA;Usuario JIRA;Usuario JIRA;Usuário JIRA;Usuário JIRA;Usuário JIRA;@!;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;A;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;30;M2Z_DTENV;D;8;0;Dt. Env.JIRA;Dt. Env.JIRA;Dt. Env.JIRA;Data de envio JIRA;Data de envio JIRA;Data de envio JIRA;;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;N;A;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;31;M2Z_DTREC;D;8;0;Dt. Rec.JIRA;Dt. Rec.JIRA;Dt. Rec.JIRA;Data de recebimento JIRA;Data de recebimento JIRA;Data de recebimento JIRA;;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;N;A;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;32;M2Z_PROMED;C;15;0;Prod.Medicao;Prod.Medicao;Prod.Medicao;Produto Medicao;Produto Medicao;Produto Medicao;@!;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;N;A;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;33;M2Z_MASTER;C;16;0;Acc Id Filha;Acc Id Maste;Acc Id Filha;Acc Id Master;Acc Id Master;Acc Id Filha;;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;;SZ3 ,0, xxxxxx x;;;U;S;A;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;34;M2Z_CLORCD;C;6;0;Class Orc DB;Class Orc DB;Class Orc DB;Class Orc Debito;Class Orc Debito;Class Orc Debit;;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;;AK6 ,0, xxxxxx x;;;U;S;A;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;35;M2Z_CLORCC;C;6;0;Class Orc CR;Class Orc CR;Class Orc CR;Class Orc Credito;Class Orc Credito;Class Orc Credit;;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;;AK6 ,0, xxxxxx x;;;U;S;A;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;36;M2Z_OPERD;C;10;0;Operação DB;Operação DB;Operation DB;Operação Debito;Operação Debito;Operation Debit;;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;;AKF ,0, xxxxxx x;;;U;S;A;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;37;M2Z_OPERC;C;10;0;Operação CR;Operação CR;Operation CR;Operação Credit;Operação Credit;Operation Debit;;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;;AKF ,0, xxxxxx x;;;U;S;A;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;38;M2Z_UNIDOR;C;12;0;Unidade Orc.;Unidade Orc.;Unidade Orc.;CT1_GRPADP/CT1_CONADP;;;;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;;AMF ,0, xxxxxx x;;;U;S;A;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;39;M2Z_HRSMED;N;11;6;Hrs a Medir;mediciones p;Hrs measure;Hrs a Medir;mediciones por hora;Hrs to measure;@E 9,999.999999;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;N;A;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;40;M2Z_PLANIL;C;6;0;Planilha;Planilha;Planilha;;;;;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;N;A;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;41;M2Z_HRSOVE;N;11;6;Hrs Overtime;Hrs Overtime;Overt Hours;Hrs Overtime;Hrs Overtime;Overtime Hours;@E 9,999.999999;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;N;A;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;42;M2Z_PROBLE;C;150;0;Problema;Problema;Problema;Problema;Problema;Problema;;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;A;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;43;M2Z_JSON;M;10;0;Json;Json;Json;Json;Json;Json;;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;N;A;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;44;M2Z_ONCALL;C;1;0;Oncall;Oncall;Oncall;Oncall;Oncall;Oncall;@!;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;S;V;R;;Pertence("12");1=Verdadeiro;2=Falso;1=Verdadeiro;2=Falso;1=Verdadeiro;2=Falso;;;;;;;;;;N;N;;;;; 
+// M2Z;45;M2Z_ISSUE;C;10;0;Issue;Issue;Issue;Issue Code Jira;Issue Code Jira;Issue Code Jira;;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x x;; ,0, xxxxxx x;;;U;N;A;R;;;;;;;;;;;;;;;N;N;;;;2;2 
+// M2Z;46;M2Z_USERGA;C;17;0;Log de Alter;Log de Alter;Log de Alter;Log de Alteracao;Log de Alteracao;Log de Alteracao;;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x;; ,9, xxxxxx x;;;L;N;V;R;;;;;;;;;;;;;;;N;N;;;;; 
+// M2Z;47;M2Z_USERGI;C;17;0;Log de Inclu;Log de Inclu;Log de Inclu;Log de Inclusao;Log de Inclusao;Log de Inclusao;;;x       x       x       x       x       x       x       x       x       x       x       x       x       x       x;; ,9, xxxxxx x;;;L;N;V;R;;;;;;;;;;;;;;;N;N;;;;; 
+// 

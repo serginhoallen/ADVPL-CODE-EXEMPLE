@@ -1,0 +1,729 @@
+#include "rwmake.ch"        // incluido pelo assistente de conversao do AP5 IDE em 19/11/99
+#INCLUDE 'SEGDES.CH'
+
+User Function Segd_ura()        // incluido pelo assistente de conversao do AP5 IDE em 19/11/99
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Declaracao de variaveis utilizadas no programa atraves da funcao    ³
+//³ SetPrvt, que criara somente as variaveis definidas pelo usuario,    ³
+//³ identificando as variaveis publicas do sistema utilizadas no codigo ³
+//³ Incluido pelo assistente de conversao do AP5 IDE                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Private NSALARIO	:=0,NSALHORA	:=0,NORDEM		:=0
+Private NSALMES		:=0,NSALDIA		:=0,NLUGAR		:=0
+Private NVALULT		:=0,NVALPEN		:=0,NVALANT		:=0
+Private NVALULTSAL	:=0,NVALPENSAL	:=0,NVALANTSAL	:=0,NX		:=0
+
+SetPrvt("CTIT,CDESC1,CDESC2,CDESC3,CSTRING,CALIAS")
+SetPrvt("AORD,WNREL,CPERG,CFILANTE,LEND,LFIRST")
+SetPrvt("ARETURN,AINFO,NLASTKEY")
+SetPrvt("CFILDE,CFILATE,CMATDE,CMATATE,CCOMPL")
+SetPrvt("CCCDE,CCCATE,NVIAS,DDTBASE,CVERBAS,DDEMIDE,DDEMIATE")
+SetPrvt("CNOME,CEND,CCEP,CUF,CFONE,CMAE,CTPINSC")
+SetPrvt("CCGC,CCNAE,CPIS,CCTPS,CCTSERIE,CCTUF")
+SetPrvt("CCBO,COCUP,DADMISSAO,DDEMISSAO,CSEXO,CGRINSTRU")
+SetPrvt("DNASCIM,CHRSEMANA,CMAT,CFIL,CCC,CNMESES")
+SetPrvt("C6SALARIOS,CINDENIZ,DDTULTSAL,DDTPENSAL,DDTANTSAL,CTIPO")
+SetPrvt("CVALOR,CCPF,aCodFol, cEndCompl")
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma     ³SEGD_URA ºAutor  ³Microsiga           º Data ³  10-01-02  º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.        ³Requerimento de Seguro-Desemprego - S.D.	 	 	 	   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso          ³AP6                                                       º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±º			     	ATUALIZACOES OCORRIDAS	         	 	 	 	       º±±
+±±ÌÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±ºProgramador  ³Data    ³ BOPS ³  Motivo da Alteracao                     ³±±
+±±ÌÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±ºPriscila     ³30/09/02³015780³Ajuste p/ Impressao, qdo Cal.Resc. mes se ³±±
+±±º             ³        ³      ³guinte e nao foi feito o Fechamento Atual.³±±
+±±º             ³        ³------³Ajuste no salto de pagina.                ³±±
+±±º             ³        ³------³Acerto nos Valores dos 3 Ultimos Salarios.³±±
+±±º             ³        ³------³Ajuste para posicionar correto no SRA.    ³±±
+±±º             ³        ³------³Ajuste na impressao em Disco.             ³±±
+±±º             ³        ³------³Validacao Impr.Rescisao somente Efetiva.  ³±±
+±±ºEmerson      ³06/01/03³------³Buscar o codigo CBO no cadastro de funcoes³±±
+±±º             ³        ³------³de acordo com os novos codigos CBO/2002.  ³±±
+±±ºPriscila     ³15/05/03³063264³Ajuste p/ trazer correto os valores dos 3 ³±±
+±±º             ³        ³      ³ultimos salarios.                         ³±±
+±±ºSilvia       ³30/09/03³066800³Ajuste no calculo dos 3 ult.salario       ³±±
+±±ºPedro Eloy   ³12/02/04³069232|Definicao das variaveis atribuindo o :=0  ³±±
+±±ºPedro Eloy   ³02/06/04³068748|Foi tratado os valores AntPen. e Penul.   ³±± 
+±±º             ³17/08/04³073442³Troca da fSomaAcl por fBuscaAcm- verifica ³±±
+±±º             ³        ³------³as transf. do funcionario                 ³±±
+±±º             ³13/09/04³------³Novo lay-out - Resol. 393/2004            ³±±
+±±º             ³15/02/05³075395³Faz a impressao dos salarios juntamente   ³±±
+±±º             ³        ³------³com as verbas incorporadas -Busca id 318  ³±±
+±±ºPedro Eloy   ³13/07/05³SADVLQ³Ajuste no retorno do campo SRA->RA_SerCp  ³±±
+±±º             ³        ³------³busca a serie da carteira trabalhista.    ³±±
+±±º             ³29/07/05³082433³Impressao do campo telefone do Funcion.   ³±±
+±±ºRicardo D.   ³05/01/06³090269³Ajuste na pesquisa do penultimo salario no³±±
+±±º             ³        ³      ³caso em que a demissao ocorrer no mes se- ³±±
+±±º             ³        ³      ³guinte ao mes aberto.                     ³±±
+±±ºTania/Ricardo³22/02/06³092668³Acerto para impressao das verbas no acumu-³±±
+±±º             ³        ³      ³lado quando em Top.                       ³±±
+±±ºNatie        ³04/07/06³101533³Ajuste na impressao do cpo Endereco       ³±±
+±±ºNatie        ³28/11/06³111215³Ajuste na impressao do Cep qdo nao havia  ³±±
+±±º             ³        ³      ³impressao de complemento  de endereco     ³±±
+±±ºPedro Eloy   ³01/06/07³126187³Tratamento na emissao do aviso indenizado.³±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß*/
+
+//+--------------------------------------------------------------+
+//¦ Define Variaveis Locais (Basicas)                            ¦
+//+--------------------------------------------------------------+
+cTit     := STR0001 // ' REQUERIMENTO DE SEGURO-DESEMPREGO - S.D. '
+cDesc1   := STR0002 // 'Requerimento de Seguro-Desemprego - S.D.'
+cDesc2   := STR0003 // 'Será impresso de acordo com os parametros solicitados pelo'
+cDesc3   := STR0004 // 'usuario.'
+cString  := 'SRA'
+cAlias   := 'SRA'
+aOrd     := {STR0005,STR0006}	// 'Matricula'###'Centro de Custo'
+WnRel    := 'SEGDES'
+cPerg    := Padr("SEGDES",Len(SX1->X1_GRUPO))//'SEGDES'                    
+cFilAnte := '··'
+lEnd     := .F.
+lFirst   := .T.
+aReturn  := { STR0007,1,STR0008,2,2,1,'',1 }	// 'Zebrado'###'Administraçäo'	
+aInfo    := {}
+nLastKey := 0
+nLinha	 := 0
+aRegs    := {}
+
+/*
+ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+³ Variaveis de Acesso do Usuario                               ³
+ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ*/
+cAcessaSRA	:= &( " { || " + ChkRH( "SEGDES" , "SRA" , "2" ) + " } " )
+
+//+--------------------------------------------------------------+                      
+//¦ Verifica as perguntas selecionadas                           ¦
+//+--------------------------------------------------------------+
+pergunte('SEGDES',.F.)
+   
+//+--------------------------------------------------------------+
+//¦ Variaveis utilizadas para parametros                         ¦
+//¦ mv_par01        //  FiLial De                                ¦
+//¦ mv_par02        //  FiLial Ate                               ¦
+//¦ mv_par03        //  Matricula De                             ¦
+//¦ mv_par04        //  Matricula Ate                            ¦
+//¦ mv_par05        //  Centro De Custo De                       ¦
+//¦ mv_par06        //  Centro De Custo Ate                      ¦
+//¦ mv_par07        //  Nº de Vias                               ¦
+//¦ mv_par08        //  Data Base                                ¦
+//¦ mv_par09        //  Verbas a serem somadas ao Salario        ¦
+//¦ mv_par10        //  Compl.Verbas a somar ao Salario          ¦
+//¦ mv_par11        //  Data Demissao De                         ¦
+//¦ mv_par12        //  Data Demissao Ate                        ¦
+//+--------------------------------------------------------------+
+   
+//+--------------------------------------------------------------+
+//¦ Envia controle para a funcao SETPRINT                        ¦
+//+--------------------------------------------------------------+
+WnRel :=SetPrint(cString,WnRel,cPerg,cTit,cDesc1,cDesc2,cDesc3,.F.,aOrd,.F.,'M')
+
+//+--------------------------------------------------------------+
+//¦ Carregando variaveis mv_par?? para Variaveis do Sistema.     ¦
+//+--------------------------------------------------------------+
+nOrdem  := aReturn[8]
+cFilDe  := If(!Empty(mv_par01), mv_par01 ,'00')
+cFilAte := If(!Empty(mv_par02), mv_par02 ,'99')
+cMatDe  := If(!Empty(mv_par03), mv_par03,'00000')
+cMatAte := If(!Empty(mv_par04), mv_par04,'99999')
+cCCDe   := If(!Empty(mv_par05), mv_par05,'0        ')
+cCCAte  := If(!Empty(mv_par06), mv_par06,'999999999')
+nVias   := If(!Empty(mv_par07), If(mv_par07<=0,1,mv_par07),1)
+dDtBase := If(!Empty(mv_par08), If(Empty(mv_par08),dDataBase,mv_par08),dDataBase)
+cVerbas := ALLTRIM(mv_par09)
+cVerbas += ALLTRIM(mv_par10)
+dDemiDe  := mv_par11
+dDemiAte := mv_par12
+   
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³                                                              ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+fTransVerba()
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Inicializa Impressao                                         ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+If ! fInicia(cString)
+	Return
+Endif     
+
+//If aReturn[5] = 1
+//	SetPrc(0,0)
+//EndIf
+
+nLinha	:= 6
+
+RptStatus({|| fSegDes()})// Substituido pelo assistente de conversao do AP5 IDE em 19/11/99 ==> 	RptStatus({|| Execute(fSegDes)})
+Return
+
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³FSEGDES   ºAutor  ³Microsiga           º Data ³  10-01-02   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³                                                            º±±
+±±º          ³                                                            º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ AP6                                                        º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß*/
+Static Function fSegDes()
+
+Local nCont := 0
+Local nX
+Local nTam	:= 0 
+
+dbSelectArea('SRA')
+dbSetOrder(nOrdem)
+SetRegua(RecCount())
+dbSeek(cFilDe + cMatDe,.T.)
+
+Do While !Eof()	
+	//+------------------------------------------- -----------------+
+	//¦ Incrementa Regua de Processamento.                           ¦
+	//+--------------------------------------------------------------+
+	IncRegua()
+
+	//+--------------------------------------------------------------+
+	//¦ Processa Quebra de Filial.                                   ¦
+	//+--------------------------------------------------------------+
+	If SRA->RA_FILIAL #cFilAnte
+		If	!fInfo(@aInfo,SRA->RA_FILIAL) .or. !( Fp_CodFol(@aCodFol,Sra->Ra_Filial) )
+			dbSkip()
+			Loop
+		Endif		
+		cFilAnte := SRA->RA_FILIAL		
+	Endif		
+	
+	//+--------------------------------------------------------------+
+	//¦ Cancela Impres¦o ao se pressionar <ALT> + <A>.               ¦
+	//+--------------------------------------------------------------+
+	If lEnd
+		@ pRow()+ 1, 00 PSAY STR0009 // ' CANCELADO PELO OPERADOR . . . '
+		Exit
+	EndIF
+	
+	//+--------------------------------------------------------------+
+	//¦ Consiste Parametrizaç¦o do Intervalo de Impress¦o.           ¦
+	//+--------------------------------------------------------------+
+	If 	(SRA->RA_Filial < cFilDe)	.Or. (SRA->RA_FILIAL > cFilAte)	.Or.;
+		(SRA->RA_MAT < cMatDe)		.Or. (SRA->RA_MAT > cMatAte)	.Or.;
+		(SRA->RA_CC < cCcDe)		.Or. (SRA->RA_CC > cCCAte) 
+        SRA->(dbSkip())
+		Loop
+	EndIf
+	
+	//+--------------------------------------------------------------+
+	//¦ Pesquisando o Tipo de Rescisao ( Indenizada ou nao )         ¦
+	//+--------------------------------------------------------------+
+	cAlias := Alias()                                                            
+	lAchouSrg := .F.
+	dbSelectArea('SRG')     
+	If dbSeek(SRA->RA_FILIAL+SRA->RA_MAT)
+		While ! EOF() .And. SRA->RA_FILIAL+SRA->RA_MAT == SRG->RG_FILIAL+SRG->RG_MAT
+			If (SRG->RG_DATADEM < dDemiDe) .Or. (SRG->RG_DATADEM > dDemiAte) .Or. SRG->RG_EFETIVA == "N"
+				SRG->(dbSkip())
+				Loop
+			EndIf
+			lAchouSrg := .T.
+			Exit
+		Enddo
+	EndIf    
+		/*
+	ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	³Caso nao encontre o funcionario no SRG, le o proximo funcionario no SRA³
+	ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	*/	
+	If ! lAchouSrg .OR.(SRG->RG_DATADEM < dDemiDe) .Or. (SRG->RG_DATADEM > dDemiAte) .Or. SRG->RG_EFETIVA == "N"
+		dbSelectArea("SRA")
+		dbSkip()
+		Loop
+	Endif
+	
+
+  	/*
+	ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	³Consiste Filiais e Acessos                                             ³
+	ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	*/
+	IF !( SRA->RA_FILIAL $ fValidFil() .and. Eval( cAcessaSRA ) )
+		dbSelectArea("SRA")
+   		dbSkip()
+  		Loop
+	EndIF
+
+
+	//--Carregar a descricao do tipo da rescisao		
+	cIndeniz   := fPHist82(SRG->RG_Filial,'32',SRG->RG_TipoRes,32,1)
+	
+	//+--------------------------------------------------------------+
+	//¦ Variaveis utilizadas na impressao.                           ¦
+	//+--------------------------------------------------------------+
+	cNome      := Left(SRA->RA_Nome,38)
+	cMae       := Left(SRA->RA_Mae,38)     
+	cEndCompl  := AllTrim(SRA->RA_Endereco) + '-' + AllTrim(SRA->RA_Bairro)   + '-' + AllTrim(SRA->RA_MUNICIP)   + ' ' + alltrim(SRA->RA_Complem) 
+	cEnd       := Left(cEndCompl, 38) 	
+	cCompl	   := substr(cEndCompl,39,14)
+	If Len(cCompl) < 14 
+		nTam	:= 14 - Len(cCompl)
+		cCompl	:= cCompl+space(nTam)
+	Endif 
+	cCep       := Transform(Left(SRA->RA_Cep,8),'@R #####-###')
+	cUF        := Left(SRA->RA_Estado,2)
+	cFone      := Left(alltrim(SRA->RA_Telefon),10)
+	cTpInsc    := If(aInfo[15]==1,'2','1') //-- 1=C.G.C. 2=C.E.I.
+	cCgc       := Transform(Left(aInfo[8],14),'@R ')
+	cCNAE      := Left(aInfo[16],5)
+	cPis       := Left(SRA->RA_Pis,11)
+	cCTPS      := Left(SRA->RA_NumCp,7)
+	cCTSerie   := Right(Alltrim(SRA->RA_SerCp),3)
+	cCTUF      := Left(SRA->RA_UFCP,2)
+	cCBO       := fCodCBO(SRA->RA_FILIAL,SRA->RA_CODFUNC,dDtBase)
+	cOcup      := AchaDescFun(SRA->RA_CodFunc,SR7->R7_FILIAL)   //DescFun(SRA->RA_CodFunc,SRA->RA_Filial)
+	dAdmissao  := SRA->RA_Admissa
+	dDemissao  := SRG->RG_DATADEM
+	cSexo      := If(Sra->RA_Sexo=='M','1','2')
+	dNascim    := SRA->RA_Nasc
+	cHrSemana  := StrZero(Int(SRA->RA_HrSeman),2)
+	cMat       := Left(SRA->RA_Mat,6)
+	cFil       := Left(SRA->RA_Filial,2)
+	cCC        := Left(SRA->RA_CC,9)
+	cCpf	   := SRA->RA_CIC
+	cNMeses    := fMesesTrab (SRA->RA_ADMISSA,If(Empty(SRG->RG_DTAVISO),SRG->RG_DATADEM,SRG->RG_DTAVISO))
+	cNMeses	   := If (SRA->RA_MESESAN > 0,cNMeses + SRA->RA_MESESAN,CNMeses) 
+	cNMeses    := If(cNMeses<=36,StrZero(cNMeses,2),'36')
+	c6Salarios := If(Val(cNMeses)+SRA->RA_MesesAnt>=6,'1','2')
+	
+	//+--------------------------------------------------------------+
+	//¦ Pesquisando o Tipo de Rescisao ( Indenizada ou nao )         ¦
+	//+--------------------------------------------------------------+
+	cAlias := Alias()
+	dbSelectArea('SRG')
+	If dbSeek(SRA->RA_Filial+SRA->RA_Mat,.F.)
+		cIndeniz   := fPHist82(SRA->RA_Filial,'32',SRG->RG_TipoRes,32,1)
+	Else
+		cIndeniz   := ' '	
+	EndIf
+	dbSelectArea(cAlias)
+
+	If cIndeniz == "I"
+	   cIndeniz := "1"
+	Else
+	   cIndeniz := "2"
+	Endif
+	
+	//
+	cGrInstru := "1"
+	If SRA->RA_GRINRAI == "10"
+		cGrInstru := "1"
+	Elseif SRA->RA_GRINRAI == "20"
+		cGrInstru := "2"					
+	Elseif SRA->RA_GRINRAI == "25"
+		cGrInstru := "3"					
+	Elseif SRA->RA_GRINRAI == "30"
+		cGrInstru := "4"					
+	Elseif SRA->RA_GRINRAI == "35"
+		cGrInstru := "5"					
+	Elseif SRA->RA_GRINRAI == "40"
+		cGrInstru := "6"					
+	Elseif SRA->RA_GRINRAI == "45"
+		cGrInstru := "7"					
+	Elseif SRA->RA_GRINRAI == "50"
+		cGrInstru := "8"					
+	Else
+		cGrInstru := "9"					
+	Endif
+
+	//+--------------------------------------------------------------+
+	//¦ Pesquisando os Tres Ultimos Salarios ( Datas e Valores )     ¦
+	//+--------------------------------------------------------------+	
+	cTipo   	:= "A"
+	nSalMes		:= 0				   				//--  Incluso verbas que incorporam  ao salario 
+	nVAlUlt 	:= nValPen		:= nValant		:=0
+	NValUltSal	:= nValPenSal	:= nValAntSal	:=0
+	dDTUltSal 	:= dDemissao						//-- Data do Ultimo Salario 
+
+	//-- Data do Penultimo Salario.
+	dDTPenSal := If(Month(dDemissao)-1#0,CtoD('01/' +StrZero(Month(dDemissao)-1,2)+'/'+Right(StrZero(Year(dDemissao),4),2)),CtoD('01/12/'+Right(StrZero(Year(dDemissao)-1,4),2)) )
+	If MesAno(dDtPenSal) < MesAno(dAdmissao)
+		dDTPenSal 	:= CTOD("  /  /  ")
+ 		nValPenSal 	:= 0.00
+    Endif
+
+	//-- Data do Antepenultimo Salario.	
+	dDTAntSal := If(Month(dDtPenSal)-1#0,CtoD('01/'+StrZero(Month(dDtPenSal)-1,2)+'/'+Right(StrZero(Year(dDtPenSal),4),2)),CtoD('01/12/'+Right(StrZero(Year(dDtPenSal)-1,4),2)) )	
+	If MesAno(dDtAntSal) < MesAno(dAdmissao)
+		dDTAntSal 	:= CTOD("  /  /  ")
+		nValAntSal 	:= 0.00
+    Endif
+	
+	/*
+	ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	³Busca Salario ( + verba incorporada)do Movto Acumulado                 ³  
+	³Somar verbas informadas nos parametros                                 ³
+	ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	*/
+	//fSalario(@nSalario,@nSalHora,@nSalDia,@nSalMes,cTipo)
+	nSalMes		:= SRG->RG_SALMES   				//--  Incluso verbas que incorporam  ao salario 
+	nValUltSal 	:= nSalMes
+		
+	fSomaSrr(StrZero(Year(dDTUltSal),4), StrZero(Month(dDTUltSal),2), cVerbas, @nValUlt)
+    //--Penultimo 
+	If !Empty(dDTPenSal)              
+		nValPen := fBuscaAcm(cVerbas + acodfol[318,1]  ,,dDTPenSal,dDTPenSal,"V")	//-- Salario do mes + verbas que incorporaram  ao salario
+		//--Pesquisa no movimento mensal quando o mes corrente estiver aberto
+		//--e nao encontrar salario nos acumulados anuais.
+		If nValPen == 0 .And. MesAno(dDTPenSal) == SuperGetMv("MV_FOLMES")
+			If SRC->(Dbseek(SRA->(RA_FILIAL+RA_MAT)))
+				While !SRC->(eof()) .And. SRA->(RA_FILIAL+RA_MAT) == SRC->(RC_FILIAL+RC_MAT)
+					If SRC->RC_PD $cVerbas + acodfol[318,1]
+						nValPen += SRC->RC_VALOR
+					Endif
+					SRC->(dbskip())
+				Enddo
+			Endif
+		Endif
+	Endif
+	//--Antepenultimo
+	If !Empty(dDTAntSal)
+		nValAnt := fBuscaAcm(cVerbas + acodfol[318,1]   ,,dDTAntSal,dDTAntSal,"V") 	//-- Salario do mes + verbas que incorporaram  ao salario 
+	Endif
+	
+	//--Somar verbas informardas aos salarios
+	nValUltSal += nValUlt
+	nValPenSal += nValPen
+	nValAntSal += nValAnt
+
+	//+--------------------------------------------------------------+
+	//¦** Inicio da Impressao do Requerimento de Seguro-Desemprego **¦
+	//+--------------------------------------------------------------+	
+	For Nx := 1 to nVias
+		//If nCont >= 1
+		if !lfirst
+			SetPrc(0,0)
+			nLinha	:= 12
+	    endif		
+		//Else
+		//	nCont:= nCont + 1
+		//Endif
+		fImpSeg()
+		If aReturn[5] # 1
+			If lFirst  
+				fInicia(cString)
+				nLinha	:= 10
+				Pergunte("GPR30A",.T.)                 
+				lFirst	:= If(mv_par01 = 1 ,.F. , .T. )    //  Impressao Correta ? Sim/Nao 
+				If lFirst == .T.       						// Se impressao esta incorreta, zera contador para imprimir o numero de vias correto
+					nx := 0 
+					Loop 
+				EndIf
+			EndIf    
+    	Endif
+	Next Nx
+
+	//+--------------------------------------------------------------+
+	//¦** Final  da Impressao do Requerimento de Seguro-Desemprego **¦
+	//+--------------------------------------------------------------+
+	dbSelectArea("SRA")
+	dbSkip()	
+EndDo	
+
+//+--------------------------------------------------------------+
+//¦ Termino do Relatorio.                                        ¦
+//+--------------------------------------------------------------+
+dbSelectArea( 'SRA' )
+RetIndex('SRA')
+dbSetOrder(1)   
+dbGoTop()
+Set Device To Screen
+
+If aReturn[5] == 1
+	Set Printer To
+	dbCommitAll()
+	OurSpool(WnRel)
+Endif
+
+MS_Flush()
+
+Return
+
+
+
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³fImpSeg   ºAutor  ³Microsiga           º Data ³  10-01-02   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³ Impressao do Requerimento de Seguro-Desemprego			  º±±
+±±º          ³                                                            º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ AP6                                                        º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß*/
+Static Function fImpSeg()
+Local nColIni	:= 08
+//+--------------------------------------------------------------+
+//¦** Inicio da Impressao do Requerimento de Seguro-Desemprego **¦
+//+--------------------------------------------------------------+
+@ nLinha, 08 PSAY  fPluSpace( cNome )
+nLinha	+= 3 
+@ nLinha, 08 PSAY  fPluSpace( cMae )
+nLinha	+= 3 
+@ nLinha, 08 PSAY fPluSpace( cEnd )
+nLinha	+= 3
+@ nLinha, 08 PSAY fPluSpace( cCompl )
+//@ nLinha, nColIni+ 30  PSAY fPluSpace( cCep )           
+@ nLinha, 38 PSAY fPluSpace( cCep )          
+@ nLinha, 58 PSAY fPluSpace( cUF )
+@ nLinha, 64 PSAY fPluSpace( cFone )
+nLinha	+= 3 
+@ nLinha, 08 PSAY fPluSpace( cPIS )
+@ nLinha, 34 PSAY fPluSpace( cCTPS ) 
+@ nLinha, 48 PSAY fPluSpace( cCTSerie )
+@ nLinha, 54 PSAY fPluSpace( cCTUF )
+@ nLinha, 62 PSAY fPluSpace( cCPF )
+nLinha	+= 3
+@ nLinha, 16 PSAY fPluSpace( cTpInsc )
+@ nLinha, 21 PSAY fPluSpace( cCgc)   //fPluSpace( cCgc )
+@ nLinha, 52 PSAY fPluSpace( cCnae)  //fPluSpace( cCNAE )   
+@ nLinha, 64 PSAY SUBSTR(aInfo[3],1,18)
+nLinha += 1  
+@ nLinha, 64 PSAY SUBSTR(aInfo[3],19,20)  
+NlINHA += 1
+@ nLinha, 64 PSAY "CGC " + cCgc
+nLinha += 1
+@ nLinha, 08 PSAY fPluSpace( cCBO )
+@ nLinha, 22 PSAY cOcup  
+@ nLinha, 64 PSAY aInfo[4]
+nLinha	+= 1
+@ nLinha, 64 PSAY aInfo[7] + " " + aInfo[5]
+nLinha += 1
+@ nLinha, 64 PSAY aInfo[6]
+nLinha	+= 4                                                                      
+@ nLinha, 08 PSAY fPluSpace( StrZero(Day(dAdmissao),2) ) + fPluSpace( StrZero(Month(dAdmissao),2) ) + fPluSpace( Right(StrZero(Year(dAdmissao),4),2))
+@ nLinha, 23 PSAY fPluSpace( StrZero(Day(dDemissao),2) ) + fPluSpace( StrZero(Month(dDemissao),2) ) + fPluSpace( Right(StrZero(Year(dDemissao),4),2))
+@ nLinha, 46 PSAY fPluSpace( cSexo )
+@ nLinha, 58 PSAY fPluSpace( cGrInstru )
+@ nLinha, 63 PSAY fPluSpace( StrZero(Day(dNascim),2) ) + fPluSpace( StrZero(Month(dNascim),2)) + fPluSpace( Right(StrZero(Year(dNascim),4),2))
+@ nLinha, 78 PSAY fPluSpace( cHrSemana )
+nLinha	+= 3
+@ nLinha, 08 PSAY fPluSpace( StrZero(Month(dDtAntSal),2))
+@ nLinha, 13 PSAY fPluSpace( Transform(nValAntSal*100,'@E 9999999999' ))
+@ nLinha, 33 PSAY fPluSpace( StrZero(Month(dDtPenSal),2) )
+@ nLinha, 38 PSAY fPluSpace( Transform(nValPenSal*100,'@E 9999999999'))
+@ nLinha, 59 PSAY fPluSpace( StrZero(Month(dDtUltSal),2) )
+@ nLinha, 64 PSAY fPluSpace( Transform(nValUltSal*100,'@E 9999999999'))
+nLinha	+= 3
+@ nLinha, 08 PSAY fPluSpace( Transform( ( nValAntSal+nValPenSal+nValUltSal) *100,'@E 9999999999'))
+@ nLinha, 80 PSAY fPluSpace( cNMeses  )
+nLinha	+= 3
+@ nLinha, 28 PSAY fPluSpace( c6Salarios)
+@ nLinha, 47 PSAY fPluSpace( cIndeniz  )
+nLinha	+= 15
+@ nLinha, nColIni PSAY fPluSpace( cPis )                      //Alterei nLinha, 08 para nLinha, nColIni
+nLinha	+= 3   
+//alert(str(nlinha,6))
+@nlinha,nColIni PSAY fPluSpace(cNome)          //Alterei de nlinha,30 PSAY fPluSpace(SRA->RA_Nome)  para nLinha, nColIni PSAY fPluSpace (cNome) 
+nLinha	+= 09
+@ nLinha,08 PSAY ' ' 
+
+Return
+
+
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³fSomaSRR  ºAutor  ³Microsiga           º Data ³  10-01-02   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³ Soma Verbas do arquivo SRR								  º±±
+±±º          ³                                                            º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ÌParametros³ CAno 	-Ano do ultimo salario                            º±±
+±±º          ³ CMes 	-Mes do ultimo salario                            º±±
+±±º          ³ CVerbas  -Verbas a serem somada                            º±±
+±±º          ³ nValor   -Valor das verbas                                 º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ AP6                                                        º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß*/
+static Function fSomaSrr(cAno, cMes, cVerbas, nValor)
+
+Local lRet    := .T.
+Local cPesq   := ''
+Local cFilSRR := If(Empty(xFilial('SRR')),xFilial('SRR'),SRA->RA_FILIAL)
+Local dDtGerar:= ctod('  /  /  ')	
+
+//-- Reinicializa Variaveis
+cAno    := If(Empty(cAno),StrZero(Year(dDTUltSal),4),cAno)
+cMes    := If(Empty(cMes),StrZero(Month(dDTUltSal),2),cMes)
+cVerbas := If(Empty(cVerbas),'',AllTrim(cVerbas))
+nValor  := If(Empty(nValUlt).Or.ValType(nValUlt)#'N',0,nValUlt)
+
+Begin Sequence
+
+	If Empty(cVerbas) .Or. Len(cVerbas) < 3 .Or. ;
+		!SRR->(dbSeek((cPesq := cFilSRR + SRA->RA_MAT +'R'+ cAno + cMes), .T.))
+		lRet := .F.
+		Break
+	EndIf
+
+
+	dbSelectarea('SRG')
+	If dbSeek(SRA->RA_Filial+SRA->RA_Mat,.F.)
+		dDtGerar := SRG->RG_DTGERAR
+		dbSelectArea("SRR")
+		dbSeek(SRA->RA_Filial+SRA->RA_Mat,.F.)
+		While !EOF() .And. RR_FILIAL+RR_MAT == cFil+cMat
+			If dDtGerar == SRR->RR_DATA
+				If SRR->RR_PD $ cVerbas
+					If PosSrv(SRR->RR_PD,SRR->RR_FILIAL,"RV_TIPOCOD") $ "1*3"
+				  		nValor += SRR->RR_VALOR
+					Else
+						nValor -= SRR->RR_VALOR
+					EndIf
+				Endif
+			EndIf
+			SRR->(DbSkip())
+		Enddo	
+	EndIf
+
+	If nValor == 0
+		lRet := .F.
+		Break
+	EndIf
+
+End Sequence
+dbSelectArea('SRA')
+Return lRet
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³fInicia   ºAutor  ³R.H.Natie           º Data ³  11/12/01   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³Inicializa Impressao                                        º±±
+±±º          ³                                                            º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ AP5                                                        º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß*/
+Static Function fInicia(cString)
+
+//--Lendo os Driver's de Impressora e gravando no Array--// 
+MS_Flush()
+aDriver := ReadDriver()
+If nLastKey == 27
+	Return .F.
+Endif
+SetDefault(aReturn,cString)
+If nLastKey == 27
+	Return  .F. 
+Endif
+Return .T.
+
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³fTransVerbaºAutor ³R.H.                º Data ³  17/08/07   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³                                                            º±±
+±±º          ³                                                            º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ AP5                                                        º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß*/
+Static Function  fTransVerba()
+Local cPD	:= ""
+Local nX	:= 0
+
+For nX := 1 to Len(cVerbas) step 3 
+	cPD += Subs(cVerbas,nX,3)
+	cPD += "/" 
+Next nX
+
+cVerbas:= cPD
+
+Return( )
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³fPluSpace ºAutor  ³R.H.                º Data ³  14/10/04   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³                                                            º±±
+±±º          ³                                                            º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ Generico                                                   º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß*/
+Static Function  fPluSpace( cDet )
+Local cDetF :=""
+Local nX	:= 0
+
+For nX := 1 to Len(cDet)
+	cDetF += Subs(cDet,nX,1) + space(1)
+Next nX    
+
+Return(cDetF) 
+
+
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o	 ³DescFun	³ Autor ³ Ze Maria			    ³ Data ³ 23.02.95 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Retorna a Descricao da Funcao 							  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso		 ³ Generico 												  ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß/*/
+Static Function AchaDescfun(cCodigo,cFil,nBytes)
+Local cAlias := Alias()
+If nBytes = NIL
+	nBytes := 40
+Endif
+If nBytes > 40
+	nBytes := 40
+Endif
+dbSelectArea ( "SRJ" )
+If (cFil # Nil .And. cFilial == '  ' ) .Or. cFil == Nil
+	cFil := cFilial
+Endif
+If dbSeek ( cFil + cCodigo )
+	cRet := Left(RJ_CPLFUN+Space(nBytes),nBytes)
+Else
+	cRet := Left("** Nao Cadastrado **"+Space(nBytes),nBytes)  //"** Nao Cadastrado **"
+Endif
+dbSelectArea ( cAlias )
+Return ( cRet )
+
+
+

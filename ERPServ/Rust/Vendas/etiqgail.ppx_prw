@@ -1,0 +1,230 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 16 "e:\protheus12\rdmake\pcp\etiqgail.prw"
+Function U_ETIQGAIL(_CTIPO,_NOPINI,_NOPFIM,_CPRODINI,_CPRODFIM,_CREIMP,_CQUANTREIMP)
+
+Local aEmp := {}
+
+__SetCentury("ON" )
+
+If !Pergunte("ETQZEB", .T. )
+	Return
+Endif
+
+_CTIPO   := MV_PAR01
+_NQTDETQ := MV_PAR02
+_NQTD    := MV_PAR03
+_UN      := MV_PAR04
+_NOP     := MV_PAR05
+_CPROD   := MV_PAR06
+_FABRIC  := MV_PAR07
+_VALID   := MV_PAR08
+_LOTE_A  := MV_PAR09
+_LOTE_B  := MV_PAR10
+_LOTE_C  := MV_PAR11
+
+_NIMP    := 0
+
+
+
+
+
+
+
+
+
+
+
+
+aadd(aEmp,"GRESSIT REVESTIMENTOS INDUSTRIA E COMERCIO LTDA")
+aadd(aEmp,"Rua Cavadas, 988 | Guarulhos | Sao Paulo | Brasil")
+aadd(aEmp,"Fone (+55)11 2423-2600 | Fax (+55)11 2423-2669")
+aadd(aEmp,"SAC(+55)2423-2600 - Industria Brasileira | CNPJ: 62.708.862/0001-20")
+aadd(aEmp,"Fabricado por: CNPJ: 68.271.717/0001-01")
+aadd(aEmp,"Quimico Responsavel do fabricante - CRQ 01103757 1a Regiao")
+aadd(aEmp,"WWW.GAIL.COM.BR")
+aadd(aEmp,"")
+aadd(aEmp,"")
+
+If MsgYesNo(oemtoansi("Impressora está pronta?"))
+
+	dbselectarea("SB1")
+	DBSETORDER(1)
+	If DBSEEK(XFILIAL("SB1")+_CPROD, .f. )
+
+		While _NIMP < _NQTDETQ
+
+			dbselectarea("SAH")
+			DBSETORDER(1)
+			If !DBSEEK(XFILIAL("SAH")+SB1->B1_UM, .f. )
+				msgstop(oemtoansi("Unid.Medida não encontrada!"))
+			Endif
+
+			IF  _CTIPO=1
+
+				cPorta:="LPT1"
+
+				MSCBPRINTER("ZEBRA",cPorta, , , .F. , , , , , , .T. )
+				MSCBBEGIN(1,6,)
+
+
+
+
+
+
+
+
+
+
+
+
+				MSCBSAY(67,45,aEmp[1],"R","0","016,019")
+				MSCBSAY(65,45,aEmp[2],"R","0","016,017")
+				MSCBSAY(63,45,aEmp[3],"R","0","016,017")
+				MSCBSAY(61,45,aEmp[4],"R","0","016,017")
+				MSCBSAY(59,45,aEmp[5],"R","0","016,017")
+				MSCBSAY(57,45,aEmp[6],"R","0","016,017")
+				MSCBSAY(55,45,aEmp[7],"R","0","016,017")
+				MSCBSAY(53,45,aEmp[8],"R","0","016,017")
+				MSCBSAY(51,45,aEmp[9],"R","0","016,020")
+
+
+	    		MSCBSAY(59,05,SB1->B1_ESPECIF,"R","0","024,033")
+				MSCBSAY(40,10,SB1->B1_ESPECIF,"R","0","024,033")
+
+				MSCBSAY(35,05,"Codigo:","R","0","021,025")
+				MSCBSAY(35,15,_CPROD,"R","0","019,020")
+
+				MSCBSAY(32,05,"Quantidade:","R","0","021,025")
+				MSCBSAY(32,21,STR(_NQTD,9,3)+" "+_UN,"R","0","019,020")
+
+				MSCBSAY(29,05,"Grupo Embalagem:","R","0","021,025")
+				MSCBSAY(29,30,SB1->B1_XGREMB,"R","0","019,020")
+
+				MSCBSAY(35,40,"Fabricacao:","R","0","021,025")
+				MSCBSAY(35,55,dtoc(_FABRIC),"R","0","019,020")
+
+				MSCBSAY(32,40,"Validade:","R","0","021,025")
+				MSCBSAY(32,55,DTOC(_valid),"R","0","019,020")
+
+				MSCBSAY(29,40,"Classe de Risco:","R","0","021,025")
+				MSCBSAY(29,61,SB1->B1_CLARISC,"R","0","019,020")
+
+				If !EMPTY(_LOTE_A)
+					MSCBSAY(35,75,"Lote:","R","0","021,025")
+					MSCBSAY(35,83,_LOTE_A,"R","0","019,020")
+				Endif
+
+				If !EMPTY(_LOTE_B)
+					MSCBSAY(32,72,"Lote:","R","0","021,025")
+					MSCBSAY(32,83,_LOTE_B,"R","0","019,020")
+				Endif
+
+				If !EMPTY(_LOTE_C)
+
+					MSCBSAY(29,83,_LOTE_C,"R","0","019,020")
+				Endif
+
+				MSCBSAY(22,19,"NAO TRANSPORTAR JUNTO A ALIMENTOS E MEDICAMENTOS","R","0","021,025")
+				MSCBSAY(05,14,RTRIM(SB1->B1_XNEMB)+" "+RTRIM(SB1->B1_XDCLASS)+" "+RTRIM(SB1->B1_ONU),"R","0","019,023")
+
+				MSCBSAY(15,07,"Composicao:","R","0","019,023")
+				MSCBSAY(15,30,SB1->B1_COMPOSI,"R","0","020,019")
+
+
+				MSCBSAY(10,07,"Preparacao e Uso:","R","0","019,023")
+				MSCBSAY(10,30,"Conforme descrito na embalagem do produto ou Boletim Tecnico","R","0","020,019")
+
+				MSCBBOX(04,04,27,103)
+				MSCBLineV(09,04,103,3)
+				MSCBLineV(20,04,103,3)
+				MSCBLineH(09,29,20,3)
+
+				MSCBEND()
+				MSCBCLOSEPRINTER()
+
+			ELSEIF _CTIPO=2
+
+				cPorta:="LPT2"
+				MSCBPRINTER("ZEBRA","LPT2", , , .F. , , , , , , .T. )
+				MSCBBEGIN(1,6,)
+
+				MSCBSAY(132,92,aEmp[1],"R","0","028,029")
+				MSCBSAY(129,92,aEmp[2],"R","0","019,020")
+				MSCBSAY(126,92,aEmp[3],"R","0","019,020")
+				MSCBSAY(123,92,aEmp[4],"R","0","019,020")
+				MSCBSAY(120,92,aEmp[5],"R","0","019,020")
+				MSCBSAY(117,92,aEmp[6],"R","0","019,020")
+				MSCBSAY(114,92,aEmp[7],"R","0","019,020")
+				MSCBSAY(117,92,aEmp[8],"R","0","019,020")
+				MSCBSAY(115,92,aEmp[9],"R","0","022,022")
+
+				MSCBSAY(107,0,SB1->B1_ESPECIF,"R","0","034,045")
+
+
+				MSCBSAY(102,5,"Codigo:","R","0","027,031")
+				MSCBSAY(102,20,_CPROD,"R","0","022,027")
+
+				MSCBSAY(97,5,"Quantidade:","R","0","027,031")
+				MSCBSAY(97,27,STR(_NQTD,9,3)+" "+_UN,"R","0","022,027")
+
+
+
+
+				MSCBSAY(102,65,"Fabricacao:","R","0","027,031")
+				MSCBSAY(102,85,dtoc(_FABRIC),"R","0","022,027")
+
+				MSCBSAY(97,65,"Validade:","R","0","027,031")
+				MSCBSAY(97,85,dtoc(_valid),"R","0","022,027")
+
+
+
+
+				If !EMPTY(_LOTE_A)
+					MSCBSAY(102,122,"Lote:","R","0","027,031")
+					MSCBSAY(102,134,_LOTE_A,"R","0","022,027")
+				Endif
+
+				If !EMPTY(_LOTE_B)
+					MSCBSAY(97,122,"Lote:","R","0","027,031")
+					MSCBSAY(97,134,_LOTE_B,"R","0","022,027")
+				Endif
+
+
+				MSCBEND()
+				MSCBCLOSEPRINTER()
+
+			ENDIF
+
+
+
+
+			dbselectarea("SB1")
+			_NIMP++
+
+		END
+
+	Else
+
+		msgstop(oemtoansi("Produto não encontrado!"))
+
+	End
+
+End
+
+__SetCentury("OFF" )
+
+dbselectarea("SB1")
+dbclosearea()
+
+dbselectarea("SAH")
+dbclosearea()
+
+dbselectarea("SC2")
+dbclosearea()
+
+dbselectarea("SZ2")
+dbclosearea()
+
+Return

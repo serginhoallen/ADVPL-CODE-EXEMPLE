@@ -1,0 +1,951 @@
+#INCLUDE "TMKR014.CH"
+#INCLUDE "REPORT.CH"
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡„o    ³ TMKR014  ³ Autor ³ Armando M. Tessaroli  ³ Data ³ 01/04/03 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o ³ Cancelamentos da Rotina de Televendas                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ Televendas (SUA)                                           ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso		 ³ Relatorio Personalizavel									  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ ATUALIZACOES SOFRIDAS DESDE A CONSTRUCAO INICIAL.                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ANALISTA  ³ DATA   ³ BOPS ³MOTIVO DA ALTERACAO                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Danilo Ca.³30/06/06³99186 ³Desenvolvimento relatorio personalizavel R4.³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Function TMKR014()
+Local oReport				// Objeto para geracao do relatorio
+Local aArea := GetArea()	// Salva a area
+
+If !FindFunction("TRepInUse") .OR. !TRepInUse()
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Executa versao anterior do fonte³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	TMKR014R3()
+Else
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Variaveis utilizadas para parametros                          ³
+	//³ Mv_Par01           // Do Atendimento                          ³
+	//³ Mv_Par02           // Ate o Atendimento                       ³
+	//³ Mv_Par03           // A Partir de                             ³
+	//³ Mv_Par04           // Ate o Data                              ³
+	//³ Mv_Par05           // Do Vendedor                             ³
+	//³ Mv_Par06           // Ate o Vendedor                          ³
+	//³ Mv_Par07           // Do Cliente                              ³
+	//³ Mv_Par08           // Ate o Cliente                           ³
+	//³ Mv_Par09           // Tipo do Relatorio                       ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	Pergunte("TMK014",.F.)
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Interface de impressao³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	oReport := TKR014RptDef()
+	oReport:PrintDialog()
+EndIf
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Restaura a area³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+RestArea( aArea )
+Return
+
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡„o    ³ TMKR014R3³ Autor ³ Armando M. Tessaroli  ³ Data ³ 01/04/03 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o ³ Cancelamentos da Rotina de Televendas                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ Televendas (SUA)                                           ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Analista  ³ Data/Bops/Ver ³Manutencao Efetuada                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Marcelo K.³14/07/03³7.10  ³Revisao da impressao das descricoes e dos   ³±±
+±±³          ³        ³      ³totais                                      ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Function TMKR014R3()
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Define Variaveis                                             ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Local wnrel   	:= "TMKR014"  	 		// Nome do Arquivo utilizado no Spool
+Local Titulo 	:= STR0001				// "Ligacoes Cenceladas - Televendas"
+Local cDesc1 	:= STR0002				// "Este programa ira emitir uma relacao das Ligacoes"
+Local cDesc2 	:= STR0003				// "canceladas pelo operador no atendimento Televendas"
+Local cDesc3 	:= STR0004				// "conforme os parametros previamente definidos"
+
+Local nomeprog	:= "TMKR014.PRX"		// nome do programa
+Local cString 	:= "SUA"				// Alias utilizado na Filtragem
+Local lDic    	:= .F. 					// Habilita/Desabilita Dicionario
+Local lComp   	:= .F. 					// Habilita/Desabilita o Formato Comprimido/Expandido
+Local lFiltro 	:= .T. 					// Habilita/Desabilita o Filtro
+
+Private Tamanho := "G" 					// P/M/G
+Private Limite  := 220 					// 80/132/220
+Private aReturn := { STR0005,;			// [1] Reservado para Formulario	//"Zebrado"
+					 1,;				// [2] Reservado para N§ de Vias
+					 STR0006,;			// [3] Destinatario					//"Administracao"
+					 2,;				// [4] Formato => 1-Comprimido 2-Normal	
+					 2,;	    		// [5] Midia   => 1-Disco 2-Impressora
+					 1,;				// [6] Porta ou Arquivo 1-LPT1... 4-COM1...
+					 "",;				// [7] Expressao do Filtro
+					 1 } 				// [8] Ordem a ser selecionada
+					 					// [9]..[10]..[n] Campos a Processar (se houver)
+Private m_pag   := 1  				 	// Contador de Paginas
+Private nLastKey:= 0  				 	// Controla o cancelamento da SetPrint e SetDefault
+Private cPerg   := "TMK014"  		 	// Pergunta do Relatorio
+Private aOrdem  := {}  				 	// Ordem do Relatorio
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Verifica as perguntas selecionadas                           ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Pergunte(cPerg,.F.)
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Variaveis utilizadas para parametros                          ³
+//³ Mv_Par01           // Do Atendimento                          ³
+//³ Mv_Par02           // Ate o Atendimento                       ³
+//³ Mv_Par03           // A Partir de                             ³
+//³ Mv_Par04           // Ate o Data                              ³
+//³ Mv_Par05           // Do Vendedor                             ³
+//³ Mv_Par06           // Ate o Vendedor                          ³
+//³ Mv_Par07           // Do Cliente                              ³
+//³ Mv_Par08           // Ate o Cliente                           ³
+//³ Mv_Par09           // Tipo do Relatorio                       ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+wnrel:=SetPrint(cString,wnrel,cPerg,@titulo,cDesc1,cDesc2,cDesc3,lDic,aOrdem,lComp,Tamanho,lFiltro)
+
+If (nLastKey == 27)
+	DbSelectArea(cString)
+	DbSetOrder(1)
+	DbClearFilter()
+	Return
+Endif
+
+SetDefault(aReturn,cString)
+
+If (nLastKey == 27)
+	DbSelectArea(cString)
+	DbSetOrder(1)
+	DbClearFilter()
+	Return
+Endif
+
+RptStatus({|lEnd| TK014Imp(@lEnd,wnRel,cString,nomeprog,Titulo)},Titulo)
+
+Return(.T.)
+
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡„o    ³ TK014Imp ³ Autor ³ Armando M. Tessaroli  ³ Data ³ 20/03/03 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o ³ Chamada canceladas no Televendas                           ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Uso       ³ Televendas                                                 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Analista  ³ Data/Bops/Ver ³Manutencao Efetuada                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³          ³        ³      ³                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function TK014Imp(lEnd,wnrel,cString,nomeprog,Titulo)
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Variaveis utilizadas para Impressao Do Cabecalho e Rodape    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Local nLi		:= 0								// Linha a ser impressa
+Local nMax		:= 58								// Maximo de linhas suportada pelo relatorio
+Local cbCont	:= 0								// Numero de Registros Processados
+Local cbText	:= SPACE(10)						// Mensagem do Rodape
+Local cCabec1	:= "" 								// Label dos itens
+Local cCabec2	:= "" 								// Label dos itens
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Declaracao de variaveis especificas para este relatorio³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Local dData			:= CTOD("")						// Para quebra de relatorio
+Local cCodSUA		:= ""							// Trata a quebra pelo cabecalho do atendimento
+Local nI			:= 0							// Controle
+Local aLinhas		:= {}							// Guarda as linhas do campoa memo
+Local cSUA			:= "SUA"						// Gerencia os alias para tratamento do join em top e dbf
+Local cSUB			:= "SUB"						// Gerencia os alias para tratamento do join em top e dbf
+Local cSB1			:= "SB1"						// Gerencia os alias para tratamento do join em top e dbf
+Local aUA_Oper		:= TkSx3Box("UA_OPER")			// Busca no DD SX3 as opcoes para o campo
+Local aUA_TMK		:= TkSx3Box("UA_TMK")			// Busca no DD SX3 as opcoes para o campo
+Local aUA_TpFrete	:= TkSx3Box("UA_TPFRETE")		// Busca no DD SX3 as opcoes para o campo
+Local nTotDia		:= 0							// Totaliza por dia
+Local nTotGer		:= 0							// Totaliza geral
+Local lFirst		:= .T.							// Controla a inicializacao da quebra de pagina
+
+#IFDEF TOP
+	Local aSetField		:= {}			// Parametros para SetField do alias principal
+	Local cCampos		:= ""			// Campos do alias principal para select
+	Local cQuery		:= ""			// Armazena a expressao da query para top
+#ENDIF
+
+DbSelectArea(cSUA)
+DbSetOrder(4)		//UA_FILIAL+DTOS(UA_EMISSAO)
+SetRegua(RecCount())
+
+#IFDEF TOP
+	
+	TkSelect(cString, @cCampos, @aSetField)
+	
+	cSUB := "SUA"
+	cSB1 := "SUA"
+	cQuery :=	" SELECT	" + cCampos + ", " +;
+				"			UB_ACRE, UB_BASEICM, UB_CF, UB_DESC, UB_DTENTRE, UB_DTVALID, UB_FILIAL, UB_ITEM, UB_LOCAL, B1_DESC, " +;
+				"			UB_LOTE, UB_NUM, UB_PRCTAB, UB_PRODUTO, UB_QUANT, UB_SITPROD, UB_SUBLOTE, UB_TES, UB_UM, UB_VALACRE, " +;
+				"			UB_VALDESC, UB_VLRITEM, UB_VRUNIT "
+	cQuery +=	" FROM " +	RetSqlName("SUA") + " SUA, " +;
+							RetSqlName("SUB") + " SUB, " +;
+							RetSqlName("SB1") + " SB1"
+	cQuery +=	" WHERE	SUA.UA_FILIAL = '" + xFilial("SUA") + "' AND " +;
+				" 		SUA.UA_NUM BETWEEN '" + Mv_Par01 + "' AND '" + Mv_Par02 + "' AND" +;
+				" 		SUA.UA_EMISSAO BETWEEN '" + DtoS(Mv_Par03) + "' AND '" + DtoS(Mv_Par04) + "' AND" +;
+				" 		SUA.UA_VEND BETWEEN '" + Mv_Par05 + "' AND '" + Mv_Par06 + "' AND" +;
+				" 		SUA.UA_CLIENTE BETWEEN '" + Mv_Par07 + "' AND '" + Mv_Par08 + "' AND" +;
+				" 		SUA.UA_CANC = 'S' AND" 
+	
+	If	MV_PAR09 <> 4 // Todos
+		 cQuery+=	" 		SUA.UA_OPER = '" + Str(Mv_Par09,1) + "' AND "	// 1=Faturamento, 2=Orcamento, 3=Atendimento 4= todos
+	EndIf    
+	cQuery +=	"	SUA.D_E_L_E_T_ = ' ' AND"
+	cQuery +=	"	SUB.UB_FILIAL = '" + xFilial("SUB") + "' AND" +;
+				"	SUB.UB_NUM = SUA.UA_NUM AND" +;
+				"	SUB.D_E_L_E_T_ = ' ' AND" +;
+				"	SB1.B1_FILIAL = '" + xFilial("SB1") + "' AND" +;
+				"	SB1.B1_COD = SUB.UB_PRODUTO AND" +;
+				"	SB1.D_E_L_E_T_ = ' '"
+	cQuery +=	" ORDER BY " + SqlOrder(IndexKey())
+	
+	DbSelectArea(cSUA)
+	DbCloseArea()
+	cQuery	:= ChangeQuery(cQuery)
+	// MemoWrite("TMKR014.SQL", cQuery)
+	DbUseArea(.T., "TOPCONN", TCGenQry(,,cQuery), 'SUA', .F., .T.)
+	
+	For nI := 1 To Len(aSetField)
+		TCSetField(cString, aSetField[nI][1], aSetField[nI][2], aSetField[nI][3], aSetField[nI][4])
+	Next nI
+	
+	TCSetField('SUA', 'UB_QUANT',	'N', 7,  2)
+	TCSetField('SUA', 'UB_VRUNIT',	'N', 8,  2)
+	TCSetField('SUA', 'UB_VLRITEM',	'N', 8,  2)
+	TCSetField('SUA', 'UB_DESC',	'N', 5,  2)
+	TCSetField('SUA', 'UB_VALDESC',	'N', 14, 2)
+	TCSetField('SUA', 'UB_ACRE',	'N', 5,  2)
+	TCSetField('SUA', 'UB_VALACRE',	'N', 14, 2)
+	TCSetField('SUA', 'UB_PRCTAB',	'N', 8,  2)
+	TCSetField('SUA', 'UB_BASEICM',	'N', 14, 2)
+	TCSetField('SUA', 'UB_DTENTRE',	'D')
+	TCSetField('SUA', 'UB_DTVALID',	'D')
+	
+#ELSE
+	If !DbSeek(xFilial("SUA") + DtoS(Mv_Par03), .T.)
+		DbSeek(xFilial("SUA"))
+	Endif	
+#ENDIF
+
+While	(!Eof())							.AND.;
+		(cSUA)->UA_FILIAL == xFilial(cSUA)	.AND.;
+		(cSUA)->UA_EMISSAO >=	Mv_Par03	.AND.;
+		(cSUA)->UA_EMISSAO <=	Mv_Par04
+		
+	IncRegua()
+	
+	If lEnd
+		@Prow()+1,001 PSAY STR0007 //"CANCELADO PELO OPERADOR"
+		Exit
+	Endif
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Considera filtro do usuario                                  ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If (!Empty(aReturn[7])) .AND. (!&(aReturn[7]))
+		DbSkip()
+		Loop
+	Endif
+	
+	If (cSUA)->UA_EMISSAO < Mv_Par03 .OR. (cSUA)->UA_EMISSAO > Mv_Par04
+		DbSkip()
+		Loop
+	Endif		
+	
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Avalia os parametros para DBF³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	#IFNDEF TOP
+		// Se estiver vazio significa que nao esta cancelado
+		If TRIM((cSUA)->UA_CANC) <> "S"
+			(cSUA)->(DbSkip())
+			Loop
+		Endif
+		
+		If (cSUA)->UA_NUM < Mv_Par01 .OR. (cSUA)->UA_NUM > Mv_Par02
+			DbSkip()
+			Loop
+		Endif
+
+		If (cSUA)->UA_VEND < Mv_Par05 .OR. (cSUA)->UA_VEND > Mv_Par06
+			DbSkip()
+			Loop
+		Endif
+
+		If (cSUA)->UA_CLIENTE < Mv_Par07 .OR. (cSUA)->UA_CLIENTE > Mv_Par08
+			DbSkip()
+			Loop
+		Endif
+
+		If TRIM(Str(Mv_Par09,1)) <> "4"		// 1=Faturamento, 2=Orcamento, 3=Atendimento 4=TODOS
+			If TRIM((cSUA)->UA_OPER) <> TRIM(Str(Mv_Par09,1))		// 1=Faturamento, 2=Orcamento, 3=Atendimento
+				DbSkip()
+				Loop
+			Endif
+		Endif	
+
+	#ENDIF
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Na primeira passagem armazena o valor da data inicial       ³
+	//³para posterior comparacao e impressao de quebra por data.   ³
+	//³                                                            ³
+	//³Desta forma a data somente sera armazenada novamente quando ³
+	//³efetivamente for impressa a quebra por data.                ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If lFirst
+		dData := (cSUA)->UA_EMISSAO
+		lFirst := .F.
+	EndIf 
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Quebra de atendimento ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If (cSUA)->UA_EMISSAO <> dData 
+		TkIncLine(@nLi,3,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000 PSAY __PrtFatLine()
+			
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000		PSay PadR(STR0033 + DtoC(dData),70) //"Total de atendimentos cancelados no dia "
+		@ nLi,PCol()+5	PSay nTotDia Picture "@E 99,999,999,999"
+			
+		nTotDia		:= 0
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000 PSAY __PrtFatLine()
+
+		dData := (cSUA)->UA_EMISSAO		
+	Endif
+
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Quebra de atendimento ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If (cSUA)->UA_NUM <> cCodSUA
+		cCodSUA := (cSUA)->UA_NUM
+		
+		TkIncLine(@nLi,2,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000		PSAY __PrtFatLine()
+		
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000		PSAY PadR(STR0008,25) //"Data do Atendimento"
+		@ nLi,PCol()+1	PSAY PadR(DtoC((cSUA)->UA_EMISSAO),80)
+		@ nLi,Limite/2	PSAY PadR(STR0009,25) //"Codigo do Atendimento"
+		@ nLi,PCol()+1	PSAY PadR((cSUA)->UA_NUM,80)
+		
+		cDesc := ""
+		If (cSUA)->UA_PROSPEC == .F.
+			//Atendimento a cliente		
+			DbSelectArea("SA1")
+			DbSetOrder(1)
+			If DbSeek(xFilial("SA1") + (cSUA)->UA_CLIENTE + (cSUA)->UA_LOJA)
+				cDesc := SA1->A1_NOME
+			Else       
+				cDesc := STR0042 //"Cliente não Localizado"
+			Endif
+		Else                       
+			//Atendimento a Prospect (UA_PROSPEC = .T.)
+			DbSelectArea("SUS")
+			DbSetOrder(1)
+			If DBSeek(xFilial("SUS") + (cSUA)->UA_CLIENTE + (cSUA)->UA_LOJA)
+				cDesc := SUS->US_NOME
+			Else       
+				cDesc := STR0042 //"Cliente não Localizado"
+			Endif			
+		Endif			
+		
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000		PSAY PadR(STR0010,25) //"Codigo Cliente/Loja"
+		@ nLi,PCol()+1	PSAY PadR((cSUA)->UA_CLIENTE + " / " + (cSUA)->UA_LOJA,80)
+		@ nLi,Limite/2	PSAY PadR(STR0011,25) //"Razao Social"
+		@ nLi,PCol()+1	PSAY PadR(cDesc,80)
+		
+		cDesc := ""
+		DbSelectArea("SU5")
+		DbSetOrder(1)
+		If DbSeek(xFilial("SU5") + (cSUA)->UA_CODCONT)
+			cDesc := SU5->U5_CONTAT
+		Else       
+			cDesc := STR0043 //"Contato não Localizado"
+		Endif
+
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000		PSAY PadR(STR0012,25) //"Codigo do Contato"
+		@ nLi,PCol()+1	PSAY PadR((cSUA)->UA_CODCONT,80)
+		@ nLi,Limite/2	PSAY PadR(STR0013,25) //"Nome do Contato"
+		@ nLi,PCol()+1	PSAY PadR(cDesc,80)
+		
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000		PSAY PadR(STR0014,25) //"Tipo de Marketing"
+		@ nLi,PCol()+1	PSAY PadR(IIF(Val((cSUA)->UA_TMK)>0,aUA_TMK[Val((cSUA)->UA_TMK)],""),80)
+		@ nLi,Limite/2	PSAY PadR(STR0015,25) //"Operarcao"
+		@ nLi,PCol()+1	PSAY PadR(IIF(Val((cSUA)->UA_OPER)>0,aUA_Oper[Val((cSUA)->UA_OPER)],""),80)
+		
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000		PSAY PadR(STR0016,25) //"Tipo de Frete"
+		@ nLi,PCol()+1	PSAY PadR(IIF(Val((cSUA)->UA_TPFRETE)>0,aUA_TpFrete[Val((cSUA)->UA_TPFRETE)],""),80)
+		@ nLi,Limite/2	PSAY PadR(STR0017,25) //"Tabela de Preco"
+		@ nLi,PCol()+1	PSAY PadR((cSUA)->UA_TABELA,80)
+		
+		cDesc := ""
+		DbSelectArea("SU7")
+		DbSetOrder(1)
+		If DbSeek(xFilial("SU7") + (cSUA)->UA_OPERADO)       
+			cDesc := SU7->U7_NOME
+		Else
+		    cDesc := STR0044 //"Operador não Localizado"
+		Endif
+		
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000		PSAY PadR(STR0018,25) //"Codigo do Operador"
+		@ nLi,PCol()+1	PSAY PadR((cSUA)->UA_OPERADO,80)
+		@ nLi,Limite/2	PSAY PadR(STR0019,25) //"Nome do Operador"
+		@ nLi,PCol()+1	PSAY PadR(cDesc,80)
+
+		cDesc := ""		
+		DbSelectArea("SA3")
+		DbSetOrder(1)
+		If DbSeek(xFilial("SA3") + (cSUA)->UA_VEND)
+			cDesc := SA3->A3_NOME
+		Else
+		    cDesc := STR0045 //"Vendedor não Localizado"
+		Endif
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000		PSAY PadR(STR0020,25) //"Codigo do Vendedor"
+		@ nLi,PCol()+1	PSAY PadR((cSUA)->UA_VEND,80)
+		@ nLi,Limite/2	PSAY PadR(STR0021,25) //"Nome do Vendedor"
+		@ nLi,PCol()+1	PSAY PadR(cDesc,80)
+		
+		cDesc := ""
+		DbSelectArea("SUH")
+		DbSetOrder(1)
+		If DbSeek(xFilial("SUH") + (cSUA)->UA_MIDIA)
+			cDesc := SUH->UH_DESC
+		Else	
+			cDesc := STR0046 //"Mídia não Localizada"
+		Endif                             
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000		PSAY PadR(STR0022,25) //"Codigo da Midia"
+		@ nLi,PCol()+1	PSAY PadR((cSUA)->UA_MIDIA,80)
+		@ nLi,Limite/2	PSAY PadR(STR0023,25) //"Descricao da Midia"
+		@ nLi,PCol()+1	PSAY PadR(cDesc,80)
+		
+		cDesc := ""
+		DbSelectArea("SUO")
+		DbSetOrder(1)
+		If DbSeek(xFilial("SUO") + (cSUA)->UA_CODCAMP)
+			cDesc := SUO->UO_DESC
+		Else	
+			cDesc := STR0047 //"Campanha não Localizada"
+		Endif                             
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000		PSAY PadR(STR0024,25) //"Codigo da Campanha"
+		@ nLi,PCol()+1	PSAY PadR((cSUA)->UA_CODCAMP,80)
+		@ nLi,Limite/2	PSAY PadR(STR0025,25) //"Descricao da Campanha"
+		@ nLi,PCol()+1	PSAY PadR(cDesc,80)
+		
+		cDesc := ""
+		DbSelectArea("SU9")
+		DbSetOrder(1)
+		If DbSeek(xFilial("SU9") + (cSUA)->UA_CODLIG)
+			cDesc := SU9->U9_DESC
+		Else	
+			cDesc := STR0048 //"Ocorrência não Localizada"
+		Endif                    
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000		PSAY PadR(STR0026,25) //"Codigo da Ocorrencia"
+		@ nLi,PCol()+1	PSAY PadR((cSUA)->UA_CODLIG,80)
+		@ nLi,Limite/2	PSAY PadR(STR0027,25) //"Descricao da Ocorrencia"
+		@ nLi,PCol()+1	PSAY PadR(cDesc,80)
+		
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000		PSAY PadR(STR0028,25) //"Data de Retorno"
+		@ nLi,PCol()+1	PSAY PadR(DtoC((cSUA)->UA_PROXLIG),80)
+		@ nLi,Limite/2	PSAY PadR(STR0029,25) //"Hora de Retorno"
+		@ nLi,PCol()+1	PSAY PadR((cSUA)->UA_HRPEND,80)
+		
+		aLinhas := TkMemo((cSUA)->UA_CODOBS, 195)
+		For nI := 1 to Len(aLinhas)
+			TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+			If nI == 1
+				@ nLi,000 PSAY PadR(STR0030,25) //"Observacao"
+			Endif
+			@ nLi,26 PSAY aLinhas[nI]
+		Next nI
+		
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000 PSAY __PrtThinLine()
+		
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000		PSAY PadR(STR0072, 4)//"Item"
+		@ nLi,PCol()+1 PSAY PadR(STR0053, TamSX3("UB_PRODUTO")[1])//"Produto"
+		@ nLi,PCol()+1 PSAY PadR(STR0054, TamSX3("B1_DESC")[1])//"Descrição"
+		@ nLi,PCol()+1 PSAY PadR(STR0055, TamSX3("UB_SITPROD")[1])//"St"
+		@ nLi,PCol()+1 PSAY PadR(STR0056, 8)//"Qtdade"
+		@ nLi,PCol()+1 PSAY PadR(STR0057, 14)//"Vl.Unitário"
+		@ nLi,PCol()+1 PSAY PadR(STR0058, 14)//"Vl.Item"
+		@ nLi,PCol()+1 PSAY PadR(STR0059, 6)//"%Desc"
+		@ nLi,PCol()+1 PSAY PadR(STR0060, 14)//"Vl.Desconto"
+		@ nLi,PCol()+1 PSAY PadR(STR0061, 6)//"%Acres"
+		@ nLi,PCol()+1 PSAY PadR(STR0073, 14)//"Vl.Acrescimo"
+		@ nLi,PCol()+1 PSAY PadR(STR0062, TamSX3("UB_TES")[1])//"TES"
+		@ nLi,PCol()+1 PSAY PadR(STR0063, TamSX3("UB_CF")[1])//"CFOP"
+		@ nLi,PCol()+1 PSAY PadR(STR0064, 10)//"Tabela"
+		@ nLi,PCol()+1 PSAY PadR(STR0065, 14)//"Base ICMS"
+		@ nLi,PCol()+1 PSAY PadR(STR0066, TamSX3("UB_LOCAL")[1])//"LP"
+		@ nLi,PCol()+1 PSAY PadR(STR0067, TamSX3("UB_UM")[1])//"UM"
+		@ nLi,PCol()+1 PSAY PadR(STR0068, TamSX3("UB_DTENTRE")[1])//"Entrega"
+		@ nLi,TKR014VerifPos(@nLi, "UB_LOTE") PSAY PadR(STR0069, TamSX3("UB_LOTE")[1])//"Lote"
+		@ nLi,TKR014VerifPos(@nLi, "UB_SUBLOTE") PSAY PadR(STR0070, TamSX3("UB_SUBLOTE")[1])//"Sub-Lt"
+		@ nLi,TKR014VerifPos(@nLi, "UB_DTVALID") PSAY PadR(STR0071, TamSX3("UB_DTVALID")[1])//"Validade"
+		
+		
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000 PSAY __PrtThinLine()
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Totaliza os atendimentos em geral e por data. ³
+ 		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		nTotDia++
+		nTotGer++
+		
+	Endif
+	
+	#IFNDEF TOP
+		DbSelectArea(cSUB)
+		DbSetOrder(1)
+		DbSeek(xFilial(cSUB) + (cSUA)->UA_NUM)
+		While	(!Eof())								.AND.;
+				(cSUB)->UB_FILIAL	==	xFilial("SUB")	.AND.;
+				(cSUB)->UB_NUM		==	(cSUA)->UA_NUM
+
+			
+			DbSelectArea(cSB1)
+			DbSetOrder(1)
+			If DbSeek(xFilial("SB1") + (cSUB)->UB_PRODUTO)
+	#ENDIF			
+				TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+				@ nLi,000		PSAY PadR((cSUB)->UB_ITEM,4)
+				@ nLi,PCol()+1	PSAY PadR((cSUB)->UB_PRODUTO,TamSX3("UB_PRODUTO")[1])
+				@ nLi,PCol()+1	PSAY PadR((cSB1)->B1_DESC,TamSX3("B1_DESC")[1])
+				@ nLi,PCol()+1	PSAY PadR((cSUB)->UB_SITPROD,TamSX3("UB_SITPROD")[1])
+				@ nLi,PCol()+1	PSAY PadR(AllTrim(Transform((cSUB)->UB_QUANT, "@E 99999.99")),8)
+				@ nLi,PCol()+1	PSAY PadR(AllTrim(Transform((cSUB)->UB_VRUNIT, "@E 999,999,999.99")),14)
+				@ nLi,PCol()+1	PSAY PadR(AllTrim(Transform((cSUB)->UB_VLRITEM, "@E 999,999,999.99")),14)
+				@ nLi,PCol()+1	PSAY PadR(AllTrim(Transform((cSUB)->UB_DESC, "@E 999.99")),6)
+				@ nLi,PCol()+1	PSAY PadR(AllTrim(Transform((cSUB)->UB_VALDESC, "@E 999,999,999.99")),14)
+				@ nLi,PCol()+1	PSAY PadR(AllTrim(Transform((cSUB)->UB_ACRE, "@E 999.99")),6)
+				@ nLi,PCol()+1	PSAY PadR(AllTrim(Transform((cSUB)->UB_VALACRE, "@E 999,999,999.99")),14)
+				@ nLi,PCol()+1	PSAY PadR((cSUB)->UB_TES,TamSX3("UB_TES")[1])
+				@ nLi,PCol()+1	PSAY PadR((cSUB)->UB_CF,TamSX3("UB_CF")[1])
+				@ nLi,PCol()+1	PSAY PadR(AllTrim(Transform((cSUB)->UB_PRCTAB, "@E 999,999.99")),10)
+				@ nLi,PCol()+1	PSAY PadR(AllTrim(Transform((cSUB)->UB_BASEICM, "@E 999,999,999.99")),14)
+				@ nLi,PCol()+1	PSAY PadR((cSUB)->UB_LOCAL,TamSX3("UB_LOCAL")[1])
+				@ nLi,PCol()+1	PSAY PadR((cSUB)->UB_UM,TamSX3("UB_UM")[1])
+				@ nLi,PCol()+1	PSAY PadR((cSUB)->UB_DTENTRE,TamSX3("UB_DTENTRE")[1])
+				@ nLi,TKR014VerifPos(@nLi, "UB_LOTE") PSAY PadR((cSUB)->UB_LOTE,TamSX3("UB_LOTE")[1])
+				@ nLi,TKR014VerifPos(@nLi, "UB_SUBLOTE") PSAY PadR((cSUB)->UB_SUBLOTE,TamSX3("UB_SUBLOTE")[1])
+				@ nLi,TKR014VerifPos(@nLi, "UB_DTVALID") PSAY PadR((cSUB)->UB_DTVALID,TamSX3("UB_DTVALID")[1])
+	#IFNDEF TOP
+			Else
+				TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+				@ nLi,000 PSAY PadR(STR0049,20)	//"Produto não localizado"
+			Endif	
+			
+	
+			DbSelectArea(cSUB)
+			DbSkip()
+		End
+	#ENDIF
+	
+	DbSelectArea(cSUA)
+	DbSkip()
+End
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Quebra de atendimento ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+If (cSUA)->UA_EMISSAO <> dData 
+	TkIncLine(@nLi,3,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,000 PSAY __PrtFatLine()
+		
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,000		PSay PadR(STR0033 + DtoC(dData),70) //"Total de atendimentos cancelados no dia "
+	@ nLi,PCol()+5	PSay nTotDia Picture "@E 99,999,999,999"
+			
+	nTotDia		:= 0
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,000 PSAY __PrtFatLine()
+
+	dData := (cSUA)->UA_EMISSAO		
+Endif
+
+
+If nTotGer > 0
+	#IFNDEF TOP
+		TkIncLine(@nLi,3,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000 PSAY __PrtFatLine()
+		
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000		PSay PadR(STR0033 + DtoC(dData),70) //"Total de atendimentos cancelados no dia "
+		@ nLi,PCol()+5	PSay nTotDia Picture "@E 99,999,999,999"
+				
+		nTotDia		:= 0
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000 PSAY __PrtFatLine()
+	#ENDIF
+	
+	TkIncLine(@nLi,3,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,000 PSAY __PrtFatLine()
+		
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,000		PSay PadR(STR0036 + DtoC(Mv_Par03) + " a " + DtoC(Mv_Par04),70) //"Total de atendimentos cancelados no periodo de "
+	@ nLi,PCol()+5	PSay nTotGer Picture "@E 99,999,999,999"
+		
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,000 PSAY __PrtFatLine()
+Endif
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Caso nada tenha sido impresso, entao imprime uma menssagem de aviso³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+If nLi == 0
+	TkIncLine(@nLi,nMax+1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,000 PSAY STR0041 //"Nao existem dados a serem impressos para este relatorio com os parametros informados"
+Endif
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Imprime o rodape do relatorio³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Roda(cbCont,cbText,Tamanho)
+
+#IFDEF TOP
+	DbSelectArea(cSUA)
+	DbCloseArea()
+	ChkFile(cSUA)
+#ENDIF
+
+Set Device To Screen
+If ( aReturn[5] = 1 )
+	Set Printer To
+	dbCommitAll()
+	OurSpool(wnrel)
+Endif
+MS_FLUSH()
+
+Return(.T.)
+
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³TKR014RptDºAutor  ³Danilo Calil        º Data ³  30/06/06   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³Funcao para informar as celulas que serao utilizadas no relaº±±
+±±º          ³latorio                                                     º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ Call Center                                                º±±
+±±³ Fernando ³811   |11/10/06|Foi modificada a funcao Tkr014RptDef para   ³±±
+±±³			 |		|		 |criacao de string a ser visualizada na opcao³±±
+±±³			 |		|		 |Personalizar do relatorio TMKR014           ³±±                               
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄ|ÄÄÄÄÄÄÄÄ|ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function TKR014RptDef()
+Local oReport											// Objeto do relatorio
+Local oSection1											// Objeto da secao 1	
+Local oSection2											// Objeto da secao 2
+Local oSection3											// Objeto da secao 3
+Local cAlias1		:= "SUA"							// Pega o proximo Alias Disponivel
+Local aUA_Oper		:= TkSx3Box("UA_OPER")				// Busca no DD SX3 as opcoes para o campo
+Local aUA_TMK		:= TkSx3Box("UA_TMK")				// Busca no DD SX3 as opcoes para o campo
+Local aUA_TpFrete	:= TkSx3Box("UA_TPFRETE")			// Busca no DD SX3 as opcoes para o campo
+Local oBreak
+
+#IFDEF TOP
+	cAlias1		:= GetNextAlias()						// Pega o proximo Alias Disponivel
+#ENDIF	
+
+DEFINE REPORT oReport NAME "TMKR014" TITLE STR0001 PARAMETER "TMK014" ACTION {|oReport| TKR014PrtRpt(oReport, cAlias1)} DESCRIPTION STR0001 + STR0002 + STR0003 + STR0004
+//ÚÄÄÄÄÄÄÄ¿
+//³Secao 1³
+//ÀÄÄÄÄÄÄÄÙ
+DEFINE SECTION oSection1 OF oReport TITLE STR0050 TABLES "SUA" //orcamentos
+
+DEFINE CELL NAME "UA_EMISSAO"	OF oSection1 ALIAS "SUA" 
+
+//ÚÄÄÄÄÄÄÄ¿
+//³Secao 2³
+//ÀÄÄÄÄÄÄÄÙ
+DEFINE SECTION oSection2 OF oSection1 TITLE STR0051 TABLES "SUA","SU5","SU7","SA3","SUH","SUO","SU9","SA1","SUS"   //cadastro de orcamento
+oSection2:SetLineBreak()
+
+DEFINE CELL NAME "UA_NUM"		OF oSection2 ALIAS "SUA" 
+DEFINE CELL NAME "COD_CLI"	 	OF oSection2 TITLE STR0010	SIZE 11 BLOCK {|| PadR((cAlias1)->UA_CLIENTE + " / " + (cAlias1)->UA_LOJA,80)}
+DEFINE CELL NAME "RAZAO_CLI"	OF oSection2 TITLE STR0011 	SIZE 22 BLOCK {|| IIF(!(cAlias1)->UA_PROSPEC,IIF(!Empty((cAlias1)->UA_CLIENTE),SA1->A1_NOME,STR0042),IIF(!Empty((cAlias1)->UA_CLIENTE),SUS->US_NOME,STR0042) )} //Cliente Nao localizado
+DEFINE CELL NAME "UA_CODCONT"	OF oSection2 ALIAS "SUA" 
+DEFINE CELL NAME "U5_CONTAT"	OF oSection2 ALIAS "SU5" BLOCK {|| IIF(!Empty((cAlias1)->UA_CODCONT),SU5->U5_CONTAT,STR0043)} //Contato nao localizado
+DEFINE CELL NAME "UA_TMK" 		OF oSection2 ALIAS "SUA" BLOCK {|| PadR(IIF(Val((cAlias1)->UA_TMK)>0,aUA_TMK[Val((cAlias1)->UA_TMK)],""),80)} 
+DEFINE CELL NAME "UA_OPER" 		OF oSection2 ALIAS "SUA" BLOCK {|| PadR(IIF(Val((cAlias1)->UA_OPER)>0,aUA_Oper[Val((cAlias1)->UA_OPER)],""),80)} 
+DEFINE CELL NAME "UA_TPFRETE"	OF oSection2 ALIAS "SUA" BLOCK {|| PadR(IIF(Val((cAlias1)->UA_TPFRETE)>0,aUA_TpFrete[Val((cAlias1)->UA_TPFRETE)],""),80)} 
+DEFINE CELL NAME "UA_TABELA"	OF oSection2 ALIAS "SUA" 		
+DEFINE CELL NAME "UA_OPERADO"	OF oSection2 ALIAS "SUA" 		
+DEFINE CELL NAME "U7_NOME"		OF oSection2 ALIAS "SU7" BLOCK {|| IIF(!Empty((cAlias1)->UA_OPERADO),SU7->U7_NOME,STR0044)} 	//Operador nao localizado		
+DEFINE CELL NAME "UA_VEND"		OF oSection2 ALIAS "SUA" 		
+DEFINE CELL NAME "A3_NOME"		OF oSection2 ALIAS "SA3" BLOCK {|| IIF(!Empty((cAlias1)->UA_VEND),SA3->A3_NOME,STR0045)}  		//Vendedor nao localizado		
+DEFINE CELL NAME "UA_MIDIA"		OF oSection2 ALIAS "SUA" 		
+DEFINE CELL NAME "UH_DESC"		OF oSection2 ALIAS "SUH" BLOCK {|| IIF(!Empty((cAlias1)->UA_MIDIA),SUH->UH_DESC,STR0046)} 		//Midia nao localizada  		
+DEFINE CELL NAME "UA_CODCAMP"	OF oSection2 ALIAS "SUA" 					
+DEFINE CELL NAME "UO_DESC"		OF oSection2 ALIAS "SUO" BLOCK {|| IIF(!Empty((cAlias1)->UA_CODCAMP),SUO->UO_DESC,STR0047)}	//Campanha nao localizada				
+DEFINE CELL NAME "UA_CODLIG"	OF oSection2 ALIAS "SUA" 					
+DEFINE CELL NAME "U9_DESC"		OF oSection2 ALIAS "SU9" BLOCK {|| IIF(!Empty((cAlias1)->UA_CODLIG),SU9->U9_DESC,STR0048)}		//Ocorrencia nao localizada			
+DEFINE CELL NAME "UA_PROXLIG"	OF oSection2 ALIAS "SUA" 					
+DEFINE CELL NAME "UA_HRPEND"	OF oSection2 ALIAS "SUA" 					
+DEFINE CELL NAME "UA_CODOBS"	OF oSection2 ALIAS "SUA" SIZE 180 BLOCK {|| MSMM(UA_CODOBS)} 					
+
+//ÚÄÄÄÄÄÄÄ¿
+//³Secao 3³
+//ÀÄÄÄÄÄÄÄÙ
+DEFINE SECTION oSection3 OF oSection2 TITLE STR0052 TABLES "SUB","SB1"    //total de itens
+oSection3:SetLineBreak()
+
+DEFINE CELL NAME "UB_ITEM" 		OF oSection3 ALIAS "SUB" 
+DEFINE CELL NAME "UB_PRODUTO"	OF oSection3 ALIAS "SUB" 
+DEFINE CELL NAME "B1_DESC"		OF oSection3 ALIAS "SB1" 
+DEFINE CELL NAME "UB_SITPROD"	OF oSection3 ALIAS "SUB" 
+DEFINE CELL NAME "UB_QUANT"		OF oSection3 ALIAS "SUB" 
+DEFINE CELL NAME "UB_VRUNIT"	OF oSection3 ALIAS "SUB" 
+DEFINE CELL NAME "UB_VLRITEM"	OF oSection3 ALIAS "SUB" 
+DEFINE CELL NAME "UB_DESC"		OF oSection3 ALIAS "SUB" 
+DEFINE CELL NAME "UB_VALDESC"	OF oSection3 ALIAS "SUB" 
+DEFINE CELL NAME "UB_ACRE"		OF oSection3 ALIAS "SUB" 
+DEFINE CELL NAME "UB_VALACRE"	OF oSection3 ALIAS "SUB" 
+DEFINE CELL NAME "UB_TES"		OF oSection3 ALIAS "SUB" 
+DEFINE CELL NAME "UB_CF"		OF oSection3 ALIAS "SUB" 
+DEFINE CELL NAME "UB_PRCTAB"	OF oSection3 ALIAS "SUB" 
+DEFINE CELL NAME "UB_BASEICM"	OF oSection3 ALIAS "SUB" 
+DEFINE CELL NAME "UB_LOCAL"		OF oSection3 ALIAS "SUB" 
+DEFINE CELL NAME "UB_UM"		OF oSection3 ALIAS "SUB" 
+DEFINE CELL NAME "UB_DTENTRE"	OF oSection3 ALIAS "SUB" 
+DEFINE CELL NAME "UB_LOTE"		OF oSection3 ALIAS "SUB" 
+DEFINE CELL NAME "UB_SUBLOTE"	OF oSection3 ALIAS "SUB" 
+DEFINE CELL NAME "UB_DTVALID"	OF oSection3 ALIAS "SUB" 
+                            
+DEFINE BREAK oBreak OF oSection1 WHEN oSection2:Cell("UA_NUM")
+oBreak:SetTotalInLine(.T.)		// Imprime total em linha ou coluna (default .T. - linha )
+                                
+//"Total de atendimentos cancelados no dia "
+DEFINE FUNCTION FROM oSection2:Cell("UA_NUM") FUNCTION COUNT BREAK oBreak NO END SECTION NO END REPORT TITLE STR0033
+//"Total de atendimentos cancelados no periodo"
+DEFINE FUNCTION FROM oSection2:Cell("UA_NUM") FUNCTION COUNT  NO END SECTION TITLE PadR(STR0036 + DtoC(Mv_Par03) + " a " + DtoC(Mv_Par04),70)
+
+Return oReport                                 
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³TMKR014PrtºAutor  ³Danilo Calil        º Data ³  10/07/06   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³Funcao para impressao do relatorio personalizavel           º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ Call Center                                                º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function TKR014PrtRpt(oReport, cAlias1)
+Local cQuery		:= "%%"								// Primeira Query
+Local oSection1		:= oReport:Section(1)		   		// Define a secao 1 do relatorio
+Local oSection2		:= oSection1:Section(1)				// Define que a secao 2 serah filha da secao 1
+Local oSection3     := oSection2:Section(1)				// Define que a secao 3 serah filha da secao 1
+Local cFiltro		:= ""								// Filtro para DBF
+	
+DbSelectArea("SUA")
+DbSetOrder(4)		
+
+#IFDEF TOP
+
+	If	Mv_Par09 <> 4 
+		 cQuery:=	"%SUA.UA_OPER = '" + Str(Mv_Par09,1) + "' AND%"	
+	EndIf    
+
+	MakeSqlExpr("TMKR014")
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Inicializa a secao 1³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	BEGIN REPORT QUERY oSection1
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Query da secao 1³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	BeginSql alias cAlias1
+		SELECT	UA_EMISSAO,  UA_NUM,    UA_CLIENTE,  UA_LOJA,  
+				UA_PROSPEC,  UA_CODCONT,UA_TMK,      UA_OPER,
+				UA_TPFRETE,  UA_TABELA, UA_OPERADO,  UA_VEND,
+				UA_MIDIA,    UA_CODCAMP,UA_CODLIG,   UA_PROXLIG,
+				UA_HRPEND,   UA_CODOBS, UB_ACRE,     UB_BASEICM,
+				UB_CF,       UB_DESC,   UB_DTENTRE,  UB_DTVALID,				
+				UB_FILIAL,   UB_ITEM,   UB_LOCAL,    B1_DESC,				
+				UB_LOTE,     UB_NUM,    UB_PRCTAB,   UB_PRODUTO,
+				UB_QUANT,    UB_SITPROD,UB_SUBLOTE,  UB_TES, 
+				UB_UM,       UB_VALACRE,UB_VALDESC,  UB_VLRITEM, 
+				UB_VRUNIT
+		FROM %table:SUA% SUA,%table:SUB% SUB,%table:SB1% SB1
+		WHERE	SUA.UA_FILIAL	= %xfilial:SUA%                                    	  	AND 
+				SUA.UA_NUM BETWEEN %exp:mv_par01% AND %exp:mv_par02% 				  	AND
+				SUA.UA_EMISSAO BETWEEN %exp:DtoS(mv_par03)% AND %exp:DtoS(mv_par04)% 	AND
+				SUA.UA_VEND	   BETWEEN %exp:mv_par05% AND %exp:mv_par06%    			AND				
+				SUA.UA_CLIENTE BETWEEN %exp:mv_par07% AND %exp:mv_par08%				AND				
+				SUA.UA_CANC     = %exp:'S'%												AND
+				SUB.UB_FILIAL	= %xfilial:SUB% 									  	AND
+				SUB.UB_NUM      = SUA.UA_NUM		 									AND
+				SB1.B1_FILIAL	= %xfilial:SB1%											AND
+				SB1.B1_COD      = SUB.UB_PRODUTO										AND
+				%exp:cQuery%     
+				SUA.%notDel%														  	AND
+				SUB.%notDel%				     										AND
+				SB1.%notDel%				     
+	
+		ORDER BY %Order:SUA%
+	EndSql
+
+	END REPORT QUERY oSection1
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Baseada na query da secao1, utiliza filtro para saber quando deve sair do laco de impressao³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	oSection2:SetParentQuery()
+	oSection2:SetParentFilter( { | cParam | (cAlias1)->UA_EMISSAO == cParam},{|| (cAlias1)->UA_EMISSAO } )
+
+	oSection3:SetParentQuery()
+	oSection3:SetParentFilter( { | cParam | (cAlias1)->UB_NUM == cParam},{|| (cAlias1)->UA_NUM } )
+
+	oSection1:SetHeaderSection(.T.)		//Define que o header vai ser apresentado
+
+    TRPosition():New(oSection2,"SA1",1,{|| xFilial("SA1") + (cAlias1)->UA_CLIENTE + (cAlias1)->UA_LOJA })  
+	TRPosition():New(oSection2,"SUS",1,{|| xFilial("SUS") + (cAlias1)->UA_CLIENTE + (cAlias1)->UA_LOJA })  
+	TRPosition():New(oSection2,"SU5",1,{|| xFilial("SU5") + (cAlias1)->UA_CODCONT })  
+	TRPosition():New(oSection2,"SU7",1,{|| xFilial("SU7") + (cAlias1)->UA_OPERADO })  
+	TRPosition():New(oSection2,"SA3",1,{|| xFilial("SA3") + (cAlias1)->UA_VEND })  
+	TRPosition():New(oSection2,"SUH",1,{|| xFilial("SUH") + (cAlias1)->UA_MIDIA })  
+	TRPosition():New(oSection2,"SUO",1,{|| xFilial("SUO") + (cAlias1)->UA_CODCAMP })  
+	TRPosition():New(oSection2,"SU9",1,{|| xFilial("SU9") + (cAlias1)->UA_CODLIG })  
+
+#ELSE
+    
+	MakeSqlExpr("TMKR014")
+    
+    cFiltro := "UA_FILIAL = '" + xFilial("SUA") + "'" 
+ 	cFiltro += " .AND. DTOS(UA_EMISSAO) >= '" + dToS(Mv_Par03) +"'"
+ 	cFiltro += " .AND. DTOS(UA_EMISSAO) <= '" + dToS(Mv_Par04) +"'"
+ 	cFiltro += " .AND. UA_CANC == 'S'"
+ 	cFiltro += " .AND. (UA_NUM >= '" + Mv_Par01 + "' .AND. UA_NUM <= '" + Mv_Par02 + "')"
+ 	cFiltro += " .AND. (UA_VEND >= '" + Mv_Par05 + "' .AND. UA_VEND <= '" + Mv_Par06 + "')"
+ 	cFiltro += " .AND. (UA_CLIENTE >= '" + Mv_Par07 + "' .AND. UA_CLIENTE <= '" + Mv_Par08 + "')"
+  
+	If	Mv_Par09 <> 4 
+		 cFiltro +=	" .AND. UA_OPER = '" + Str(Mv_Par09,1) + "'"	
+	EndIf    
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Executa o filtro³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	oSection1:SetFilter( cFiltro )
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Totaliza por data³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	oSection2:SetParentFilter( { | cParam | SUA->UA_EMISSAO == cParam},{|| SUA->UA_EMISSAO } )
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Realiza busca no SU6³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	oSection3:SetRelation({|| xFilial("SUB") + SUA->UA_NUM},"SUB",1,.T.)
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Muda de linha e imprime o proximo³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	oSection3:SetParentFilter( { | cParam | SUB->UB_NUM == cParam},{|| SUA->UA_NUM } )
+	//ÚÄÄÄÄÄÄÄÄÄÄ¿
+	//³Posiciona ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÙ
+    TRPosition():New(oSection2,"SA1",1,{|| xFilial("SA1") + SUA->UA_CLIENTE + SUA->UA_LOJA })  
+	TRPosition():New(oSection2,"SUS",1,{|| xFilial("SUS") + SUA->UA_CLIENTE + SUA->UA_LOJA })  
+	TRPosition():New(oSection2,"SU5",1,{|| xFilial("SU5") + SUA->UA_CODCONT })  
+	TRPosition():New(oSection2,"SU7",1,{|| xFilial("SU7") + SUA->UA_OPERADO })  
+	TRPosition():New(oSection2,"SA3",1,{|| xFilial("SA3") + SUA->UA_VEND })  
+	TRPosition():New(oSection2,"SUH",1,{|| xFilial("SUH") + SUA->UA_MIDIA })  
+	TRPosition():New(oSection2,"SUO",1,{|| xFilial("SUO") + SUA->UA_CODCAMP })  
+	TRPosition():New(oSection2,"SU9",1,{|| xFilial("SU9") + SUA->UA_CODLIG })  
+
+	TRPosition():New(oSection3,"SB1",1,{|| xFilial("SB1") + SUB->UB_PRODUTO })  			
+
+#ENDIF	
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Executa a impressao dos dados, de acordo com o filtro ou query³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+oSection1:Print()
+
+Return		   
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³TMKR014VerifPosºAutor  ³CRM - VENDAS        º Data ³  10/07/06   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³Funcao para controlar a coluna do campo para ver se pula linha.  º±±
+±±º          |OBS: Passar o parâmetro 1 (nLi) como referência.				   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ Call Center                                                     º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Function TKR014VerifPos(nLi, cCampo)
+	Local nLocalPCol	:= 000							// Controla a coluna da impressão do relatório para saber se precisa pular linha
+	nLocalPCol := PCol()+1
+	If(nLocalPCol+(TamSX3(cCampo)[1]) > Limite)
+		nLi += 1
+		nLocalPCol := 000
+	End IF
+return nLocalPCol

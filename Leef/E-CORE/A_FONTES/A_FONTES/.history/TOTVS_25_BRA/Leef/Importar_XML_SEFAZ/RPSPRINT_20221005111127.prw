@@ -1,0 +1,1188 @@
+#include "PROTHEUS.CH"
+#INCLUDE "TOTVS.CH"
+#include "RWMAKE.CH"
+#include "MATR968.CH"
+#INCLUDE "TBICONN.CH"
+#INCLUDE "COLORS.CH"
+#INCLUDE "RPTDEF.CH"
+#INCLUDE "FWPrintSetup.ch"
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³MATR968   ºAutor  ³Mary C. Hergert     º Data ³  03/08/2006 º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³Impressao do RPS - Recibo Provisorio de Servicos - referenteº±±
+±±º          ³ao processo da Nota Fiscal Eletronica de Sao Paulo.         º±±
+±±º          ³Impressao grafica - sem integracao com word.                º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³Sigafis                                                     º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+
+
+
+
+//				dDtDe	:= mv_par01 
+//				dDtAte	:= mv_par02 
+//				cCliDe	:= PadR(c_Cli ,TamSX3('A1_COD')[1])
+//				cCliAte	:= PadR(c_Cli ,TamSX3('A1_COD')[1])
+//				cNFDe	:= PadR(c_Nota ,TamSX3('F2_DOC')[1]) 
+//				cNFAte	:= PadR(c_Nota ,TamSX3('F2_DOC')[1]) 
+//				nCopia	:= 1
+//	U_RPSPDF(cNFDe,cCliDe,nCopia)
+//Return
+
+
+
+User function RPSPDF1(c_Nota,c_Cli,c_Seri,cPasta,cArquivo)
+	Local wnrel
+	Local tamanho	:= "G"
+	Local titulo	:= STR0001 //"Impressão RPS"
+	Local cDesc1	:= STR0002 //"Impressão do Recibo Provisório de Serviços - RPS"
+	Local cDesc2	:= " "
+	Local cDesc3	:= " "
+	Local cTitulo	:= ""
+	Local cErro		:= ""
+	Local cSolucao	:= ""
+
+	Local lPrint	:= .T.
+	Local lOk		:= .F.
+	Local aSays		:= {}, aButtons := {}, nOpca := 0
+	Local cPathPDF		:= GetTempPath()
+
+	Private nomeprog := "MATR968"
+	Private nLastKey := 0
+	Private cPerg
+
+	Private oPrint
+
+	Private oMvMatNfSe := xMATSIGANFSE():New()
+
+	cString := "SF2"
+	wnrel   := "MATR968"
+	cPerg   := "MTR968"
+
+	Private dDtDe:= date()
+	Private dDtAte:= date()
+	Private cCliDe:= PadR('',  TamSX3('A1_COD')[1])
+	Private cCliAte:=PadR('',  TamSX3('A1_COD')[1])
+	Private cNFDe:=PadR('',  TamSX3('F2_DOC')[1])
+	Private cNFAte:=PadR('',  TamSX3('F2_DOC')[1])
+	Private nCopia := 1
+	Private cNota,cCli,cSeri
+	Default n_Copia  := 1
+	Default cArquivo  := "RPS_"+cNota + "_" + dToS(Date()) + "_" +fWTIMESTAMP(1)
+	Default cPasta  := GetTempPath()
+	If SubStr(cPasta, Len(cPasta), 1) != "\"
+		cPasta += "\"
+	EndIf
+	cNota := PadR(c_Nota ,TamSX3('F2_DOC')[1])
+	cCli  := PadR(c_Cli  ,TamSX3('A1_COD')[1])
+	cSeri := PadR(c_Seri ,TamSX3('F2_SERIE')[1])
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Configuracoes para impressao grafica³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	lAdjustToLegacy := .F.
+	lDisableSetup   := .T.
+	lViewPDF        := .T.
+	lPdfAsPng       := .T.
+	lServer :=iif(lPrint,.F.,.T.)
+
+
+//	oPrint := TMSPrinter():New(cArquivo)		//"Impressão RPS"
+//	oPrint:SetPortrait()					// Modo retrato
+//	oPrint:SetPaperSize(9)					// Papel A4
+
+
+	oPrint:=FWMSPrinter():New(cArquivo,IMP_PDF,lAdjustToLegacy    , "\SPOOL\"           ,lDisableSetup   ,            , @oPrint        ,            ,  lServer       ,lPdfAsPng    ,       ,lPrint)
+	oPrint:SetPortrait()					// Modo retrato
+	oPrint:SetPaperSize(9)					// Papel A4
+	oPrint:cPathPDF :=GetTempPath()
+	PixelX  := oPrint:nLogPixelX()
+	PixelY  := oPrint:nLogPixelY()
+
+	If nLastKey = 27
+		dbClearFilter()
+		Return
+	Endif
+
+	RptStatus({|lEnd| Mt968Print(@lEnd,wnRel,cString)},Titulo)
+	If oPrint <> nil
+		If lPrint
+			// visualiza antes de imprimir
+			oPrint:Preview()
+			//oPrint:Print()
+		Else
+			// envia direto para a impressora sem preview
+			oPrint:Print()
+		EndIf
+		//*oPrint:SaveAllAsJpeg( '\spool\RPSIMG')
+		FreeObj(oPrint)
+		_CopyFile(GetTempPath() + cArquivo+'.pdf', cPathPDF+cArquivo+'.pdf')
+	EndIf
+//	oPrint:Preview() // Visualiza impressao grafica antes de imprimir
+
+Return
+
+/*/
+	ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+	±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+	±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+	±±³Fun‡…o    ³Mt968Print³ Autor ³ Mary C. Hergert       ³ Data ³ 03/08/06 ³±±
+	±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+	±±³Descri‡…o ³Chamada do Processamento do Relatorio                       ³±±
+	±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+	±±³ Uso      ³MATR968                                                     ³±±
+	±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+	±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+	ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function Mt968Print(lEnd,wnRel,cString)
+
+	Local aAreaRPS		:= {}
+	Local aPrintServ	:= {}
+	Local aPrintObs		:= {}
+	Local aTMS			:= {}
+	Local aItensSD2     := {}
+
+	Local cServ			:= ""
+	Local cDescrServ	:= ""
+	Local cCNPJCli		:= ""
+	Local cTime			:= ""
+	Local lNfeServ		:= AllTrim(SuperGetMv("MV_NFESERV",.F.,"1")) == "1"
+	Local cFieldMsg		:= SuperGetMv("MV_CMPUSR",.F.,"")
+	Local cLogo			:= ""
+	Local cServPonto	:= ""
+	Local cObsPonto		:= ""
+	Local cAliasSF3		:= "SF3"
+	Local cIMCli		:= ""
+	Local cEndCli		:= ""
+	Local cBairrCli		:= ""
+	Local cCepCli		:= ""
+	Local cMunCli		:= ""
+	Local cCodMun		:= ""
+	Local cUFCli		:= ""
+	Local cEmailCli		:= ""
+	Local cCampos		:= ""
+	Local cDescrBar     := SuperGetMv("MV_DESCBAR",.F.,"")
+	Local cCodServ      := ""
+	Local cF3_NFISCAL   := ""
+	Local cF3_SERIE     := ""
+	Local cF3_SERIEV    := "" //série de visualização
+	Local cF3_CLIEFOR   := ""
+	Local cF3_LOJA      := ""
+	Local cF3_EMISSAO   := ""
+	Local cKey          := ""
+	Local cObsRio       := ""
+	Local cLogAlter     := GetNewPar("MV_LOGRPS","") // caminho+nome do logotipo alternativo
+	Local cTotImp       := ""
+	Local cFontImp      := ""
+
+	Local lCampBar      := !Empty(cDescrBar) .And. SB1->(FieldPos(cDescrBar)) > 0
+	Local lDescrNFE		:= ExistBlock("MTDESCRNFE")
+	Local lObsNFE		:= ExistBlock("MTOBSNFE")
+	Local lCliNFE		:= ExistBlock("MTCLINFE")
+	Local lPEImpRPS		:= ExistBlock("MTIMPRPS")
+	Local lDescrBar     := GetNewPar("MV_DESCSRV",.F.)
+	Local lImpRPS		:= .T.
+
+	Local nValDed       := 0
+	Local nTOTAL        := 0
+	Local nDEDUCAO      := 0
+	Local nBASEISS      := 0
+	Local nALIQISS      := 0
+	Local nVALISS       := 0
+	Local nDescIncond   := 0
+	Local nValLiq       := 0
+	Local nVlContab     := 0
+	Local nValDesc      := 0
+	Local nAliqPis      := 0
+	Local nAliqCof      := 0
+	Local nAliqCSLL     := 0
+	Local nAliqIR       := 0
+	Local nAliqINSS     := 0
+	Local nValPis       := 0
+	Local nValCof       := 0
+	Local nValCSLL      := 0
+	Local nValIR        := 0
+	Local nValINSS      := 0
+	Local nTamNfelet    := 0
+	Local cNatureza     := ""
+	Local cRecIss       := ""
+	Local cRecCof       := ""
+	Local cRecPis       := ""
+	Local cRecIR        := ""
+	Local cRecCsl       := ""
+	Local cRecIns		:= ""
+	Local cTitulo		:= "RECIBO PROVISÓRIO DE SERVIÇOS - RPS"
+	Local nCopias		:= 1
+	Local nLinIni		:= 15
+	Local nColIni		:= 15
+	Local nColFim		:= 550
+	Local nLinFim		:= 850
+	Local nX			:= 1
+	Local nY			:= 1
+	Local nLinha		:= 0
+	Local nCentro		:= nColFim - nColIni
+	Local cCNPJIntSer	:= ""
+	Local cCliIntSer	:= ""
+	Local cMunPreSer	:= ""
+	Local cNroInsObr	:= ""
+	Local cValAprTri	:= ""
+	Local nValCOFINS	:= 0
+	Local nValIRPF		:= 0
+	Local nValCred		:= 0
+
+	local lNoPrnCan   := .T.
+
+	Local oFont10 	:= TFont():New("Courier New",8,8,,.F.,,,,.T.,.F.)	//Normal s/negrito
+	Local oFont10n	:= TFont():New("Courier New",10,10,,.T.,,,,.T.,.F.)	//Negrito
+	Local oFont12n	:= TFont():New("Courier New",12,12,,.T.,,,,.T.,.F.)	//Negrito
+	Local oFont09 	:= TFont():New("Courier New",9,9,,.F.,,,,.T.,.F.)	//Normal s/negrito
+	Local oFont09n	:= TFont():New("Courier New",9,9,,.T.,,,,.T.,.F.)	//Negrito
+
+	Local oFontA08	:= TFont():New("Arial",08,08,,.F.,,,,.T.,.F.)	//Normal s/negrito
+	Local oFontA08n := TFont():New("Arial",08,08,,.T.,,,,.T.,.F.)	//Negrito
+	Local oFontA09	:= TFont():New("Arial",09,09,,.F.,,,,.T.,.F.)	//Normal s/negrito
+	Local oFontA09n := TFont():New("Arial",09,09,,.T.,,,,.T.,.F.)	//Negrito
+	Local oFontA10	:= TFont():New("Arial",10,10,,.F.,,,,.T.,.F.)	//Normal s/negrito
+	Local oFontA10n := TFont():New("Arial",10,10,,.T.,,,,.T.,.F.)	//Negrito
+	Local oFontA11	:= TFont():New("Arial",11,11,,.F.,,,,.T.,.F.)	//Normal s/negrito
+	Local oFontA11n := TFont():New("Arial",11,11,,.T.,,,,.T.,.F.)	//Negrito
+	Local oFontA12	:= TFont():New("Arial",12,12,,.F.,,,,.T.,.F.)	//Normal s/negrito
+	Local oFontA12n := TFont():New("Arial",12,12,,.T.,,,,.T.,.F.)	//Negrito
+	Local oFontA13	:= TFont():New("Arial",13,13,,.F.,,,,.T.,.F.)	//Normal s/negrito
+	Local oFontA13n := TFont():New("Arial",13,13,,.T.,,,,.T.,.F.)	//Negrito
+	Local oFontA14	:= TFont():New("Arial",14,14,,.F.,,,,.T.,.F.)	//Normal s/negrito
+	Local oFontA14n := TFont():New("Arial",14,14,,.T.,,,,.T.,.F.)	//Negrito
+	Local oFontA16	:= TFont():New("Arial",16,16,,.F.,,,,.T.,.F.)	//Normal s/negrito
+	Local oFontA16n := TFont():New("Arial",16,16,,.T.,,,,.T.,.F.)	//Negrito
+	Local oFontA18	:= TFont():New("Arial",18,18,,.F.,,,,.T.,.F.)	//Normal s/negrito
+	Local oFontA18n := TFont():New("Arial",18,18,,.T.,,,,.T.,.F.)	//Negrito
+	Local oFontA20  := TFont():New("Arial",20,20,,.F.,,,,.T.,.F.)	//Normal s/negrito
+	Local oFontA20n := TFont():New("Arial",20,20,,.T.,,,,.T.,.F.)	//Negrito
+	Local cSelect   := ""
+	Local nValBase := 0
+	Local nAliquota := 0
+	Local nMinPCC := SuperGetMv("MV_VL13137", .F. , 0)
+	Local cQuery    := ""
+	Private lRecife     := Iif(GetNewPar("MV_ESTADO","xx") == "PE" .And. Upper(Alltrim(oMvMatNfSe:M0_CIDENT)) == "RECIFE",.T.,.F.)
+	Private lJoinville  := Iif(GetNewPar("MV_ESTADO","xx") == "SC" .And. Upper(Alltrim(oMvMatNfSe:M0_CIDENT)) == "JOINVILLE",.T.,.F.)
+	Private lSorocaba   := Iif(GetNewPar("MV_ESTADO","xx") == "SP" .And. Upper(Alltrim(oMvMatNfSe:M0_CIDENT)) == "SOROCABA",.T.,.F.)
+	Private lRioJaneiro := Iif(GetNewPar("MV_ESTADO","xx") == "RJ" .And. Upper(Alltrim(oMvMatNfSe:M0_CIDENT)) == "RIO DE JANEIRO",.T.,.F.)
+	Private lBhorizonte := Iif(GetNewPar("MV_ESTADO","xx") == "MG" .And. Upper(Alltrim(oMvMatNfSe:M0_CIDENT)) == "BELO HORIZONTE",.T.,.F.)
+	Private lPaulista   := Iif(GetNewPar("MV_ESTADO","xx") == "SP" .And. Upper(Alltrim(oMvMatNfSe:M0_CIDENT)) == "SAO PAULO",.T.,.F.)
+	Private lLondrina	:= Iif(GetNewPar("MV_ESTADO","xx") == "PR" .And. Upper(Alltrim(oMvMatNfSe:M0_CIDENT)) == "LONDRINA",.T.,.F.)
+	lBhorizonte:= .T.
+	dbSelectArea("SF3")
+	dbSetOrder(6)
+
+	nTamNfelet := TamSX3("F3_NFELETR")[1]+5 // Para impressão do SAY(), é necessário calcular mais 4 posiçõs refernte ao ano, + 1 posição referente a "/"
+
+
+	lQuery		:= .T.
+	cAliasSF3	:= GetNextAlias()
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Verifica se imprime ou nao os documentos cancelados³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+	cQuery:=" SELECT  F3_FILIAL,F3_ENTRADA,F3_EMISSAO,F3_NFISCAL,F3_SERIE,F3_SDOC,F3_CLIEFOR,F3_PDV,F3_LOJA,F3_ALIQICM,F3_BASEICM,F3_VALCONT,F3_TIPO,F3_VALICM,F3_ISSSUB,F3_ESPECIE,F3_DTCANC,F3_CODISS,F3_OBSERV,F3_NFELETR,F3_EMINFE,F3_CODNFE,F3_CREDNFE,F3_ISENICM,F3_ISSMAT,F3_CNAE "+CRLF
+	cQuery+=" from "+retsqlname("SF3")+" SF3 "+CRLF
+	cQuery+=" WHERE SF3.F3_FILIAL = '" + xFilial("SF3") + "' AND " +CRLF
+	cQuery+=" 	SF3.F3_CFO >= '5000' AND " +CRLF
+	cQuery+=" 	SF3.F3_TIPO = 'S' AND " +CRLF
+	cQuery+=" 	SF3.F3_CODISS <>  '" + Space(TamSX3("F3_CODISS")[1]) + "' AND " +CRLF
+	cQuery+=" 	SF3.F3_CLIEFOR >= '" + cCli + "' AND " +CRLF
+	cQuery+=" 	SF3.F3_CLIEFOR <= '" + cCli + "' AND " +CRLF
+	cQuery+=" 	SF3.F3_NFISCAL >= '" + cNota + "' AND " +CRLF
+	cQuery+=" 	SF3.F3_NFISCAL <= '" + cNota + "' AND " +CRLF
+	cQuery+="   SF3.D_E_L_E_T_=' ' " +CRLF
+	cQuery+="   ORDER BY SF3.F3_ENTRADA,SF3.F3_SERIE,SF3.F3_NFISCAL,SF3.F3_TIPO,SF3.F3_CLIEFOR,SF3.F3_LOJA "
+
+	MemoWrite("RPSQRY.sql",cQuery)
+	dbUseArea( .T.,"TOPCONN",TcGenQry(,,cQuery),cAliasSF3,.F.,.T. )
+
+	dbSelectArea(cAliasSF3)
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Verifica se imprime ou nao os documentos cancelados³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	(cAliasSF3)->(dbGotop())
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Imprime os RPS gerados de acordo com o numero de copias selecionadas³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	While (cAliasSF3)->(!Eof())
+		ProcRegua(LastRec())
+		If Interrupcao(@lEnd)
+			Exit
+		Endif
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Analisa Deducoes do ISS  ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		nValDed := (cAliasSF3)->F3_ISSSUB
+		nValDed += (cAliasSF3)->F3_ISSMAT
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Valor contabil ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		nVlContab := (cAliasSF3)->F3_VALCONT
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Busca o SF2 para verificar o horario de emissao do documento e Lei da Transparência³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		SF2->(dbSetOrder(1))
+		cTime   := ""
+		cTotImp := ""
+		cFontImp:= ""
+
+		If SF2->(dbSeek(xFilial("SF2")+(cAliasSF3)->F3_NFISCAL+(cAliasSF3)->F3_SERIE+(cAliasSF3)->F3_CLIEFOR+(cAliasSF3)->F3_LOJA))
+			cTime := Transform(SF2->F2_HORA,"@R 99:99")
+			//Lei Transparência - 12.741
+			cTotImp := Iif( SF2->F2_TOTIMP > 0,"Valor Aproximado dos Tributos: R$ "+Alltrim(Transform(SF2->F2_TOTIMP,"@E 999,999,999,999.99")+"."),"")
+			//Busca a fonte da Carga Tributária - Lei Transparência - 12.741
+			SB1->(dbSetOrder(1))
+			SD2->(dbSetOrder(3))
+			If SD2->(dbSeek(xFilial("SD2")+SF2->F2_DOC+SF2->F2_SERIE+SF2->F2_CLIENTE+SF2->F2_LOJA))
+				If (SB1->(MsSeek(xFilial("SB1")+SD2->D2_COD)))
+					cFontImp:= Iif(!Empty(cTotImp) .And. "IBPT" $ AlqLeiTran("SB1","SBZ")[2],"Fonte: "+AlqLeiTran("SB1","SBZ")[2],"")
+				EndIf
+			EndIf
+			cValAprTri := Iif(SF2->F2_TOTIMP>0, Transform(SF2->F2_TOTIMP,"@E 999,999,999,999.99")+"/"+AlqLeiTran("SB1","SBZ")[2], "")
+			// NF Cupom nao sera processada
+			If !Empty(SF2->F2_NFCUPOM)
+				(cAliasSF3)->(dbSKip())
+				Loop
+			Endif
+		Endif
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Ponto de entrada para verificar se esse RPS deve ser impresso ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		aAreaRPS := (cAliasSF3)->(GetArea())
+		lImpRPS	 := .T.
+		If lPEImpRPS
+			lImpRPS := Execblock("MTIMPRPS",.F.,.F.,{(cAliasSF3)->F3_NFISCAL,(cAliasSF3)->F3_SERIE,(cAliasSF3)->F3_CLIEFOR,(cAliasSF3)->F3_LOJA})
+		Endif
+		RestArea(aAreaRPS)
+		If !lImpRPS
+			(cAliasSF3)->(dbSKip())
+			Loop
+		EndIf
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Busca a descricao do codigo de servicos³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		cDescrServ := ""
+		dbSelectArea("SX3")
+		dbSetOrder(2)
+		If dbSeek("BZ_CODISS")
+			If Alltrim(SX3->X3_F3) == "60"
+				SX5->(dbSetOrder(1))
+				If SX5->(dbSeek(xFilial("SX5")+"60"+(cAliasSF3)->F3_CODISS))
+					cDescrServ := X5Descri()
+				Endif
+			ElseIf Alltrim(SX3->X3_F3) == "CCQ"
+				dbSelectArea("CCQ")
+				CCQ->(dbSetOrder(1))
+				If CCQ->(dbSeek(xFilial("CCQ")+(cAliasSF3)->F3_CODISS))
+					cDescrServ := CCQ->CCQ_DESC
+				Endif
+			EndIf
+		Else
+			SX5->(dbSetOrder(1))
+			If SX5->(dbSeek(xFilial("SX5")+"60"+(cAliasSF3)->F3_CODISS))
+				cDescrServ := X5Descri()
+			Endif
+		EndIf
+		If lDescrBar
+			SF2->(dbSetOrder(1))
+			SD2->(dbSetOrder(3))
+			SB1->(dbSetOrder(1))
+			If SF2->(dbSeek(xFilial("SF2")+(cAliasSF3)->F3_NFISCAL+(cAliasSF3)->F3_SERIE))
+				If SD2->(dbSeek(xFilial("SD2")+SF2->F2_DOC+SF2->F2_SERIE+SF2->F2_CLIENTE+SF2->F2_LOJA))
+					If (SB1->(MsSeek(xFilial("SB1")+SD2->D2_COD)))
+						cDescrServ := If (lCampBar,SB1->(AllTrim(&cDescrBar)),cDescrServ)
+					Endif
+				Endif
+			Endif
+		Endif
+		If lRecife
+			cCodAtiv := Alltrim((cAliasSF3)->F3_CNAE)
+		Else
+			cCodServ := Alltrim((cAliasSF3)->F3_CODISS) + " - " + cDescrServ
+		EndIf
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Busca o pedido para discriminar os servicos prestados no documento³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		cServ := ""
+		If lNfeServ
+			SC6->(dbSetOrder(4))
+			SC5->(dbSetOrder(1))
+			If SC6->(dbSeek(xFilial("SC6")+(cAliasSF3)->F3_NFISCAL+(cAliasSF3)->F3_SERIE))
+				dbSelectArea("SX5")
+				SX5->(dbSetOrder(1))
+				If SC5->(dbSeek(xFilial("SC5")+SC6->C6_NUM)) .And. dbSeek(xFilial("SX5")+"60"+PadR(AllTrim((cAliasSF3)->F3_CODISS),6))
+					If !Empty(cFieldMsg) .And. SC5->(FieldPos(cFieldMsg)) > 0 .And. !Empty(&("SC5->"+cFieldMsg))
+						cServ  := AllTrim(&("SC5->"+cFieldMsg))
+					Else
+						cServ  := AllTrim(SC5->C5_MENNOTA)
+					EndIf
+					cServ += CHR(13)+CHR(10)+" | "+AllTrim(SubStr(X5Descri(),1,55))
+					cNroInsObr := SC5->C5_OBRA
+				Endif
+			Endif
+		Else
+			dbSelectArea("SX5")
+			SX5->(dbSetOrder(1))
+			If dbSeek(xFilial("SX5")+"60"+PadR(AllTrim((cAliasSF3)->F3_CODISS),6))
+				cServ := AllTrim(SubStr(X5Descri(),1,55))
+			Endif
+		Endif
+		If Empty(cServ)
+			cServ := cDescrServ
+		Endif
+		//Lei Transparência
+		If !Empty(cTotImp) .And. !lPaulista
+			cServ += CHR(13)+CHR(10)+cTotImp+cFontImp
+		EndIf
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Ponto de entrada para compor a descricao a ser apresentada³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		aAreaRPS	:= (cAliasSF3)->(GetArea())
+		cServPonto	:= ""
+		If lDescrNFE
+			cServPonto := Execblock("MTDESCRNFE",.F.,.F.,{(cAliasSF3)->F3_NFISCAL,(cAliasSF3)->F3_SERIE,(cAliasSF3)->F3_CLIEFOR,(cAliasSF3)->F3_LOJA})
+		Endif
+		RestArea(aAreaRPS)
+		If !(Empty(cServPonto))
+			cServ := cServPonto
+		Endif
+		aPrintServ	:= Mtr968Mont(cServ,13,999)
+		If lRioJaneiro
+			cObsRio := ""
+			nDescIncond := 0
+			SF2->(dbSetOrder(1))
+			SD2->(dbSetOrder(3))
+			If SF2->(dbSeek(xFilial("SF2")+(cAliasSF3)->F3_NFISCAL+(cAliasSF3)->F3_SERIE))
+				If SD2->(dbSeek(xFilial("SD2")+SF2->F2_DOC+SF2->F2_SERIE+SF2->F2_CLIENTE+SF2->F2_LOJA))
+					SF4->(DbSetOrder(1))
+					If SF4->(dbSeek(xFilial("SF4")+SD2->D2_TES))
+						If SF2->F2_DESCONT > 0
+							If SF4->F4_DESCOND == "1"
+								cObsRio := " Deconto Condic. de (R$) "
+								cObsRio += Alltrim(Transform(SF2->F2_DESCONT,"@ze 9,999,999,999,999.99"))
+							Else
+								nDescIncond := SF2->F2_DESCONT
+							EndIf
+						EndIf
+					EndIf
+				Endif
+			Endif
+		Endif
+		cObserv := Alltrim((cAliasSF3)->F3_OBSERV) + Iif(!Empty((cAliasSF3)->F3_OBSERV)," | ","")
+		cObserv += Iif(!Empty((cAliasSF3)->F3_PDV) .And. Alltrim((cAliasSF3)->F3_ESPECIE) == "CF",STR0042 + " | ","")
+		If lRioJaneiro
+			cObsRio += "'Obrigatória a conversão em Nota Fiscal de Serviços Eletrônica – NFS-e – NOTA CARIOCA em até vinte dias.'" + " | "
+		EndIf
+		aAreaRPS := (cAliasSF3)->(GetArea())
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Ponto de entrada para complementar as observacoes a serem apresentadas³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		cObsPonto	:= ""
+		If lObsNFE
+			cObsPonto := Execblock("MTOBSNFE",.F.,.F.,{(cAliasSF3)->F3_NFISCAL,(cAliasSF3)->F3_SERIE,(cAliasSF3)->F3_CLIEFOR,(cAliasSF3)->F3_LOJA})
+		Endif
+		RestArea(aAreaRPS)
+		cObserv 	:= cObserv + cObsPonto
+		cObserv 	:= cObserv + cObsRio
+		aPrintObs	:= Mtr968Mont(cObserv,11,675)
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Verifica o cLiente/fornecedor do documento³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		cCNPJCli := ""
+		cRecIss  := ""
+		SA1->(dbSetOrder(1))
+		If SA1->(dbSeek(xFilial("SA1")+(cAliasSF3)->F3_CLIEFOR+(cAliasSF3)->F3_LOJA))
+			If RetPessoa(SA1->A1_CGC) == "F"
+				cCNPJCli := Transform(SA1->A1_CGC,"@R 999.999.999-99")
+			Else
+				cCNPJCli := Transform(SA1->A1_CGC,"@R 99.999.999/9999-99")
+			Endif
+			cCli		:= SA1->A1_NOME
+			cIMCli		:= SA1->A1_INSCRM
+			cEndCli		:= SA1->A1_END
+			cBairrCli	:= SA1->A1_BAIRRO
+			cCepCli		:= SA1->A1_CEP
+			cMunCli		:= SA1->A1_MUN
+			cCodMun		:= SA1->A1_COD_MUN
+			cUFCli		:= SA1->A1_EST
+			cEmailCli	:= SA1->A1_EMAIL
+			cRecIss     := SA1->A1_RECISS
+			cRecCof     := SA1->A1_RECCOFI
+			cRecPis     := SA1->A1_RECPIS
+			cRecIR      := SA1->A1_RECIRRF
+			cRecCsl     := SA1->A1_RECCSLL
+			cRecIns     := SA1->A1_RECINSS
+		Else
+			(cAliasSF3)->(dbSKip())
+			Loop
+		Endif
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Funcao que retorna o endereco do solicitante quando houver integracao com TMS³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If IntTms()
+			aTMS := TMSInfSol((cAliasSF3)->F3_FILIAL,(cAliasSF3)->F3_NFISCAL,(cAliasSF3)->F3_SERIE)
+			If Len(aTMS) > 0
+				cCli		:= aTMS[04]
+				If RetPessoa(Alltrim(aTMS[01])) == "F"
+					cCNPJCli := Transform(Alltrim(aTMS[01]),"@R 999.999.999-99")
+				Else
+					cCNPJCli := Transform(Alltrim(aTMS[01]),"@R 99.999.999/9999-99")
+				Endif
+				cIMCli		:= aTMS[02]
+				cEndCli		:= aTMS[05]
+				cBairrCli	:= aTMS[06]
+				cCepCli		:= aTMS[09]
+				cMunCli		:= aTMS[07]
+				cUFCli		:= aTMS[08]
+				cEmailCli	:= aTMS[10]
+			Endif
+		Endif
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Ponto de entrada para trocar o cliente a ser impresso.³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If lCliNFE
+			aMTCliNfe := Execblock("MTCLINFE",.F.,.F.,{(cAliasSF3)->F3_NFISCAL,(cAliasSF3)->F3_SERIE,(cAliasSF3)->F3_CLIEFOR,(cAliasSF3)->F3_LOJA})
+			// O ponto de entrada somente e utilizado caso retorne todas as informacoes necessarias
+			If Len(aMTCliNfe) >= 12
+				cCli		:= aMTCliNfe[01]
+				cCNPJCli	:= aMTCliNfe[02]
+				If RetPessoa(cCNPJCli) == "F"
+					cCNPJCli := Transform(cCNPJCli,"@R 999.999.999-99")
+				Else
+					cCNPJCli := Transform(cCNPJCli,"@R 99.999.999/9999-99")
+				Endif
+				cIMCli		:= aMTCliNfe[03]
+				cEndCli		:= aMTCliNfe[04]
+				cBairrCli	:= aMTCliNfe[05]
+				cCepCli		:= aMTCliNfe[06]
+				cMunCli		:= aMTCliNfe[07]
+				cUFCli		:= aMTCliNfe[08]
+				cEmailCli	:= aMTCliNfe[09]
+			Endif
+		Endif
+		If lBhorizonte .Or. lPaulista .Or. lLondrina
+			nValDed     := 0
+			nValDesc    := 0
+			nDescIncond := 0
+			nValLiq     := 0
+			nVALISS     := 0
+			nValPis     := 0
+			nValCof     := 0
+			nValCSLL    := 0
+			nValIR      := 0
+			nValINSS	:= 0
+			SF2->(dbSetOrder(1))
+			SD2->(dbSetOrder(3))
+			If SF2->(dbSeek(xFilial("SF2")+(cAliasSF3)->F3_NFISCAL+(cAliasSF3)->F3_SERIE))
+				If SD2->(dbSeek(xFilial("SD2")+SF2->F2_DOC+SF2->F2_SERIE+SF2->F2_CLIENTE+SF2->F2_LOJA))
+					While SD2->(!Eof()) .And. xFilial("SD2")+SF2->F2_DOC+SF2->F2_SERIE+SF2->F2_CLIENTE+SF2->F2_LOJA==xFilial("SD2")+SD2->D2_DOC+SD2->D2_SERIE+SD2->D2_CLIENTE+SD2->D2_LOJA
+						If Alltrim(SD2->D2_CODISS) == Alltrim((cAliasSF3)->F3_CODISS)
+							SF4->(DbSetOrder(1))
+							If SF4->(dbSeek(xFilial("SF4")+SD2->D2_TES))
+								nValLiq  += SD2->D2_TOTAL
+								nVALISS  += SD2->D2_VALISS
+								nValPis  += SD2->D2_VALPIS
+								nValCof  += SD2->D2_VALCOF
+								nValCSLL += SD2->D2_VALCSL
+								nValIR   += SD2->D2_VALIRRF
+								nValINSS += SD2->D2_VALINS
+								nValDesc += SD2->D2_DESCON
+								If SF4->F4_DESCOND <> "1"
+									nDescIncond := nValDesc
+								EndIf
+								If SF4->F4_AGREG == "D"
+									nValDesc += SD2->D2_DESCICM
+									nValLiq -= SD2->D2_DESCICM
+									//Acrescenta o ISS no valor Contábil, pois o ISS foi deduzido na emissão da NF e
+									//para a impressão correta do RPS é necessario soma-lo
+									//nVlContab é impresso como valor da mercadoria para Belo Horizonte
+									nVlContab := nVlContab + SD2->D2_DESCICM
+								Endif
+								nValDed += SD2->( D2_ABATISS + D2_ABATMAT )
+							EndIf
+						Endif
+						SD2->(dbSkip())
+					Enddo
+				Endif
+			EndIf
+			nRetFeder   := 0
+			If cRecIss == "1"
+				nValLiq := nValLiq - nValISS
+			EndIf
+			If cRecCof == "S"
+				nValLiq    := nValLiq - nValCof
+				nRetFeder  := nRetFeder + nValCof
+			EndIf
+			If cRecPis == "S"
+				nValLiq := nValLiq - nValPis
+				nRetFeder  := nRetFeder + nValPis
+			EndIf
+			If cRecCsl == "S"
+				nValLiq := nValLiq - nValCsll
+				nRetFeder  := nRetFeder + nValCsll
+			EndIf
+			If cRecIr == "1"
+				nValLiq := nValLiq - nValIR
+				nRetFeder  := nRetFeder + nValIR
+			Endif
+			If cRecIns == "S"
+				nValLiq := nValLiq - nValINSS
+				nRetFeder  := nRetFeder + nValINSS
+			EndIf
+			If  ( nValPis + nValCof + nValCSLL ) <= nMinPCC // Tratamento do PCC
+				nValPis 		:= 0
+				nValCof 	:= 0
+				nValCSLL 	:= 0
+			EndIf
+			If nValIR <= nMinPCC
+				nValIR := 0
+			EndIf
+			If nValINSS <= nMinPCC
+				nValINSS := 0
+			EndIf
+		Endif
+
+		If lJoinville
+			SF2->(dbSetOrder(1))
+			SB1->(dbSetOrder(1))
+			SD2->(dbSetOrder(3))
+			If SF2->(dbSeek(xFilial("SF2")+(cAliasSF3)->(F3_NFISCAL+F3_SERIE)))
+				If SD2->(dbSeek(xFilial("SD2")+SF2->F2_DOC+SF2->F2_SERIE+SF2->F2_CLIENTE+SF2->F2_LOJA))
+					If (SB1->(MsSeek(xFilial("SB1")+SD2->D2_COD)))
+						nValBase	:= Iif (Empty((cAliasSF3)->F3_BASEICM),(cAliasSF3)->F3_ISENICM,(cAliasSF3)->F3_BASEICM)
+						nAliquota	:= IIf ((cAliasSF3)->F3_ALIQICM == 0, SB1->B1_ALIQISS, (cAliasSF3)->F3_ALIQICM)
+					Endif
+				EndIf
+			EndIf
+		Endif
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Relatorio Grafico:                                                                                      ³
+		//³* Todas as coordenadas sao em pixels	                                                                   ³
+		//³* oPrint:Line - (linha inicial, coluna inicial, linha final, coluna final)Imprime linha nas coordenadas ³
+		//³* oPrint:Say(Linha,Coluna,Valor,Picture,Objeto com a fonte escolhida)		                           ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		For nX := 1 to nCopias
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³Box no tamanho do RPS³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			nLinha:=15
+			oPrint:Box(nLinha , nLinha, 0480 , 0580)
+			nLinha+=10
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³Dados da empresa emitente do documento³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			//O arquivo com o logo deve estar abaixo do rootpath (mp8\system)
+			If Empty(cLogAlter)
+				cLogo := FisxLogo("1")
+			Else
+				cLogo := cLogAlter
+			EndIf
+			cLogo := GetSrvProfString("Startpath","") + "LGRL" + cEmpAnt + cFilAnt + ".BMP"
+			If !File(cLogo)
+				cLogo	:= GetSrvProfString("Startpath","") + "LGRL" + cEmpAnt + ".BMP"
+			EndIf
+
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³Título do Documento  ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+			oPrint:Say(nLinha ,nCentro/2-len(cTitulo),cTitulo,oFont12n)
+			oPrint:SayBitmap(nLinha,nColIni+10,cLogo,181,74)
+			oPrint:Say(245,183,PadC(Alltrim(oMvMatNfSe:M0_NOMECOM),40),oFont12n)
+			oPrint:Say(76,170,PadC(Alltrim(oMvMatNfSe:M0_ENDENT),50),oFont10)
+			oPrint:Say(355,170,PadC(Alltrim(Alltrim(oMvMatNfSe:M0_BAIRENT) + " - " + Transform(oMvMatNfSe:M0_CEPENT,"@R 99999-999")),50),oFont10)
+			oPrint:Say(405,170,PadC(Alltrim(oMvMatNfSe:M0_CIDENT) + " - " + Alltrim(oMvMatNfSe:M0_ESTENT),50),oFont10)
+			oPrint:Say(455,170,PadC(Alltrim(STR0013) + Alltrim(oMvMatNfSe:M0_TEL),50),oFont10) // Telefone:
+			oPrint:Say(505,170,PadC(Alltrim(STR0014) + Transform(oMvMatNfSe:M0_CGC,"@R 99.999.999/9999-99"),50),oFont10) // C.N.P.J.::
+			oPrint:Say(555,170,PadC(Alltrim(STR0015) + Alltrim(oMvMatNfSe:M0_INSCM),50),oFont10) // I.M.:
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³Informacoes sobre a emissao do RPS³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			oPrint:Say(250,1830,PadC(Alltrim(STR0016),15),oFont10n) // "Número/Série RPS"
+			oPrint:Say(295,1830,PadC(Alltrim(Alltrim((cAliasSF3)->F3_NFISCAL) + Iif(!Empty((cAliasSF3)->F3_SERIE)," / " + Alltrim((cAliasSF3)->F3_SERIE),"")),15),oFont10)
+			oPrint:Say(375,1830,PadC(Alltrim(STR0017),15),oFont10n) // "Data Emissão"
+			oPrint:Say(420,1830,PadC(dtoc(stod((cAliasSF3)->F3_EMISSAO)),15),oFont10)
+			oPrint:Say(510,1830,PadC(Alltrim(STR0018),15),oFont10n) // "Hora Emissão"
+			oPrint:Say(555,1830,PadC(Alltrim(cTime),15),oFont10)
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³Dados do destinatario³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			oPrint:Say(625,nCentro/2-len(STR0019),STR0019,oFont12n) // "DADOS DO DESTINATÁRIO"
+			oPrint:Say(685,250,STR0020,oFont10n) // "Nome/Razão Social:"
+			oPrint:Say(745,250,STR0021,oFont10n) // "C.P.F./C.N.P.J.:"
+			oPrint:Say(805,250,STR0022,oFont10n) // "Inscrição Municipal:"
+			oPrint:Say(865,250,STR0024,oFont10n) // "Endereço:"
+			oPrint:Say(925,250,STR0025,oFont10n) // "CEP:"
+			oPrint:Say(985,250,STR0026,oFont10n) // "Município:"
+			oPrint:Say(985,450,STR0028,oFont10n) // "UF:"
+			oPrint:Say(1045,250,STR0027,oFont10n) // "E-mail:"
+			oPrint:Say(685,750,Alltrim(cCli),oFont10)
+			oPrint:Say(745,750,Alltrim(cCNPJCli),oFont10)
+			oPrint:Say(805,750,Alltrim(cIMCli),oFont10)
+			oPrint:Say(865,750,Alltrim(cEndCli) + " - " + Alltrim(cBairrCli) ,oFont10)
+			oPrint:Say(925,750,Transform(cCepCli,"@R 99999-999"),oFont10)
+			oPrint:Say(985,750,Alltrim(cMunCli),oFont10)
+			oPrint:Say(985,1900,Alltrim(cUFCli),oFont10)
+			oPrint:Say(1045,750,Alltrim(cEmailCli),oFont10)
+			oPrint:Line(1105,nColIni,1105,nColFim)
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³Dados do intermediario de serviço³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			nLinha:=280
+			oPrint:Say(nLinha,nCentro/2-len(STR0045),STR0045,oFont12n) // "INTERMEDIÁRIO DE SERVIÇOS"
+			nLinha+=20
+			oPrint:Say(nLinha,250,STR0021,oFont10n) // "C.P.F./C.N.P.J.:"
+			oPrint:Say(nLinha,950,STR0020,oFont10n) // "Nome/Razão Social:"
+			oPrint:Say(nLinha,520,Alltrim(cCNPJIntSer),oFont10)
+			oPrint:Say(nLinha,1255,Alltrim(cCliIntSer),oFont10)
+			nLinha+=20
+			oPrint:Line(1235,nColIni,1235,nColFim)
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³Discriminacao dos Servicos ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			oPrint:Say(1250,nCentro/2-len(STR0029),STR0029,oFont12n) // "DISCRIMINAÇÃO DOS SERVIÇOS"
+			nLinha	:= 1300
+			For nY := 1 to Len(aPrintServ)
+				If nY > 15
+					Exit
+				Endif
+				oPrint:Say(nLinha,250,Alltrim(aPrintServ[nY]),oFont10)
+				nLinha 	:= nLinha + 14
+			Next
+			oPrint:Line(1950,nColIni,1950,nColFim)
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³Valores da prestacao de servicos³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			oPrint:Say(1865,250,Alltrim(STR0043),oFont10n) // "Código do Serviço"
+			oPrint:Say(1865,950,Alltrim(cCodServ),oFont10)
+			oPrint:Line(1925,nColIni,1925,nColFim)
+			nLinha:=487
+			oPrint:Say(nLinha,250,Alltrim("Valor dos serviços: "),oFont09n) // "Valor dos serviços"
+			oPrint:Say(nLinha,920,Transform(nVlContab,"@E 999,999,999.99"),oFont09)
+			oPrint:Say(nLinha,1250,Alltrim("Valor dos serviços: "),oFont09n) // "Valor dos serviços"
+			oPrint:Say(nLinha,467,Transform(nVlContab,"@E 999,999,999.99"),oFont09)
+			nLinha+=10
+			oPrint:Say(nLinha,250,Alltrim("(-)Descontos: "),oFont09n) // "Descontos"
+			oPrint:Say(nLinha,920,Transform(nValDesc,"@E 999,999,999.99"),oFont09)
+			oPrint:Say(nLinha,1250,Alltrim("(-)Deduçoes: "),oFont09n) // "Deduções"
+			oPrint:Say(nLinha,467,Transform(nValDed,"@E 999,999,999.99"),oFont09)
+			nLinha+=10
+			oPrint:Say(nLinha,250,Alltrim("(-)Ret.Federais: "),oFont09n) // "Ret.Federais"
+			oPrint:Say(nLinha,920,Transform(nRetFeder,"@E 999,999,999.99"),oFont09)
+			oPrint:Say(nLinha,1250,Alltrim("(-)Desc.Incond.: "),oFont09n) // "Desc.Incod"
+			oPrint:Say(nLinha,467,Transform(nDescIncond,"@E 999,999,999.99"),oFont09)
+			nLinha+=10
+			oPrint:Say(nLinha,250,Alltrim("(-)ISS Ret.: "),oFont09n) // "ISS Ret."
+			oPrint:Say(nLinha,920,Transform(IIf(cRecIss=="1",nValISS,0),"@E 999,999,999.99"),oFont09)
+			oPrint:Say(nLinha,1250,Alltrim("(=)Base Cálc.: "),oFont09n) // "Base Cálc."
+			oPrint:Say(nLinha,467,Transform((cAliasSF3)->F3_BASEICM,"@E 999,999,999.99"),oFont09)
+			nLinha+=10
+			oPrint:Say(nLinha,250,Alltrim("Valor Liq.: "),oFont09n) // "Valor Liq."
+			oPrint:Say(nLinha,920,Transform(nValLiq,"@E 999,999,999.99"),oFont09)
+			oPrint:Say(nLinha,1250,Alltrim("Alíquota: "),oFont09n) // "Alíquota"
+			oPrint:Say(nLinha,1988,Transform((cAliasSF3)->F3_ALIQICM,"@E 999.99"),oFont09)
+			nLinha+=10
+			oPrint:Say(nLinha,1250,Alltrim("(=)Valor ISS: "),oFont09n) // "Valor ISS"
+			oPrint:Say(nLinha,467,Transform((cAliasSF3)->F3_VALICM,"@E 999,999,999.99"),oFont09)
+			nLinha+=30
+			oPrint:Say(nLinha,250,"PIS:" ,oFont09)
+			oPrint:Say(nLinha,285,Transform(nValPis ,PesqPict("SF3","F3_VALICM")),oFont09)
+			oPrint:Say(nLinha,630,"COFINS:" ,oFont09)
+			oPrint:Say(nLinha,660,Transform(nValCof ,PesqPict("SF3","F3_VALICM")),oFont09)
+			oPrint:Say(nLinha,1005,"IR:" ,oFont09)
+			oPrint:Say(nLinha,1035,Transform(nValIR  ,PesqPict("SF3","F3_VALICM")),oFont09)
+			oPrint:Say(nLinha,1380,"CSLL:" ,oFont09)
+			oPrint:Say(nLinha,1410,Transform(nValCSLL,PesqPict("SF3","F3_VALICM")),oFont09)
+			oPrint:Say(nLinha,1755,"INSS:" ,oFont09)
+			oPrint:Say(nLinha,1785,Transform(nValINSS,PesqPict("SF3","F3_VALICM")),oFont09)
+			nLinha+=30
+			oPrint:Say(nLinha,nColIni,PadC(Alltrim(STR0036),75),oFont10n) // "INFORMAÇÕES SOBRE A NOTA FISCAL ELETRÔNICA"
+			nLinha+=10
+			oPrint:Line(nLinha,nColIni,nLinha,nColFim)
+			oPrint:Line(nLinha,712,nLinha,712)
+			oPrint:Line(nLinha,1070,nLinha,1070)
+			oPrint:Line(nLinha,1686,nLinha,1686)
+			nLinha+=10
+			oPrint:Say(nLinha,250,Alltrim(STR0037),oFont09n) // "Número"
+			oPrint:Say(nLinha+5,250,Padl(StrZero(Year(stod((cAliasSF3)->F3_EMISSAO)),4)+"/"+(cAliasSF3)->F3_NFELETR,nTamNfelet),oFont09)
+			oPrint:Say(nLinha,737,Alltrim(STR0038),oFont09n) // "Emissão"
+			oPrint:Say(nLinha+5,757,Padl(Transform(dToC(stod((cAliasSF3)->F3_EMINFE)),"@d"),14),oFont09)
+			oPrint:Say(nLinha,1094,Alltrim(STR0039),oFont09n) // "Código Verificação"
+			oPrint:Say(nLinha+5,1144,Padl((cAliasSF3)->F3_CODNFE,32),oFont09)
+			oPrint:Say(nLinha,1711,Alltrim(STR0040),oFont09n) // "Crédito IPTU"
+			oPrint:Say(nLinha+5,1831,Transform((cAliasSF3)->F3_CREDNFE,"@E 999,999,999.99"),oFont09)
+			nLinha+=10
+			oPrint:Line(nLinha,nColIni,nLinha,nColFim)
+			nLinha+=10
+			For nY := 1 to Len(aPrintObs)
+				If nY > 11
+					Exit
+				Endif
+				oPrint:Say(nLinha,250,Alltrim(aPrintObs[nY]),oFont09)
+				nLinha+=10
+			Next
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³Outras Informacoes³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			If nCopias > 1 .And. nX < nCopias
+				oPrint:EndPage()
+			Endif
+		Next
+		(cAliasSF3)->(dbSkip())
+		If !((cAliasSF3)->(Eof()))
+			oPrint:EndPage()
+		Endif
+	Enddo
+
+	dbSelectArea(cAliasSF3)
+	dbCloseArea()
+
+Return
+
+
+Static Function LFNFSe
+	Local cLogo 	:= "\system\logo_inv.bmp"
+	Local cEnd		:= SUPERGETMV("EC_CABINV1",.F.,"466, Carlos Gomes, 9th floor") //AllTrim( SM0->M0_ENDCOB ) + ", " + AllTrim( SM0->M0_COMPCOB )
+	Local cCid		:= SUPERGETMV("EC_CABINV2",.F.,"Porto Alegre, RS, Brazil") //AllTrim( SM0->M0_CIDCOB ) + ", " + AllTrim( SM0->M0_ESTCOB ) + ", " + cPais
+	Local cCEP		:= SUPERGETMV("EC_CABINV3",.F.,"90480-000") //AllTrim( SM0->M0_CEPCOB )
+	Local cCli		:= ""
+	Local cCab		:= ""
+	Local nLinBox	:= 0
+	Local nQtdLin	:= 0
+	Local nLimite	:= 40
+	Local nX		:= 0
+	Private oFont	 	:= TFont():New("Arial", , 10, , .F., , , , , .F. )
+	Private oFontNeg 	:= TFont():New("Arial", , 10, , .T., , , , , .F. )
+	Private oFontBig 	:= TFont():New("Arial", , 30, , .T., , , , , .F. )
+
+	oPrint:StartPage() //Inicia uma nova pagina
+	oPrint:SayBitmap( nLinha,10,cLogo,160,50 )
+	nLinha += 60
+	oPrint:Say( nLinha,250,"INVOICE",oFontBig )
+	nLinha += 10
+	oPrint:Say( nLinha,400,cCli,oFont )
+	oPrint:Say( nLinha,10,cEnd,oFont )
+	nLinha += 10
+	oPrint:Say( nLinha,10,cCid,oFont )
+	oPrint:Say( nLinha,400,AllTrim(SA1->A1_END),oFont,050)
+	nLinha += 10
+	oPrint:Say( nLinha,10,cCEP,oFont )
+	oPrint:Say( nLinha,400,AllTrim(SA1->A1_MUN)+", "+;
+		AllTrim(SA1->A1_EST)+" "+;
+		SA1->A1_CEP, oFont, 050)
+	nLinha += 10
+	oPrint:Say( nLinha,400,"DATE: ",oFontNeg )
+	oPrint:Say( nLinha,500,Transform( GravaData( STOD(cEmissao),.F.,6 ),"@R 99/99/9999" ),oFont )
+	nLinha += 10
+	oPrint:Say( nLinha,400,"INVOICE #: ",oFontNeg )
+	oPrint:Say( nLinha,500,cDoc,oFont )
+	// Bloco inserido por Assis  em 13/10/21 - 17:00
+	nLinha += 10
+	oPrint:Say( nLinha,400,"DUE DATE: ",oFontNeg )
+	oPrint:Say( nLinha,500,Transform( GravaData( STOD(cVencto),.F.,6 ),"@R 99/99/9999" ),oFont )
+	// Fim
+	nLinha += 10
+	nQtLin  := MlCount( cCab,nLimite )
+	For nX := 1 to nQtLin
+		oPrint:Say( nLinha,400,MemoLine( cCab , nLimite, nX ),oFont )
+		nLinha += 10
+	Next nX
+
+	// Box
+	oPrint:Box( nLinha,010,nLinha+30,160 ) // Professional
+	oPrint:Box( nLinha,160,nLinha+30,290 ) // Period
+	oPrint:Box( nLinha,290,nLinha+15,450 ) // Decimal
+	oPrint:Box( nLinha+15,290,nLinha+30,338 ) // Billed
+	oPrint:Box( nLinha+15,338,nLinha+30,386 ) // Not Billed
+	oPrint:Box( nLinha+15,386,nLinha+30,450 ) // Total Hours
+	oPrint:Box( nLinha,450,nLinha+30,500 ) // Rate
+	oPrint:Box( nLinha,500,nLinha+30,580 ) // Total
+
+	// Titulos
+	oPrint:Say( nLinha+20,055,"PROFESSIONAL",oFontNeg )
+	oPrint:Say( nLinha+20,210,"PERIOD",oFontNeg )
+	oPrint:Say( nLinha+10,350,"DECIMAL",oFontNeg )
+	oPrint:Say( nLinha+25,305,"Billed",oFontNeg )
+	oPrint:Say( nLinha+25,345,"Not Billed",oFontNeg )
+	oPrint:Say( nLinha+25,395,"Total Hours",oFontNeg )
+	oPrint:Say( nLinha+20,465,"RATE",oFontNeg )
+	oPrint:Say( nLinha+20,525,"TOTAL",oFontNeg )
+	oPrint:SayAlign( nLinha  ,010,aDados[nX,PRODUTO],oFont,150,30,,2,0 )
+	oPrint:SayAlign( nLinha+8,010,aDados[nX,TPWORK] ,oFont,150,30,,2,0 )
+	oPrint:SayAlign( nLinha+5,160,aDados[nX,PERIODO],oFont,130,30,,2,0 )
+	oPrint:SayAlign( nLinha+5,290,AllTrim( Transform( aDados[nX,BILLED],"@R 99,999,999.99" ) ),oFont,048,30,,2,0 )
+	oPrint:SayAlign( nLinha+5,338,AllTrim( Transform( aDados[nX,NOTBILLED],"@R 99,999,999.99" ) ),oFont,048,30,,2,0 )
+	oPrint:SayAlign( nLinha+5,386,AllTrim( Transform( aDados[nX,BILLED]+aDados[nX,NOTBILLED],"@R 99,999,999.99" ) ),oFont,064,30,,2,0 )
+	oPrint:SayAlign( nLinha+5,450,AllTrim( Transform( nRate,"@R 99,999,999.99" ) ),oFont,050,30,,2,0 )
+	oPrint:SayAlign( nLinha+5,500,AllTrim( Transform( aDados[nX,BILLED]*nRate,"@R 99,999,999.99" ) ),oFont,080,30,,2,0 )
+return
+
+
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³MTR948Str ºAutor  ³Mary Hergert        º Data ³ 03/08/2006  º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³Montar o array com as strings a serem impressas na descr.   º±±
+±±º          ³dos servicos e nas observacoes.                             º±±
+±±º          ³Se foi uma quebra forcada pelo ponto de entrada, e          º±±
+±±º          ³necessario manter a quebra. Caso contrario, montamos a linhaº±±
+±±º          ³de cada posicao do array a ser impressa com o maximo de     º±±
+±±º          ³caracteres permitidos.                                      º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºRetorno   ³Array com os campos da query                                º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºParametros³cString: string completa a ser impressa                     º±±
+±±º          ³nLinhas: maximo de linhas a serem impressas                 º±±
+±±º          ³nTotStr: tamanho total da string em caracteres              º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³MATR968                                                     º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/ 
+Static Function Mtr968Mont(cString,nLinhas,nTotStr)
+
+	Local aAux		:= {}
+	Local aPrint	:= {}
+
+	Local cMemo		:= ""
+	Local cAux		:= ""
+
+	Local nX		:= 1
+	Local nY		:= 1
+	Local nPosi		:= 1
+
+	cString := SubStr(cString,1,nTotStr)
+
+	For nY := 1 to Min(MlCount(cString,86),nLinhas)
+
+		cMemo := MemoLine(cString,86,nY)
+
+		// Monta a string a ser impressa ate a quebra
+		Do While .T.
+			nPosi 	:= At("|",cMemo)
+			If nPosi > 0
+				Aadd(aAux,{SubStr(cMemo,1,nPosi-1),.T.})
+				cMemo 	:= SubStr(cMemo,nPosi+1,Len(cMemo))
+			Else
+				If !Empty(cMemo)
+					Aadd(aAux,{cMemo,.F.})
+				Endif
+				Exit
+			Endif
+		Enddo
+	Next
+
+	For nY := 1 to Len(aAux)
+		cMemo := ""
+		If aAux[nY][02]
+			Aadd(aPrint,aAux[nY][01])
+		Else
+			cMemo += Alltrim(aAux[nY][01]) + Space(01)
+			Do While !aAux[nY][02]
+				nY += 1
+				If nY > Len(aAux)
+					Exit
+				Endif
+				cMemo += Alltrim(aAux[nY][01]) + Space(01)
+			Enddo
+			For nX := 1 to Min(MlCount(cMemo,86),nLinhas)
+				cAux := MemoLine(cMemo,86,nX)
+				Aadd(aPrint,cAux)
+			Next
+		Endif
+	Next
+
+Return(aPrint)
+
+/*/
+	±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+	±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+	±±³Fun‡…o    ³M968Discri³ Autor ³Alexandre Inacio Lemes ³ Data ³27/05/2011³±±
+	±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+	±±³Descri‡…o ³Monta um array com a string quebrada em linhas com o tamanho³±±
+	±±³          ³da capacidade de impressao da linha utilizado RPS Sorocaba  ³±±
+	±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+	±±³ Uso      ³MATR968                                                     ³±±
+	±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+	±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+	ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function M968Discri(cString,nLinhas,nTotStr)
+
+	Local aAux		:= {}
+	Local aPrint	:= {}
+
+	Local cMemo		:= ""
+	Local cAux		:= ""
+
+	Local nX		:= 1
+	Local nY		:= 1
+	Local nPosi		:= 1
+
+	cString := SubStr(cString,1,nTotStr)
+
+	For nY := 1 to Min(MlCount(cString,130),nLinhas)
+
+		cMemo := MemoLine(cString,130,nY)
+
+		// Monta a string a ser impressa ate a quebra
+		Do While .T.
+			nPosi	:= At("|",cMemo)
+			If nPosi > 0
+				Aadd(aAux,{SubStr(cMemo,1,nPosi-1),.T.})
+				cMemo	:= SubStr(cMemo,nPosi+1,Len(cMemo))
+			Else
+				If !Empty(cMemo)
+					Aadd(aAux,{cMemo,.F.})
+				Endif
+				Exit
+			Endif
+		Enddo
+	Next
+
+	For nY := 1 to Len(aAux)
+		cMemo := ""
+		If aAux[nY][02]
+			Aadd(aPrint,aAux[nY][01])
+		Else
+			cMemo += Alltrim(aAux[nY][01]) + Space(01)
+			Do While !aAux[nY][02]
+				nY += 1
+				If nY > Len(aAux)
+					Exit
+				Endif
+				cMemo += Alltrim(aAux[nY][01]) + Space(01)
+			Enddo
+			For nX := 1 to Min(MlCount(cMemo,130),nLinhas)
+				cAux := MemoLine(cMemo,130,nX)
+				Aadd(aPrint,cAux)
+			Next
+		Endif
+	Next
+
+Return(aPrint)
+
+/*/
+	±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+	±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+	±±³Fun‡…o    ³PrintBox  ³ Autor ³Alexandre Inacio Lemes ³ Data ³27/05/2011³±±
+	±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+	±±³Descri‡…o ³Funcao para "ENGROSSAR" a espessura das linhas do BOX atrave³±±
+	±±³          ³s do deslocamento dos pixels pelo for next                  ³±±
+	±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+	±±³ Uso      ³MATR968                                                     ³±±
+	±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+	±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+	ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function PrintBox(nPosY,nPosX,nAltura,nTamanho)
+
+	Local nX := 0
+
+	For nX := 1 To 5
+		oPrint:Box(nPosY+nX,nPosX+nX,nAltura+nX,nTamanho+nX)
+	Next nX
+
+Return
+
+
+	Class xMATSIGANFSE
+
+		Data M0_CODIGO	As String	ReadOnly
+		Data M0_CODFIL	As String	ReadOnly
+		Data M0_TEL		As String	ReadOnly
+		Data M0_INSCM	As String	ReadOnly
+		Data M0_INSC	As String	ReadOnly
+		Data M0_CGC		As String	ReadOnly
+		Data M0_NOME	As String	ReadOnly
+		Data M0_NOMECOM	As String	ReadOnly
+		Data M0_CODMUN	As String	ReadOnly
+		Data M0_TPINSC	As Integer	ReadOnly
+		Data M0_ENDENT	As String	ReadOnly
+		Data M0_CEPENT	As String	ReadOnly
+		Data M0_BAIRENT	As String	ReadOnly
+		Data M0_CIDENT	As String	ReadOnly
+		Data M0_COMPENT	As String	ReadOnly
+		Data M0_ESTENT	As String	ReadOnly
+		Data M0_ENDCOB	As String	ReadOnly
+		Data M0_CEPCOB	As String	ReadOnly
+		Data M0_BAIRCOB	As String	ReadOnly
+		Data M0_CIDCOB	As String	ReadOnly
+		Data M0_COMPCOB	As String	ReadOnly
+		Data M0_ESTCOB	As String	ReadOnly
+
+		// Metodos da classe
+		Method New()
+
+	EndClass
+
+Method New() Class xMATSIGANFSE
+
+	Local aMvMatNfSe := Separa(AllTrim(GetMv("MV_MATNFSE",,"")),";")
+
+	If !Empty(aMvMatNfSe)
+		Self:M0_CODIGO	:= IIf(ValType("aMvMatNfSe[01]")<>"U",AllTrim(aMvMatNfSe[01]),"")
+		Self:M0_CODFIL	:= IIf(ValType("aMvMatNfSe[02]")<>"U",AllTrim(aMvMatNfSe[02]),"")
+		Self:M0_TEL		:= IIf(ValType("aMvMatNfSe[03]")<>"U",AllTrim(aMvMatNfSe[03]),"")
+		Self:M0_INSCM	:= IIf(ValType("aMvMatNfSe[04]")<>"U",AllTrim(aMvMatNfSe[04]),"")
+		Self:M0_INSC	:= IIf(ValType("aMvMatNfSe[05]")<>"U",AllTrim(aMvMatNfSe[05]),"")
+		Self:M0_CGC		:= IIf(ValType("aMvMatNfSe[06]")<>"U",AllTrim(aMvMatNfSe[06]),"")
+		Self:M0_NOME	:= IIf(ValType("aMvMatNfSe[07]")<>"U",AllTrim(aMvMatNfSe[07]),"")
+		Self:M0_NOMECOM	:= IIf(ValType("aMvMatNfSe[08]")<>"U",AllTrim(aMvMatNfSe[08]),"")
+		Self:M0_CODMUN	:= IIf(ValType("aMvMatNfSe[09]")<>"U",AllTrim(aMvMatNfSe[09]),"")
+		Self:M0_TPINSC	:= IIf(ValType("aMvMatNfSe[10]")<>"U",Val(AllTrim(aMvMatNfSe[10])),0)
+		Self:M0_ENDENT	:= IIf(ValType("aMvMatNfSe[11]")<>"U",AllTrim(aMvMatNfSe[11]),"")
+		Self:M0_CEPENT	:= IIf(ValType("aMvMatNfSe[12]")<>"U",AllTrim(aMvMatNfSe[12]),"")
+		Self:M0_BAIRENT	:= IIf(ValType("aMvMatNfSe[13]")<>"U",AllTrim(aMvMatNfSe[13]),"")
+		Self:M0_CIDENT	:= IIf(ValType("aMvMatNfSe[14]")<>"U",AllTrim(aMvMatNfSe[14]),"")
+		Self:M0_COMPENT	:= IIf(ValType("aMvMatNfSe[15]")<>"U",AllTrim(aMvMatNfSe[15]),"")
+		Self:M0_ESTENT	:= IIf(ValType("aMvMatNfSe[16]")<>"U",AllTrim(aMvMatNfSe[16]),"")
+		Self:M0_ENDCOB	:= IIf(ValType("aMvMatNfSe[11]")<>"U",AllTrim(aMvMatNfSe[11]),"")
+		Self:M0_CEPCOB	:= IIf(ValType("aMvMatNfSe[12]")<>"U",AllTrim(aMvMatNfSe[12]),"")
+		Self:M0_BAIRCOB	:= IIf(ValType("aMvMatNfSe[13]")<>"U",AllTrim(aMvMatNfSe[13]),"")
+		Self:M0_CIDCOB	:= IIf(ValType("aMvMatNfSe[14]")<>"U",AllTrim(aMvMatNfSe[14]),"")
+		Self:M0_COMPCOB	:= IIf(ValType("aMvMatNfSe[15]")<>"U",AllTrim(aMvMatNfSe[15]),"")
+		Self:M0_ESTCOB	:= IIf(ValType("aMvMatNfSe[16]")<>"U",AllTrim(aMvMatNfSe[16]),"")
+	Else
+		Self:M0_CODIGO	:= SM0->M0_CODIGO
+		Self:M0_CODFIL	:= SM0->M0_CODFIL
+		Self:M0_TEL		:= SM0->M0_TEL
+		Self:M0_INSCM	:= SM0->M0_INSCM
+		Self:M0_INSC	:= SM0->M0_INSC
+		Self:M0_CGC		:= SM0->M0_CGC
+		Self:M0_NOME	:= SM0->M0_NOME
+		Self:M0_NOMECOM	:= SM0->M0_NOMECOM
+		Self:M0_CODMUN	:= SM0->M0_CODMUN
+		Self:M0_TPINSC	:= SM0->M0_TPINSC
+		Self:M0_ENDENT	:= SM0->M0_ENDENT
+		Self:M0_CEPENT	:= SM0->M0_CEPENT
+		Self:M0_BAIRENT	:= SM0->M0_BAIRENT
+		Self:M0_CIDENT	:= SM0->M0_CIDENT
+		Self:M0_COMPENT	:= SM0->M0_COMPENT
+		Self:M0_ESTENT	:= SM0->M0_ESTENT
+		Self:M0_ENDCOB	:= SM0->M0_ENDCOB
+		Self:M0_CEPCOB	:= SM0->M0_CEPCOB
+		Self:M0_BAIRCOB	:= SM0->M0_BAIRCOB
+		Self:M0_CIDCOB	:= SM0->M0_CIDCOB
+		Self:M0_COMPCOB	:= SM0->M0_COMPCOB
+		Self:M0_ESTCOB	:= SM0->M0_ESTCOB
+	EndIf
+
+Return

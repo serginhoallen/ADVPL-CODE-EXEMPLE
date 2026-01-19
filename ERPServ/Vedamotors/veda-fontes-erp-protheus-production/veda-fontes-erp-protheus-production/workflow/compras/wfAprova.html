@@ -1,0 +1,64 @@
+<html>
+
+<head>
+<meta http-equiv="Content-Type"
+content="text/html; charset=iso-8859-1">
+<meta name="GENERATOR" content="Microsoft FrontPage Express 2.0">
+<title>Aprovação de Pedido de Compra</title>
+<style type="text/css">
+<!--
+.NOBORDER {		BORDER-TOP: 0PX SOLID #FFFFFF;
+		BORDER-BOTTOM: 0PX SOLID #FFFFFF;
+		BORDER-RIGHT: 0PX SOLID #FFFFFF;
+		BORDER-LEFT: 0PX SOLID #FFFFFF;
+}
+-->
+</style>
+</head>
+
+<body bgcolor="#FFFFFF">
+<script language="JavaScript">
+
+function ValidaObs(AForm)
+{
+if ((AForm.RBAPROVA[1].checked) && (AForm.LBMOTIVO.value == "Aa"))
+{
+alert("Campo Observação é obrigatório, favor informar o motivo da reprovação.");
+}
+ else 
+ { 
+ AForm.submit(); 
+ alert("Sua mensagem foi enviada.");
+ }
+}
+</script><noscript>
+
+<h2 align="left"><IMG SRC="http://www.vedamotors.com.br" alt="vedamotors" WIDTH="197" HEIGHT="119" > </h2>
+<h2 align="left"><font color="#FF0000" face="Verdana"><b>Pedido de Compra aguardando Aprova&ccedil;&atilde;o </b></font></h2>
+</noscript><form action="mailto:%WFMailTo%" method="POST"
+name="FrontPage_Form1">
+  <table border="1" width="692">
+        <tr>
+            <td width="100" bgcolor="#99CCFF"><font size="2"
+            face="Verdana"><b>Emissão</b></font></td>
+            <td width="80" bgcolor="#99CCFF"><font size="2"
+            face="Verdana"><b>Fornecedor</b></font></td>
+             <td width="200" bgcolor="#99CCFF"><font size="2"
+            face="Verdana"><b>Nome Fornecedor</b></font></td>
+			<td width="110" bgcolor="#99CCFF"><font size="2"
+            face="Verdana"><b>Número</b></font></td>
+			<td width="110" bgcolor="#99CCFF"><font size="2"
+            face="Verdana"><b>R$ Total</b></font></td>
+        </tr>
+        <tr>
+            <td width="100"><font size="2" face="Arial">%emissao%</font></td>
+            <td width="80"><font size="2" face="Arial">%fornecedor%</font></td>
+			<td width="200"><font size="2" face="Arial">%nomeforn%</font></td>
+            <td width="110"><font size="2" face="Arial">%pedido%</font></td>
+			<td width="110"><font size="2" face="Arial">%ntotal%</font></td>
+        </tr>
+  </table>
+    <p>%data% - %hora% </p>
+    </form>
+</body>
+</html>

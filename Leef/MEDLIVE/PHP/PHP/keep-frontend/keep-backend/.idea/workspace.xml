@@ -1,0 +1,676 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="BranchesTreeState">
+    <expand />
+    <select />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="6e225f69-8334-4443-a865-82f0911dec58" name="Default Changelist" comment="sd">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="ComposerSettings" doNotAsk="true" synchronizationState="SYNCHRONIZE">
+    <pharConfigPath>$PROJECT_DIR$/composer.json</pharConfigPath>
+    <execution />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="composer.json" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="master" />
+      </map>
+    </option>
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="JsFlowSettings">
+    <service-enabled>true</service-enabled>
+    <exe-path />
+    <other-services-enabled>true</other-services-enabled>
+    <auto-save>true</auto-save>
+  </component>
+  <component name="PackageJsonUpdateNotifier">
+    <dismissed value="$PROJECT_DIR$/package.json" />
+  </component>
+  <component name="PhpDebugGeneral" local_pass_configuration_options="false" />
+  <component name="PhpServers">
+    <servers>
+      <server host="keepapi" id="cc4cc7dc-5eaf-43f4-95fb-2f710c9bbd2a" name="keepapi" use_path_mappings="true">
+        <path_mappings>
+          <mapping local-root="$PROJECT_DIR$" remote-root="/var/www/html/keep_medlive_backend" />
+        </path_mappings>
+      </server>
+    </servers>
+  </component>
+  <component name="PhpWorkspaceProjectConfiguration" interpreter_name="Ubuntu 18.04">
+    <include_path>
+      <path value="$PROJECT_DIR$/vendor/maennchen/zipstream-php" />
+      <path value="$PROJECT_DIR$/vendor/fruitcake/laravel-cors" />
+      <path value="$PROJECT_DIR$/vendor/ramsey/uuid" />
+      <path value="$PROJECT_DIR$/vendor/justinrainbow/json-schema" />
+      <path value="$PROJECT_DIR$/vendor/ramsey/collection" />
+      <path value="$PROJECT_DIR$/vendor/phpseclib/phpseclib" />
+      <path value="$PROJECT_DIR$/vendor/fideloper/proxy" />
+      <path value="$PROJECT_DIR$/vendor/phpoption/phpoption" />
+      <path value="$PROJECT_DIR$/vendor/neitanod/forceutf8" />
+      <path value="$PROJECT_DIR$/vendor/dragonmantank/cron-expression" />
+      <path value="$PROJECT_DIR$/vendor/myclabs/deep-copy" />
+      <path value="$PROJECT_DIR$/vendor/myclabs/php-enum" />
+      <path value="$PROJECT_DIR$/vendor/laravel/tinker" />
+      <path value="$PROJECT_DIR$/vendor/tijsverkoyen/css-to-inline-styles" />
+      <path value="$PROJECT_DIR$/vendor/spatie/array-to-xml" />
+      <path value="$PROJECT_DIR$/vendor/spatie/laravel-permission" />
+      <path value="$PROJECT_DIR$/vendor/psy/psysh" />
+      <path value="$PROJECT_DIR$/vendor/hamcrest/hamcrest-php" />
+      <path value="$PROJECT_DIR$/vendor/guzzlehttp/guzzle" />
+      <path value="$PROJECT_DIR$/vendor/guzzlehttp/psr7" />
+      <path value="$PROJECT_DIR$/vendor/guzzlehttp/promises" />
+      <path value="$PROJECT_DIR$/vendor/nesbot/carbon" />
+      <path value="$PROJECT_DIR$/vendor/tecnickcom/tc-lib-barcode" />
+      <path value="$PROJECT_DIR$/vendor/tecnickcom/tc-lib-color" />
+      <path value="$PROJECT_DIR$/vendor/phenx/php-font-lib" />
+      <path value="$PROJECT_DIR$/vendor/phenx/php-svg-lib" />
+      <path value="$PROJECT_DIR$/vendor/dompdf/dompdf" />
+      <path value="$PROJECT_DIR$/vendor/voku/portable-ascii" />
+      <path value="$PROJECT_DIR$/vendor/mockery/mockery" />
+      <path value="$PROJECT_DIR$/vendor/phpspec/prophecy" />
+      <path value="$PROJECT_DIR$/vendor/nikic/php-parser" />
+      <path value="$PROJECT_DIR$/vendor/opis/closure" />
+      <path value="$PROJECT_DIR$/vendor/scrivo/highlight.php" />
+      <path value="$PROJECT_DIR$/vendor/fzaninotto/faker" />
+      <path value="$PROJECT_DIR$/vendor/phpoffice/phpspreadsheet" />
+      <path value="$PROJECT_DIR$/vendor/awobaz/compoships" />
+      <path value="$PROJECT_DIR$/vendor/brick/math" />
+      <path value="$PROJECT_DIR$/vendor/webmozart/assert" />
+      <path value="$PROJECT_DIR$/vendor/paragonie/random_compat" />
+      <path value="$PROJECT_DIR$/vendor/asm89/stack-cors" />
+      <path value="$PROJECT_DIR$/vendor/egulias/email-validator" />
+      <path value="$PROJECT_DIR$/vendor/maatwebsite/excel" />
+      <path value="$PROJECT_DIR$/vendor/psr/http-message" />
+      <path value="$PROJECT_DIR$/vendor/dnoegel/php-xdg-base-dir" />
+      <path value="$PROJECT_DIR$/vendor/psr/http-client" />
+      <path value="$PROJECT_DIR$/vendor/psr/simple-cache" />
+      <path value="$PROJECT_DIR$/vendor/tightenco/collect" />
+      <path value="$PROJECT_DIR$/vendor/psr/log" />
+      <path value="$PROJECT_DIR$/vendor/psr/http-factory" />
+      <path value="$PROJECT_DIR$/vendor/lcobucci/jwt" />
+      <path value="$PROJECT_DIR$/vendor/psr/event-dispatcher" />
+      <path value="$PROJECT_DIR$/vendor/psr/container" />
+      <path value="$PROJECT_DIR$/vendor/namshi/jose" />
+      <path value="$PROJECT_DIR$/vendor/filp/whoops" />
+      <path value="$PROJECT_DIR$/vendor/php-ai/php-ml" />
+      <path value="$PROJECT_DIR$/vendor/symfony/polyfill-php73" />
+      <path value="$PROJECT_DIR$/vendor/symfony/process" />
+      <path value="$PROJECT_DIR$/vendor/adldap2/adldap2" />
+      <path value="$PROJECT_DIR$/vendor/symfony/http-foundation" />
+      <path value="$PROJECT_DIR$/vendor/adldap2/adldap2-laravel" />
+      <path value="$PROJECT_DIR$/vendor/symfony/polyfill-mbstring" />
+      <path value="$PROJECT_DIR$/vendor/symfony/event-dispatcher" />
+      <path value="$PROJECT_DIR$/vendor/symfony/polyfill-php56" />
+      <path value="$PROJECT_DIR$/vendor/symfony/polyfill-ctype" />
+      <path value="$PROJECT_DIR$/vendor/symfony/polyfill-iconv" />
+      <path value="$PROJECT_DIR$/vendor/symfony/service-contracts" />
+      <path value="$PROJECT_DIR$/vendor/symfony/event-dispatcher-contracts" />
+      <path value="$PROJECT_DIR$/vendor/symfony/translation" />
+      <path value="$PROJECT_DIR$/vendor/symfony/polyfill-intl-normalizer" />
+      <path value="$PROJECT_DIR$/vendor/symfony/routing" />
+      <path value="$PROJECT_DIR$/vendor/symfony/polyfill-php72" />
+      <path value="$PROJECT_DIR$/vendor/symfony/finder" />
+      <path value="$PROJECT_DIR$/vendor/symfony/var-dumper" />
+      <path value="$PROJECT_DIR$/vendor/symfony/polyfill-intl-grapheme" />
+      <path value="$PROJECT_DIR$/vendor/monolog/monolog" />
+      <path value="$PROJECT_DIR$/vendor/symfony/error-handler" />
+      <path value="$PROJECT_DIR$/vendor/symfony/polyfill-util" />
+      <path value="$PROJECT_DIR$/vendor/symfony/css-selector" />
+      <path value="$PROJECT_DIR$/vendor/symfony/polyfill-php80" />
+      <path value="$PROJECT_DIR$/vendor/symfony/polyfill-php70" />
+      <path value="$PROJECT_DIR$/vendor/symfony/string" />
+      <path value="$PROJECT_DIR$/vendor/sabberworm/php-css-parser" />
+      <path value="$PROJECT_DIR$/vendor/facade/flare-client-php" />
+      <path value="$PROJECT_DIR$/vendor/symfony/deprecation-contracts" />
+      <path value="$PROJECT_DIR$/vendor/facade/ignition-contracts" />
+      <path value="$PROJECT_DIR$/vendor/symfony/translation-contracts" />
+      <path value="$PROJECT_DIR$/vendor/facade/ignition" />
+      <path value="$PROJECT_DIR$/vendor/symfony/mime" />
+      <path value="$PROJECT_DIR$/vendor/symfony/console" />
+      <path value="$PROJECT_DIR$/vendor/symfony/polyfill-intl-idn" />
+      <path value="$PROJECT_DIR$/vendor/symfony/http-client-contracts" />
+      <path value="$PROJECT_DIR$/vendor/symfony/http-kernel" />
+      <path value="$PROJECT_DIR$/vendor/doctrine/inflector" />
+      <path value="$PROJECT_DIR$/vendor/doctrine/dbal" />
+      <path value="$PROJECT_DIR$/vendor/doctrine/lexer" />
+      <path value="$PROJECT_DIR$/vendor/doctrine/event-manager" />
+      <path value="$PROJECT_DIR$/vendor/doctrine/cache" />
+      <path value="$PROJECT_DIR$/vendor/doctrine/instantiator" />
+      <path value="$PROJECT_DIR$/vendor/tymon/jwt-auth" />
+      <path value="$PROJECT_DIR$/vendor/nfephp-org/sped-common" />
+      <path value="$PROJECT_DIR$/vendor/phpdocumentor/reflection-common" />
+      <path value="$PROJECT_DIR$/vendor/nfephp-org/sped-da" />
+      <path value="$PROJECT_DIR$/vendor/phpdocumentor/reflection-docblock" />
+      <path value="$PROJECT_DIR$/vendor/composer" />
+      <path value="$PROJECT_DIR$/vendor/nfephp-org/sped-nfe" />
+      <path value="$PROJECT_DIR$/vendor/phpdocumentor/type-resolver" />
+      <path value="$PROJECT_DIR$/vendor/nfephp-org/sped-gtin" />
+      <path value="$PROJECT_DIR$/vendor/vlucas/phpdotenv" />
+      <path value="$PROJECT_DIR$/vendor/sebastian/type" />
+      <path value="$PROJECT_DIR$/vendor/sebastian/code-unit-reverse-lookup" />
+      <path value="$PROJECT_DIR$/vendor/swiftmailer/swiftmailer" />
+      <path value="$PROJECT_DIR$/vendor/sebastian/version" />
+      <path value="$PROJECT_DIR$/vendor/phpunit/phpunit" />
+      <path value="$PROJECT_DIR$/vendor/sebastian/object-reflector" />
+      <path value="$PROJECT_DIR$/vendor/phpunit/php-code-coverage" />
+      <path value="$PROJECT_DIR$/vendor/sebastian/comparator" />
+      <path value="$PROJECT_DIR$/vendor/phpunit/php-file-iterator" />
+      <path value="$PROJECT_DIR$/vendor/sebastian/environment" />
+      <path value="$PROJECT_DIR$/vendor/phpunit/php-timer" />
+      <path value="$PROJECT_DIR$/vendor/sebastian/object-enumerator" />
+      <path value="$PROJECT_DIR$/vendor/phpunit/php-text-template" />
+      <path value="$PROJECT_DIR$/vendor/sebastian/exporter" />
+      <path value="$PROJECT_DIR$/vendor/phpunit/php-token-stream" />
+      <path value="$PROJECT_DIR$/vendor/sebastian/diff" />
+      <path value="$PROJECT_DIR$/vendor/staudenmeir/eloquent-param-limit-fix" />
+      <path value="$PROJECT_DIR$/vendor/barryvdh/laravel-dompdf" />
+      <path value="$PROJECT_DIR$/vendor/markbaker/complex" />
+      <path value="$PROJECT_DIR$/vendor/sebastian/global-state" />
+      <path value="$PROJECT_DIR$/vendor/markbaker/matrix" />
+      <path value="$PROJECT_DIR$/vendor/sebastian/recursion-context" />
+      <path value="$PROJECT_DIR$/vendor/sebastian/resource-operations" />
+      <path value="$PROJECT_DIR$/vendor/laravel/framework" />
+      <path value="$PROJECT_DIR$/vendor/ralouphie/getallheaders" />
+      <path value="$PROJECT_DIR$/vendor/league/mime-type-detection" />
+      <path value="$PROJECT_DIR$/vendor/nunomaduro/collision" />
+      <path value="$PROJECT_DIR$/vendor/league/flysystem" />
+      <path value="$PROJECT_DIR$/vendor/league/commonmark" />
+      <path value="$PROJECT_DIR$/vendor/league/flysystem-sftp" />
+      <path value="$PROJECT_DIR$/vendor/theseer/tokenizer" />
+      <path value="$PROJECT_DIR$/vendor/phar-io/manifest" />
+      <path value="$PROJECT_DIR$/vendor/phar-io/version" />
+    </include_path>
+  </component>
+  <component name="ProjectId" id="1ibYAwofzboKEo0Flh1QyvTRISU" />
+  <component name="ProjectLevelVcsManager">
+    <OptionsSetting value="false" id="Update" />
+    <ConfirmationsSetting value="2" id="Add" />
+  </component>
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">
+    <property name="ASKED_ADD_EXTERNAL_FILES" value="true" />
+    <property name="Constants" value="false" />
+    <property name="RunOnceActivity.OpenProjectViewOnStart" value="true" />
+    <property name="WebServerToolWindowFactoryState" value="false" />
+    <property name="last_opened_file_path" value="$PROJECT_DIR$" />
+    <property name="nodejs_package_manager_path" value="npm" />
+    <property name="settings.editor.selected.configurable" value="IntelliLang.Configuration" />
+    <property name="vue.rearranger.settings.migration" value="true" />
+  </component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="\\wsl$\Ubuntu-18.04\var\www\html\keep_medlive_backend" />
+      <recent name="\\wsl$\Ubuntu-18.04\var\www\html\keep_medlive_backend\app\Http\Controllers\Resources" />
+      <recent name="\\wsl$\Ubuntu-18.04\var\www\html\keep_medlive_backend\app\Models" />
+      <recent name="\\wsl$\Ubuntu-18.04\var\www\html\keep_medlive_backend\app\Http\Controllers\Pages" />
+    </key>
+  </component>
+  <component name="RunManager" selected="PHP Script.Debug">
+    <configuration name="phpunit.xml" type="PHPUnitRunConfigurationType" factoryName="PHPUnit">
+      <TestRunner scope="XML" />
+      <method v="2" />
+    </configuration>
+    <configuration name="Debug" type="PhpLocalRunConfigurationType" factoryName="PHP Console" temporary="true" path="$PROJECT_DIR$/app/Http/Controllers/AuthController.php">
+      <CommandLine>
+        <PhpTestInterpreterSettings>
+          <option name="interpreterName" value="Ubuntu 18.04" />
+        </PhpTestInterpreterSettings>
+      </CommandLine>
+      <method v="2" />
+    </configuration>
+    <list>
+      <item itemvalue="PHP Script.Debug" />
+      <item itemvalue="PHPUnit.phpunit.xml" />
+    </list>
+    <recent_temporary>
+      <list>
+        <item itemvalue="PHP Script.Debug" />
+        <item itemvalue="PHP Script.Debug" />
+        <item itemvalue="PHP Script.Debug" />
+        <item itemvalue="PHP Script.Debug" />
+        <item itemvalue="PHP Script.Debug" />
+      </list>
+    </recent_temporary>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="6e225f69-8334-4443-a865-82f0911dec58" name="Default Changelist" comment="" />
+      <created>1602177620119</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1602177620119</updated>
+      <workItem from="1602177622230" duration="401000" />
+      <workItem from="1602178040606" duration="668000" />
+      <workItem from="1602178744897" duration="6839000" />
+      <workItem from="1602239893320" duration="7320000" />
+      <workItem from="1602251984964" duration="9253000" />
+      <workItem from="1602276498393" duration="179000" />
+      <workItem from="1602329362894" duration="19000" />
+      <workItem from="1602591985642" duration="1086000" />
+      <workItem from="1602593108231" duration="1043000" />
+      <workItem from="1602596396710" duration="6398000" />
+      <workItem from="1602611910859" duration="400000" />
+      <workItem from="1602615034321" duration="5768000" />
+      <workItem from="1602720975161" duration="29000" />
+      <workItem from="1602846952930" duration="2870000" />
+      <workItem from="1603147043408" duration="6000" />
+      <workItem from="1603195573035" duration="13431000" />
+      <workItem from="1603238999153" duration="18000" />
+    </task>
+    <task id="LOCAL-00001" summary="Coisarada">
+      <created>1602181186014</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1602181186014</updated>
+    </task>
+    <task id="LOCAL-00002" summary="Coisarada">
+      <created>1602181323822</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1602181323822</updated>
+    </task>
+    <task id="LOCAL-00003" summary="sd">
+      <created>1602240366332</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1602240366332</updated>
+    </task>
+    <task id="LOCAL-00004" summary="sd">
+      <created>1602240744090</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1602240744090</updated>
+    </task>
+    <task id="LOCAL-00005" summary="Gestao de Carteira">
+      <created>1602272170150</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1602272170151</updated>
+    </task>
+    <task id="LOCAL-00006" summary="sd">
+      <created>1602276176783</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1602276176783</updated>
+    </task>
+    <task id="LOCAL-00007" summary="sd">
+      <created>1602592416029</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1602592416029</updated>
+    </task>
+    <task id="LOCAL-00008" summary="Alerta de refaturamento">
+      <created>1602600789048</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1602600789048</updated>
+    </task>
+    <task id="LOCAL-00009" summary="Rota para geração de meta manual">
+      <created>1602600847768</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1602600847768</updated>
+    </task>
+    <task id="LOCAL-00010" summary="sd">
+      <created>1602611603159</created>
+      <option name="number" value="00010" />
+      <option name="presentableId" value="LOCAL-00010" />
+      <option name="project" value="LOCAL" />
+      <updated>1602611603159</updated>
+    </task>
+    <task id="LOCAL-00011" summary="sd">
+      <created>1602611746768</created>
+      <option name="number" value="00011" />
+      <option name="presentableId" value="LOCAL-00011" />
+      <option name="project" value="LOCAL" />
+      <updated>1602611746768</updated>
+    </task>
+    <task id="LOCAL-00012" summary="sd">
+      <created>1602611951465</created>
+      <option name="number" value="00012" />
+      <option name="presentableId" value="LOCAL-00012" />
+      <option name="project" value="LOCAL" />
+      <updated>1602611951465</updated>
+    </task>
+    <task id="LOCAL-00013" summary="sd">
+      <created>1602612090530</created>
+      <option name="number" value="00013" />
+      <option name="presentableId" value="LOCAL-00013" />
+      <option name="project" value="LOCAL" />
+      <updated>1602612090530</updated>
+    </task>
+    <task id="LOCAL-00014" summary="sd">
+      <created>1602612106994</created>
+      <option name="number" value="00014" />
+      <option name="presentableId" value="LOCAL-00014" />
+      <option name="project" value="LOCAL" />
+      <updated>1602612106994</updated>
+    </task>
+    <task id="LOCAL-00015" summary="sd">
+      <created>1602612111701</created>
+      <option name="number" value="00015" />
+      <option name="presentableId" value="LOCAL-00015" />
+      <option name="project" value="LOCAL" />
+      <updated>1602612111701</updated>
+    </task>
+    <task id="LOCAL-00016" summary="Ajuste Gestão de Carteira">
+      <created>1602682733665</created>
+      <option name="number" value="00016" />
+      <option name="presentableId" value="LOCAL-00016" />
+      <option name="project" value="LOCAL" />
+      <updated>1602682733665</updated>
+    </task>
+    <task id="LOCAL-00017" summary="Geração de Cotações">
+      <created>1602782323039</created>
+      <option name="number" value="00017" />
+      <option name="presentableId" value="LOCAL-00017" />
+      <option name="project" value="LOCAL" />
+      <updated>1602782323039</updated>
+    </task>
+    <task id="LOCAL-00018" summary="Chave unica usuarios">
+      <created>1602784812452</created>
+      <option name="number" value="00018" />
+      <option name="presentableId" value="LOCAL-00018" />
+      <option name="project" value="LOCAL" />
+      <updated>1602784812452</updated>
+    </task>
+    <task id="LOCAL-00019" summary="Checkpoint Cotações">
+      <created>1602795443990</created>
+      <option name="number" value="00019" />
+      <option name="presentableId" value="LOCAL-00019" />
+      <option name="project" value="LOCAL" />
+      <updated>1602795443990</updated>
+    </task>
+    <task id="LOCAL-00020" summary="sd">
+      <created>1603138321894</created>
+      <option name="number" value="00020" />
+      <option name="presentableId" value="LOCAL-00020" />
+      <option name="project" value="LOCAL" />
+      <updated>1603138321894</updated>
+    </task>
+    <task id="LOCAL-00021" summary="Cotações Licitasys">
+      <created>1603214054472</created>
+      <option name="number" value="00021" />
+      <option name="presentableId" value="LOCAL-00021" />
+      <option name="project" value="LOCAL" />
+      <updated>1603214054472</updated>
+    </task>
+    <option name="localTasksCounter" value="22" />
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+    <option name="oldMeFiltersMigrated" value="true" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <option name="ADD_EXTERNAL_FILES_SILENTLY" value="true" />
+    <MESSAGE value="Coisarada" />
+    <MESSAGE value="Gestao de Carteira" />
+    <MESSAGE value="Alerta de refaturamento" />
+    <MESSAGE value="Rota para geração de meta manual" />
+    <MESSAGE value="Ajuste Gestão de Carteira" />
+    <MESSAGE value="Geração de Cotações" />
+    <MESSAGE value="Chave unica usuarios" />
+    <MESSAGE value="Checkpoint Cotações" />
+    <MESSAGE value="sd" />
+    <MESSAGE value="Cotações Licitasys" />
+    <option name="LAST_COMMIT_MESSAGE" value="Cotações Licitasys" />
+  </component>
+  <component name="WindowStateProjectService">
+    <state x="540" y="180" key="#CLI_Interpreters" timestamp="1602178138982">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state x="540" y="180" key="#CLI_Interpreters/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1602178138982" />
+    <state x="414" y="180" width="1092" height="766" key="#com.intellij.execution.impl.EditConfigurationsDialog" timestamp="1602178409114">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state x="414" y="180" width="1092" height="766" key="#com.intellij.execution.impl.EditConfigurationsDialog/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1602178409114" />
+    <state x="690" y="272" key="#com.intellij.refactoring.safeDelete.UnsafeUsagesDialog" timestamp="1603197924604">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state x="690" y="272" key="#com.intellij.refactoring.safeDelete.UnsafeUsagesDialog/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1603197924604" />
+    <state width="599" height="466" key="DebuggerActiveHint" timestamp="1602697468562">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state width="599" height="466" key="DebuggerActiveHint/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1602697468562" />
+    <state x="92" y="92" width="1736" height="866" key="DiffContextDialog" timestamp="1602180812454">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state x="92" y="92" width="1736" height="866" key="DiffContextDialog/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1602180812454" />
+    <state x="740" y="266" key="FileChooserDialogImpl" timestamp="1602720992385">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state x="740" y="266" key="FileChooserDialogImpl/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1602720992385" />
+    <state x="526" y="187" key="FileChooserDialogImpl/0.0.1366.738@0.0.1366.738" timestamp="1602329379621" />
+    <state width="1877" height="210" key="GridCell.Tab.0.bottom" timestamp="1603227574778">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state width="1323" height="172" key="GridCell.Tab.0.bottom/-1366.316.1366.738/0.0.1920.1050@-1366.316.1366.738" timestamp="1602772710041" />
+    <state width="1877" height="210" key="GridCell.Tab.0.bottom/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1603227574778" />
+    <state width="1323" height="80" key="GridCell.Tab.0.bottom/0.0.1366.738@0.0.1366.738" timestamp="1602681141531" />
+    <state width="1877" height="210" key="GridCell.Tab.0.center" timestamp="1603227574778">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state width="1323" height="172" key="GridCell.Tab.0.center/-1366.316.1366.738/0.0.1920.1050@-1366.316.1366.738" timestamp="1602772710040" />
+    <state width="1877" height="210" key="GridCell.Tab.0.center/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1603227574778" />
+    <state width="1323" height="80" key="GridCell.Tab.0.center/0.0.1366.738@0.0.1366.738" timestamp="1602681141531" />
+    <state width="1877" height="210" key="GridCell.Tab.0.left" timestamp="1603227574778">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state width="1323" height="172" key="GridCell.Tab.0.left/-1366.316.1366.738/0.0.1920.1050@-1366.316.1366.738" timestamp="1602772710040" />
+    <state width="1877" height="210" key="GridCell.Tab.0.left/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1603227574778" />
+    <state width="1323" height="80" key="GridCell.Tab.0.left/0.0.1366.738@0.0.1366.738" timestamp="1602681141531" />
+    <state width="1877" height="210" key="GridCell.Tab.0.right" timestamp="1603227574778">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state width="1323" height="172" key="GridCell.Tab.0.right/-1366.316.1366.738/0.0.1920.1050@-1366.316.1366.738" timestamp="1602772710041" />
+    <state width="1877" height="210" key="GridCell.Tab.0.right/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1603227574778" />
+    <state width="1323" height="80" key="GridCell.Tab.0.right/0.0.1366.738@0.0.1366.738" timestamp="1602681141531" />
+    <state width="1877" height="210" key="GridCell.Tab.1.bottom" timestamp="1603227574778">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state width="1323" height="172" key="GridCell.Tab.1.bottom/-1366.316.1366.738/0.0.1920.1050@-1366.316.1366.738" timestamp="1602772710042" />
+    <state width="1877" height="210" key="GridCell.Tab.1.bottom/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1603227574778" />
+    <state width="1323" height="80" key="GridCell.Tab.1.bottom/0.0.1366.738@0.0.1366.738" timestamp="1602681141531" />
+    <state width="1877" height="210" key="GridCell.Tab.1.center" timestamp="1603227574778">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state width="1323" height="172" key="GridCell.Tab.1.center/-1366.316.1366.738/0.0.1920.1050@-1366.316.1366.738" timestamp="1602772710041" />
+    <state width="1877" height="210" key="GridCell.Tab.1.center/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1603227574778" />
+    <state width="1323" height="80" key="GridCell.Tab.1.center/0.0.1366.738@0.0.1366.738" timestamp="1602681141531" />
+    <state width="1877" height="210" key="GridCell.Tab.1.left" timestamp="1603227574778">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state width="1323" height="172" key="GridCell.Tab.1.left/-1366.316.1366.738/0.0.1920.1050@-1366.316.1366.738" timestamp="1602772710041" />
+    <state width="1877" height="210" key="GridCell.Tab.1.left/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1603227574778" />
+    <state width="1323" height="80" key="GridCell.Tab.1.left/0.0.1366.738@0.0.1366.738" timestamp="1602681141531" />
+    <state width="1877" height="210" key="GridCell.Tab.1.right" timestamp="1603227574778">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state width="1323" height="172" key="GridCell.Tab.1.right/-1366.316.1366.738/0.0.1920.1050@-1366.316.1366.738" timestamp="1602772710042" />
+    <state width="1877" height="210" key="GridCell.Tab.1.right/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1603227574778" />
+    <state width="1323" height="80" key="GridCell.Tab.1.right/0.0.1366.738@0.0.1366.738" timestamp="1602681141531" />
+    <state width="1877" height="210" key="GridCell.Tab.2.bottom" timestamp="1603227574778">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state width="1323" height="172" key="GridCell.Tab.2.bottom/-1366.316.1366.738/0.0.1920.1050@-1366.316.1366.738" timestamp="1602772710044" />
+    <state width="1877" height="210" key="GridCell.Tab.2.bottom/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1603227574778" />
+    <state width="1323" height="80" key="GridCell.Tab.2.bottom/0.0.1366.738@0.0.1366.738" timestamp="1602681141531" />
+    <state width="1877" height="210" key="GridCell.Tab.2.center" timestamp="1603227574778">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state width="1323" height="172" key="GridCell.Tab.2.center/-1366.316.1366.738/0.0.1920.1050@-1366.316.1366.738" timestamp="1602772710044" />
+    <state width="1877" height="210" key="GridCell.Tab.2.center/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1603227574778" />
+    <state width="1323" height="80" key="GridCell.Tab.2.center/0.0.1366.738@0.0.1366.738" timestamp="1602681141531" />
+    <state width="1877" height="210" key="GridCell.Tab.2.left" timestamp="1603227574778">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state width="1323" height="172" key="GridCell.Tab.2.left/-1366.316.1366.738/0.0.1920.1050@-1366.316.1366.738" timestamp="1602772710042" />
+    <state width="1877" height="210" key="GridCell.Tab.2.left/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1603227574778" />
+    <state width="1323" height="80" key="GridCell.Tab.2.left/0.0.1366.738@0.0.1366.738" timestamp="1602681141531" />
+    <state width="1877" height="210" key="GridCell.Tab.2.right" timestamp="1603227574778">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state width="1323" height="172" key="GridCell.Tab.2.right/-1366.316.1366.738/0.0.1920.1050@-1366.316.1366.738" timestamp="1602772710044" />
+    <state width="1877" height="210" key="GridCell.Tab.2.right/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1603227574778" />
+    <state width="1323" height="80" key="GridCell.Tab.2.right/0.0.1366.738@0.0.1366.738" timestamp="1602681141531" />
+    <state x="184" y="87" key="MergeDialog" timestamp="1602612030055">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state x="184" y="87" key="MergeDialog/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1602612030055" />
+    <state x="598" y="286" key="MultipleFileMergeDialog" timestamp="1602612030067">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state x="598" y="286" key="MultipleFileMergeDialog/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1602612030067" />
+    <state x="794" y="448" key="NewPhpFileDialog" timestamp="1602183197077">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state x="794" y="448" key="NewPhpFileDialog/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1602183197077" />
+    <state x="649" y="227" key="RollbackChangesDialog" timestamp="1602608772162">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state x="649" y="227" key="RollbackChangesDialog/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1602608772162" />
+    <state x="461" y="170" key="SettingsEditor" timestamp="1602252137657">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state x="461" y="170" key="SettingsEditor/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1602252137657" />
+    <state x="738" y="241" key="VCS.ChangeListViewerDialog" timestamp="1602611341196">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state x="738" y="241" key="VCS.ChangeListViewerDialog/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1602611341196" />
+    <state x="552" y="258" key="Vcs.Push.Dialog.v2" timestamp="1603138329514">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state x="552" y="258" key="Vcs.Push.Dialog.v2/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1603138329514" />
+    <state x="393" y="181" key="Vcs.Push.Dialog.v2/0.0.1366.738@0.0.1366.738" timestamp="1602682759009" />
+    <state width="691" height="377" key="XDebugger.FullValuePopup" timestamp="1602772526966">
+      <screen x="-1366" y="316" width="1366" height="738" />
+    </state>
+    <state width="691" height="377" key="XDebugger.FullValuePopup/-1366.316.1366.738/0.0.1920.1050@-1366.316.1366.738" timestamp="1602772526966" />
+    <state x="777" y="439" key="com.intellij.openapi.vcs.update.UpdateOrStatusOptionsDialogupdate-v2" timestamp="1602239906548">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state x="777" y="439" key="com.intellij.openapi.vcs.update.UpdateOrStatusOptionsDialogupdate-v2/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1602239906548" />
+    <state x="667" y="124" width="585" height="801" key="find.popup" timestamp="1602593066520">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state x="667" y="124" width="585" height="801" key="find.popup/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1602593066520" />
+    <state x="616" y="243" key="run.anything.popup" timestamp="1602701282317">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state x="616" y="243" key="run.anything.popup/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1602701282317" />
+    <state x="623" y="227" width="672" height="678" key="search.everywhere.popup" timestamp="1602849316637">
+      <screen x="0" y="0" width="1920" height="1050" />
+    </state>
+    <state x="-923" y="476" width="672" height="477" key="search.everywhere.popup/-1366.316.1366.738/0.0.1920.1050@-1366.316.1366.738" timestamp="1602769773239" />
+    <state x="623" y="227" width="672" height="678" key="search.everywhere.popup/-1366.316.1366.738/0.0.1920.1050@0.0.1920.1050" timestamp="1602849316637" />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/Http/Controllers/AuthController.php</url>
+          <line>28</line>
+          <option name="timeStamp" value="1" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/Observers/FichaClienteObserver.php</url>
+          <line>91</line>
+          <option name="timeStamp" value="5" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/Jobs/Protheus/ClientesJob.php</url>
+          <line>87</line>
+          <option name="timeStamp" value="6" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/Models/CRM/VendedorMeta.php</url>
+          <line>60</line>
+          <option name="timeStamp" value="7" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/Http/Controllers/Resources/ImportacaoCotacaoLicitaSysController.php</url>
+          <line>66</line>
+          <option name="timeStamp" value="16" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/Http/Controllers/AuthController.php</url>
+          <line>45</line>
+          <option name="timeStamp" value="17" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/Http/Controllers/Resources/ImportacaoCotacaoLicitaSysController.php</url>
+          <line>106</line>
+          <option name="timeStamp" value="22" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/Http/Controllers/Resources/ImportacaoCotacaoLicitaSysController.php</url>
+          <line>110</line>
+          <option name="timeStamp" value="23" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/Models/CotacaoLicitaSys.php</url>
+          <line>104</line>
+          <option name="timeStamp" value="26" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+    <watches-manager>
+      <configuration name="index.php">
+        <watch expression="$this-&gt;produto-&gt;compra" language="PHP" />
+        <watch expression="$obj-&gt;produto-&gt;icms_compra/100" language="PHP" />
+        <watch expression="$primeiraParte / $segundaParte" language="PHP" />
+        <watch expression="floatval(@$obj-&gt;produto-&gt;compra)" language="PHP" />
+        <watch expression="$obj-&gt;produto" language="PHP" />
+        <watch expression="$obj-&gt;produto-&gt;icms_venda" language="PHP" />
+        <watch expression="(floatval(@$obj-&gt;produto-&gt;icms_compra/100) * floatval(@$obj-&gt;produto-&gt;compra))" language="PHP" />
+        <watch expression="$obj-&gt;mc/100" language="PHP" />
+        <watch expression="$obj-&gt;produto-&gt;mc/100" language="PHP" />
+        <watch expression="floatval(@$obj-&gt;produto-&gt;compra) - (floatval(@$obj-&gt;produto-&gt;icms_compra/100) * floatval(@$obj-&gt;produto-&gt;compra))" language="PHP" />
+        <watch expression="$obj-&gt;mc" language="PHP" />
+      </configuration>
+    </watches-manager>
+  </component>
+</project>

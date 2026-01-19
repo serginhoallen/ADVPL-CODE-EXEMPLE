@@ -1,0 +1,728 @@
+Group Rust/Resinar P11
+   Version=7.0
+   VSSDB=
+   HasProperties=1
+   Properties
+      BeforeApply=
+      AfterApply=
+      Icon=
+      ID=
+      Version=
+      PalmName=
+      OutPut=
+   End
+   ProjectsCount=1
+   Project Rdmakes
+      FoldersCount=16
+      Folder TI
+         VSSPath=Nova Pasta1
+         FilesCount=7
+         File \Protheus11_TESTE\rdmake\TI\ADM_HOOK.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\RDMAKE\TI\ESTUDO.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\TI\ras011_ap5.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\TI\GExpExcel.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\TI\plconta.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\TI\AXCGSR.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\TI\Atucg9.PRW
+             Type=T
+         End
+      End
+      Folder Controle de Caixa
+         VSSPath=Nova Pasta2
+         FilesCount=8
+         File \Protheus11_TESTE\rdmake\Controle de Caixa\RUSAT02.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Controle de Caixa\RUSAT03.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Controle de Caixa\RUSAT04.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Controle de Caixa\RUSAT01.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Controle de Caixa\RUSAT05.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Controle de Caixa\RUSAT06.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Controle de Caixa\RUSAT07.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Controle de Caixa\RUSAT08.PRW
+             Type=T
+         End
+      End
+      Folder Faturamento
+         VSSPath=Nova Pasta3
+         FilesCount=36
+         File \Protheus11_TESTE\rdmake\faturamento\tmtr730a.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\Lista2.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\nfresiras.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\ADV001.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\nfresi02.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\Lista3.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\Lista4.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\Lista1.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\RFAT01.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\NFERUST.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\xfatr320.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\DECLCARG.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\xMATR550.PRX
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\RFCPRO.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\RESFAT01.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\NFERUST2.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\NFERUST1.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\tmtr730.prx
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\NFERESI1.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\nfresi01.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\nfrust03.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\nfrust05.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\nfrust04.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\M030Inc.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\RUSMC01.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\rfatcr1.prx
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\GFATA02.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\GFATA01.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\NFRUST02.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\nfrust01.prx
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\RPROD.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\CADCEP.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\RGF.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\FATR9001.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\MATR9001.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\faturamento\ROMTRANS.prw
+             Type=T
+         End
+      End
+      Folder Financeiro
+         VSSPath=Nova Pasta4
+         FilesCount=4
+         File \Protheus11_TESTE\rdmake\Financeiro\CADHIST.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Financeiro\DATAS.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Financeiro\VENCTO.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Financeiro\VALIMP.PRX
+             Type=T
+         End
+      End
+      Folder Contabilidade
+         VSSPath=Nova Pasta5
+         FilesCount=13
+         File \Protheus11_TESTE\rdmake\Lancamentos\LP510H.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Lancamentos\LP510.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Lancamentos\LP660H.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Lancamentos\LP620H.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Lancamentos\LP620CC.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Lancamentos\LP620.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Lancamentos\LP620V.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Lancamentos\LP660.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Lancamentos\LPNATUR.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Planilha\PlanCont.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Contabil\xctbr400.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Contabil\RUST0010.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Contabil\FISR9001.prw
+             Type=T
+         End
+      End
+      Folder Ponto de Entrada
+         VSSPath=Nova Pasta6
+         FilesCount=26
+         File \Protheus11_TESTE\rdmake\Ponto de Entrada\F420SOMA.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Ponto de Entrada\FA070CAN.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Ponto de Entrada\FA080OWN.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Ponto de Entrada\FA080PE.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Ponto de Entrada\FA100CAN.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Ponto de Entrada\FA100PAG.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Ponto de Entrada\FA100REC.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Ponto de Entrada\FA100TRF.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Ponto de Entrada\A100BL01.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Ponto de Entrada\SACI008.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Ponto de Entrada\M650BCHOI.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Ponto de Entrada\MA650TOK.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Ponto de Entrada\MTA650E.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Ponto de Entrada\MA651GRV.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Ponto de Entrada\MA650BUT.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Ponto de Entrada\A720op.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Ponto de Entrada\EMP650.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Ponto de Entrada\MTA650I.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Ponto de Entrada\a650proc.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Ponto de Entrada\MT250TOK.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Ponto de Entrada\MSD2460.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Ponto de Entrada\msd2520.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Ponto de Entrada\M440SC9I.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Ponto de Entrada\MTA410.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Ponto de Entrada\A250ETRAN.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Ponto de Entrada\MTA416PV.PRW
+             Type=T
+         End
+      End
+      Folder Estoques/Custos
+         VSSPath=Nova Pasta7
+         FilesCount=10
+         File \Protheus11_TESTE\rdmake\Estoque\CAD_SZ9.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Estoque\estemb.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Estoque\ConvPeso.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Estoque\ma010fil.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Estoque\a650BatchCard.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Estoque\Mata651.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Estoque\Mata650.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Estoque\RsnCARegras.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Estoque\MC010CUS.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Estoque\MT103IPC.prw
+             Type=T
+         End
+      End
+      Folder Vendas
+         VSSPath=Nova Pasta9
+         FilesCount=38
+         File \Protheus11_TESTE\rdmake\Vendas\adv002.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\adv004.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\adv005.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\Lista2_1.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\Lista1_1.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\adv006.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\ADV003.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\ADV003a.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\adv007.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\XFATA320.PRX
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\RLAGEND1.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\RLAGEND2.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\xmata415.prx
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\MT415BRW.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\MT415CPY.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\MA415END.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\MTA416BX.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\MA415COR.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\MA415LEG.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\OBSPROP.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\ORCRES.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\CADAD8.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\CADAD7.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\MA416COR.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\xmatr605.prx
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\NOMCLIFOR.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\NCLIFOR.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\RELPROP1.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\MA415BUT.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\CONV2UM.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\MA415MNU.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\MA410MNU.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\Lista3_1.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\Lista4_1.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\CADSZI.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\CADZG.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\RU0002.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Vendas\RGV.PRW
+             Type=T
+         End
+      End
+      Folder Pcp
+         VSSPath=Nova Pasta10
+         FilesCount=21
+         File \Protheus11_TESTE\rdmake\pcp\RsnLotes.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\pcp\QIER901.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\pcp\cadasz1.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\pcp\rlmprima.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\pcp\Certif.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\pcp\mtr820.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\pcp\ETIQZEBY.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\pcp\CADSUBP.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\pcp\mtr8201.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\pcp\ETIQZEBXI.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\pcp\ETIQANAN.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\pcp\AnMet.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\pcp\QIER902.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\pcp\PROR9001.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\pcp\ETIQARCA.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\pcp\ETIQPETR.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\pcp\ETIQGAIL.prw
+             Type=T
+         End
+         File \Protheus11\rdmake\pcp\relgraf.PRW
+             Type=T
+         End
+         File \Protheus12\rdmake\pcp\ETIQYAN.PRW
+             Type=T
+         End
+         File \PROTHEUS12\RDMAKE\PCP\MTR820.PRW
+             Type=T
+         End
+         File \Protheus12_TESTE\rdmake\pcp\ETIQZEBX.prw
+             Type=T
+         End
+      End
+      Folder Rh
+         VSSPath=Nova Pasta11
+         FilesCount=14
+         File \Protheus11_TESTE\rdmake\rh\Gpr030l.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\rh\GRAF004.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\rh\RelGpe03.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\rh\GPR030.PRX
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\rh\RGPE01.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\rh\RGPE02.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\rh\RGPE03.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\rh\RGPE04.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\rh\TGPEWORD.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\rh\GPR040.PRX
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\rh\xGPER250.PRX
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\rh\CADADV.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Ponto Eletronico\gpe001r.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\MDFe\DAMDFE.prw
+             Type=T
+         End
+      End
+      Folder Compras
+         VSSPath=Nova Pasta12
+         FilesCount=7
+         File \Protheus11_TESTE\rdmake\compras\RLMPRI2.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\compras\COM01.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\compras\MT120GOK.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\compras\MA120BUT.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\RDMAKE\COMPRAS\MA110BAR.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\compras\m110stts.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\compras\xmatr110.prx
+             Type=T
+         End
+      End
+      Folder NFe
+         VSSPath=Nova Pasta13
+         FilesCount=5
+         File \Protheus11_TESTE\rdmake\NF-e\NfeSefaz.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\NF-e\NFeMsg.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\NF-e\NFeMsg2.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\NF-e\danfeii.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\NF-e\danfeiii.prw
+             Type=T
+         End
+      End
+      Folder CRM
+         VSSPath=Nova Pasta13
+         FilesCount=14
+         File \Protheus11_TESTE\rdmake\CRM\CAD_SZQ.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\CRM\CAD_SZP.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\CRM\CAD_SZS.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\CRM\CAD_SZV.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\CRM\SZP_Leg.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\CRM\REL_SZP.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\CRM\REL_SZP2.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\CRM\FtMsRel.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\CRM\CAD_SZR.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\CRM\CAD_SZT.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\CRM\SZT_Leg.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\CRM\SZP_ORIG.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\CRM\SZP_LOG.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\CRM\JORNAL.PRW
+             Type=T
+         End
+      End
+      Folder Utilidades
+         VSSPath=Nova Pasta14
+         FilesCount=8
+         File \Protheus11_TESTE\rdmake\Utilidade\VALIDTES.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Utilidade\validpro.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Utilidade\VALCSGP.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Utilidade\FINVAL1.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Utilidade\BROWSER.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\Utilidade\VALNCM.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\TI\AJUSTSRZ.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\TI\relgraf.PRW
+             Type=T
+         End
+      End
+      Folder NF Nova Rust
+         VSSPath=Nova Pasta15
+         FilesCount=2
+         File \Protheus11_TESTE\rdmake\NF nova Rust\NFSRUST1.PRW
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\NF nova Rust\NFSRUST2.PRW
+             Type=T
+         End
+      End
+      Folder MDFe
+         VSSPath=Nova Pasta16
+         FilesCount=2
+         File \Protheus11_TESTE\rdmake\MDFe\DAMDFE.prw
+             Type=T
+         End
+         File \Protheus11_TESTE\rdmake\MDFe\MDFESEFAZ.prw
+             Type=T
+         End
+      End
+   End
+   BatchBuild_Item0=Rdmakes · Producao
+End

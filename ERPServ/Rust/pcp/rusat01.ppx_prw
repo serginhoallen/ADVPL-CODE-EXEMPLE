@@ -1,0 +1,79 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "Rwmake.ch"
+#line 15 "e:\protheus12\rdmake\controle de caixa\rusat01.prw"
+Function U_RUSAT01()
+
+Private cString   := "SZA"
+Private cCadastro := "Grupo de Contas"
+Private cDelFunc  := ".t."
+
+
+
+
+Private aRotina   := {	{"Pesquisar"     ,"AxPesqui"     ,0,1} , {"Visualizar"    ,"AxVisual"     ,0,2} , {"Incluir"       ,"AxInclui"     ,0,3} , {"Alterar"       ,"U_RUSAT1B()" ,0,4} , {"Excluir"       ,"U_RUSAT1C()" ,0,5} }
+
+mBrowse( 6,1,22,75,"SZA")
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Function U_RUSAT1B()
+
+Local _nOpca
+Local _aCpoG,_aCpoV
+
+_aCpoV  := {}
+Aadd(_aCpoV, "ZA_GRUPO" )
+
+_aCpoG  := {}
+Aadd(_aCpoG, "ZA_DESCRI" )
+
+_nOpca := AxAltera("SZA",Recno(),4,_aCpoV,_aCpoG )
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Function U_RUSAT1C()
+
+
+Local _nOpca
+Local _cMsg
+
+
+DbSelectArea("SZD")
+DbSetOrder(1)
+If DbSeek(xFilial("SZD")+SZA->ZA_GRUPO, .t. )
+  _cMsg := OemToAnsi("Grupo não pode ser excluido."+Chr(13))
+  _cMsg += OemToAnsi("Existem movimentações para o mesmo.")
+  Help(" ",1,"RUSAT01C",,_cMsg,4,1)
+  Return
+Else
+  _nOpca := AxDeleta("SZA",Recno(),5)
+EndIf
+
+Return

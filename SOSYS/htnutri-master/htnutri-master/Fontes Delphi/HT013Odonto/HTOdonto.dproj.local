@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<BorlandProject>
+	<Transactions>
+    <Transaction>2014/12/23 10:36:01.000.315,=C:\Users\Machado\Documents\RAD Studio\Projects\Unit2.pas</Transaction>
+    <Transaction>2014/12/23 10:37:37.000.405,C:\Users\Machado\Documents\RAD Studio\Projects\Unit2.pas=T:\CPD\FONTES\httec\HTOdonto\uOdonto.pas</Transaction>
+    <Transaction>2014/12/23 10:37:37.000.405,C:\Users\Machado\Documents\RAD Studio\Projects\Unit2.dfm=T:\CPD\FONTES\httec\HTOdonto\uOdonto.dfm</Transaction>
+    <Transaction>2014/12/23 10:37:43.000.151,C:\Users\Machado\Documents\RAD Studio\Projects\Project2.dproj=T:\CPD\FONTES\httec\HTOdonto\HTOdonto.dproj</Transaction>
+    <Transaction>2015/01/02 17:05:33.000.481,=T:\CPD\FONTES\httec\HTLIB\uSenha.pas</Transaction>
+  </Transactions>
+</BorlandProject>

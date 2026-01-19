@@ -1,0 +1,13 @@
+[2024/12/08 00:54:35.735, jusched.exe (PID: 20168, TID: 12524), AllUtils.cpp:137 (logit)]
+	INFO: **************** Running jusched ****************
+
+[2024/12/08 00:59:35.768, jusched.exe (PID: 20168, TID: 12524), AllUtils.cpp:137 (logit)]
+	INFO: JavaUpdate : LastFinishTime is after LastScheduledTime, sleeping until next schedule Time: Fri Dec 13 14:56:00 2024
+
+[2024/12/08 00:59:35.771, jusched.exe (PID: 20168, TID: 12524), AllUtils.cpp:137 (logit)]
+	INFO: JavaUpdate NextSchedTime=Fri Dec 13 14:56:00 2024
+JavaUpdatelastSchedTime=Fri Dec  6 14:56:00 2024
+JavaUpdatenextSchedTime=Fri Dec 13 14:56:00 2024
+JavaUpdatesleeptime (sec=482185, hours=133, days=5.58)
+actual sleep time=482185000 msecs (133:56:25) for JavaUpdate
+

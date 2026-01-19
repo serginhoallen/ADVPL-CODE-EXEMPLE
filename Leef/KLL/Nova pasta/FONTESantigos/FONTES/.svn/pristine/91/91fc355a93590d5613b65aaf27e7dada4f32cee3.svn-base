@@ -1,0 +1,122 @@
+#INCLUDE "TOTVS.ch"
+#INCLUDE "FWMVCDef.ch"
+
+/*/{Protheus.doc} KLLC001
+Rotina que mostra os processamentos realizandos pela rotina de Exportação/Importação do Cadastro de Produtos ( ExImSB1 ).
+@type function
+@version 12.1.25
+@author Jorge Alberto - Solutio
+@since 18/03/2021
+/*/
+User Function KLLC001()
+
+    Local oBrowse
+
+    oBrowse := FWMBrowse():New()
+    oBrowse:SetAlias("CV8")
+    oBrowse:SetDescription("Log de Processamento")
+    oBrowse:SetFilterDefault( "LEFT( CV8->CV8_PROC, 7 ) == 'EXIMSB1' " )
+    oBrowse:Activate()
+
+Return
+
+
+/*/{Protheus.doc} MenuDef
+Monta as opões do menu
+@type function
+@version 12.1.25
+@author Jorge Alberto - Solutio
+@since 18/03/2021
+@return array, Opções do menu
+/*/
+Static Function MenuDef()
+    
+    Local aRot := {}
+    ADD OPTION aRot TITLE "Visualizar" ACTION "VIEWDEF.KLLC001" OPERATION 2  ACCESS 0
+						
+Return( aRot )
+
+
+/*/{Protheus.doc} ModelDef
+Model da rotina
+@type function
+@version 12.1.25
+@author Jorge Alberto - Solutio
+@since 18/03/2021
+@return object, Objeto do Model
+/*/
+Static Function ModelDef()
+    
+    Local oModel := Nil
+    Local oStCV8 := FWFormStruct(1, "CV8")
+
+    oModel := MPFormModel():New("KLLC001MD", /*bPre*/, /*bPos*/,/*bCommit*/,/*bCancel*/) 
+    oModel:AddFields("FORMCV8",/*cOwner*/,oStCV8)
+    oModel:SetPrimaryKey({'CV8_FILIAL', 'CV8_PROC', 'CV8_DATA', 'CV8_HORA'})
+    oModel:SetDescription("Log de Processamento")
+    oModel:GetModel("FORMCV8"):SetDescription("Log de Processamento")
+
+Return( oModel )
+
+
+/*/{Protheus.doc} ViewDef
+View da rotina
+@type function
+@version 12.1.25
+@author Jorge Alberto - Solutio
+@since 18/03/2021
+/*/
+Static Function ViewDef()
+
+    Local oModel := FWLoadModel("KLLC001")
+    Local oStCV8 := FWFormStruct(2, "CV8")
+    Local oView := Nil
+ 
+    oView := FWFormView():New()
+    oView:SetModel(oModel)
+    oView:AddField("VIEW_CV8", oStCV8, "FORMCV8")
+    oView:CreateHorizontalBox("TELA",100)
+    oView:SetCloseOnOk({||.T.})
+    oView:SetOwnerView("VIEW_CV8","TELA")
+    oView:AddUserButton( "Abrir Arquivo", "OPEN", { || C01AbreArq() })
+
+Return( oView )
+
+
+/*/{Protheus.doc} C01AbreArq
+Realiza a abertura do arquivo texto do log realizado
+@type function
+@version 12.1.25
+@author Jorge Alberto - Solutio
+@since 18/03/2021
+/*/
+Static Function C01AbreArq()
+
+    Local cArq := ""
+    Local cDirLocal := ""
+
+    If !Empty( CV8->CV8_DET )
+        If File( CV8->CV8_DET )
+
+            // Arquivo está no Servidor
+            If Left( CV8->CV8_DET, 1 ) == "\""
+                cDirLocal := GetTempPath()
+
+                // copia o arquivo para o diretório local
+                CpyS2T( CV8->CV8_DET, cDirLocal, .T. )
+
+                // Pego somente o nome e a extensão do arquivo
+                cArq := AllTrim( SubStr( CV8->CV8_DET, Rat( "\", CV8->CV8_DET )+1 ) )
+            
+            Else // Arquivo está na máquina do usuário ou na rede
+                cArq := CV8->CV8_DET
+            EndIf
+
+            // Abre o arquivo com o software padrão configurado pelo windows 
+            ShellExecute ( "open", cDirLocal + cArq, "/open", "", 1 )
+        Else
+            MsgInfo( "Arquivo não localizado")
+        EndIf
+    EndIf
+
+Return

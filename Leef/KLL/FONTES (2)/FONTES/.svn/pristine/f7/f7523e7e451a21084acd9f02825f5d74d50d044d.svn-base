@@ -1,0 +1,779 @@
+#INCLUDE "TOTVS.CH"
+
+/*---------------------------------------------+
+| CRISTIANO OLIVEIRA | A200RVPI   | 10/09/2018 |
++--------------------+------------+------------|
+| ATALHO P/ ROTEIRO DE OPERACOES NA TECLA F10  |
++---------------------------------------------*/
+
+User Function A200RVPI()
+
+Local cRet := ""
+
+_cProduto := PARAMIXB[1] //(caractere) - Produto que a estrutura está sendo visualizada.
+_cRevProd := PARAMIXB[2] //(caractere) - Revisão do produto que a estrutura está sendo visualizada.
+_cProdPI  := PARAMIXB[3] //(caractere) - Produto intermediário a ter a revisão definida.
+_cRevPI   := PARAMIXB[4] //(caractere) - Revisão atual do produto intermediário (conforme campo B1_REVATU).
+
+	//Revisão a ser usada no PI
+	cRet := _cRevPI
+
+	//Tecla F10
+	SETKEY(VK_F10, {|| ROTEOPER() })
+
+Return(cRet)
+
+/*---------------------------------------------+
+| CRISTIANO OLIVEIRA | ROTEOPER   | 10/09/2018 |
++--------------------+------------+------------|
+| TELA DE ESTRUTURA X ROTEIROS DE OPERACOES    |
++---------------------------------------------*/
+
+Static Function ROTEOPER()
+
+	Local oList
+	Local aLinha := {}
+	Local aListBox := {}
+	Local aEstru  := {}
+	Local cQrySG1 := ""
+	Local cQrySG2 := ""
+	Local cProdSG1 := ""
+	Local cProdSG2 := ""
+	Local cCompTmp := ""
+	Local nPosTree := 0
+	Local nI := 0
+	Local nCont
+
+	// PRODUTO ESTRUTURA
+	cProdSG1 := SG1->G1_COD
+
+	// COMPONENTE POSICIONADO
+	nPosTree := oTree:CurrentNodeId
+
+	// QUANDO ESTIVER NO TOPO, NÃO PRECISA MONTAR A ÁRVORE
+	If nPosTree = "0000001"
+		cProdSG2 := cProdSG1
+	Else // INICIO DA ESTRUTURA DE PRODUTOS
+		cQrySG1 := ""
+		cQrySG1 += " SELECT                          " + CRLF
+		cQrySG1 += "     SG1.G1_COMP                 " + CRLF
+		cQrySG1 += " FROM                            " + CRLF
+		cQrySG1 +=  	 RetSqlName("SG1") + " SG1   " + CRLF
+		cQrySG1 += " WHERE                           " + CRLF
+		cQrySG1 += "     SG1.G1_FILIAL = '" + xFilial("SG1") + "' " + CRLF
+		cQrySG1 += " AND SG1.G1_COD = '" + cProdSG1 + "' " + CRLF
+		cQrySG1 += " AND SG1.D_E_L_E_T_ <> '*'       " + CRLF
+		cQrySG1 += " ORDER BY                        " + CRLF
+		cQrySG1 += " 	 SG1.G1_FILIAL,              " + CRLF
+		cQrySG1 += " 	 SG1.G1_COD,                 " + CRLF
+		cQrySG1 += " 	 SG1.G1_COMP,                " + CRLF
+		cQrySG1 += " 	 SG1.G1_TRT                  " + CRLF
+
+		dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQrySG1),"T1SG1",.T.,.T.)
+		DbSelectArea("T1SG1")
+		While T1SG1->(!EOF())
+
+			If cCompTmp <> T1SG1->G1_COMP .OR. nI == 0
+
+				// AVANCA COMPONENTE
+				nI += 1
+
+				// INCLUI POSICAO NA ESTRUTURA
+				AAdd( aEstru, {nI, T1SG1->G1_COMP})
+
+				// VERIFICA SE EXISTE SUBESTRUTURA
+				cQrySG1 := ""
+				cQrySG1 += " SELECT                          " + CRLF
+				cQrySG1 += "     SG1.G1_COMP                 " + CRLF
+				cQrySG1 += " FROM                            " + CRLF
+				cQrySG1 +=  	 RetSqlName("SG1") + " SG1   " + CRLF
+				cQrySG1 += " WHERE                           " + CRLF
+				cQrySG1 += "     SG1.G1_FILIAL = '" + xFilial("SG1") + "' " + CRLF
+				cQrySG1 += " AND SG1.G1_COD = '" + T1SG1->G1_COMP + "' " + CRLF
+				cQrySG1 += " AND SG1.D_E_L_E_T_ <> '*'       " + CRLF
+				cQrySG1 += " ORDER BY                        " + CRLF
+				cQrySG1 += " 	 SG1.G1_FILIAL,              " + CRLF
+				cQrySG1 += " 	 SG1.G1_COD,                 " + CRLF
+				cQrySG1 += " 	 SG1.G1_COMP,                " + CRLF
+				cQrySG1 += " 	 SG1.G1_TRT                  " + CRLF
+
+				dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQrySG1),"T2SG1",.T.,.T.)
+				DbSelectArea("T2SG1")
+				While T2SG1->(!EOF())
+
+					// AVANCA COMPONENTE
+					nI += 1
+
+					// INCLUI POSICAO NA ESTRUTURA
+					AAdd( aEstru, {nI, T2SG1->G1_COMP})
+
+					// VERIFICA SE EXISTE SUBESTRUTURA
+					cQrySG1 := ""
+					cQrySG1 += " SELECT                          " + CRLF
+					cQrySG1 += "     SG1.G1_COMP                 " + CRLF
+					cQrySG1 += " FROM                            " + CRLF
+					cQrySG1 +=  	 RetSqlName("SG1") + " SG1   " + CRLF
+					cQrySG1 += " WHERE                           " + CRLF
+					cQrySG1 += "     SG1.G1_FILIAL = '" + xFilial("SG1") + "' " + CRLF
+					cQrySG1 += " AND SG1.G1_COD = '" + T2SG1->G1_COMP + "' " + CRLF
+					cQrySG1 += " AND SG1.D_E_L_E_T_ <> '*'       " + CRLF
+					cQrySG1 += " ORDER BY                        " + CRLF
+					cQrySG1 += " 	 SG1.G1_FILIAL,              " + CRLF
+					cQrySG1 += " 	 SG1.G1_COD,                 " + CRLF
+					cQrySG1 += " 	 SG1.G1_COMP,                " + CRLF
+					cQrySG1 += " 	 SG1.G1_TRT                  " + CRLF
+
+					dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQrySG1),"T3SG1",.T.,.T.)
+					DbSelectArea("T3SG1")
+					While T3SG1->(!EOF())
+
+						// AVANCA COMPONENTE
+						nI += 1
+
+						// INCLUI POSICAO NA ESTRUTURA
+						AAdd( aEstru, {nI, T3SG1->G1_COMP})
+
+						// VERIFICA SE EXISTE SUBESTRUTURA
+						cQrySG1 := ""
+						cQrySG1 += " SELECT                          " + CRLF
+						cQrySG1 += "     SG1.G1_COMP                 " + CRLF
+						cQrySG1 += " FROM                            " + CRLF
+						cQrySG1 +=  	 RetSqlName("SG1") + " SG1   " + CRLF
+						cQrySG1 += " WHERE                           " + CRLF
+						cQrySG1 += "     SG1.G1_FILIAL = '" + xFilial("SG1") + "' " + CRLF
+						cQrySG1 += " AND SG1.G1_COD = '" + T3SG1->G1_COMP + "' " + CRLF
+						cQrySG1 += " AND SG1.D_E_L_E_T_ <> '*'       " + CRLF
+						cQrySG1 += " ORDER BY                        " + CRLF
+						cQrySG1 += " 	 SG1.G1_FILIAL,              " + CRLF
+						cQrySG1 += " 	 SG1.G1_COD,                 " + CRLF
+						cQrySG1 += " 	 SG1.G1_COMP,                " + CRLF
+						cQrySG1 += " 	 SG1.G1_TRT                  " + CRLF
+
+						dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQrySG1),"T4SG1",.T.,.T.)
+						DbSelectArea("T4SG1")
+						While T4SG1->(!EOF())
+
+							// AVANCA COMPONENTE
+							nI += 1
+
+							// INCLUI POSICAO NA ESTRUTURA
+							AAdd( aEstru, {nI, T4SG1->G1_COMP})
+
+							// VERIFICA SE EXISTE SUBESTRUTURA
+							cQrySG1 := ""
+							cQrySG1 += " SELECT                          " + CRLF
+							cQrySG1 += "     SG1.G1_COMP                 " + CRLF
+							cQrySG1 += " FROM                            " + CRLF
+							cQrySG1 +=  	 RetSqlName("SG1") + " SG1   " + CRLF
+							cQrySG1 += " WHERE                           " + CRLF
+							cQrySG1 += "     SG1.G1_FILIAL = '" + xFilial("SG1") + "' " + CRLF
+							cQrySG1 += " AND SG1.G1_COD = '" + T4SG1->G1_COMP + "' " + CRLF
+							cQrySG1 += " AND SG1.D_E_L_E_T_ <> '*'       " + CRLF
+							cQrySG1 += " ORDER BY                        " + CRLF
+							cQrySG1 += " 	 SG1.G1_FILIAL,              " + CRLF
+							cQrySG1 += " 	 SG1.G1_COD,                 " + CRLF
+							cQrySG1 += " 	 SG1.G1_COMP,                " + CRLF
+							cQrySG1 += " 	 SG1.G1_TRT                  " + CRLF
+
+							dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQrySG1),"T5SG1",.T.,.T.)
+							DbSelectArea("T5SG1")
+							While T5SG1->(!EOF())
+
+								// AVANCA COMPONENTE
+								nI += 1
+
+								// INCLUI POSICAO NA ESTRUTURA
+								AAdd( aEstru, {nI, T5SG1->G1_COMP})
+
+								// VERIFICA SE EXISTE SUBESTRUTURA
+								cQrySG1 := ""
+								cQrySG1 += " SELECT                          " + CRLF
+								cQrySG1 += "     SG1.G1_COMP                 " + CRLF
+								cQrySG1 += " FROM                            " + CRLF
+								cQrySG1 +=  	 RetSqlName("SG1") + " SG1   " + CRLF
+								cQrySG1 += " WHERE                           " + CRLF
+								cQrySG1 += "     SG1.G1_FILIAL = '" + xFilial("SG1") + "' " + CRLF
+								cQrySG1 += " AND SG1.G1_COD = '" + T5SG1->G1_COMP + "' " + CRLF
+								cQrySG1 += " AND SG1.D_E_L_E_T_ <> '*'       " + CRLF
+								cQrySG1 += " ORDER BY                        " + CRLF
+								cQrySG1 += " 	 SG1.G1_FILIAL,              " + CRLF
+								cQrySG1 += " 	 SG1.G1_COD,                 " + CRLF
+								cQrySG1 += " 	 SG1.G1_COMP,                " + CRLF
+								cQrySG1 += " 	 SG1.G1_TRT                  " + CRLF
+
+								dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQrySG1),"T6SG1",.T.,.T.)
+								DbSelectArea("T6SG1")
+								While T6SG1->(!EOF())
+
+									// AVANCA COMPONENTE
+									nI += 1
+
+									// INCLUI POSICAO NA ESTRUTURA
+									AAdd( aEstru, {nI, T6SG1->G1_COMP})
+
+									// VERIFICA SE EXISTE SUBESTRUTURA
+									cQrySG1 := ""
+									cQrySG1 += " SELECT                          " + CRLF
+									cQrySG1 += "     SG1.G1_COMP                 " + CRLF
+									cQrySG1 += " FROM                            " + CRLF
+									cQrySG1 +=  	 RetSqlName("SG1") + " SG1   " + CRLF
+									cQrySG1 += " WHERE                           " + CRLF
+									cQrySG1 += "     SG1.G1_FILIAL = '" + xFilial("SG1") + "' " + CRLF
+									cQrySG1 += " AND SG1.G1_COD = '" + T6SG1->G1_COMP + "' " + CRLF
+									cQrySG1 += " AND SG1.D_E_L_E_T_ <> '*'       " + CRLF
+									cQrySG1 += " ORDER BY                        " + CRLF
+									cQrySG1 += " 	 SG1.G1_FILIAL,              " + CRLF
+									cQrySG1 += " 	 SG1.G1_COD,                 " + CRLF
+									cQrySG1 += " 	 SG1.G1_COMP,                " + CRLF
+									cQrySG1 += " 	 SG1.G1_TRT                  " + CRLF
+
+									dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQrySG1),"T7SG1",.T.,.T.)
+									DbSelectArea("T7SG1")
+									While T7SG1->(!EOF())
+
+										// AVANCA COMPONENTE
+										nI += 1
+
+										// INCLUI POSICAO NA ESTRUTURA
+										AAdd( aEstru, {nI, T7SG1->G1_COMP})
+
+										// VERIFICA SE EXISTE SUBESTRUTURA
+										cQrySG1 := ""
+										cQrySG1 += " SELECT                          " + CRLF
+										cQrySG1 += "     SG1.G1_COMP                 " + CRLF
+										cQrySG1 += " FROM                            " + CRLF
+										cQrySG1 +=  	 RetSqlName("SG1") + " SG1   " + CRLF
+										cQrySG1 += " WHERE                           " + CRLF
+										cQrySG1 += "     SG1.G1_FILIAL = '" + xFilial("SG1") + "' " + CRLF
+										cQrySG1 += " AND SG1.G1_COD = '" + T7SG1->G1_COMP + "' " + CRLF
+										cQrySG1 += " AND SG1.D_E_L_E_T_ <> '*'       " + CRLF
+										cQrySG1 += " ORDER BY                        " + CRLF
+										cQrySG1 += " 	 SG1.G1_FILIAL,              " + CRLF
+										cQrySG1 += " 	 SG1.G1_COD,                 " + CRLF
+										cQrySG1 += " 	 SG1.G1_COMP,                " + CRLF
+										cQrySG1 += " 	 SG1.G1_TRT                  " + CRLF
+
+										dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQrySG1),"T8SG1",.T.,.T.)
+										DbSelectArea("T8SG1")
+										While T8SG1->(!EOF())
+
+											// AVANCA COMPONENTE
+											nI += 1
+
+											// INCLUI POSICAO NA ESTRUTURA
+											AAdd( aEstru, {nI, T8SG1->G1_COMP})
+
+											// VERIFICA SE EXISTE SUBESTRUTURA
+											cQrySG1 := ""
+											cQrySG1 += " SELECT                          " + CRLF
+											cQrySG1 += "     SG1.G1_COMP                 " + CRLF
+											cQrySG1 += " FROM                            " + CRLF
+											cQrySG1 +=  	 RetSqlName("SG1") + " SG1   " + CRLF
+											cQrySG1 += " WHERE                           " + CRLF
+											cQrySG1 += "     SG1.G1_FILIAL = '" + xFilial("SG1") + "' " + CRLF
+											cQrySG1 += " AND SG1.G1_COD = '" + T8SG1->G1_COMP + "' " + CRLF
+											cQrySG1 += " AND SG1.D_E_L_E_T_ <> '*'       " + CRLF
+											cQrySG1 += " ORDER BY                        " + CRLF
+											cQrySG1 += " 	 SG1.G1_FILIAL,              " + CRLF
+											cQrySG1 += " 	 SG1.G1_COD,                 " + CRLF
+											cQrySG1 += " 	 SG1.G1_COMP,                " + CRLF
+											cQrySG1 += " 	 SG1.G1_TRT                  " + CRLF
+
+											dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQrySG1),"T9SG1",.T.,.T.)
+											DbSelectArea("T9SG1")
+											While T9SG1->(!EOF())
+
+												// AVANCA COMPONENTE
+												nI += 1
+
+												// INCLUI POSICAO NA ESTRUTURA
+												AAdd( aEstru, {nI, T9SG1->G1_COMP})
+
+												// VERIFICA SE EXISTE SUBESTRUTURA
+												cQrySG1 := ""
+												cQrySG1 += " SELECT                          " + CRLF
+												cQrySG1 += "     SG1.G1_COMP                 " + CRLF
+												cQrySG1 += " FROM                            " + CRLF
+												cQrySG1 +=  	 RetSqlName("SG1") + " SG1   " + CRLF
+												cQrySG1 += " WHERE                           " + CRLF
+												cQrySG1 += "     SG1.G1_FILIAL = '" + xFilial("SG1") + "' " + CRLF
+												cQrySG1 += " AND SG1.G1_COD = '" + T9SG1->G1_COMP + "' " + CRLF
+												cQrySG1 += " AND SG1.D_E_L_E_T_ <> '*'       " + CRLF
+												cQrySG1 += " ORDER BY                        " + CRLF
+												cQrySG1 += " 	 SG1.G1_FILIAL,              " + CRLF
+												cQrySG1 += " 	 SG1.G1_COD,                 " + CRLF
+												cQrySG1 += " 	 SG1.G1_COMP,                " + CRLF
+												cQrySG1 += " 	 SG1.G1_TRT                  " + CRLF
+
+												dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQrySG1),"T10SG1",.T.,.T.)
+												DbSelectArea("T10SG1")
+												While T10SG1->(!EOF())
+
+													// AVANCA COMPONENTE
+													nI += 1
+
+													// INCLUI POSICAO NA ESTRUTURA
+													AAdd( aEstru, {nI, T10SG1->G1_COMP})
+
+													// VERIFICA SE EXISTE SUBESTRUTURA
+													cQrySG1 := ""
+													cQrySG1 += " SELECT                          " + CRLF
+													cQrySG1 += "     SG1.G1_COMP                 " + CRLF
+													cQrySG1 += " FROM                            " + CRLF
+													cQrySG1 +=  	 RetSqlName("SG1") + " SG1   " + CRLF
+													cQrySG1 += " WHERE                           " + CRLF
+													cQrySG1 += "     SG1.G1_FILIAL = '" + xFilial("SG1") + "' " + CRLF
+													cQrySG1 += " AND SG1.G1_COD = '" + T10SG1->G1_COMP + "' " + CRLF
+													cQrySG1 += " AND SG1.D_E_L_E_T_ <> '*'       " + CRLF
+													cQrySG1 += " ORDER BY                        " + CRLF
+													cQrySG1 += " 	 SG1.G1_FILIAL,              " + CRLF
+													cQrySG1 += " 	 SG1.G1_COD,                 " + CRLF
+													cQrySG1 += " 	 SG1.G1_COMP,                " + CRLF
+													cQrySG1 += " 	 SG1.G1_TRT                  " + CRLF
+
+													dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQrySG1),"T11SG1",.T.,.T.)
+													DbSelectArea("T11SG1")
+													While T11SG1->(!EOF())
+
+														// AVANCA COMPONENTE
+														nI += 1
+
+														// INCLUI POSICAO NA ESTRUTURA
+														AAdd( aEstru, {nI, T11SG1->G1_COMP})
+
+														// VERIFICA SE EXISTE SUBESTRUTURA
+														cQrySG1 := ""
+														cQrySG1 += " SELECT                          " + CRLF
+														cQrySG1 += "     SG1.G1_COMP                 " + CRLF
+														cQrySG1 += " FROM                            " + CRLF
+														cQrySG1 +=  	 RetSqlName("SG1") + " SG1   " + CRLF
+														cQrySG1 += " WHERE                           " + CRLF
+														cQrySG1 += "     SG1.G1_FILIAL = '" + xFilial("SG1") + "' " + CRLF
+														cQrySG1 += " AND SG1.G1_COD = '" + T11SG1->G1_COMP + "' " + CRLF
+														cQrySG1 += " AND SG1.D_E_L_E_T_ <> '*'       " + CRLF
+														cQrySG1 += " ORDER BY                        " + CRLF
+														cQrySG1 += " 	 SG1.G1_FILIAL,              " + CRLF
+														cQrySG1 += " 	 SG1.G1_COD,                 " + CRLF
+														cQrySG1 += " 	 SG1.G1_COMP,                " + CRLF
+														cQrySG1 += " 	 SG1.G1_TRT                  " + CRLF
+
+														dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQrySG1),"T12SG1",.T.,.T.)
+														DbSelectArea("T12SG1")
+														While T12SG1->(!EOF())
+
+															// AVANCA COMPONENTE
+															nI += 1
+
+															// INCLUI POSICAO NA ESTRUTURA
+															AAdd( aEstru, {nI, T12SG1->G1_COMP})
+
+															// VERIFICA SE EXISTE SUBESTRUTURA
+															cQrySG1 := ""
+															cQrySG1 += " SELECT                          " + CRLF
+															cQrySG1 += "     SG1.G1_COMP                 " + CRLF
+															cQrySG1 += " FROM                            " + CRLF
+															cQrySG1 +=  	 RetSqlName("SG1") + " SG1   " + CRLF
+															cQrySG1 += " WHERE                           " + CRLF
+															cQrySG1 += "     SG1.G1_FILIAL = '" + xFilial("SG1") + "' " + CRLF
+															cQrySG1 += " AND SG1.G1_COD = '" + T12SG1->G1_COMP + "' " + CRLF
+															cQrySG1 += " AND SG1.D_E_L_E_T_ <> '*'       " + CRLF
+															cQrySG1 += " ORDER BY                        " + CRLF
+															cQrySG1 += " 	 SG1.G1_FILIAL,              " + CRLF
+															cQrySG1 += " 	 SG1.G1_COD,                 " + CRLF
+															cQrySG1 += " 	 SG1.G1_COMP,                " + CRLF
+															cQrySG1 += " 	 SG1.G1_TRT                  " + CRLF
+
+															dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQrySG1),"T13SG1",.T.,.T.)
+															DbSelectArea("T13SG1")
+															While T13SG1->(!EOF())
+
+																// AVANCA COMPONENTE
+																nI += 1
+
+																// INCLUI POSICAO NA ESTRUTURA
+																AAdd( aEstru, {nI, T13SG1->G1_COMP})
+
+																// VERIFICA SE EXISTE SUBESTRUTURA
+																cQrySG1 := ""
+																cQrySG1 += " SELECT                          " + CRLF
+																cQrySG1 += "     SG1.G1_COMP                 " + CRLF
+																cQrySG1 += " FROM                            " + CRLF
+																cQrySG1 +=  	 RetSqlName("SG1") + " SG1   " + CRLF
+																cQrySG1 += " WHERE                           " + CRLF
+																cQrySG1 += "     SG1.G1_FILIAL = '" + xFilial("SG1") + "' " + CRLF
+																cQrySG1 += " AND SG1.G1_COD = '" + T13SG1->G1_COMP + "' " + CRLF
+																cQrySG1 += " AND SG1.D_E_L_E_T_ <> '*'       " + CRLF
+																cQrySG1 += " ORDER BY                        " + CRLF
+																cQrySG1 += " 	 SG1.G1_FILIAL,              " + CRLF
+																cQrySG1 += " 	 SG1.G1_COD,                 " + CRLF
+																cQrySG1 += " 	 SG1.G1_COMP,                " + CRLF
+																cQrySG1 += " 	 SG1.G1_TRT                  " + CRLF
+
+																dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQrySG1),"T14SG1",.T.,.T.)
+																DbSelectArea("T14SG1")
+																While T14SG1->(!EOF())
+
+																	// AVANCA COMPONENTE
+																	nI += 1
+
+																	// INCLUI POSICAO NA ESTRUTURA
+																	AAdd( aEstru, {nI, T14SG1->G1_COMP})
+
+																	// VERIFICA SE EXISTE SUBESTRUTURA
+																	cQrySG1 := ""
+																	cQrySG1 += " SELECT                          " + CRLF
+																	cQrySG1 += "     SG1.G1_COMP                 " + CRLF
+																	cQrySG1 += " FROM                            " + CRLF
+																	cQrySG1 +=  	 RetSqlName("SG1") + " SG1   " + CRLF
+																	cQrySG1 += " WHERE                           " + CRLF
+																	cQrySG1 += "     SG1.G1_FILIAL = '" + xFilial("SG1") + "' " + CRLF
+																	cQrySG1 += " AND SG1.G1_COD = '" + T14SG1->G1_COMP + "' " + CRLF
+																	cQrySG1 += " AND SG1.D_E_L_E_T_ <> '*'       " + CRLF
+																	cQrySG1 += " ORDER BY                        " + CRLF
+																	cQrySG1 += " 	 SG1.G1_FILIAL,              " + CRLF
+																	cQrySG1 += " 	 SG1.G1_COD,                 " + CRLF
+																	cQrySG1 += " 	 SG1.G1_COMP,                " + CRLF
+																	cQrySG1 += " 	 SG1.G1_TRT                  " + CRLF
+
+																	dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQrySG1),"T15SG1",.T.,.T.)
+																	DbSelectArea("T15SG1")
+																	While T15SG1->(!EOF())
+
+																		// AVANCA COMPONENTE
+																		nI += 1
+
+																		// INCLUI POSICAO NA ESTRUTURA
+																		AAdd( aEstru, {nI, T15SG1->G1_COMP})
+
+																		// VERIFICA SE EXISTE SUBESTRUTURA
+																		cQrySG1 := ""
+																		cQrySG1 += " SELECT                          " + CRLF
+																		cQrySG1 += "     SG1.G1_COMP                 " + CRLF
+																		cQrySG1 += " FROM                            " + CRLF
+																		cQrySG1 +=  	 RetSqlName("SG1") + " SG1   " + CRLF
+																		cQrySG1 += " WHERE                           " + CRLF
+																		cQrySG1 += "     SG1.G1_FILIAL = '" + xFilial("SG1") + "' " + CRLF
+																		cQrySG1 += " AND SG1.G1_COD = '" + T15SG1->G1_COMP + "' " + CRLF
+																		cQrySG1 += " AND SG1.D_E_L_E_T_ <> '*'       " + CRLF
+																		cQrySG1 += " ORDER BY                        " + CRLF
+																		cQrySG1 += " 	 SG1.G1_FILIAL,              " + CRLF
+																		cQrySG1 += " 	 SG1.G1_COD,                 " + CRLF
+																		cQrySG1 += " 	 SG1.G1_COMP,                " + CRLF
+																		cQrySG1 += " 	 SG1.G1_TRT                  " + CRLF
+
+																		dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQrySG1),"T16SG1",.T.,.T.)
+																		DbSelectArea("T16SG1")
+																		While T16SG1->(!EOF())
+
+																			// AVANCA COMPONENTE
+																			nI += 1
+
+																			// INCLUI POSICAO NA ESTRUTURA
+																			AAdd( aEstru, {nI, T16SG1->G1_COMP})
+
+																			// VERIFICA SE EXISTE SUBESTRUTURA
+																			cQrySG1 := ""
+																			cQrySG1 += " SELECT                          " + CRLF
+																			cQrySG1 += "     SG1.G1_COMP                 " + CRLF
+																			cQrySG1 += " FROM                            " + CRLF
+																			cQrySG1 +=  	 RetSqlName("SG1") + " SG1   " + CRLF
+																			cQrySG1 += " WHERE                           " + CRLF
+																			cQrySG1 += "     SG1.G1_FILIAL = '" + xFilial("SG1") + "' " + CRLF
+																			cQrySG1 += " AND SG1.G1_COD = '" + T16SG1->G1_COMP + "' " + CRLF
+																			cQrySG1 += " AND SG1.D_E_L_E_T_ <> '*'       " + CRLF
+																			cQrySG1 += " ORDER BY                        " + CRLF
+																			cQrySG1 += " 	 SG1.G1_FILIAL,              " + CRLF
+																			cQrySG1 += " 	 SG1.G1_COD,                 " + CRLF
+																			cQrySG1 += " 	 SG1.G1_COMP,                " + CRLF
+																			cQrySG1 += " 	 SG1.G1_TRT                  " + CRLF
+
+																			dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQrySG1),"T17SG1",.T.,.T.)
+																			DbSelectArea("T17SG1")
+																			While T17SG1->(!EOF())
+
+																				// AVANCA COMPONENTE
+																				nI += 1
+
+																				// INCLUI POSICAO NA ESTRUTURA
+																				AAdd( aEstru, {nI, T17SG1->G1_COMP})
+
+																				// VERIFICA SE EXISTE SUBESTRUTURA
+																				cQrySG1 := ""
+																				cQrySG1 += " SELECT                          " + CRLF
+																				cQrySG1 += "     SG1.G1_COMP                 " + CRLF
+																				cQrySG1 += " FROM                            " + CRLF
+																				cQrySG1 +=  	 RetSqlName("SG1") + " SG1   " + CRLF
+																				cQrySG1 += " WHERE                           " + CRLF
+																				cQrySG1 += "     SG1.G1_FILIAL = '" + xFilial("SG1") + "' " + CRLF
+																				cQrySG1 += " AND SG1.G1_COD = '" + T17SG1->G1_COMP + "' " + CRLF
+																				cQrySG1 += " AND SG1.D_E_L_E_T_ <> '*'       " + CRLF
+																				cQrySG1 += " ORDER BY                        " + CRLF
+																				cQrySG1 += " 	 SG1.G1_FILIAL,              " + CRLF
+																				cQrySG1 += " 	 SG1.G1_COD,                 " + CRLF
+																				cQrySG1 += " 	 SG1.G1_COMP,                " + CRLF
+																				cQrySG1 += " 	 SG1.G1_TRT                  " + CRLF
+
+																				dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQrySG1),"T18SG1",.T.,.T.)
+																				DbSelectArea("T18SG1")
+																				While T18SG1->(!EOF())
+
+																					// AVANCA COMPONENTE
+																					nI += 1
+
+																					// INCLUI POSICAO NA ESTRUTURA
+																					AAdd( aEstru, {nI, T18SG1->G1_COMP})
+
+																					// VERIFICA SE EXISTE SUBESTRUTURA
+																					cQrySG1 := ""
+																					cQrySG1 += " SELECT                          " + CRLF
+																					cQrySG1 += "     SG1.G1_COMP                 " + CRLF
+																					cQrySG1 += " FROM                            " + CRLF
+																					cQrySG1 +=  	 RetSqlName("SG1") + " SG1   " + CRLF
+																					cQrySG1 += " WHERE                           " + CRLF
+																					cQrySG1 += "     SG1.G1_FILIAL = '" + xFilial("SG1") + "' " + CRLF
+																					cQrySG1 += " AND SG1.G1_COD = '" + T18SG1->G1_COMP + "' " + CRLF
+																					cQrySG1 += " AND SG1.D_E_L_E_T_ <> '*'       " + CRLF
+																					cQrySG1 += " ORDER BY                        " + CRLF
+																					cQrySG1 += " 	 SG1.G1_FILIAL,              " + CRLF
+																					cQrySG1 += " 	 SG1.G1_COD,                 " + CRLF
+																					cQrySG1 += " 	 SG1.G1_COMP,                " + CRLF
+																					cQrySG1 += " 	 SG1.G1_TRT                  " + CRLF
+
+																					dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQrySG1),"T19SG1",.T.,.T.)
+																					DbSelectArea("T19SG1")
+																					While T19SG1->(!EOF())
+
+																						// AVANCA COMPONENTE
+																						nI += 1
+
+																						// INCLUI POSICAO NA ESTRUTURA
+																						AAdd( aEstru, {nI, T19SG1->G1_COMP})
+
+																						// VERIFICA SE EXISTE SUBESTRUTURA
+																						cQrySG1 := ""
+																						cQrySG1 += " SELECT                          " + CRLF
+																						cQrySG1 += "     SG1.G1_COMP                 " + CRLF
+																						cQrySG1 += " FROM                            " + CRLF
+																						cQrySG1 +=  	 RetSqlName("SG1") + " SG1   " + CRLF
+																						cQrySG1 += " WHERE                           " + CRLF
+																						cQrySG1 += "     SG1.G1_FILIAL = '" + xFilial("SG1") + "' " + CRLF
+																						cQrySG1 += " AND SG1.G1_COD = '" + T19SG1->G1_COMP + "' " + CRLF
+																						cQrySG1 += " AND SG1.D_E_L_E_T_ <> '*'       " + CRLF
+																						cQrySG1 += " ORDER BY                        " + CRLF
+																						cQrySG1 += " 	 SG1.G1_FILIAL,              " + CRLF
+																						cQrySG1 += " 	 SG1.G1_COD,                 " + CRLF
+																						cQrySG1 += " 	 SG1.G1_COMP,                " + CRLF
+																						cQrySG1 += " 	 SG1.G1_TRT                  " + CRLF
+
+																						dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQrySG1),"T20SG1",.T.,.T.)
+																						DbSelectArea("T20SG1")
+																						While T20SG1->(!EOF())
+
+																							// AVANCA COMPONENTE
+																							nI += 1
+
+																							// INCLUI POSICAO NA ESTRUTURA
+																							AAdd( aEstru, {nI, T20SG1->G1_COMP})
+
+																							DbSelectArea("T20SG1")
+																							T20SG1->(DbSkip())
+																						EndDo
+																						T20SG1->(DbCloseArea())
+
+																						DbSelectArea("T19SG1")
+																						T19SG1->(DbSkip())
+																					EndDo
+																					T19SG1->(DbCloseArea())
+
+																					DbSelectArea("T18SG1")
+																					T18SG1->(DbSkip())
+																				EndDo
+																				T18SG1->(DbCloseArea())
+
+																				DbSelectArea("T17SG1")
+																				T17SG1->(DbSkip())
+																			EndDo
+																			T17SG1->(DbCloseArea())
+
+																			DbSelectArea("T16SG1")
+																			T16SG1->(DbSkip())
+																		EndDo
+																		T16SG1->(DbCloseArea())
+
+																		DbSelectArea("T15SG1")
+																		T15SG1->(DbSkip())
+																	EndDo
+																	T15SG1->(DbCloseArea())
+
+																	DbSelectArea("T14SG1")
+																	T14SG1->(DbSkip())
+																EndDo
+																T14SG1->(DbCloseArea())
+
+																DbSelectArea("T13SG1")
+																T13SG1->(DbSkip())
+															EndDo
+															T13SG1->(DbCloseArea())
+
+															DbSelectArea("T12SG1")
+															T12SG1->(DbSkip())
+														EndDo
+														T12SG1->(DbCloseArea())
+
+														DbSelectArea("T11SG1")
+														T11SG1->(DbSkip())
+													EndDo
+													T11SG1->(DbCloseArea())
+
+													DbSelectArea("T10SG1")
+													T10SG1->(DbSkip())
+												EndDo
+												T10SG1->(DbCloseArea())
+
+												DbSelectArea("T9SG1")
+												T9SG1->(DbSkip())
+											EndDo
+											T9SG1->(DbCloseArea())
+
+											DbSelectArea("T8SG1")
+											T8SG1->(DbSkip())
+										EndDo
+										T8SG1->(DbCloseArea())
+
+										DbSelectArea("T7SG1")
+										T7SG1->(DbSkip())
+									EndDo
+									T7SG1->(DbCloseArea())
+
+									DbSelectArea("T6SG1")
+									T6SG1->(DbSkip())
+								EndDo
+								T6SG1->(DbCloseArea())
+
+								DbSelectArea("T5SG1")
+								T5SG1->(DbSkip())
+							EndDo
+							T5SG1->(DbCloseArea())
+
+							DbSelectArea("T4SG1")
+							T4SG1->(DbSkip())
+						EndDo
+						T4SG1->(DbCloseArea())
+
+						DbSelectArea("T3SG1")
+						T3SG1->(DbSkip())
+					EndDo
+					T3SG1->(DbCloseArea())
+
+					DbSelectArea("T2SG1")
+					T2SG1->(DbSkip())
+				EndDo
+				T2SG1->(DbCloseArea())
+
+				cCompTmp := T1SG1->G1_COMP
+
+			EndIf
+
+			DbSelectArea("T1SG1")
+			T1SG1->(DbSkip())
+		EndDo
+		T1SG1->(DbCloseArea())
+
+		//=========================================
+		// LOGICA PARA ESTRUTURA COMPRIMIDA = OK
+		//=========================================
+		/*
+			While !EOF("TMPSG1")
+
+				nI += 1 // AVANCA COMPONENTE
+
+				If nI == Val(nPosTree) - 1 // RETIRA O TOPO
+					cProdSG2 := TMPSG1->G1_COMP
+			    EndIf
+
+				TMPSG1->(DbSkip())
+			EndDo
+
+			TMPSG1->(DbCloseArea())
+		*/
+		//=========================================
+
+		//=========================================
+		// LOGICA PARA ESTRUTURA EXPANDIDA = OK
+		//=========================================
+
+		// PEGA A POSIACO DO CURSOR NA ESTRUTURA E MONTA ARVORE
+		For nCont := 1 To Len(aEstru)
+			If aEstru[nCont, 01] = Val(nPosTree) - 1
+				cProdSG2 := aEstru[nCont, 02]
+			EndIf
+		Next nCont
+	Endi
+
+	// ROTEIRO DE OPERACOES
+	cQrySG2 += " SELECT                          " + CRLF
+	cQrySG2 += "     SG2.G2_CODIGO,              " + CRLF
+	cQrySG2 += "     SG2.G2_PRODUTO,             " + CRLF
+	cQrySG2 += "     SG2.G2_DESCRI,              " + CRLF
+	cQrySG2 += "     SG2.G2_OPERAC,              " + CRLF
+	cQrySG2 += "     SG2.G2_RECURSO,             " + CRLF
+	cQrySG2 += "     SG2.G2_TEMORI,              " + CRLF
+	cQrySG2 += "     SG2.G2_SETUP,               " + CRLF
+	cQrySG2 += "     SG2.G2_MAOOBRA,             " + CRLF
+	cQrySG2 += "     SG2.G2_FERRAM               " + CRLF
+	cQrySG2 += " FROM                            " + CRLF
+	cQrySG2 +=  	 RetSqlName("SG2") + " SG2   " + CRLF
+	cQrySG2 += " WHERE                           " + CRLF
+	cQrySG2 += "     SG2.G2_FILIAL = '" + xFilial("SG2") + "' " + CRLF
+	cQrySG2 += " AND SG2.G2_PRODUTO = '" + cProdSG2 + "' " + CRLF
+	cQrySG2 += " AND SG2.D_E_L_E_T_ <> '*'       " + CRLF
+
+	cQrySG2 += "ORDER BY SG2.G2_CODIGO,SG2.G2_OPERAC " + CRLF
+
+	dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQrySG2),"TMPSG2",.T.,.T.)
+
+	While TMPSG2->(!EOF())
+
+		AAdd( aLinha, {TMPSG2->G2_CODIGO ,TMPSG2->G2_PRODUTO ,TMPSG2->G2_DESCRI ,TMPSG2->G2_OPERAC ,TMPSG2->G2_RECURSO ,TMPSG2->G2_TEMORI ,TMPSG2->G2_SETUP ,TMPSG2->G2_MAOOBRA ,TMPSG2->G2_FERRAM })
+
+		TMPSG2->(DbSkip())
+	EndDo
+
+	TMPSG2->(DbCloseArea())
+
+    // CLONE
+    aListBox := ACLONE(aLinha)
+
+	// VERIFICA SE EXISTEM OPERACOES DE ROTEIROS PARA EXIBIR A TELA
+	If	Len(aListBox) > 0
+
+		oDlg := MSDialog():New(000, 000, 500, 900, "ROTEIRO DE OPERACAO" ,,,,,,,,,.T.,,,)
+
+		oFont  := TFont():New("Times New Roman",17,17,.T.,.F.,5,.T.,5,.T.,.F.)
+
+		@ 005,005	ListBox	oList;
+					Fields	Header "CODIGO", "PRODUTO", "DESCRICAO", "OPERACAO", "RECURSO", "TEMPO_ORI", "SETUP", "MAO_OBRA", "FERRAMENTA";
+					Size	440,240;
+					Pixel;
+					Of		oDlg
+
+		oList:SetArray(aListBox)
+		oList:bLine := { || {;
+							aListBox[oList:nAt,01],;
+							aListBox[oList:nAt,02],;
+   							aListBox[oList:nAt,03],;
+							aListBox[oList:nAt,04],;
+							aListBox[oList:nAt,05],;
+							aListBox[oList:nAt,06],;
+							aListBox[oList:nAt,07],;
+							aListBox[oList:nAt,08],;
+							aListBox[oList:nAt,09],;
+							}}
+		oList:Refresh()
+
+		oDlg:Activate( {||.T.} , , ,.T., , , )
+	Else
+		MSGALERT("NAO EXISTE ROTEIRO PARA ESTE COMPONENTE DA ESTRUTURA")
+	EndIf
+
+Return(Nil)

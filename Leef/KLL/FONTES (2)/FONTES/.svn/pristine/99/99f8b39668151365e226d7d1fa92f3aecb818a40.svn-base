@@ -1,0 +1,12 @@
+#INCLUDE "TOTVS.ch"
+
+/*/{Protheus.doc} KLLC010
+Tela para acompanhamento de Carga de Recursos.
+@type function
+@version 12.1.25
+@author Jorge Alberto - Solutio
+@since 09/04/2021
+/*/
+User Function KLLC010()
+
+Return

@@ -1,0 +1,5 @@
+26/04/2022 - Eduardo e Guilherme
+    Fontes:
+        LAYOUTNFTS.prw - AMBIENTE MASTER - INCLUSAO DE NOVOS COD.ISS
+    Patch:
+        --

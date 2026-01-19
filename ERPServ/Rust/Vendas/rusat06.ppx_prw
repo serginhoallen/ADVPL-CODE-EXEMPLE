@@ -1,0 +1,23 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "Rwmake.ch"
+#line 15 "e:\protheus12\rdmake\controle de caixa\rusat06.prw"
+Function U_RUAT06()
+
+
+
+Private cCadastro := "Movimentos das Contas"
+Private cDelFunc  := ".t."
+
+
+
+
+
+
+Private aRotina := { {"Pesquisar" ,"AxPesqui"    ,0,1} , {"Visualizar","AxVisual"     ,0,2} , {"Incluir"   ,"AxInclui"     ,0,3} }
+
+dbSelectArea("SZD")
+dbSetOrder(1)
+mBrowse( 6,1,22,75,"SZD")
+
+Return

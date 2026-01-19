@@ -1,0 +1,638 @@
+		#include "rwmake.ch"     
+#include "topconn.ch"
+
+User Function ArqEspPon()
+
+Local aSays:={ }, aButtons:= { } //<== arrays locais de preferencia
+Local nOpca := 0
+Private cComp		:= ""                                                                          
+Private cPerg   	:= PADR("01ARQESPPON",LEN(SX1->X1_GRUPO))  
+Private aRegs		:= {} 
+Private lFez		:= .F.
+Private cMsg		:= ""
+
+cCadastro := OemToAnsi("Gerando arquivo de Espelho de Ponto") 
+
+aAdd(aRegs,{cPerg,'01','Executa a Rotina ?','','','mv_chh','C',01,0,0,'C','           ','mv_par13','1 - Sim    ','','','','','2 - Nao   ','','','','','            ','','','','','              ','','','','','               ','','','','   ','','',''})
+
+AjustaSx1(aRegs)
+Pergunte(cPerg,.F.)   
+	   
+AADD(aSays,OemToAnsi("Gerando arquivo de Espelho de Ponto") ) 
+		
+AADD(aButtons, { 5,.T.,{|| Pergunte(cPerg,.T. ) } } )
+AADD(aButtons, { 1,.T.,{|o| nOpca := 1,FechaBatch() }} )
+AADD(aButtons, { 2,.T.,{|o| FechaBatch() }} )
+		
+			
+FormBatch( cCadastro, aSays, aButtons )
+			
+If nOpca == 1 .And. MV_PAR01 == 1
+	Processa({|lEnd| RunCont(),"Gerando ..."}) 
+Endif	
+
+Return
+
+Static Function RunCont()   
+
+Private aPeriod_	:= {}
+Private aFunc__		:= {}
+Private aMarc__		:= {}
+Private aPont__		:= {}
+Private aAbono__	:= {}
+Private aReult__	:= {}
+
+MsAguarde({|lEnd| _fFilPer(@lEnd)},"Carregando...","Carregando Periodos ...",.T.)
+
+MsAguarde({|lEnd| _fFilFunc(@lEnd)},"Filtrando...","Selecionando Funcionarios ...",.T.)
+
+MsAguarde({|lEnd| _fFilMarc(@lEnd)},"Filtrando...","Selecionando Marcacoes ...",.T.)
+
+MsAguarde({|lEnd| _fFilApon(@lEnd)},"Filtrando...","Selecionando Apontamentos ...",.T.)
+
+MsAguarde({|lEnd| _fFilABon(@lEnd)},"Filtrando...","Selecionando Abonos ...",.T.)
+
+MsAguarde({|lEnd| _fFilResult(@lEnd)},"Filtrando...","Selecionando Resultados ...",.T.)
+
+MsAguarde({|lEnd| _fGerArq(@lEnd)},"Gravando...","Gravando Informações ...",.T.)
+
+If Len(aFunc__)	> 0 
+	cMsg := "Arquivo gerado com sucesso !"
+	Aviso( "Atencao", cMsg, { "OK" } ) 
+Else
+	MsgALert("Arquivo gerado nao gerado !")
+EndIf
+
+
+Return
+
+*----------------------*
+//CARREGANDO PERIODOS //                                                                              
+*----------------------*                                        
+Static Function _fFilPer(lEnd)
+
+Local cQry_ := ""
+
+cQry_ := " SELECT DISTINCT(P8_PAPONTA) PERIODO FROM " + RETSQLNAME("SP8")
+cQry_ += " WHERE D_E_L_E_T_ <> '*' AND P8_PAPONTA <> '' "
+cQry_ += " ORDER BY P8_PAPONTA "
+cQry_ := CHANGEQUERY(cQry_)                  
+	                                   
+If Select("XFUNC") > 0
+	dbSelectArea("XFUNC")
+    dbCloseArea()
+EndIf
+	
+TCQUERY cQry_ NEW ALIAS "XFUNC" 
+	                                                                   
+DBSelectArea("XFUNC") 
+dbGoTop()          
+While !XFUNC->(EOF()) 
+		
+		aADd(aPeriod_,{XFUNC->PERIODO})
+
+	XFUNC->(dbSkip()) 
+EndDo
+			
+If Select("XFUNC") > 0 
+	dbSelectArea("XFUNC")
+    dbCloseArea()
+EndIf  
+
+Return() 
+
+*--------------------------*
+//FILTRANDO FUNCIONARIOS  //                                                                              
+*--------------------------*                                        
+Static Function _fFilFunc(lEnd)
+
+Local cQry_ 	:= "" 
+Local cPerPon	:= ""
+Local nxn		:= 0 
+
+For nxn := 1 To Len(aPeriod_)
+
+	cPerPon	:= ""
+	cPerPon	:= aPeriod_[nxn,1]
+
+	cQry_ := ""
+	cQry_ += " SELECT RA_FILIAL, RA_MAT, RA_NOME, RA_SITFOLH, RA_CC, RA_CODFUNC, RA_TNOTRAB, RA_DEPTO, P8_PAPONTA FROM " + RETSQLNAME("SRA") + " A, " + RETSQLNAME("SP8") + " B "
+	cQry_ += " WHERE 1=1 " 
+	cQry_ += " AND B.P8_PAPONTA = '" + cPerPon + "' "
+	cQry_ += " AND A.RA_FILIAL = B.P8_FILIAL "
+	cQry_ += " AND A.RA_MAT = B.P8_MAT "
+	//cQry_ += " AND a.RA_fILIAL = '01' "
+	//cQry_ += " AND a.RA_mAT = '003193' "
+	cQry_ += " AND A.D_E_L_E_T_ <> '*' "
+	cQry_ += " AND B.D_E_L_E_T_ <> '*' "
+	cQry_ += " GROUP BY  RA_FILIAL, RA_MAT, RA_NOME, RA_SITFOLH, RA_CC, RA_CODFUNC, RA_TNOTRAB, RA_DEPTO, P8_PAPONTA "
+	cQry_ += " ORDER BY  RA_FILIAL, RA_MAT, RA_NOME, RA_SITFOLH, RA_CC, RA_CODFUNC, RA_TNOTRAB, RA_DEPTO, P8_PAPONTA "
+	cQry_ := CHANGEQUERY(cQry_)                  
+										
+	If Select("XFUNC") > 0
+		dbSelectArea("XFUNC")
+		dbCloseArea()
+	EndIf
+		
+	TCQUERY cQry_ NEW ALIAS "XFUNC" 
+																		
+	DBSelectArea("XFUNC") 
+	dbGoTop()          
+	While !XFUNC->(EOF()) 
+			
+			//01 - PER PONTO
+			//02 - FILIAL
+			//03 - MATRICULA
+			//04 - MOME  
+			//05 - SITUACAO DA FOLHA
+			//06 - COD CC
+			//07 - COD FUNCAO
+			//08 - COD TURNO			
+			//09 - COD DEPARTAMENTO
+			
+			aADd(aFunc__,{cPerPon, XFUNC->RA_FILIAL, XFUNC->RA_MAT, XFUNC->RA_NOME, XFUNC->RA_SITFOLH, XFUNC->RA_CC, XFUNC->RA_CODFUNC, XFUNC->RA_TNOTRAB, XFUNC->RA_DEPTO,"N" }) 
+			
+		XFUNC->(dbSkip()) 
+	EndDo
+				
+	If Select("XFUNC") > 0 
+		dbSelectArea("XFUNC")
+		dbCloseArea()
+	EndIf  
+
+Next
+
+Return    
+
+
+*--------------------------*
+//FILTRANDO MARCACOES     //                                                                              
+*--------------------------*                                        
+Static Function _fFilMarc(lEnd)
+
+Local cQry_ 	:= "" 
+Local cPerPon	:= ""
+Local nxn		:= 0 
+
+For nxn := 1 To Len(aPeriod_)
+
+	cPerPon	:= ""
+	cPerPon	:= aPeriod_[nxn,1]
+
+	cQry_ := ""
+	cQry_ += " SELECT P8_FILIAL, P8_MAT, P8_DATA, P8_HORA, P8_TPMARCA, P8_TIPOREG FROM " + RETSQLNAME("SP8") + " B "
+	cQry_ += " WHERE 1=1 " 
+	cQry_ += " AND B.P8_PAPONTA = '" + cPerPon + "' "   
+	//cQry_ += " AND b.p8_fILIAL = '01' "
+	//cQry_ += " AND b.p8_mAT = '003193' "	
+	cQry_ += " AND B.D_E_L_E_T_ <> '*' "
+	cQry_ += " ORDER BY  P8_FILIAL, P8_MAT, P8_ORDEM, P8_DATA, P8_HORA "
+	cQry_ := CHANGEQUERY(cQry_)                  
+										
+	If Select("XFUNC") > 0
+		dbSelectArea("XFUNC")
+		dbCloseArea()
+	EndIf
+		
+	TCQUERY cQry_ NEW ALIAS "XFUNC" 
+																		
+	DBSelectArea("XFUNC") 
+	dbGoTop()          
+	While !XFUNC->(EOF()) 
+			
+			//01 - PER PONTO
+			//02 - FILIAL
+			//03 - MATRICULA
+			//04 - DATA
+			//05 - HORA
+			//06 - ORDEM
+			//07 - TIPO REGISTRO		
+			
+			aADd(aMarc__,{cPerPon, XFUNC->P8_FILIAL, XFUNC->P8_MAT, XFUNC->P8_DATA, XFUNC->P8_HORA, XFUNC->P8_TPMARCA, XFUNC->P8_TIPOREG,"N" })
+			
+		XFUNC->(dbSkip()) 
+	EndDo
+				
+	If Select("XFUNC") > 0 
+		dbSelectArea("XFUNC")
+		dbCloseArea()
+	EndIf  
+
+Next
+
+Return    
+
+*--------------------------*
+//FILTRANDO APONTAMENTOS  //                                                                              
+*--------------------------*                                        
+Static Function _fFilApon(lEnd)
+
+Local cQry_ 	:= "" 
+Local cPerPon	:= ""
+Local nxn		:= 0 
+
+For nxn := 1 To Len(aPeriod_)
+
+	cPerPon	:= ""
+	cPerPon	:= aPeriod_[nxn,1]
+
+	cQry_ := ""
+	cQry_ += " SELECT PC_FILIAL, PC_MAT, PC_DATA, PC_PD, PC_QUANTC FROM " + RETSQLNAME("SPC") + " A "
+	cQry_ += " WHERE 1=1 " 
+	cQry_ += " AND A.PC_DATA >= '" + Substr(cPerPon,1,8) + "' AND A.PC_DATA <= '" + Substr(cPerPon,9,8) + "' "
+	//cQry_ += " AND a.pc_fILIAL = '01' "
+	//cQry_ += " AND a.pc_mAT = '003193' "	
+	cQry_ += " AND A.D_E_L_E_T_ <> '*' "
+	cQry_ += " ORDER BY  PC_FILIAL, PC_MAT, PC_DATA, PC_PD "
+	cQry_ := CHANGEQUERY(cQry_)                  
+										
+	If Select("XFUNC") > 0
+		dbSelectArea("XFUNC")
+		dbCloseArea()
+	EndIf
+		
+	TCQUERY cQry_ NEW ALIAS "XFUNC" 
+																		
+	DBSelectArea("XFUNC") 
+	dbGoTop()          
+	While !XFUNC->(EOF()) 
+			
+			//01 - PER PONTO
+			//02 - FILIAL
+			//03 - MATRICULA
+			//04 - DATA
+			//05 - CODIGO EVENTO
+			//06 - QUANTIDADE
+			
+			aADd(aPont__,{cPerPon, XFUNC->PC_FILIAL, XFUNC->PC_MAT, XFUNC->PC_DATA, XFUNC->PC_PD, XFUNC->PC_QUANTC,"N" })
+			
+		XFUNC->(dbSkip()) 
+	EndDo
+				
+	If Select("XFUNC") > 0 
+		dbSelectArea("XFUNC")
+		dbCloseArea()
+	EndIf  
+
+Next
+
+Return    
+
+*----------------------*
+//FILTRANDO ABONOS   //                                                                              
+*----------------------*                                        
+Static Function _fFilABon(lEnd)
+
+Local cQry_ 	:= "" 
+Local cPerPon	:= ""
+Local nxn		:= 0 
+
+For nxn := 1 To Len(aPeriod_)
+
+	cPerPon	:= ""
+	cPerPon	:= aPeriod_[nxn,1]
+
+	cQry_ := ""
+	cQry_ += " SELECT PK_FILIAL, PK_MAT, PK_DATA, PK_CODABO, PK_HRSABO FROM " + RETSQLNAME("SPK") + " A "
+	cQry_ += " WHERE 1=1 " 
+	cQry_ += " AND A.PK_DATA >= '" + Substr(cPerPon,1,8) + "' AND A.PK_DATA <= '" + Substr(cPerPon,9,8) + "' " 
+	//cQry_ += " AND a.pk_fILIAL = '01' "
+	//cQry_ += " AND a.pk_mAT = '003193' "	
+	cQry_ += " AND A.D_E_L_E_T_ <> '*' "
+	cQry_ += " ORDER BY  PK_FILIAL, PK_MAT, PK_DATA, PK_CODABO "
+	cQry_ := CHANGEQUERY(cQry_)                  
+										
+	If Select("XFUNC") > 0
+		dbSelectArea("XFUNC")
+		dbCloseArea()
+	EndIf
+		
+	TCQUERY cQry_ NEW ALIAS "XFUNC" 
+																		
+	DBSelectArea("XFUNC") 
+	dbGoTop()          
+	While !XFUNC->(EOF()) 
+			
+			//01 - PER PONTO
+			//02 - FILIAL
+			//03 - MATRICULA
+			//04 - DATA
+			//05 - CODIGO ABONO
+			//06 - QUANTIDADE
+			
+			aADd(aAbono__,{cPerPon, XFUNC->PK_FILIAL, XFUNC->PK_MAT, XFUNC->PK_DATA, XFUNC->PK_CODABO, XFUNC->PK_HRSABO,"N" })
+			
+		XFUNC->(dbSkip()) 
+	EndDo
+				
+	If Select("XFUNC") > 0 
+		dbSelectArea("XFUNC")
+		dbCloseArea()
+	EndIf  
+
+Next
+
+Return    
+
+*--------------------------*
+//FILTRANDO RESULTADOS   //                                                                              
+*--------------------------*
+Static Function _fFilResult(lEnd)
+
+Local cQry_ 	:= "" 
+Local cPerPon	:= ""
+Local nxn		:= 0 
+
+For nxn := 1 To Len(aPeriod_)
+
+	cPerPon	:= ""
+	cPerPon	:= aPeriod_[nxn,1]
+
+	cQry_ := ""
+	cQry_ += " SELECT PB_FILIAL, PB_MAT, PB_DATA, PB_PD, PB_HORAS FROM " + RETSQLNAME("SPB") + " A "
+	cQry_ += " WHERE 1=1 " 
+	cQry_ += " AND A.PB_DATA >= '" + Substr(cPerPon,1,8) + "' AND A.PB_DATA <= '" + Substr(cPerPon,9,8) + "' "
+	//cQry_ += " AND a.pb_fILIAL = '01' "
+	//cQry_ += " AND a.pb_mAT = '003193' "	
+	cQry_ += " AND A.D_E_L_E_T_ <> '*' "
+	cQry_ += " ORDER BY  PB_FILIAL, PB_MAT, PB_DATA, PB_PD "
+	cQry_ := CHANGEQUERY(cQry_)                  
+										
+	If Select("XFUNC") > 0
+		dbSelectArea("XFUNC")
+		dbCloseArea()
+	EndIf
+		
+	TCQUERY cQry_ NEW ALIAS "XFUNC" 
+																		
+	DBSelectArea("XFUNC") 
+	dbGoTop()          
+	While !XFUNC->(EOF()) 
+			
+			//01 - PER PONTO
+			//02 - FILIAL
+			//03 - MATRICULA
+			//04 - DATA
+			//05 - CODIGO VERBA
+			//06 - QUANTIDADE
+			
+			aADd(aReult__,{cPerPon, XFUNC->PB_FILIAL, XFUNC->PB_MAT, XFUNC->PB_DATA, XFUNC->PB_PD, XFUNC->PB_HORAS,"N" })
+			
+		XFUNC->(dbSkip()) 
+	EndDo
+				
+	If Select("XFUNC") > 0 
+		dbSelectArea("XFUNC")
+		dbCloseArea()
+	EndIf  
+
+Next
+
+Return 
+
+*----------------------*
+//GRAVANDO ARQUIVO   //                                                                              
+*----------------------*                                        
+Static Function _fGerArq(lEnd)
+
+Local nRet		:= 0 
+Local xnx		:= 0 
+Local nnn		:= 0
+Local nPos		:= 0 
+Local cTxt__	:= ""
+Local cPathArq 	:= ""
+
+For xnx := 1 To Len(aPeriod_)
+
+	cPerPon  := ""
+	cPathArq := "C:\TEMP\" + cEmpAnt+ "_ARQ_ESPELHO_"
+	cPerPon  := aPeriod_[xnx,1]
+	cPathArq := cPathArq + cPerPon + ".TxT"
+
+	If File(cPathArq)
+		nRet:= Aviso("Atencao","Arquivo ja existe, continua ?",{"SIM","NAO"})
+	EndIf
+	
+	If nRet = 2   // 1 = SIM 2 = NAO
+		Return Nil
+	EndIF
+
+	nHandle	:= FCREATE(cPathArq)
+
+	IF Ferror() # 0 .AND. nHandle = -1
+		cMsg := "Erro de abertura, codigo DOS:" + STR(FERROR(),2) 
+		Aviso( "Atencao", cMsg, { "OK" } ) 
+		Return
+	EndIF
+
+	//GRAVANDO REGISRO TIPO - 0 PERIODO
+	cTxt__	:= ""
+	cTxt__	:= "0|" + DtoC(StoD(Substr(cPerPon,1,8))) + "|" + DtoC(StoD(Substr(cPerPon,9,8))) 
+	fWrite(nHandle,cTxt__+Chr(13)+chr(10))
+
+	//GRAVANDO REGISTRO TIPO - 1 CABECALHO
+	If Len(aFunc__) > 0 
+		nnn	:= 0
+		For nnn := 1 To Len(aFunc__)
+			cTxt__ 	:= ""
+			nPos	:= 0 
+			If ( nPos := Ascan(aFunc__,{ |x| x[1]+X[10] == cPerPon+"N" } ) ) > 0
+
+				//01 - PER PONTO
+				//02 - FILIAL
+				//03 - MATRICULA
+				//04 - MOME  
+				//05 - SITUACAO DA FOLHA
+				//06 - COD CC
+				//07 - COD FUNCAO
+				//08 - COD TURNO			
+				//09 - COD DEPARTAMENTO
+
+				cTxt__ := ""
+				cTxt__ := "1|" 
+				cTxt__ += aFunc__[nPos,2]  + "|"
+				cTxt__ += aFunc__[nPos,3]  + "|"
+				cTxt__ += aFunc__[nPos,4]  + "|"
+				cTxt__ += aFunc__[nPos,8]  + "|"
+				cTxt__ += GETADVFVAL("SR6","R6_DESC",XFILIAL("SR6") + AllTrim(aFunc__[nPos,8])) + "|"
+				cTxt__ += aFunc__[nPos,6]  + "|"
+				cTxt__ += GETADVFVAL("CTT","CTT_DESC01",XFILIAL("CTT") + AllTrim(aFunc__[nPos,6])) + "|"
+				cTxt__ += aFunc__[nPos,7]  + "|"
+				cTxt__ += GETADVFVAL("SRJ","RJ_DESC",XFILIAL("SRJ") + AllTrim(aFunc__[nPos,7])) + "|"
+				cTxt__ += aFunc__[nPos,9]  + "|"
+				cTxt__ += GETADVFVAL("SQB","QB_DESCRIC",XFILIAL("SQB") + AllTrim(aFunc__[nPos,9])) + "|"
+				cTxt__ += "MENSALISTA"  + "|"
+				If aFunc__[nPos,5] = ""
+					cTxt__ += "NORMAL" + "|"
+				ElseIf aFunc__[nPos,5] = "F"
+					cTxt__ += "FERIAS" + "|"
+				ElseIf aFunc__[nPos,5] = "A"
+					cTxt__ += "AFASTADO" + "|"
+				ElseIf aFunc__[nPos,5] = "D"
+					cTxt__ += "DEMITIDO" + "|"
+				EndIf
+				
+				aFunc__[nPos,10] := "S"
+				fWrite(nHandle,cTxt__+Chr(13)+chr(10))
+			EndIf
+		Next
+	EndIf
+
+	//GRAVANDO REGISTRO TIPO - 2 MARCACAO
+	If Len(aMarc__) > 0 
+		nnn	:= 0
+		For nnn := 1 To Len(aMarc__)
+			cTxt__ 	:= ""
+			nPos	:= 0 
+			If ( nPos := Ascan(aMarc__,{ |x| x[1]+X[8] == cPerPon+"N" } ) ) > 0
+				//01 - PER PONTO
+				//02 - FILIAL
+				//03 - MATRICULA
+				//04 - DATA
+				//05 - HORA
+				//06 - ORDEM
+				//07 - TIPO REGISTRO	
+
+				cTxt__ := ""
+				cTxt__ := "2|" 
+				cTxt__ += aMarc__[nPos,2]  + "|"
+				cTxt__ += aMarc__[nPos,3]  + "|"
+				cTxt__ += DtoC(StoD(aMarc__[nPos,4]))  + "|"
+				cTxt__ += AllTrim(Str(aMarc__[nPos,5])) + "|"
+				cTxt__ += aMarc__[nPos,6]  + "|"
+				If aMarc__[nPos,7] == "I"
+					cTxt__ +=  "2" + "|"
+				Else
+					cTxt__ +=  "1" + "|"
+				EndIf
+
+				aMarc__[nPos,8] := "S"
+				fWrite(nHandle,cTxt__+Chr(13)+chr(10))
+			EndIF
+		Next
+	EndIf
+
+	//GRAVANDO REGISTRO TIPO - 3 APONTAMENTO
+	If Len(aPont__) > 0 
+		nnn	:= 0
+		For nnn := 1 To Len(aPont__)
+			cTxt__ 	:= ""
+			nPos	:= 0 
+			If ( nPos := Ascan(aPont__,{ |x| x[1]+X[7] == cPerPon+"N" } ) ) > 0
+				//01 - PER PONTO
+				//02 - FILIAL
+				//03 - MATRICULA
+				//04 - DATA
+				//05 - CODIGO EVENTO
+				//06 - QUANTIDADE	
+
+				cTxt__ := ""
+				cTxt__ := "3|" 
+				cTxt__ += aPont__[nPos,2]  + "|"
+				cTxt__ += aPont__[nPos,3]  + "|"
+				cTxt__ += DtoC(StoD(aPont__[nPos,4]))  + "|"
+				cTxt__ += aPont__[nPos,5]  + "|"
+				cTxt__ += GETADVFVAL("SP9","P9_DESC",XFILIAL("SP9") + AllTrim(aPont__[nPos,5])) + "|"
+				cTxt__ += AllTrim(Str(aPont__[nPos,6])) + "|"
+				If aPont__[nPos,5] == "XXX" // EVENTO DE ADICINAL NOTURNO
+					cTxt__ += "3" + "|"
+				Else
+					cTxt__ += GETADVFVAL("SP9","P9_TIPOCOD",XFILIAL("SP9") + AllTrim(aPont__[nPos,5])) + "|"
+				EndIf
+
+				aPont__[nPos,7] := "S"
+				fWrite(nHandle,cTxt__+Chr(13)+chr(10))
+			EndIF
+		Next
+	EndIf
+
+	//GRAVANDO REGISTRO TIPO - 4 ABONOS
+	If Len(aAbono__) > 0 
+		nnn	:= 0
+		For nnn := 1 To Len(aAbono__)
+			cTxt__ 	:= ""
+			nPos	:= 0 
+			If ( nPos := Ascan(aAbono__,{ |x| x[1]+X[7] == cPerPon+"N" } ) ) > 0
+				//01 - PER PONTO
+				//02 - FILIAL
+				//03 - MATRICULA
+				//04 - DATA
+				//05 - CODIGO ABONO
+				//06 - QUANTIDADE
+
+				cTxt__ := ""
+				cTxt__ := "4|" 
+				cTxt__ += aAbono__[nPos,2]  + "|"
+				cTxt__ += aAbono__[nPos,3]  + "|"
+				cTxt__ += DtoC(StoD(aAbono__[nPos,4]))  + "|"
+				cTxt__ += aAbono__[nPos,5]  + "|"
+				cTxt__ += GETADVFVAL("SP6","P6_DESC",XFILIAL("SP6") + AllTrim(aAbono__[nPos,5])) + "|"
+				cTxt__ += AllTrim(Str(aAbono__[nPos,6])) + "|"
+
+				aAbono__[nPos,7] := "S"
+				fWrite(nHandle,cTxt__+Chr(13)+chr(10))
+			EndIF
+		Next
+	EndIf
+
+	//GRAVANDO REGISTRO TIPO - 5 RESULTADO
+	If Len(aReult__) > 0 
+		nnn	:= 0
+		For nnn := 1 To Len(aReult__)
+			cTxt__ 	:= ""
+			nPos	:= 0 
+			If ( nPos := Ascan(aReult__,{ |x| x[1]+X[7] == cPerPon+"N" } ) ) > 0
+				//01 - PER PONTO
+				//02 - FILIAL
+				//03 - MATRICULA
+				//04 - DATA
+				//05 - CODIGO VERBA
+				//06 - QUANTIDADE
+
+				cTxt__ := ""
+				cTxt__ := "5|" 
+				cTxt__ += aReult__[nPos,2]  + "|"
+				cTxt__ += aReult__[nPos,3]  + "|"
+				cTxt__ += DtoC(StoD(aReult__[nPos,4]))  + "|"
+				cTxt__ += aReult__[nPos,5]  + "|"
+				cTxt__ += GETADVFVAL("SP9","P9_DESC",XFILIAL("SP9") + AllTrim(aReult__[nPos,5])) + "|"
+				cTxt__ += AllTrim(Str(aReult__[nPos,6])) + "|"
+
+				aReult__[nPos,7] := "S"
+				fWrite(nHandle,cTxt__+Chr(13)+chr(10))
+			EndIF
+		Next
+	EndIf
+
+	FClose(nHandle)
+
+Next
+Return
+
+*---------------------------------*
+//AJUSTANDO ARQUIVO DE PERGUNTAS //
+*---------------------------------*
+Static FUNCTION AjustaSx1(_aPerg)
+
+Local _n,_aCampos,_nLimite,_x
+
+DbSelectArea("SX1")
+DbSetOrder(1)
+
+_aCampos := DbStruct()
+
+_nLimite := Iif(Len(_aPerg[1])<Len(_aCampos), Len(_aPerg[1]), Len(_aCampos))
+
+FOR _n:=1 TO Len(_aPerg)
+
+	IF !DbSeek(_aPerg[_n, 1] + _aPerg[_n, 2], .f.)
+		RecLock("SX1", .T.)
+			FOR _x:=1 TO _nLimite
+				FieldPut(FieldPos(_aCampos[_x, 1]), _aPerg[_n, _x])
+			NEXT
+		MsUnlock()
+	ENDIF
+	
+NEXT
+
+RETURN

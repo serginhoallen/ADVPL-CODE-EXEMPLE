@@ -1,0 +1,562 @@
+#INCLUDE "TOTVS.CH"
+
+/*/{Protheus.doc} AMCTBA04
+Importar Saldo Inicial.
+
+@type		function
+@author		Eurai Rapelli
+@since 		2021.09.21
+
+@obs		Atualização 2021.09.21. Eurai Rapelli - #72047 - SPED TXT
+@obs		Atualização 2022.01.24. Eurai Rapelli - #77514 - Ajuste no saldo inicial
+/*/
+User Function AMCTBA04()
+	Private oAMGENC01   := AMGENC01():New() as object
+	Private oProcess    := Nil as object
+
+	Private cCRLF       := CRLF as character
+
+
+	Begin Sequence
+
+
+		oProcess := UDPRGTIMER():New({ | lEnd | CursorWait(), AMCTBA04(), CursorArrow() } , , , .T.) //MsNewProcess():New( { | lEnd | CursorWait(), AMCTBA04(), CursorArrow() }, "AMCTBA04", "Importando Planilha ...", .T. )
+		oProcess:Activate()
+
+
+	End Sequence
+
+
+
+Return( Nil )
+
+
+
+/*/{Protheus.doc} AMCTBA04
+Importar Saldo Inicial
+
+@type		function
+@author		Eurai Rapelli
+@since 		2021.09.21
+
+@obs		Atualização 2021.09.21. Eurai Rapelli - #72047 - SPED TXT
+/*/
+Static Function AMCTBA04()
+	Local cLog          := '' as character
+	Local cLogErr       := '' as character
+	Local cLogOk        := '' as character
+	Local cFilialCT1    := xFilial('CT1') as character
+	Local cFilialCT2    := xFilial('CT2') as character
+	Local cFilialZZC    := xFilial('ZZC') as character
+
+	Local nI            := 00 as numeric
+	Local nX            := 00 as numeric
+	Local nTamArray     := 00 as numeric
+	Local nOpc     		:= 03 as numeric
+	Local aTmp			:= {} as array
+
+	Local aLinhas        := {} as array
+
+
+
+	Local aCT1CONTA 		:= TamSX3('CT1_CONTA') as array
+	Local aZZCDE 			:= TamSX3('ZZC_DE') as array
+
+	Local cDateToday		:= Dtoc(Date()) as character
+	Local cTime				:= Time() as character
+	Local lErro 			:= .F.
+
+
+	Local cIDCabecalho      := 'I150' as character
+	Local cIDItens          := 'I155' as character
+
+	Local aCT2Cab          	:= {} as array
+	Local aCT2Item          := {} as array
+
+	Local fCabecID          := 02 as numeric
+	Local fCabecData        := 03 as numeric
+	
+	Local fCabecItens       := 00 as numeric
+	Local fCabecItensConta  := 03 as numeric
+	Local fCabecItensValor 	:= 05 as numeric
+	Local fCabecItensDebCre := 06 as numeric
+
+	Local cCT2LINHA       	:= Padr( '0', TamSX3('CT2_LINHA')[01], '0' )
+	Local oFile 			:= Nil as Object
+	Local aFileLines		:= {} as array
+
+	Local nCT2DC			:= 00
+	Local dBkDatabase		:= dDatabase as date
+	Local dDataLanc			:= dDatabase as date
+
+	Local cMVCONTSB			:= GetMV('MV_CONTSB') as character
+
+	Local cDoc 				:= '000001'
+
+	Private cArquivo        := '' as character
+	Private cDemilitador    := '|' as character
+	Private cLote    		:= 'IMPECI' as character
+	Private nRadioColDePara	:= 01 as numeric
+	Private cCC       		:= Padr( '313100', TamSX3('CT2_CCD')[01] )
+	Private cItemContabil   := Padr( '310001', TamSX3('CT2_ITEMD')[01] )
+	Private cClasseValor    := Padr( '10', TamSX3('CT2_CLVLDB')[01] )
+	Private cSaldoInicial   := GetMV('MV_CONTSB',.F.,'S')
+	Private dDataImport     := Ctod('') as date
+
+
+	Private lContinua       := .T. as logical
+
+
+	Private lMsErroAuto		:= .F. as logical
+	Private lAutoErrNoFile	:= .T. as logical
+
+
+	Begin Sequence
+
+		Do While lContinua
+			If !screenParam()
+				Break
+			Endif
+		EndDo
+
+		PutMV('MV_CONTSB',cSaldoInicial)
+
+
+		oFile := FWFileReader():New(cArquivo)
+		If !oFile:Open()
+			MsgStop( "Problema em abrir o arquivo: " + cArquivo, 'AMCTBA04' )
+			Break
+		Endif
+		aFileLines := oFile:getAllLines()
+
+
+
+		nI := 00
+		nX := 00
+		nTamArray := Len(aFileLines)
+		oProcess:SetRegua( nTamArray )
+		For nI := 01 to nTamArray
+
+			If oProcess:lEnd
+				Exit
+			Endif
+
+
+			oProcess:IncRegua( 'Lendo Arquivo: ' + cValtoChar(nI) )
+			aTmp  := StrToKarr2( aFileLines[nI], cDemilitador, .T. )
+			If aTmp[fCabecID] == cIDCabecalho
+				aAdd( aTmp, {} )
+				aAdd( aLinhas, aTmp )
+				nX++
+			ElseIf aTmp[fCabecID] == cIDItens
+				aAdd( aLinhas[nX,Len(aLinhas[nX])], aTmp )
+			Endif
+
+		Next nI
+		If Len(aLinhas) == 0
+			MsgStop( "Sem dados para serem importados", 'AMCTBA04' )
+			Break
+		Endif
+
+
+		CT1->( dbSetOrder(01) )
+		If nRadioColDePara == 01
+			ZZC->( dbSetOrder(01) )
+		Else
+			ZZC->( dbSetOrder(02) )
+		Endif
+
+		Begin Transaction
+		nTamArray 	:= Len(aLinhas)
+		oProcess:SetRegua( nTamArray )
+		For nI := 01 to nTamArray
+
+			oProcess:IncRegua( 'Importando Linha: ' + cValtoChar(nI) )
+			If oProcess:lEnd
+				Exit
+			Endif
+
+			lErro		:= .F.
+			If Empty(dDataImport)
+				dDataLanc 	:= Ctod(SubStr(aLinhas[nI,fCabecData],01,02) + '/' + SubStr(aLinhas[nI,fCabecData],03,02) + '/' + SubStr(aLinhas[nI,fCabecData],05))
+			Else
+				dDataLanc 	:= dDataImport
+			Endif
+			dDatabase	:= dDataLanc
+			aCT2Cab		:= {}
+			aCT2Item	:= {}
+
+			nOpc := 03
+			If lExistLote(dDataLanc,cLote)
+				nOpc := 04
+			Endif
+
+			aAdd( aCT2Cab, { 'DDATALANC'	, dDataLanc					, ".T." } )
+			aAdd( aCT2Cab, { 'CLOTE' 		, cLote						, NIL } )
+			aAdd( aCT2Cab, { 'CSUBLOTE'		, '001'						, NIL } )
+			aAdd( aCT2Cab, { 'CDOC'			, cDoc						, NIL } )
+			aAdd( aCT2Cab, { 'NTOTINF'		, 0							, NIL } )
+			aAdd( aCT2Cab, { 'NTOTINFLOT'	, 0							, NIL } )
+
+			If nOpc == 03
+				cCT2LINHA       	:= Padr( '0', TamSX3('CT2_LINHA')[01], '0' )
+			Else
+				cCT2LINHA 			:= getMaxLine(dDataLanc,cLote)
+			Endif
+
+
+
+
+
+			fCabecItens := Len(aLinhas[nI])
+			For nX := 01 to Len( aLinhas[nI,fCabecItens] )
+
+				cCT2DEBITO := ''
+				cCT2CREDIT := ''
+
+
+				If !ZZC->( dbseek( cFilialZZC + Padr( aLinhas[nI,fCabecItens,nX,fCabecItensConta], aZZCDE[01] ) ) )
+					cLogErr	+= 'DOC: ' + cDoc + '. Conta no DE-PARA não encontrada [' + aLinhas[nI,fCabecItens,nX,fCabecItensConta] + ']' + cCRLF
+					lErro	:= .T. ; Exit
+				Endif
+				If !CT1->( MsSeek( cFilialCT1 + Padr( ZZC->ZZC_PARA, aCT1CONTA[01] ) ) )
+					cLogErr	+= 'DOC: ' + cDoc + '. Conta não encontrada no CT1 [' + ZZC->ZZC_PARA + ']' + cCRLF
+					lErro	:= .T. ; Exit
+				Endif
+
+
+				If aLinhas[nI,fCabecItens,nX,fCabecItensDebCre] == 'D'
+					cCT2DEBITO	:= ZZC->ZZC_PARA
+					nCT2DC		:= 1
+				Else
+					cCT2CREDIT	:= ZZC->ZZC_PARA
+					nCT2DC		:= 2
+				Endif
+
+
+
+				aLinhas[nI,fCabecItens,nX,fCabecItensValor]	:= Val(StrTran(aLinhas[nI,fCabecItens,nX,fCabecItensValor],',','.'))
+				cCT2LINHA 									:= Soma1(cCT2LINHA)
+				aTmp										:= {}
+
+				If aLinhas[nI,fCabecItens,nX,fCabecItensValor] <= 0
+					Loop
+				Endif
+
+				aAdd( aTmp, {'CT2_FILIAL'	,cFilialCT2										, NIL } )
+				aAdd( aTmp, {'CT2_LINHA'	,cCT2LINHA										, NIL } )
+				aAdd( aTmp, {'CT2_DC'		,nCT2DC											, NIL } )
+				aAdd( aTmp, {'CT2_DEBITO'	,cCT2DEBITO										, NIL } )
+				aAdd( aTmp, {'CT2_CREDIT'	,cCT2CREDIT										, NIL } )
+				aAdd( aTmp, {'CT2_VALOR'	,aLinhas[nI,fCabecItens,nX,fCabecItensValor]	, NIL } )
+				// aAdd( aTmp, {'CT2_ORIGEM'	,'AMCTBA04 ' + aLinhas[nI,fCabecLote] + ' ' + cDateToday + ' ' + cTime			, NIL } )
+				aAdd( aTmp, {'CT2_HIST'		,'AMCTBA04 ' + cDoc			, NIL } )
+
+				If aLinhas[nI,fCabecItens,nX,fCabecItensDebCre] == 'D'
+					// If At(SubStr(cCT2DEBITO,01,01),'1/2') == 0
+					// 	aAdd( aTmp, {'CT2_CCD'		,cCC				, NIL } )
+					// 	aAdd( aTmp, {'CT2_ITEMD'	,cItemContabil		, NIL } )
+					// 	aAdd( aTmp, {'CT2_CLVLDB'	,cClasseValor		, NIL } )
+					// Endif
+					If CT1->CT1_ACCUST == '1'
+						aAdd( aTmp, {'CT2_CCD'		,cCC				, NIL } )
+					Endif
+					If CT1->CT1_ACITEM == '1'
+						aAdd( aTmp, {'CT2_ITEMD'	,cItemContabil		, NIL } )
+					Endif
+					If CT1->CT1_ACCLVL == '1'
+						aAdd( aTmp, {'CT2_CLVLDB'	,cClasseValor		, NIL } )
+					Endif
+				Else
+					// If At(SubStr(cCT2CREDIT,01,01),'1/2') == 0
+					// 	aAdd( aTmp, {'CT2_CCC'		,cCC				, NIL } )
+					// 	aAdd( aTmp, {'CT2_ITEMC'	,cItemContabil		, NIL } )
+					// 	aAdd( aTmp, {'CT2_CLVLCR'	,cClasseValor		, NIL } )
+					// Endif
+					If CT1->CT1_ACCUST == '1'
+						aAdd( aTmp, {'CT2_CCC'		,cCC				, NIL } )
+					Endif
+					If CT1->CT1_ACITEM == '1'
+						aAdd( aTmp, {'CT2_ITEMC'	,cItemContabil		, NIL } )
+					Endif
+					If CT1->CT1_ACCLVL == '1'
+						aAdd( aTmp, {'CT2_CLVLCR'	,cClasseValor		, NIL } )
+					Endif
+				Endif
+				aAdd( aTmp, {'CT2_TPSALD'	,'1'				, NIL } )
+				// aAdd( aTmp, {'CT2_MOEDLC'	,CT2->CT2_MOEDLC	, NIL } )
+				// aAdd( aTmp, {'CT2_HP'		,CT2->CT2_HP		, NIL } )
+				// aAdd( aTmp, {'CT2_EMPORI'	,CT2->CT2_EMPORI	, NIL } )
+				// aAdd( aTmp, {'CT2_FILORI'	,CT2->CT2_FILORI	, NIL } )
+				// aAdd( aTmp, {'CT2_MANUAL'	,CT2->CT2_MANUAL	, NIL } )
+
+				aAdd( aCT2Item, aClone(aTmp) )
+
+			Next nX
+			If !lErro
+				MSExecAuto( {|UA,ER,AM| CTBA102(UA,ER,AM)} ,aCT2Cab ,aCT2Item, nOpc )
+				If lMsErroAuto
+					DisarmTransaction()
+					aTmp 		:= GetAutoGRLog()
+					cLogErr 	+= 'DOC: ' + cDoc + cCRLF
+					For nX := 01 To Len(aTmp)
+						cLogErr += aTmp[nX] + cCRLF
+					Next nX
+				Else
+					cLogOk	+= 'DOC: ' + cDoc + cCRLF
+				Endif
+				Exit	//Apenas primeiro saldo 20210921 - Eurai
+			Endif
+
+
+		Next nI
+		End Transaction
+
+		cLog := '--Concluído--' + cCRLF
+		cLog += '[ERROS]' + cCRLF
+		cLog += cLogErr + cCRLF
+		cLog += '[OK]' + cCRLF
+		cLog += cLogOk + cCRLF
+		dDatabase := dBkDatabase
+		oAMGENC01:ShowLogUA( cLog)
+
+	End Sequence
+	If oFile != Nil
+		oFile:Close()
+	Endif
+	PutMV('MV_CONTSB',cMVCONTSB)
+
+	dDatabase := dBkDatabase
+
+Return( Nil )
+
+/*/{Protheus.doc} screenParam
+Tela de parâmetro
+
+@type		function
+@author		Eurai Rapelli
+@since 		2021.08.18
+/*/
+Static Function screenParam()
+	Local lRet              := .F. as logical
+
+	Local oDlg              := Nil as object
+	Local oSayArquivo       := Nil as object
+	Local oGetArquivo       := Nil as object
+	Local oBtnArquivo       := Nil as object
+
+	Local oSayDemilitador   := Nil as object
+	Local oGetDemilitador   := Nil as object
+
+	Local oSayLote   		:= Nil as object
+	Local oGetLote   		:= Nil as object
+
+	Local oSayCC   			:= Nil as object
+	Local oGetCC   			:= Nil as object
+
+	Local oSayItemContabil   	:= Nil as object
+	Local oGetItemContabil   	:= Nil as object
+
+	Local oSayClasseValor   	:= Nil as object
+	Local oGetClasseValor   	:= Nil as object
+
+	Local oGroupColDePara	 	:= Nil as object
+	Local oRadioColDePara	 	:= Nil as object
+	Local aRadioColDePara		:= {} as array
+
+	Local oSayDataImport   		:= Nil as object
+	Local oGetDataImport   		:= Nil as object
+
+
+
+	Local oBar01            	:= Nil as object
+	Local oBtnBmp01         	:= Nil as object
+	Local oBtnBmp02         	:= Nil as object
+
+	Local nLinha            	:= 025 as numeric
+
+	Local aSaldoInicial			:= {'S=SIM','N=NAO'}
+
+
+
+
+
+
+	aAdd( aRadioColDePara, 'DE' )
+	aAdd( aRadioColDePara, 'EMPRESA' )
+
+
+
+	oDlg		        := MSDialog():New( 000,000,460,560,"Parâmetros",,,.F.,,,,,,.T.,,,.T. )
+
+
+	oSayArquivo		    := TSay():New( nLinha,020,{||"Arquivo"},oDlg,,,.F.,.F.,.F.,.T.,,,250,010)
+	oGetArquivo		    := TGet():New( nLinha,050,bSETGET(cArquivo),oDlg,200,010,"",,0,,/*oFont*/,.F.,,.T.,/*15*/,.F.,{||.F.}/*bWhen*/,.F.,.F.,,.F.,.F./*Pass22*/,,cArquivo,,,, )
+	oBtnArquivo		    := TButton():New( nLinha, 250, "...", oDlg, {|| cArquivo := AllTrim( cGetFile( "Arquivo TXT | *.TXT", "Selecione o arquivo", Nil, Nil, .T. ) ) }, 012, 012, , , .F., .T., .F., , .F., , , .F. )
+
+	nLinha              := nLinha + 020
+	oGroupColDePara	    := TGroup():New(nLinha,020,080,260,'Coluna de PARA',oDlg,,,.T.)
+	nLinha              := nLinha + 010
+	oRadioColDePara	    := TRadMenu():New(nLinha,025,aRadioColDePara,{|u|Iif (PCount()==0,nRadioColDePara,nRadioColDePara:=u)},oGroupColDePara,,,,,'',,,120,036,,,,.T.)
+
+	nLinha              := nLinha + 040
+	oSayDemilitador		:= TSay():New( nLinha,020,{||"Demilitador"},oDlg,,,.F.,.F.,.F.,.T.,,,250,010)
+	oGetDemilitador 	:= TGet():New( nLinha,070,bSETGET(cDemilitador),oDlg,192,010,,,,/*10*/,,,,.T.,/*15*/,,,,,/*20*/,,)
+	oGetDemilitador:cTooltip := ' Demilitador '
+	oGetDemilitador:bHelp	:= {|| ShowHelpCpo( 'Demilitador', {' Demilitador do arquivo TEXTO '}, 0 ) }
+
+	nLinha              := nLinha + 020
+	oSayLote			:= TSay():New( nLinha,020,{||"Lote"},oDlg,,,.F.,.F.,.F.,.T.,,,250,010)
+	oGetLote 			:= TGet():New( nLinha,070,bSETGET(cLote),oDlg,192,010,,,,/*10*/,,,,.T.,/*15*/,,,,,/*20*/,,)
+	oGetLote:cTooltip 	:= ' Demilitador '
+	oGetLote:bHelp		:= {|| ShowHelpCpo( 'Lote', {' Lote '}, 0 ) }
+
+
+
+	nLinha              := nLinha + 020
+	oSayCC				:= TSay():New( nLinha,020,{||"CC"},oDlg,,,.F.,.F.,.F.,.T.,,,250,010)
+	oGetCC 				:= TGet():New( nLinha,070,bSETGET(cCC),oDlg,192,010,,,,/*10*/,,,,.T.,/*15*/,,,,,/*20*/,,)
+	oGetCC:cTooltip 	:= ' CC '
+	oGetCC:bHelp		:= {|| ShowHelpCpo( 'CC', {' CC '}, 0 ) }
+
+	nLinha             			 := nLinha + 020
+	oSayItemContabil			:= TSay():New( nLinha,020,{||"Item Contabil"},oDlg,,,.F.,.F.,.F.,.T.,,,250,010)
+	oGetItemContabil 			:= TGet():New( nLinha,070,bSETGET(cItemContabil),oDlg,192,010,,,,/*10*/,,,,.T.,/*15*/,,,,,/*20*/,,)
+	oGetItemContabil:cTooltip 	:= ' Item contabil '
+	oGetItemContabil:bHelp		:= {|| ShowHelpCpo( 'Item contabil', {' Item contabil '}, 0 ) }
+
+	nLinha             			 := nLinha + 020
+	oSayClasseValor				:= TSay():New( nLinha,020,{||"Classe de valor"},oDlg,,,.F.,.F.,.F.,.T.,,,250,010)
+	oGetClasseValor 			:= TGet():New( nLinha,070,bSETGET(cClasseValor),oDlg,192,010,,,,/*10*/,,,,.T.,/*15*/,,,,,/*20*/,,)
+	oGetClasseValor:cTooltip 	:= ' Classe valor '
+	oGetClasseValor:bHelp		:= {|| ShowHelpCpo( 'Classe valor', {' Classe valor '}, 0 ) }
+
+	nLinha             			:= nLinha + 020
+	oSaySaldoInicial			:= TSay():New( nLinha,020,{||"Saldo inicial"},oDlg,,,.F.,.F.,.F.,.T.,,,250,010)
+	oGetSaldoInicial			:= TComboBox():New( nLinha-02,070,{|u|if(PCount()>0,cSaldoInicial:=u,cSaldoInicial)},aSaldoInicial,192,010,oDlg	,,,,CLR_BLACK,CLR_WHITE,.T.,,'',,,,,,, )
+	oGetSaldoInicial:cTooltip	:= ' Saldo inicial (MV_CONTSB) '
+	oGetSaldoInicial:bHelp		:= {|| ShowHelpCpo( 'Saldo inicial', {' Saldo inicial (MV_CONTSB) '}, 0 ) }
+
+	nLinha             			:= nLinha + 020
+	oSayDataImport				:= TSay():New( nLinha,020,{||"Data Import"},oDlg,,,.F.,.F.,.F.,.T.,,,250,010)
+	oGetDataImport				:= TGet():New( nLinha,070,bSETGET(dDataImport),oDlg,192,010,,,,/*10*/,,,,.T.,/*15*/,,,,,/*20*/,,)
+	oGetDataImport:cTooltip		:= ' Data da Importação. Se estiver vazio, irá obter a do arquivo '
+	oGetDataImport:bHelp		:= {|| ShowHelpCpo( 'Saldo inicial', {' Data da Importação. Se estiver vazio, irá obter a do arquivo '}, 0 ) }
+
+
+
+
+
+
+	oBar01		:= TBar():New( oDlg,25,35,.T.,,,'backgroundblack',.T. )
+	oBtnBmp01 	:= TBtnBmp2():New( 000, 000, 035, 070, 'OK' ,,,,			{|| lRet := .T., oDlg:End() }, oBar01,'Confirmar',,.F.,.F. )
+	oBtnBmp02 	:= TBtnBmp2():New( 000, 000, 035, 070, 'CANCEL' ,,,,		{|| oDlg:End() }, oBar01,'Cancelar',,.F.,.F. )
+
+	oDlg:Activate(,,,.T.)
+
+
+	Begin Sequence
+		If lRet
+
+			If Empty(cArquivo)
+				MsgInfo('Selecione o Arquivo','AMCTBA04')
+				Break
+			Endif
+
+			If Empty(cDemilitador)
+				MsgInfo('Digite o demilitador','AMCTBA04')
+				Break
+			Endif
+
+			If !File(cArquivo)
+				MsgInfo('Arquivo não encontrado','AMCTBA04')
+				Break
+			Endif
+
+			lContinua   := .F.
+
+		Endif
+	End Sequence
+
+Return( lRet )
+
+/*/{Protheus.doc} lExistLote
+Verifica se existe o lote
+
+@type		function
+@author		Eurai Rapelli
+@since 		2021.08.30
+/*/
+Static Function lExistLote(dDataLancParam,cLoteParam)
+	Local cQuery	:= '' as character
+	Local lExist	:= .F. as logical
+
+	If Select('QryCT2') > 0
+		QryCT2->( dbCloseArea() )
+	Endif
+
+	cQuery := cCRLF + "	SELECT  "
+	cQuery += cCRLF + "		CT2.R_E_C_N_O_ AS CT2RECNO "
+	cQuery += cCRLF + "	FROM "
+	cQuery += cCRLF + RetSqlName('CT2') + " CT2 (NOLOCK) "
+	cQuery += cCRLF + "	WHERE "
+	cQuery += cCRLF + "		CT2_FILIAL 	= '" + xFilial('CT2') + "' "
+	cQuery += cCRLF + "		AND CT2_DATA 	= '" + Dtos(dDataLancParam) + "' "
+	cQuery += cCRLF + "		AND CT2_LOTE 	= '" + cLoteParam + "' "
+	cQuery += cCRLF + "		AND CT2.D_E_L_E_T_ = ' ' "
+
+	DbUseArea(.T.,'TOPCONN',TcGenQry(,,ChangeQuery(cQuery)),'QryCT2',.T.,.T.)
+
+	If QryCT2->( !EOF() )
+		lExist	:= .T.
+	Endif
+	QryCT2->( dbCloseArea() )
+
+Return( lExist )
+
+
+
+
+/*/{Protheus.doc} getMaxLine
+Retorna o lote máximo
+
+@type		function
+@author		Eurai Rapelli
+@since 		2021.08.30
+/*/
+Static Function getMaxLine(dDataLancParam,cLoteParam)
+	Local cCT2LINHA	:= '' as character
+
+	If Select('QryCT2') > 0
+		QryCT2->( dbCloseArea() )
+	Endif
+
+	cQuery := cCRLF + "	SELECT  "
+	cQuery += cCRLF + "		Max(CT2_LINHA)CT2_LINHA "
+	cQuery += cCRLF + "	FROM "
+	cQuery += cCRLF + RetSqlName('CT2') + " CT2 (NOLOCK) "
+	cQuery += cCRLF + "	WHERE "
+	cQuery += cCRLF + "		CT2_FILIAL 	= '" + xFilial('CT2') + "' "
+	cQuery += cCRLF + "		AND CT2_DATA 	= '" + Dtos(dDataLancParam) + "' "
+	cQuery += cCRLF + "		AND CT2_LOTE 	= '" + cLote + "' "
+	cQuery += cCRLF + "		AND CT2.D_E_L_E_T_ = ' ' "
+
+	DbUseArea(.T.,'TOPCONN',TcGenQry(,,ChangeQuery(cQuery)),'QryCT2',.T.,.T.)
+
+	cCT2LINHA := Padr( QryCT2->CT2_LINHA, TamSX3('CT2_LINHA')[01], '0' )
+
+	QryCT2->( dbCloseArea() )
+
+Return( cCT2LINHA )
+
+
+//MV_NUMMAN == Limita o numero de linhas do documento no lancamento contabil manual.
+
+
+
+
+
+
+
+
+

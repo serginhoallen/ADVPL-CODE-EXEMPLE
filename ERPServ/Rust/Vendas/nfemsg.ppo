@@ -1,0 +1,264 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 2 "e:\protheus12\rdmake\nf-e\nfemsg.prw"
+
+
+
+
+
+
+
+
+
+
+
+
+
+Function U_NFeMsg(cTipo)
+
+Local _aAreaItem
+Local _cNFD				:= ""
+Local _aiCST			:= {}
+Local _aiMSG			:= ""
+Local _aiMSG2			:= ""
+Local _niBCICMSUB		:= 0
+Local _ciTIPONF			:= 0
+Local _ciNFCompl		:= ""
+Local _ciNFDevol		:= ""
+Local _ciPedCli			:= ""
+Local _aiTes			:= {}
+Local _ciTES			:= ""
+Local _ciEst			:= ""
+Local _ciEndEnt			:= ""
+Local lMsg1				:= .F. 
+Local _niValICMS40		:= 0
+Local _niValPIS			:= 0
+Local _niValCOFINS		:= 0
+Local _niDescZFR		:= 0
+Local nI
+Local _aiNFDevol		:= {0,0,0,0}
+Local _ciSUFRAMA		:= ""
+Local _ciPTA			:= ""
+Local _cShrink			:= ""
+Local _cObs				:= ""
+Local _niAliPIS			:= GetMV("MV_TXPIS")/100
+Local _niAliCOFINS		:= GetMV("MV_TXCOFIN")/100
+Local _ciHAWB       	:= ""
+Local _ciDOC			:= ""
+Local _niCIF        	:= 0
+Local _niII         	:= 0
+Local nCont       		:= 0
+Local _ciTotContain 	:= ""
+Local _cicTotInvoice 	:= ""
+Local _ciZ1Msg01 		:= ""
+Local _ciZ1Msg02 		:= ""
+Local _ciZ1Msg03 		:= ""
+Local _ciZ1Msg04 		:= ""
+Local _ciZ1Msg05 		:= ""
+Local _ciZ1Msg06 		:= ""
+Local _ciZ1Msg07 		:= ""
+Local _ciZ1Msg08 		:= ""
+Local _ciZ1Msg09 		:= ""
+Local _ciZ1Msg10 		:= ""
+Local aArea		:= GetArea()
+Local aAreaSD2	:= SD2->(GetArea())
+Local aAreaSD1	:= SD1->(GetArea())
+Local aAreaSA1	:= SA1->(GetArea())
+Local aAreaSA2	:= SA2->(GetArea())
+Local aAreaSB1	:= SB1->(GetArea())
+Local aAreaSC5	:= SC5->(GetArea())
+Local aAreaSC6	:= SC6->(GetArea())
+Local aAreaSD1	:= SD1->(GetArea())
+Local aAreaSD2	:= SD2->(GetArea())
+Local aAreaSF4	:= SF4->(GetArea())
+Local _CSEQUEN  := ""
+
+
+dbSelectArea("SA1")
+dbSetOrder(1)
+dbSelectArea("SA2")
+dbSetOrder(1)
+dbSelectArea("SB1")
+dbSetOrder(1)
+dbselectarea("SC5")
+dbSetOrder(1)
+dbselectarea("SC6")
+dbSetOrder(1)
+dbselectarea("SD1")
+dbsetorder(1)
+dbselectarea("SD2")
+dbsetorder(3)
+dbSelectArea("SF4")
+dbSetOrder(1)
+dbSelectArea("SF1")
+dbSetOrder(1)
+
+if  cTipo == "1"
+
+	xCERTIF := {}
+	I := 0
+	nLin := 0
+	NCOL := 0
+	_ciTIPONF	:= SF2->F2_TIPO
+	_niBCICMSUB	:= iif(SF2->F2_TIPO="D",0,SF2->F2_ICMSRET)
+	_ciEST		:= SA1->A1_EST
+	_NOTA := SF2->F2_DOC + SF2->F2_SERIE
+
+	dbSelectArea("SC6")
+	DBSETORDER(4)
+	DBSEEK(XFILIAL("SC6")+_NOTA)
+	_NUMOP  := SC6->C6_NUMOP
+	_ITEMOP := SC6->C6_ITEMOP
+	_CPRODUTO := SC6->C6_PRODUTO
+	_NUMPED   := SC6->C6_NUM
+	WHILE _NOTA == SC6->C6_NOTA+SC6->C6_SERIE
+		IF _NOTA == SC6->C6_NOTA+SC6->C6_SERIE .AND.  (SM0->M0_CODIGO <> "04" .AND.  SM0->M0_CODIGO <> "05")
+			_UN  := SC6->C6_EMBL
+			_UN2 := SC6->C6_EMBL2
+			dbSelectArea("SX5")
+			DBSEEK(XFILIAL("SX5")+"ZU"+_UN)
+			_DESCUM := _UN + " = "  +  Alltrim(SUBSTRING(X5_DESCRI,18,39))
+			DBSEEK(XFILIAL("SX5")+"ZU"+_UN2)
+			If !empty(alltrim(_UN2))
+				_DESCUM2 := _UN2 + " = " + alltrim(SUBSTRING(X5_DESCRI,18,39))
+				_cObs += alltrim(_DESCUM) + " /*/ "+alltrim(_DESCUM2)
+			Else
+				_cObs += alltrim(_DESCUM) + " /*/ "
+			Endif
+
+			Dbselectarea("SC6")
+			Dbskip()
+		Else
+			Dbselectarea("SC6")
+			dbskip()
+		Endif
+	End
+	IF SM0->M0_CODIGO <> "04" .AND.  SM0->M0_CODIGO <> "05"
+		dbselectarea("SC2")
+		DBSETORDER(9)
+		DBSEEK(XFILIAL("SC2")+_NUMOP+_ITEMOP+_CPRODUTO)
+		If _NUMOP == SC2->C2_NUM
+			_CSEQUEN  := SC2->C2_SEQUEN
+		ENDIF
+
+		certificados := "Certificados : "
+		dbselectarea("SZ2")
+		dbsetorder(1)
+		DBSEEK(XFILIAL("SZ2")+_NUMOP+_ITEMOP+_CSEQUEN+_CPRODUTO)
+		If _NUMOP == SZ2->Z2_NUM
+			certificados += SZ2->Z2_LOTE + " /*/ "
+		Endif
+	ENDIF
+
+
+
+
+
+
+
+
+
+
+
+
+
+	Dbselectarea("SC5")
+	dbsetorder(1)
+	Dbseek(XFILIAL("SC5")+_NUMPED)
+	If !empty (alltrim(SC5->C5_MENNOTA))
+		_cObs += Alltrim(SC5->C5_MENNOTA)+ " /*/ "
+	Endif
+
+	If alltrim(SC5->C5_TIPO)="N" .OR.  alltrim(SC5->C5_TIPO)="D"
+
+		_cObs += Alltrim("Declaro que os produtos perigosos estao adequadamente classificados, embalados, identificados, e estivados para suportar os riscos das operacoes de transporte e que atendem as exigencias da regulamentacao. / ")
+	Endif
+
+	IF SM0->M0_CODIGO <> "04" .AND.  SM0->M0_CODIGO <> "05"
+	 If !empty (alltrim(certificados))
+	   	_cobs += alltrim (certificados) + " /*/ "
+	 Endif
+	endif
+
+else
+
+	_niBCICMSUB		:= SF1->F1_BRICMS
+	_ciTIPONF		:= SF1->F1_TIPO
+	_ciDOC			:= SF1->F1_DOC
+	_SERIE          := SF1->F1_SERIE
+	_FORNECE        := SF1->F1_FORNECE
+	_LOJA           := SF1->F1_LOJA
+
+	Dbselectarea("SD1")
+	dbsetorder(1)
+
+
+
+
+
+
+
+
+	Dbseek(XFILIAL("SD1")+_ciDOC+_SERIE+_FORNECE+_LOJA)
+	While _ciDOC == SD1->D1_DOC
+		If !empty (alltrim(SD1->D1_MENSAGE)) .and.  _ciDOC == SD1->D1_DOC
+			_cObs += Alltrim(SD1->D1_MENSAGE) + " /*/ "
+			dBSKIP()
+			Loop
+		Else
+			exit
+		Endif
+	End
+
+
+
+Endif
+
+
+
+
+
+If !empty (alltrim(_aiMSG))
+	_cObs += Alltrim (_aiMSG)+ " /*/ "
+Endif
+
+If !empty (alltrim(_aiMSG2))
+	_cObs += Alltrim (_aiMSG2)+ " /*/ "
+Endif
+
+
+
+
+
+
+if cTipo="1" .and.  _niBCICMSUB > 0 .and.  _ciTIPONF = "N"
+
+
+
+
+
+
+
+endif
+
+
+if _ciTIPONF $ "BD"
+	if !empty (alltrim(_cNFD))
+		_cObs += alltrim(_cNFD)
+	endif
+Endif
+
+RestArea(aAreaSD2)
+RestArea(aAreaSD1)
+RestArea(aAreaSA1)
+RestArea(aAreaSA2)
+RestArea(aAreaSB1)
+RestArea(aAreaSC5)
+RestArea(aAreaSC6)
+RestArea(aAreaSD1)
+RestArea(aAreaSD2)
+RestArea(aAreaSF4)
+RestArea(aArea)
+
+Return(_cObs)

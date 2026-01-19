@@ -1,0 +1,8 @@
+If Len(Alltrim(SE2->E2_CODBAR)) < 44
+	cCampo := 	Substr(SE2->E2_CODBAR,5,5)+Substr(SE2->E2_CODBAR,11,10)+;
+					Substr(SE2->E2_CODBAR,22,10)
+Else
+	cCampo := Substr(SE2->E2_CODBAR,20,25)
+EndIf	
+
+__Return(cCampo)

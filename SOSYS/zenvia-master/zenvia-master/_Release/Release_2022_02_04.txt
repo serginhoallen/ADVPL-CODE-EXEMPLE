@@ -1,0 +1,7 @@
+17/11/2021 - Eduardo e Guilherme
+    Fontes:
+        LAYOUTNFTS.prw - AMBIENTE MASTER - Layout para importação de notas para o portal do milhao
+    SIGACFG:
+        
+    Patch:
+        --

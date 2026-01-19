@@ -1,0 +1,251 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scroll-margin-inline: transparent;
+}
+
+html{scroll-behavior: smooth;}
+
+body {
+    background: rgb(38,5,52);
+    background: -moz-radial-gradient(circle, rgba(38,5,52,1) 19%, rgba(0,0,0,1) 100%);
+    background: -webkit-radial-gradient(circle, rgba(38,5,52,1) 19%, rgba(0,0,0,1) 100%);
+    background: radial-gradient(circle, rgba(38,5,52,1) 19%, rgba(0,0,0,1) 100%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#260534",endColorstr="#000000",GradientType=1);
+}
+
+
+button{
+    background-color: transparent; 
+    border: 2px solid rgb(98, 4, 98);
+    transition: 0.2s;
+}
+
+button:hover{
+    box-shadow: 0px 0px 10px 8px rgb(98, 4, 98),
+    inset 0px 0px 10px 2px rgb(98, 4, 98);
+    transform: scale(1.05);
+} 
+
+
+h1{
+    filter: drop-shadow(4px 4px 4px rgb(0, 0, 0));
+    position: absolute;
+    top: 420px;
+    left: 525px;
+    font-family: 'Changa', sans-serif;
+    width: 550px;
+    color: white;
+    text-transform: uppercase;
+    text-shadow: 6px 6px 10px black;
+    font-size: 75px;
+}
+
+h2{  
+    filter: drop-shadow(4px 4px 4px rgb(0, 0, 0));
+    position: absolute;
+    top: 1000px;
+    left: 525px;
+    font-family: 'Changa', sans-serif;
+    width: 550px;
+    color: white;
+    text-transform: uppercase;
+    text-shadow: 6px 6px 10px black;
+    font-size: 75px;
+}
+
+h3{
+    filter: drop-shadow(4px 4px 4px rgb(0, 0, 0));
+    position: absolute;
+    top: 1725px;
+    left: 525px;
+    font-family: 'Changa', sans-serif;
+    width: 550px;
+    color: white;
+    text-transform: uppercase;
+    text-shadow: 6px 6px 10px black;
+    font-size: 75px;
+
+}
+
+h4{
+    filter: drop-shadow(4px 4px 4px rgb(0, 0, 0));
+    position: absolute;
+    top: 2325px;
+    left: 525px;
+    font-family: 'Changa', sans-serif;
+    width: 550px;
+    color: white;
+    text-transform: uppercase;
+    text-shadow: 6px 6px 10px black;
+    font-size: 75px;
+
+}
+
+p{
+    filter: drop-shadow(4px 4px 4px rgb(0, 0, 0));
+    position: absolute;
+    top: 1150px;
+    left: 205px;
+    font-family: 'Changa', sans-serif;
+    width: 1050px;
+    color: white;
+    text-align: center;
+    text-shadow: 6px 6px 10px black;
+    font-size: 17px;
+}
+
+a:link{
+    text-decoration: none;
+}
+
+a:visited {
+    color: white ; 
+} 
+ 
+.AGE {
+    filter: drop-shadow(4px 4px 4px rgb(98, 4, 98));
+    width: 250px;
+    height: 250px;
+    margin: 125px;
+    margin-top: 35px;
+    margin-left: -10px;
+    margin-left: 55px;
+}
+
+.SobreNos {
+    filter: drop-shadow(4px 4px 4px rgb(98, 4, 98));
+    background-color: rgb(0, 0, 0);
+    font-size: 17px;
+    color: white;
+    position: absolute;
+    top: 150px;
+    left: 350px;
+    font-family: 'Changa', sans-serif;
+    border-radius: 15px;
+    width: 175px;
+    height: 50px;
+}
+
+.Novidades {
+    filter: drop-shadow(4px 4px 4px rgb(98, 4, 98));
+    background-color: rgb(0, 0, 0);
+    font-size: 17px;
+    color: white;
+    position: absolute;
+    top: 150px;
+    left: 590px;
+    font-family: 'Changa', sans-serif;
+    border-radius: 15px;
+    width: 175px;
+    height: 50px;
+}
+
+.Parceiros {
+    filter: drop-shadow(4px 4px 4px rgb(98, 4, 98));
+    background-color: rgb(0, 0, 0);
+    font-size: 17px;
+    color: white;
+    position: absolute;
+    top: 150px;
+    left: 825px;
+    font-family: 'Changa', sans-serif;
+    border-radius: 15px;
+    width: 175px;
+    height: 50px;
+}
+
+.Contatos{
+    filter: drop-shadow(4px 4px 4px rgb(98, 4, 98));
+    background-color: rgb(0, 0, 0);
+    font-size: 17px;
+    color: white;
+    position: absolute;
+    top: 150px;
+    left: 1070px;
+    font-family: 'Changa', sans-serif;
+    border-radius: 15px;
+    width: 175px;
+    height: 50px;
+}
+
+
+.parceiros {
+    display: flex;
+}
+
+.parceiros1 {
+    filter: drop-shadow(25px 25px 25px rgb(0, 0, 0));
+    height: 340px;
+    display: block;
+    margin-left: 155px;
+    margin-block: 75px;
+    margin-right: 120px;
+}
+
+.parceiro2 {
+    filter: drop-shadow(25px 25px 25px rgb(0, 0, 0));
+    height: 290px;
+    display: block;
+    margin-left: 225px;
+    margin-block: 115px;
+    margin-right: 190px;
+    border-radius: 50%;
+    
+    
+}
+
+.import{
+    filter: drop-shadow(4px 4px 4px rgb(0, 0, 0));
+    position: absolute;
+    top: 1925px;
+    left: 505px;
+    font-family: 'Changa', sans-serif;
+    width: 550px;
+    color: black;
+    text-transform: uppercase;
+    text-shadow: 6px 6px 10px black;
+    font-size: 25px;
+}
+
+#picture__input{
+display: none;
+}
+
+.picture {
+    width: 400px;
+    aspect-ratio: 16/9;
+    background: #ddd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed currentcolor;
+    cursor: pointer;
+    font-family: sans-serif;
+    transition: color 300ms ease-in-out, background 300ms ease-in-out;
+    outline: none;
+    overflow: hidden;
+  }
+  
+  .picture:hover {
+    color: #050505;
+    background: #   ;
+  }
+  
+  .picture:active {
+    border-color: turquoise;
+    color: turquoise;
+    background: #eee;
+  }
+  
+  .picture:focus {
+    color: #050505;
+    background: #ccc;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+  }
+  
+  .picture__img {
+    max-width: 100%;
+  }
+  

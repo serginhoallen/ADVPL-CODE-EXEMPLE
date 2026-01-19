@@ -1,0 +1,111 @@
+// Fonts
+@import url('https://fonts.googleapis.com/css?family=Nunito');
+
+// Variables
+@import 'variables';
+
+// Bootstrap
+@import '~bootstrap/scss/bootstrap';
+
+
+//
+@font-face {
+    font-family: Medlive;
+    src: url('/storage/assets/Arkhip-Regular.ttf');
+}
+
+body {
+    font-family: Medlive;
+    margin: 0 auto;
+}
+
+.background {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background-image: url(/storage/assets/Fundo.png);
+    background-repeat: no-repeat;
+    background-size: cover;
+    justify-content: center;
+    align-items: center;
+
+    .saudacao {
+        position: relative;
+        color: white;
+        top: 8vmax;
+        left: 6vmax;
+        font-size: 50px;
+        width: 450px;
+        float: left;
+
+        p {
+            padding: 0;
+            margin: 0;
+        }
+    }
+
+    .logo{
+        float:right;
+        top:15vmax;
+        right:7vmax;
+        position:relative;
+        width:32vmax;
+        height:15vmax;
+        
+        img{
+            height: 100%;
+            width:100%; 
+            object-fit: contain;
+        }
+    }
+    
+    .conteudo {
+        width: 53vmax;
+        height: 32vmax;
+        top: 8vmax;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        left: 6vmax;
+        justify-content: center;
+
+        .pessoa {
+            padding: 10px;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            min-height: 25px;
+
+            .foto {
+                border-radius: 50%;
+            }
+
+            .nome {
+                display: flex;
+                color: white;
+                margin-left: 50px;
+                flex: 1;
+
+                span {
+                    align-self: center;
+                }
+            }
+        }
+    }
+}
+
+.VueCarousel {
+    height: 100%;
+
+    .VueCarousel-wrapper {
+        height: 100%;
+
+        .VueCarousel-inner {
+            height: 100% !important;
+        }
+    }
+}
+
+.VueCarousel-pagination {
+    display: none;
+}

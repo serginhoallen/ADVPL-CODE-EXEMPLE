@@ -1,0 +1,59 @@
+incMunti.prw
+RegrasApi.prwapiMobile
+apiMobile.prw
+BOL_CAIXA_ZENVIA
+BOL_ITAU_ZENVIA
+BOL_SANT_ZENVIA
+BolCaixa
+FATZENVIA
+ITAU
+SANTANDER
+DetecPag
+FA070TIT
+PE_F200TIT
+AMATR968
+ArqChargi
+ArquiCRM
+ENVARQUIS
+FATCHARG
+FATCRM
+PE_F460VALSP
+PE_M460FIM
+WS_SalesInvoice
+ZENWS030 (POST)
+ZENWS031 (GET)
+ZENWS041 (GET)
+ZENWS100
+WS_Contract
+AMATR968TMS
+RPS_PALHOCA
+Duppvlibe.prw
+BaixaTv.prw
+ArqCntPag.prw
+AtuPrdMen.prw
+GerBorCp.prw
+
+SIGACFG
+	Criar Séries SVA - RSP
+	Amarrar Séries ao faturamento delas SF2
+	MV_ALIQISS
+	MV_ESTADO
+	SC5->C5_ESTPRES 
+	SC5->C5_MUNPRES 
+	
+Processos
+	Comentar ZenWS100?
+	Query dbeever contratos mensalidades
+	Receber query de contratos Protocolo
+	Atualizar lançamento padrão (Talita)
+	Atualizar pedidos legado
+	Verificar campos de observação
+	Validar os links do boleto - testar sem vpn
+	Validar pagamento parcial pré
+	Validar SVA em RSP e RSP em SVA 
+	Crirar schedules de CRM, Chargify e Envarquis no protheus
+	
+Testes:
+	Paypal 
+	Pré - Pago 
+	Chargify - Faturamento

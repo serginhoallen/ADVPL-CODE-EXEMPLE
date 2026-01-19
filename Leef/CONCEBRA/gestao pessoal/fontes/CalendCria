@@ -1,0 +1,1074 @@
+user Function gwCalend(	dDataIni	,; //01 -> Data Inicial do Periodo
+		 				dDataFim	,; //02 -> Data Final do Periodo
+						cTno		,; //03 -> Turno Para a Montagem do Calendario
+						cSeq		,; //04 -> Sequencia Inicial para a Montagem Calendario
+						aTabPadrao	,; //05 -> Array Tabela de Horario Padrao
+						aTabCalend	,; //06 -> Array com o Calendario de Marcacoes
+						cFil		,; //07 -> Filial para a Montagem da Tabela de Horario
+						cMat		,; //08 -> Matricula para a Montagem da Tabela de Horario
+						cCc			,; //09 -> Centro de Custo para a Montagem da Tabela
+						aTurnos		,; //10 -> Array com as Trocas de Turno
+						aExcePer	,; //11 -> Array com Todas as Excecoes do Periodo
+						lExecQryTop ,; //12 -> Se executa Query para a Montagem da Tabela Padrao
+						lSncMaMe	,; //13 -> Se executa a funcao se sincronismo do calendario
+						lAcumulado	,; //14 -> Se o Calendario eh do Periodo anterior 
+						aMarcacoes  ;  //15 -> Array de marcacoes para tratamento de Turnos Opcionais
+					)
+
+/*/
+旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+?Variaveis de Inicializacao Obrigatoria					  ?
+읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+Local aMarcId	 		:= { NIL , NIL }
+Local aTipo				:= { "1E" , "1S" , "2E" , "2S" , "3E" , "3S" , "4E" , "4S" }
+Local aOrdens			:= {}
+Local cOrdem			:= ""
+Local dDataApo			:= Ctod("")
+Local lCriaCalOk		:= .T.
+Local lForceSinc		:= .F.
+Local lExistTrcTno 		:= .F.
+Local lBldNewOrd		:= .F. 
+Local lPerAcum			:= .F.
+Local nDias				:= 0 
+Local nSeq				:= 0
+Local nFornY			:= Len( aTipo )
+Local nOrdem			:= 0                                          
+
+/*/
+旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+?Variaveis que serao inicializadas para Turnos Opcionais	  ?
+읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/     
+Local aDiaTurnoOK
+/*/
+旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+?Variaveis que serao inicializadas no Corpo da Funcao		  ?
+읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/     
+Local aExcecoes
+Local aSpaReturn	:= {}
+Local aSr6Return	:= {}
+Local aTabTno
+Local aTabOrig
+Local aAfasta   
+Local aSvAlias		:= {}
+
+Local bAsc
+
+Local cFilSP3
+Local cFilSRA
+Local cFilSPJ
+Local cFilSR6
+Local cFilSPA
+Local cReg
+Local cRegOrig
+Local cTipoDia
+Local cTipAfas
+Local cIdAfas 
+Local cTnoOpc
+Local cTpExNorFer
+Local cTpExNotFer
+Local cPagInt
+Local cKeyAtu
+Local cNewTno
+Local cNewReg
+Local cCcCal
+
+Local dData
+Local dIniAfas
+Local dFimAfas
+
+Local lExce
+Local lExceData
+Local lJndC
+Local lFeriado
+Local lIncrementa	:= .F.  //Incremento do dia de apontamento para jornada continua
+Local lChkMat
+Local lChkCc
+Local lAfastper
+Local lAfast
+Local lAponFer
+Local lTrbFeriado 
+Local lHeAutoFer
+Local lTrocaTno  
+Local lTnoOpcData
+Local lAllTnoOpc
+Local lBldCalTnoSeq
+Local lNewTno
+Local lNewReg
+
+Local nPos
+Local nX
+Local nFornX
+Local nY  
+Local nTno
+Local nLenCalend
+Local nPosOrdem
+Local nSerial
+Local nIniHnot
+Local nFimHnot
+Local nMinHNot
+Local nHrTrab
+Local nHrInte
+Local nPosRg		:= 0 
+Local nPosTr		:= 0
+
+DEFAULT cTno			:= IF( Type( "SRA->RA_TNOTRAB" ) != "U" , SRA->RA_TNOTRAB	,  "" )
+DEFAULT cSeq			:= IF( Type( "SRA->RA_SEQTURN" ) != "U" , SRA->RA_SEQTURN	,  "" )
+DEFAULT aTabPadrao		:= {}
+DEFAULT cFil			:= IF( Type( "SRA->RA_FILIAL" ) != "U" , SRA->RA_FILIAL		,  "" )
+DEFAULT lSncMaMe		:= .F.
+DEFAULT lAcumulado		:= .F. 
+DEFAULT aMarcacoes		:= {}
+
+/*/
+旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+?Obtem a Filial Para a Pesquisa das Excecoes                 ?
+읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+cFilSRA := cFil
+
+/*/
+旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+?Obtem a Filial Para a Pesquisa dos Feriados                 ?
+읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+cFilSP3	:= xFilial( "SP3" , cFil )
+
+/*/
+旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+?Obtem a Filial Para a Montagem do Calendario                ?
+읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+cFilSPJ := xFilial( "SPJ" , cFil )
+
+/*/
+旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+?Obtem a Filial do SR6                                       ?
+읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+cFilSR6 := xFilial( "SR6" , cFil )
+
+/*/
+旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+?Obtem a Filial do SPA                                       ?
+읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+cFilSPA	:= xFilial( "SPA" , cFil )
+
+/*/
+旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+?Verifica se Passou Centro de Custo e Matricula              ?
+읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+lChkMat := !( cMat == NIL )
+lChkCc	:= !( cCc  == NIL )
+
+/*/
+旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+?Se passou a Matricula Carrega as Trocas de Tuno do Periodo  ?
+읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+IF ( lChkMat )
+	IF Empty( aTurnos )
+		/*/
+		旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+		?Carrega as Trocas de Turno/Regra do Periodo				  ?
+		읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+		DEFAULT aTurnos := {}
+		lTrocaTno := fTrocaTno( dDataIni , dDataFim , @aTurnos , NIL , cSeq )
+	Else
+		lTrocaTno := .T.
+	EndIF
+	IF ( ( nPos := aScan( aTurnos , { |x| x[2] == If(dDataIni < SRA->RA_ADMISSA .and. dDataFim >= SRA->RA_ADMISSA, SRA->RA_ADMISSA, dDataIni) } ) ) > 0 )
+		cTno 	:= aTurnos[ nPos , 01 ]
+		cSeq	:= aTurnos[ nPos , 03 ]
+		cReg 	:= aTurnos[ nPos , 05 ]
+	Else
+		cReg	:= SRA->RA_REGRA
+	EndIF	
+Else
+	cReg	:= IF( Type( "SRA->RA_REGRA" ) != "U" , SRA->RA_REGRA , cReg )
+EndIF
+
+/*/
+旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+?Salva Turno, Sequencia e Regra Iniciais                     ?
+읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+cNewTno	:= cTno
+cNewReg	:= cReg
+
+/*/
+旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+?Obtem a Sequencia Inicial do Turno                          ?
+읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+nSeq := Val( cSeq )
+
+IF !( lExInAs400 )
+	aExcePer := {}
+	IF ( lExce := ( lChkCc .and. lChkMat ) )
+		/*/
+		旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+		?Carrega Todas as Excecoes do Periodo Quando o RDD for TOP   ?
+		읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+		lExce := GetExceTop( cFilSRA , cMat , cCc , aTurnos , dDataIni , dDataFim , @aExcePer )
+	EndIF
+Else
+	/*/
+	旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+	?Neste Caso o Array aExcePer foi Passado como Parametro      ?
+	읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+	IF ( lExce := ( lChkCc .and. lChkMat ) )
+		lExce := !( ( ValType( aExcePer ) == "A" ) .and. Empty( aExceper ) )
+	EndIF
+EndIF
+
+/*/
+旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+?Carrega os Afastamentos Referente ao Periodo                ?
+읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+IF ( lAfastper := ( lChkMat ) )
+	If lPort1510 .And. Empty( Alias() )
+		dbSelectArea("SR8")
+	EndIf
+	lAfastper := fAfastaPer( @aAfasta , dDataIni , dDataFim , cFilSRA , cMat )
+EndIF	
+
+Begin Sequence
+
+	/*/
+	旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+	?Monta a Chave Atual                                         ?
+	읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+	DEFAULT cNewReg := "__cNewReg__"
+	cKeyAtu := ( cEmpAnt + cFil + Dtos( dDataIni ) + Dtos( dDataFim ) + cNewTno + cSeq + cNewReg + AllToChar( lSncMaMe ) )
+	/*/
+	旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+	?Verifica se Houve alteracao ou se o Calendario para o  Turno?
+	?esta vazio e Recria										  ?
+	읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+	IF ( lBldCalTnoSeq := ( !( cKeyAtu == __cKeyBldCal ) .or. Empty( __aLstTabCal ) ) )
+		aTabCalend		:= {}	
+		aTabTno			:= {}
+		__aLstTabCal	:= {}
+		__aLstTabTno	:= {}
+		__cKeyBldCal	:= cKeyAtu
+		/*/
+		旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+		?Monta o Calendario de Marcacoes padrao para o   Turno/Sequen?
+		?cia Corrente												  ?
+		읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+		IF !( lCriaCalOk := BldCalTnoSeq(	dDataIni		,;	//01 -> Data Inicial do Periodo
+											dDataFim		,;	//02 -> Data Final do Periodo
+											aTipo			,;	//03 -> Tipos de Marcacoes Possiveis
+											cNewTno			,;	//04 -> Turno Para a Montagem do Calendario
+											cSeq			,;	//05 -> Sequencia Inicial para a Montagem Calendario
+											cNewReg			,;	//06 -> Regra do Funcionario
+											@aTabPadrao		,;	//07 -> Array Tabela de Horario Padrao
+											@aTabCalend		,;	//08 -> Array com o Calendario de Marcacoes
+											@aTabTno		,;	//09 -> Tabela do Turno Corrente
+											cFil			,;	//10 -> Filial para a Montagem da Tabela de Horario
+											lExecQryTop 	,;	//11 -> Se executa Query para a Montagem da Tabela Padrao
+											lSncMaMe		 ;	//12 -> Se executa a funcao se sincronismo do calendario	
+										);
+			)							 	
+			Break
+		EndIF
+		__aLstTabCal	:= aClone( aTabCalend )
+		__aLstTabTno	:= aClone( aTabTno )
+	EndIF
+
+	/*/
+	旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+	?Inicializa o Array aTabCalend ( Calendario das Marcacoes )  ?
+	읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+	aTabCalend := aClone( __aLstTabCal )
+
+	/*/
+	旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+	?Carrega Informacoes Especificas do Funcionario              ?
+	읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+	IF ( lChkMat )
+
+		/*/
+		旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+		?Carrega a Tabela do Turno Corrente				  		  ?
+		읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+		aTabTno := aClone( __aLstTabTno )    
+		
+		/*
+		旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴커
+		?Obtem todos os Turnos Opcionais			                   ?
+		읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴켸/*/    
+		lAllTnoOpc := .F.
+		If __lChkTnoOpc
+			If lTrocaTno                     
+				For nTno:= 1 To Len(aTurnos)               
+					//-- Carrega todos os horarios opcionais do turno
+			    	If LoadTnoOpc(cFilSPJ, aTurnos[nTno, 1],__aAllTnoOpc, @aTabPadrao)
+			    	   lAllTnoOpc := .T.
+			    	Endif   
+			    Next
+			Else
+				//-- Carrega todos os horarios opcionais do turno
+			    If LoadTnoOpc(cFilSPJ, cNewTno,__aAllTnoOpc, @aTabPadrao)
+		    	   lAllTnoOpc := .T.
+		    	Endif   
+			Endif  
+        Endif
+        
+		/*/
+		旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+		?Carrega as Marcacoes do Funcionario para Ajustar os Turnos  ?
+		?em funcao da existencia de turnos opcionais				  ?
+		읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/	        
+		If lAllTnoOpc 
+			If Empty(aMarcacoes) 
+				GetMarcOpc(	@aMarcacoes						,;	//01 -> Marcacoes dos Funcionarios
+							dDataIni 						,;	//02 -> Periodo Inicial
+							dDataFim 						,;	//03 -> Periodo Final
+							cFil							,;	//04 -> Filial
+							cMat							,;	//05 -> Matricula
+							cTno							,;	//06 -> Turno
+							cSeq							,;	//07 -> Sequencia de Turno
+							cCc								,;	//08 -> Centro de Custo 
+							If(lAcumulado, "SPG", "SP8")     ; //09 -> Obtem as marcacoes do Alias conforme o periodo considerado.
+						  )         
+			Endif  		  
+	    Endif    
+
+	    /*/
+		旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+		?Loop For/Next para a Carga das Marcacoes do Periodo         ?
+		읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+		aDiaTurnoOk:= {}
+		nFornX := ( dDataFim - dDataIni )
+		For nX := 0 To nFornX
+		
+			/*/
+			旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+			?Data a ser verificada										  ?
+			읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+			dData := ( dDataIni + nX )
+			
+			/*/
+			旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+			?A Sequencia eh incrementada a Cada Segunda Feira			  ?
+			읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+			IF ( ( nX != 0 ) .and. ( Dow( dData ) == 2 ) )
+				nSeq++
+			EndIF 
+			
+			IF ( lIncrementa ) 
+				/*/
+				旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+				?Verifica se a Sequncia atual est cadastrada na Tabela. Pes?
+				?quisa a Sequencia Primeiro com o StrZero( n , 1 ) "0" e   De?
+				?pois com StrZero( n , 2 ) "00"						      ?
+				읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+				bAsc := { |x| AllTrim( x[19] ) == StrZero( nSeq , IF( nSeq < 10 , 1 , 2 ) ) .or. AllTrim( x[19] ) == StrZero( nSeq , 2 ) }
+				nSeq := IF( aScan( aTabTno , bAsc ) == 0 , 1 , nSeq )
+
+				/*/
+				旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+				?Para Jornada Continua corre todas as datas para que seja    ?
+				?verificada se alguma segunda-feira ocorre durante a jornada ?
+				?e, assim, incrementarmos a sequencia.						  ?
+				읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+			    If nDias > 0
+			      --nDias 
+			      Loop
+			    Endif   
+			    lIncrementa := .F.
+			EndIF 
+			/*/
+			旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+			?Ordem da Marcacao     									  ?
+			읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+			nOrdem++
+			cOrdem		:= StrZero( nOrdem , Max( __nTamP8Ordem , Len( AllTrim( Str( nOrdem ) ) ) ) )
+			dDataApo	:= dData
+			/*/
+			旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+			?Procura a Ordem no Calendario Generico					  ?
+			읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+			IF (; 
+					(;
+						nPosOrdem := aScan( __aLstTabCal , { |x|;
+																( x[ CALEND_POS_ORDEM ] == cOrdem ) .and.;
+																( x[ CALEND_POS_TIPO_MARC ] == "1E" );
+														    };
+							     		  );
+					) == 0 ;
+				)
+				Loop
+			EndIF													     		  
+
+			/*/
+			旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+			?Se houver Sincronismo, adiciona a Ordem          		  	  ?
+			읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+			IF ( lSncMaMe )
+				aAdd( aOrdens , cOrdem )
+			EndIF	
+
+			//-- Prepara tabela de verificacao de turnos
+			If lAllTnoOpc
+				AADD(aDiaTurnoOK, {dData, SPACE(1) })
+			Endif
+
+			/*/
+			旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+			?Pesquisa as Trocas de Turno/Sequencia/Regra Durante o  Perio?
+			?do														  ?
+			읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+			IF (;
+					( lTrocaTno );
+					.and.;
+					( dDataIni != dData );
+					.and.;
+					( ( nPos := aScan( aTurnos , { |x| x[2] == dData } ) ) > 0 );
+				)	
+				lExistTrcTno	:= .T.
+				cNewTno 		:= aTurnos[ nPos , 01 ]
+				cSeq	 		:= aTurnos[ nPos , 03 ]
+				cNewReg 		:= aTurnos[ nPos , 05 ]
+				nSeq			:= Val( cSeq )
+				/*/
+				旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+				?Carrega a Tabela Para o Novo Turno de Acordo com as Trocas  ?
+				읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+				fTabPadrao( @aTabPadrao , @cFilSPJ , cNewTno , lExecQryTop )
+				/*/
+				旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+				?Pesquisa e Carrega a Tabela do Turno Corrente				  ?
+				읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+				IF ( lCriaCalOk := ( nPos := aScan( aTabPadrao, { |x| x[2] == cNewTno .and. ( x[1] == cFilSPJ .or. Empty( x[1] ) ) } ) ) > 0 )
+					aTabTno := aClone( aTabPadrao[ nPos , 3 ] )
+				Else
+					Break
+				EndIF
+			EndIF
+	
+			/*/
+			旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+			?Verifica se a Sequncia atual est cadastrada na Tabela. Pes?
+			?quisa a Sequencia Primeiro com o StrZero( n , 1 ) "0" e   De?
+			?pois com StrZero( n , 2 ) "00"						      ?
+			읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+			bAsc := { |x| AllTrim( x[19] ) == StrZero( nSeq , IF( nSeq < 10 , 1 , 2 ) ) .or. AllTrim( x[19] ) == StrZero( nSeq , 2 ) }
+			nSeq := IF( aScan( aTabTno , bAsc ) == 0 , 1 , nSeq )
+	
+			/*/
+			旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+			?erifica se o Dia da Semana da Sequencia e equivalente ao Dia?
+			?a Data a Ser Pesquisada. Pesquisa a Sequencia  Primeiro  com?
+			? StrZero( n , 1 ) "0" e Depois com o StrZero( n , 2 ) "00"  ?
+			읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+			bAsc := { |x| (	AllTrim( x[19] ) == StrZero( nSeq , IF( nSeq < 10 , 1 , 2 ) ) .or. AllTrim( x[19] ) == StrZero( nSeq , 2 ) ) ;
+						  .and. x[20] == Dow(dData);
+					 }
+			IF !( lCriaCalOk := ( nPos := aScan( aTabTno , bAsc ) ) > 0 )
+				Break
+			EndIF
+
+			/*/
+			旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+			?Verifica se na Data Houve Excecao e Substitui os Horarios da?
+			?Tabela      												  ?
+			읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+			lExceData := .F.
+			IF (;
+					( lExce );
+					.and.;
+					( lChkCc );
+				)
+				aExcecoes := {}
+				cTipoDia  := aTabTno[nPos,18]
+				IF (;
+						( lExce );
+						.and.;
+						GetExcecoes( @aExcecoes , cNewTno , cCC , cFilSRA , cMat , dData , @cTipoDia , aExcePer );
+					 )
+					/*/
+					旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+					?Salva a Tabela Padrao/Regra da Semana Que Serao  Modificados?
+					?em Funcao de Excecoes										  ?
+					읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+					aTabOrig  := aClone( aTabTno )
+					cRegOrig  := cNewReg
+					/*/
+					旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+					?Se Houver Excecoes na Data Substitui os Horarios/Regra pelos?
+					?da Excecao  												  ?
+					읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+					IF (;
+							lExceData := (;
+											!Empty( aExcecoes ) .and. ;
+											(;
+												Empty( aExcecoes[ 01 , 33 ] ) .or.;
+												( aExcecoes[ 01 , 33 ] == cTipoDia );
+											);
+										);
+						)
+						IF ( aExcecoes[01,46] <> "S" )					// Assume o Horario das Excecooes
+							aTabTno[nPos,01] 	:= aExcecoes[01,05]		// 01 - 1a Entrada
+							aTabTno[nPos,02] 	:= aExcecoes[01,06]		// 02 - 1a Saida
+							aTabTno[nPos,03] 	:= aExcecoes[01,07]		// 03 - 2a Entrada
+							aTabTno[nPos,04] 	:= aExcecoes[01,08]		// 04 - 2a Saida
+							aTabTno[nPos,05] 	:= aExcecoes[01,09]		// 05 - 3a Entrada
+							aTabTno[nPos,06] 	:= aExcecoes[01,10]		// 06 - 3a Saida
+							aTabTno[nPos,07] 	:= aExcecoes[01,11]		// 07 - 4a Entrada
+							aTabTno[nPos,08] 	:= aExcecoes[01,12]		// 08 - 4a Saida
+							aTabTno[nPos,09] 	:= aExcecoes[01,16]		// 09 - Horas Trabalhadas 1a. Jornada
+							aTabTno[nPos,10] 	:= aExcecoes[01,17]		// 10 - Horas Trabalhadas 2a. Jornada
+							aTabTno[nPos,11] 	:= aExcecoes[01,18]		// 11 - Horas Trabalhadas 3a. Jornada
+							aTabTno[nPos,12] 	:= aExcecoes[01,19]		// 12 - Horas Trabalhadas 4a. Jornada
+							aTabTno[nPos,13] 	:= aExcecoes[01,26]		// 13 - Horas de Intervalo 1S
+							aTabTno[nPos,14] 	:= aExcecoes[01,27]		// 14 - Horas de Intervalo 2S
+							aTabTno[nPos,15] 	:= aExcecoes[01,28]		// 15 - Horas de Intervalo 3S
+							aTabTno[nPos,16] 	:= ""					// 16 - Marcacao e do dia seguinte ?
+							aTabTno[nPos,17] 	:= aExcecoes[01,20]		// 17 - Numero de Marcacoes
+							aTabTno[nPos,29] 	:= aExcecoes[01,34]		// 29 - Aponta Nona Hora
+							aTabTno[nPos,30] 	:= aExcecoes[01,35]		// 30 - Limite de Horario Inicial
+							aTabTno[nPos,31] 	:= aExcecoes[01,36]		// 31 - Limite de Horario Final
+							aTabTno[nPos,32] 	:= aExcecoes[01,37]		// 32 - 1a. Jornada Continua
+							aTabTno[nPos,33] 	:= aExcecoes[01,38]		// 33 - 2a. Jornada Continua
+							aTabTno[nPos,34]	:= aExcecoes[01,39]		// 34 - 3a. Jornada Continua
+							aTabTno[nPos,35]	:= aExcecoes[01,40]		// 35 - 4a. Jornada Continua
+							aTabTno[nPos,36]	:= aExcecoes[01,41]		// 36 - Codigo da Refeicao
+						EndIF
+						aTabTno[nPos,18] 	:= aExcecoes[01,23]		// 18 - Tipo do Dia
+						aTabTno[nPos,19] 	:= aTabTno[ nPos, 19 ]	// 19 - Sequencia da Marcacao
+						aTabTno[nPos,20] 	:= Dow( dData )      	// 20 - Numero Correspondente ao Dia da Semana
+						aTabTno[nPos,21] 	:= "E"					// 21 - Flag Indicador de Excecao
+						aTabTno[nPos,22] 	:= aExcecoes[01,21]		// 22 - Motivo da Excecao
+						aTabTno[nPos,23] 	:= aExcecoes[01,22]		// 23 - Codigo Hora Extra Normal
+						aTabTno[nPos,24] 	:= aExcecoes[01,24]		// 24 - Codigo Hora Extra Noturna
+						aTabTno[nPos,25] 	:= aExcecoes[01,29]		// 25 - Centro de Custo Periodo 1 (1a.E-1a.S)
+						aTabTno[nPos,26] 	:= aExcecoes[01,30]		// 26 - Centro de Custo Periodo 2 (2a.E-2a.S)
+						aTabTno[nPos,27] 	:= aExcecoes[01,31]		// 27 - Centro de Custo Periodo 3 (3a.E-3a.S)
+						aTabTno[nPos,28] 	:= aExcecoes[01,32]		// 28 - Centro de Custo Periodo 4 (4a.E-4a.S)
+						
+						cNewReg		  	 	:= aExcecoes[01,42]		// Regra de Apontamento
+						nIniHnot	  	 	:= aExcecoes[01,43]		// Inicio da Hora Noturna
+						nFimHnot	  	 	:= aExcecoes[01,44]		// Final da Hora Noturna
+						nMinHnot	  		:= aExcecoes[01,45]		// Minutos da Hora Noturna
+					EndIF
+				EndIF 
+			Endif  
+			      
+		   /*/
+		   旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴커
+		   ?Checa a Existencia de Turnos Opcionais				          ?
+		   읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴켸/*/    
+			lTnoOpcData := .F.
+			If ! lExceData
+			 	If lAllTnoOpc
+				   	/*/
+					旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+					?Salva a Tabela Padrao/Regra da Semana Que Serao  Modificados?
+					?em Funcao de Excecoes										  ?
+					읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+					aTabOrig  := aClone( aTabTno )
+					cRegOrig  := cNewReg
+				   ( lTnoOpcData:=GetTnoOpc( cNewTno, dData, @aDiaTurnoOK, aTabPadrao, @aTabTno[nPos], cFilSPJ, @aMarcacoes))
+                Endif
+			EndIF
+
+			/*/
+			旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+			?Verificar se o Funcionario Esta Afastado na Data			  ?
+			읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+			dIniAfas	:= Ctod("//")
+			dFimAfas	:= Ctod("//")
+			cTipAfas	:= __aLstTabCal[ nPosOrdem , CALEND_POS_TIP_AFAST ]                                       
+			cIdAfas		:= __aLstTabCal[ nPosOrdem , CALEND_POS_R8ID ]
+			IF ( lAfast := ( lAfastper ) )
+				lAfast := fAfasta( cFilSRA , cMat , dData , @dIniAfas , @dFimAfas , @cTipAfas , aAfasta , @cIdAfas )
+			EndIF
+
+			IF !( lBldNewOrd )
+				/*/
+				旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+				?Verifica se Teve Alguma Alteracao                		  	  ?
+				읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+				IF ( lBldNewOrd := (;
+										( lExistTrcTno ) .or. ;	//Troca de Turno na Data
+										( lExceData	   ) .or. ;	//Excecao na Data
+										( lTnoOpcData  ) .or. ;	//Turno Opcional
+										( lAfast	   )  	  ;	//Afastamento na Data
+									 );
+					)
+					/*/
+					旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+					?Verifica se Deve Re-Sincronizar o Calendario     		  	  ?
+					읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+					lForceSinc := lBldNewOrd
+				Else
+					Loop
+				EndIF
+			EndIF        
+	
+			/*/
+			旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+			?Carrega os Valores DEFAULT para o Dia            		  	  ?
+			읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+			lAponFer	:= __aLstTabCal[ nPosOrdem	,	CALEND_POS_APON_FERIAS	]
+			cTpExNorFer	:= __aLstTabCal[ nPosOrdem	,	CALEND_POS_TP_HE_NR_FER	]
+			cTpExNotFer	:= __aLstTabCal[ nPosOrdem	,	CALEND_POS_TP_HE_NT_FER	]
+			cPagInt 	:= __aLstTabCal[ nPosOrdem	,	CALEND_POS_PAGINT		]
+			lFeriado 	:= __aLstTabCal[ nPosOrdem	, 	CALEND_POS_FERIADO		]
+       		lTrbFeriado	:= __aLstTabCal[ nPosOrdem	,	CALEND_POS_TRAB_FERIADO	] 
+       		lHeAutoFer	:= __aLstTabCal[ nPosOrdem	,	CALEND_POS_HE_AUTO_FER	] 
+       		
+
+			/*/
+			旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+			?Define o Tipo do Dia                                    	  ?
+			읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+			cTipoDia := aTabTno[ nPos , 18 ]
+
+			/*/
+			旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+			?Verifica se Teve Alteracao no Turno              		  	  ?
+			읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+			IF( lNewTno	:= ( cNewTno <> cTno ) )
+				cTno := cNewTno
+			EndIF
+
+			/*/
+			旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+			?Verifica se Teve Alteracao na Regra              		  	  ?
+			읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+			IF( lNewReg	:= ( cNewReg <> cReg ) )
+				cReg := cNewReg
+			EndIF
+
+			IF ( nPosRg := aScan( aSpaInfo , { |x| x[1] == cFilSPA .and. x[2] == cNewReg } ) ) == 0
+				aSvAlias := GetArea()
+					
+				cCondSPA := "% PA_FILIAL = '"+cFilSPA+"' AND "
+				cCondSPA += "PA_CODIGO = '"+cNewReg+"' %"
+								
+				cQrySPA := GetNextAlias()
+
+				BeginSql alias cQrySPA
+					SELECT PA_PAGINT, PA_FERIADO, R_E_C_N_O_ RECNO
+					FROM %table:SPA% SPA
+					WHERE
+					%exp:cCondSPA% AND SPA.%NotDel%
+				EndSql
+				
+				If (cQrySpa)->(!Eof())
+					aAdd( aSpaInfo, { cFilSPA, cNewReg, (cQrySpa)->(PA_PAGINT), (cQrySpa)->(PA_FERIADO), (cQrySpa)->RECNO } )
+					lCriaCalOk	:= .T.
+					lSpaOk 		:= .T.						
+					SPA->( MsGoto( (cQrySpa)->RECNO ) )						
+					(cQrySPA)->(dbCloseArea())
+				Else
+					lCriaCalOk	:= .F.
+					lSpaOk 		:= .F.
+					(cQrySPA)->(dbCloseArea())
+					Break
+				EndIf
+				
+				RestArea( aSvAlias )
+				
+				nPosRg 	:= aScan( aSpaInfo , { |x| x[1] == cFilSPA .and. x[2] == cNewReg } )
+				cPagInt := aSpaInfo[nPosRg, 3]
+
+			Else
+				lCriaCalOk	:= .T.
+				lSpaOk 		:= .T.										
+				cPagInt := aSpaInfo[nPosRg, 3]
+				SPA->( MsGoto( aSpaInfo[nPosRg, 5] ) )
+			EndIf
+
+			If !lSpaOk
+				lCriaCalOk	:= .F.
+				Break
+			EndIf
+
+			/*/
+			旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+			?Verifica Se o Dia em Questao eh um Feriado				  ?
+			읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+			lTrbFeriado := .F.
+			IF ( lFeriado := __aLstTabCal[ nPosOrdem , CALEND_POS_FERIADO ] )
+				lTrbFeriado := ( aSpaInfo[nPosRg, 4] == "S" )
+       		EndIF
+
+			/*/
+			旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+			?As horas extras para funcionario em ferias sao por padrao	  ?
+			?autorizadas.												  ?
+			읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/			
+			lHeAutoFer	:= .T.
+			
+			/*/
+			旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+			?Se nao Existir Excecao na Data Redefine o Tipo do Dia   	  ?
+			읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+			IF !( lExceData )
+
+				IF ( nPosTr := aScan( aSr6Info , { |x| x[1] == cFilSPJ .and. x[2] == cTno } ) ) == 0
+					aSvAlias := GetArea()
+						
+					cCondSR6 := "% R6_FILIAL = '"+cFilSPJ+"' AND "
+					cCondSR6 += "R6_TURNO  = '"+cTno+"' %"
+									
+					cQrySR6 := GetNextAlias()
+					
+					BeginSql alias cQrySR6
+						SELECT R6_INIHNOT, R6_FIMHNOT, R6_MINHNOT, R6_APODFER, R6_TPEXFER, R6_TPEXFEN, R6_AUTOHEF, R6_ASFOLGA, R6_TNOOPC, R_E_C_N_O_ RECNO
+						FROM %table:SR6% SR6
+						WHERE
+						%exp:cCondSR6% AND SR6.%NotDel%
+					EndSql
+					
+					If (cQrySr6)->(!Eof())
+						aAdd( aSr6Info, { cFilSPJ, cTno, (cQrySr6)->(R6_INIHNOT), (cQrySr6)->(R6_FIMHNOT), (cQrySr6)->(R6_MINHNOT), (cQrySr6)->(R6_APODFER), (cQrySr6)->(R6_TPEXFER), (cQrySr6)->(R6_TPEXFEN), (cQrySr6)->(R6_AUTOHEF), (cQrySr6)->RECNO, (cQrySr6)->(R6_ASFOLGA), (cQrySr6)->(R6_TNOOPC) } )
+						lCriaCalOk	:= .T.
+						lSr6Ok 		:= .T.						
+						SR6->( MsGoto( (cQrySR6)->RECNO ) )						
+						(cQrySR6)->(dbCloseArea())
+					Else
+						lCriaCalOk	:= .F.
+						lSr6Ok 		:= .F.						
+						(cQrySR6)->(dbCloseArea())
+						Break
+					EndIf
+											
+					RestArea( aSvAlias )
+				
+					nPosTr := aScan( aSr6Info , { |x| x[1] == cFilSPJ .and. x[2] == cTno } )
+
+				Else
+					lCriaCalOk	:= .T.
+					lSr6Ok 		:= .T.						
+					SR6->( MsGoto( aSr6Info[nPosTr, 10] ) )
+				EndIf
+				
+				If !lSr6Ok
+					lCriaCalOk	:= .F.
+					Break
+				EndIf
+				
+				/*/
+				旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+				?Obtem a Hora Noturna de Acordo com o Turno                  ?
+				읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+				nIniHnot := aSr6Info[nPosTr, 3]	// Inicio da Hora Noturna
+				nFimHnot := aSr6Info[nPosTr, 4]	// Final da Hora Noturna
+				nMinHnot := aSr6Info[nPosTr, 5]	// Minutos da Hora Noturna
+
+				/*/
+				旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+				?Se estiver Afastado Define o Dia como Nao Trabalhado        ?
+				읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+				IF ( lAfast )
+					cTipoDia := "N"	//Nao Trabalhado
+				EndIF
+
+				/*/
+				旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+				?Verifica se Aponta para Funcionario em Ferias            	  ?
+				읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+				IF ( cTipAfas == "F" )
+					IF ( lAponFer := ( aSr6Info[nPosTr, 6] == "S" ) )
+					
+						/*/
+						旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+						?Se funcionario em Ferias com Direito a Apontamento       	  ?
+						읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+						cTpExNorFer	:= aSr6Info[nPosTr, 7]	//Normal Ferias
+						cTpExNotFer	:= aSr6Info[nPosTr, 8]	//Noturna Ferias      
+						
+						/*/
+						旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+						?Verifica se horas extras sao autorizadas para funcionario   ?
+						?em ferias.												  ?
+						읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+						lHeAutoFer := If ( aSr6Info[nPosTr, 9] == "1" .or. Empty( aSr6Info[nPosTr, 9] ), .T. , .F. )	 // 1 ou branco - Autorizadas (Padrao) , 2- Nao Autorizadas
+						
+					EndIF
+				Else
+					/*/
+					旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+					?Se funcionario nao Trabalha em Feriado e dia For Feriado 	  ?
+					읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+					IF (;
+					 		( lFeriado );			//Dia eh Feriado	
+					 		.and.;
+					 		!( lTrbFeriado );		//Funcionario Nao Trabalha em Feriado
+					 	)
+						cTipoDia := "F" //Feriado
+					EndIF
+				EndIF
+			
+			EndIF
+
+			/*/
+			旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+			?Garante que os Minutos da Hora Nunca Sera Menor que Zero	  ?
+			읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+			nMinHnot := IF( nMinHnot <= 0 , 60 , nMinHNot )	// Minutos da Hora Noturna
+
+			/*/
+			旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+			?Carrega Informacoes do Feriado                          	  ?
+			읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+			cP3TpExt	:= __aLstTabCal[ nPosOrdem	,	CALEND_POS_TP_HE_FER_NR	]
+			cP3TpExtN	:= __aLstTabCal[ nPosOrdem	,	CALEND_POS_TP_HE_FER_NT	]
+			cP3Desc		:= __aLstTabCal[ nPosOrdem	,	CALEND_POS_DESC_FERIADO	]
+
+			/*/
+			旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+			?Exclui a Ordem Existente para Inclusao de Nova Ordem    	  ?
+			읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+			IF ( ( nY := nPosOrdem ) > 0 )
+				nLenCalend := Len( aTabCalend )
+				While (;
+							( nY <= nLenCalend )  .and. ;
+							( nLenCalend > 0 )	  .and.	;
+							( aTabCalend[ nY , CALEND_POS_ORDEM ] >= __aLstTabCal[ nPosOrdem , CALEND_POS_ORDEM ] );
+					   )
+					aDel( aTabCalend , nY )
+					aSize( aTabCalend , --nLenCalend )
+				End While
+			EndIF
+
+			/*/
+			旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+			?Loop For/Next para a Carga das Marcacoes do Dia             ?
+			읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/  
+			For nY := 1 To nFornY
+
+				/*/
+				旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+				?Abandona Quando as Marcacoes estiverem Vazias e Nao For  Jor?
+				?nada Continua												  ?
+				읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+				IF (;
+						( ( nY == 3 ) .and. ( ( aTabTno[ nPos , 03 ] + aTabTno[ nPos , 04 ] ) == 0 ) .and. ( aTabTno[ nPos , 33 ] != "S" ) ) .or. ;
+				   		( ( nY == 5 ) .and. ( ( aTabTno[ nPos , 05 ] + aTabTno[ nPos , 06 ] ) == 0 ) .and. ( aTabTno[ nPos , 34 ] != "S" ) ) .or. ;
+				   		( ( nY == 7 ) .and. ( ( aTabTno[ nPos , 07 ] + aTabTno[ nPos , 08 ] ) == 0 ) .and. ( aTabTno[ nPos , 35 ] != "S" ) )      ;
+				   	)	
+					Exit
+				EndIF
+		
+				/*/
+				旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+				?Carrega Informacoes Especificas para a Nova Ordem           ?
+				읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+				IF ( lBldNewOrd )
+			
+					/*/
+					旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+					?Incrementa dData e nDias Quando Marcacao for do Dia Seguinte?
+					읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+					IF ( aTabTno[ nPos , nY ] <  aTabTno[ nPos , IF( nY == 1 , nY , nY-1 ) ] )
+						++dData
+						++nDias
+					EndIF
+			
+					/*/
+					旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+					?Incrementa dData e nDias Caso Jornada Continua			  ?
+					읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+					IF (;
+							lJndC := (;
+										( ( nY == 2 ) .and. ( aTabTno[ nPos , 32 ] == "S" ) ) .or. ;
+					   		  	    	( ( nY == 4 ) .and. ( aTabTno[ nPos , 33 ] == "S" ) ) .or. ;
+					   			    	( ( nY == 6 ) .and. ( aTabTno[ nPos , 34 ] == "S" ) ) .or. ;
+					   			    	( ( nY == 8 ) .and. ( aTabTno[ nPos , 35 ] == "S" ) )	   ;
+					   			 	 );
+					   	)
+					   	lIncrementa	:= .T.
+					   	lJorCont:= .T.
+						++dData
+						++nDias
+					Else
+						lJorCont:= .F.		
+					EndIF
+
+					/*/
+					旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+					?erifica Centro de Custo, Horas Trabalhadas e Horas de  Inter?
+					?alo														  ?
+					읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+					cCcCal	:= ""
+					nHrTrab := 0
+					nHrInte := 0
+					Do Case
+						Case ( aTipo[ nY ] $ "1E*1S" )
+							cCcCal := aTabTno[ nPos , 25 ]
+							IF ( aTipo[ nY ] == "1E" )
+								nHrTrab := aTabTno[ nPos , 09 ]
+							Else
+								nHrInte := aTabTno[ nPos , 13 ]
+							EndIF
+						Case ( aTipo[ nY ] $ "2E*2S" )
+							cCcCal := aTabTno[ nPos , 26 ]
+							IF ( aTipo[ nY ] == "2E" )
+								nHrTrab := aTabTno[ nPos , 10 ]
+							Else
+								nHrInte := aTabTno[ nPos , 14 ]
+							EndIF	
+						Case ( aTipo[ nY ] $ "3E*3S" )
+							cCcCal := aTabTno[ nPos , 27 ]
+							IF ( aTipo[ nY ] == "3E" )
+								nHrTrab := aTabTno[ nPos , 11 ]
+							Else
+								nHrInte := aTabTno[ nPos , 15 ]
+							EndIF	
+						Case ( aTipo[ nY ] $ "4E*4S" )
+							cCcCal := aTabTno[ nPos , 28 ]
+							IF ( aTipo[ nY ] == "4E" )
+								nHrTrab := aTabTno[ nPos , 12 ]
+							EndIF	
+					EndCase			
+		
+					/*/
+					旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+					?Carrega Novo Elemento no Calendario   					  ?
+					읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+					aAdd( aTabCalend, Array( ELEMENTOS_ATABCALEND ) )
+					nLenCalend := Len( aTabCalend )
+					aTabCalend[	nLenCalend	,	CALEND_POS_DATA				] := dData																					// 01 - Data
+					aTabCalend[	nLenCalend	,	CALEND_POS_DATA_APO			] := dDataApo																				// 48 - Data de Apontamento
+					aTabCalend[	nLenCalend	,	CALEND_POS_ORDEM			] := cOrdem																					// 02 - Ordem
+					aTabCalend[	nLenCalend	,	CALEND_POS_HORA				] := aTabTno[ nPos , nY ]      																// 03 - Hora
+					aTabCalend[	nLenCalend	,	CALEND_POS_TIPO_MARC		] := aTipo[ nY ]          																	// 04 - Tipo Marc
+					aTabCalend[	nLenCalend	,	CALEND_POS_NUM_MARC			] := aTabTno[ nPos , 17 ]     																// 05 - No Marc.
+					aTabCalend[	nLenCalend	,	CALEND_POS_TIPO_DIA			] := cTipoDia     																			// 06 - Tipo Dia
+					aTabCalend[	nLenCalend	,	CALEND_POS_HRS_TRABA		] := nHrTrab																				// 07 - Horas Trabalhada no Periodo
+					aTabCalend[	nLenCalend	,	CALEND_POS_SEQ_TURNO		] := aTabTno[ nPos , 19 ]   																// 08 - Sequncia de Turno
+					aTabCalend[	nLenCalend	,	CALEND_POS_HRS_INTER		] := nHrInte																				// 09 - Horas de Intervalo
+					aTabCalend[	nLenCalend	,	CALEND_POS_EXCECAO			] := aTabTno[ nPos , 21 ]																	// 10 - Excecao ( E-Excecao, # E - nao e excecao )
+					aTabCalend[	nLenCalend	,	CALEND_POS_MOT_EXECAO		] := aTabTno[ nPos , 22 ]																	// 11 - Motivo da Excecao
+					aTabCalend[	nLenCalend	,	CALEND_POS_TIPO_HE_NOR		] := aTabTno[ nPos , 23 ]																	// 12 - Tipo de hora extra normal
+					aTabCalend[	nLenCalend	,	CALEND_POS_TIPO_HE_NOT		] := aTabTno[ nPos , 24 ]																	// 13 - Tipo de hora extra noturna
+					aTabCalend[	nLenCalend	,	CALEND_POS_TURNO			] := cNewTno																				// 14 - Turno de Trabalho
+					aTabCalend[	nLenCalend	,	CALEND_POS_CC				] := cCcCal																					// 15 - Centro de Custo do Periodo 
+					aTabCalend[	nLenCalend	,	CALEND_POS_PG_NONA_HORA		] := aTabTno[ nPos , 29 ]																	// 16 - Pagamento de Nona Hora
+					IF ( nY == 1 )
+						nSerial		:= ( __fDhToNS( dData , aTabTno[ nPos , nY ] ) - __fDhToNS( NIL , aTabTno[ nPos , 30 ] ) )
+						aMarcId[1]	:= __fNsToDh( nSerial , "D" )
+						aMarcId[2]	:= __fNsToDh( nSerial , "H" )
+					Else
+						aMarcId[1] := Ctod("//")
+						aMarcId[2] := 0
+					EndIF
+					aTabCalend[	nLenCalend	,	CALEND_POS_LIM_MARCACAO		] := aClone( aMarcId )																		// 17 - Limite de Marcacao Inicial
+					aTabCalend[	nLenCalend	,	CALEND_POS_COD_REFEICAO		] := IF(Empty(aTabTno[nPos,36]).and.!Empty(aTabOrig),aTabOrig[nPos,36],aTabTno[nPos,36])	// 18 - Codigo da Refeicao
+					aTabCalend[	nLenCalend	,	CALEND_POS_FERIADO			] := lFeriado																				// 19 - Dia e Feriado
+					aTabCalend[	nLenCalend	,	CALEND_POS_TP_HE_FER_NR		] := cP3TpExt																				// 20 - Tipo de Hora Extra Feriado Normal
+					aTabCalend[	nLenCalend	,	CALEND_POS_TP_HE_FER_NT 	] := cP3TpExtN																				// 21 - Tipo de Hora Extra Feriado Noturna
+					aTabCalend[	nLenCalend	,	CALEND_POS_DESC_FERIADO		] := cP3Desc																				// 22 - Descricao do Feriado
+					aTabCalend[	nLenCalend	,	CALEND_POS_REGRA			] := cNewReg																				// 23 - Regra de Apontamento
+					aTabCalend[	nLenCalend	,	CALEND_POS_AFAST			] := lAfast																					// 24 - Funcionario Afastado
+					aTabCalend[	nLenCalend	,	CALEND_POS_TIP_AFAST		] := cTipAfas																				// 25 - Tipo de Afastamento
+					aTabCalend[	nLenCalend	,	CALEND_POS_INI_AFAST		] := dIniAfas																				// 26 - Data Inicial do Afastamento
+					aTabCalend[	nLenCalend	,	CALEND_POS_FIM_AFAST		] := dFimAfas																				// 27 - Data Final do Afastamento
+					aTabCalend[	nLenCalend	,	CALEND_POS_INI_H_NOT		] := nIniHnot																				// 28 - Inicio da Hora Noturna
+					aTabCalend[	nLenCalend	,	CALEND_POS_FIM_H_NOT		] := nFimHnot																				// 29 - Final da Hora Noturna
+					aTabCalend[	nLenCalend	,	CALEND_POS_MIN_H_NOT		] := nMinHnot																				// 30 - Minutos da Hora Noturna
+					aTabCalend[	nLenCalend	,	CALEND_POS_TRAB_FERIADO		] := lTrbFeriado																			// 31 - Se funcionario Trabalha em Dias Feriados
+					aTabCalend[	nLenCalend	,	CALEND_POS_APON_FERIAS		] := lAponFer																				// 32 - Se Aponta Quando Afastamento em Ferias
+					aTabCalend[	nLenCalend	,	CALEND_POS_TP_HE_NR_FER		] := cTpExNorFer																			// 33 - Tipo de hora extra normal (Ferias)
+					aTabCalend[	nLenCalend	,	CALEND_POS_TP_HE_NT_FER		] := cTpExNotFer																			// 34 - Tipo de hora extra noturna (Ferias)	
+					aTabCalend[	nLenCalend	,	CALEND_POS_PAGINT			] := cPagInt																				// 35 - Tipos de Intervalos Que sao Pagos conforme Regra
+					aTabCalend[ nLenCalend	,   CALEND_POS_TIPO_ORIG_DIA    ] := aTabTno[nPos,18]																		// 36 - Tipo Original do Dia conforme excecao mas sem considerar a regra e/ou afastamentos
+					aTabCalend[ nLenCalend	,   CALEND_POS_HE_AUTO_FER      ] := lHeAutoFer																				// 37 - Se H.Extras s? autorizadas para funcionario em ferias				
+					aTabCalend[ nLenCalend	,   CALEND_POS_INTSREP 		    ] := aTabTno[nPos,38]																		// 38 - Intervalo para geracao do ACJEF
+					aTabCalend[	nLenCalend	,	CALEND_POS_R8ID				] := cIdAfas																				// 47 - Identifica豫o do Afastamento
+				EndIF
+
+				/*/
+				旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+				?Define a Posicao do Calendario quando nao Remontar Ordem    ?
+				읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/  
+				IF !( lBldNewOrd )
+					IF ( ( ++nLenCalend ) > Len( aTabCalend )  )
+						Exit
+					EndIF
+				EndIF
+
+			Next nY
+
+			/*/
+			旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+			?Quando inserir nova ordem verifica o Sincronismo            ?
+			읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/  
+			IF ( lBldNewOrd )
+				nSerial		:= ( __fDhToNS( aTabCalend[ nLenCalend , CALEND_POS_DATA ] , aTabCalend[ nLenCalend , CALEND_POS_HORA ] ) + __fDhToNS( NIL ,aTabTno[ nPos , 31 ]) )
+				aMarcId[1]	:= __fNsToDh( nSerial , "D" )
+				aMarcId[2]	:= __fNsToDh( nSerial , "H" )
+				
+				aTabCalend[	nLenCalend	,	CALEND_POS_LIM_MARCACAO	] := aClone( aMarcId )																		// 17 - Limite de Marcacao Final
+			EndIF				
+
+			/*/
+			旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+			?Se Houve Alteracao na Tabela Padrao/Regra em Funcao das Exce?
+			?coes, Restaura os Padroes								      ?
+			읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+			IF ( !Empty( aTabOrig ) )
+				aTabTno		:= aClone( aTabOrig )
+				aTabOrig	:= {}
+				cNewReg		:= cRegOrig
+				cRegOrig	:= ""
+			EndIF
+	
+			/*/
+			旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+			?Se Nao eh jornada continua, os dias acrescidos no dia de    ?
+			?apontamento nao serao considerados.					      ?
+			읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+		    If !lIncrementa
+		       nDias	:= 0
+			Else
+			   //-- Desconsidera o ultimo incremento para considerar a ultima data incrementada
+			   -- nDias
+		    Endif
+	
+		Next nX                  
+    
+		/*/
+		旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+		?eordena Calendario conforme Ordem							  ?
+		읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+		IF ( lForceSinc )
+			aSort( aTabCalend , NIL , NIL , { |x,y|	;
+														(;
+															x[ CALEND_POS_ORDEM 	] + ;
+															x[ CALEND_POS_TIPO_MARC	]	;
+														) < ;
+														(;
+															y[ CALEND_POS_ORDEM 	] + ;
+															y[ CALEND_POS_TIPO_MARC	]	;
+														);
+											 };
+				  )
+		EndIF
+
+	EndIF
+	
+	/*/
+	旼컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?
+	?incroniza horarios iniciais da tabela para evitar intervalos?
+	?ntre os limites inicial do dia corrente e final do dia  ante?
+	?ior.														  ?
+	읕컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴?*/
+	IF ( ( lSncMaMe ) .and. ( lForceSinc ) )
+		CalSncMaMe(	@aTabCalend	,;	//01 -> Calendario de Marcacoes
+					@aTabPadrao	,;	//02 -> Tabela de Horario Padrao
+					aOrdens		,;	//03 -> Array com as Ordens do Calendario
+					dDataIni	,;	//04 -> Inicio do Periodo de Apontamento
+					dDataFim	,; 	//05 -> Final do Periodo de Apontamento
+					cTno		,;	//06 -> Turno de Trabalho
+					cSeq		,;	//07 -> Sequencia de Turno
+					cFil     	,;	//08 -> Filial do Funcionario
+					cMat   		,;	//09 -> Matricula do Funcionario
+					cCc   		,;	//10 -> Centro de Custo do Funcionario
+					.F.			,;	//11 -> Marcacoes Sendo carregadas pela Ordem
+					lChkMat		 ;	//12 -> Se o Calendario esta sendo Montado por Funcionario
+		   		   )
+	EndIF	   		   
+
+End Sequence
+
+Return( lCriaCalOk )

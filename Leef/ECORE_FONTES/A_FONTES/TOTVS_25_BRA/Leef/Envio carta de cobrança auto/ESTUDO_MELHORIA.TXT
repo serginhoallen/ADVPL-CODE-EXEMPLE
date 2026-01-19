@@ -1,0 +1,42 @@
+* Fazer uma melhoria para os tipos de vencimentos + Empresa + filial  + layout
+* 
+
+aQryVcto:={{'A Vencer 7',dRefVct+7},{'Vencido 2 D',dmenos2},{'Vencido 5 D',dmenos5}}
+		For nKK:=1 to len(aQryVcto)
+			SSOX    := GetNextAlias()
+			cLay :=''
+			if cF811Emp == "01"
+				if cF811Fil = "0101"
+					cLay := "001"
+				endif
+			endif
+			if cF811Emp == "01"
+				if  cF811Fil = "0104"
+					cLay := "010"
+				EndIf
+			endif
+			if cF811Emp == '02'
+				if cF811Fil = "0101"
+					cLay := "002"
+				EndIf
+			EndIf
+			if cF811Emp == '03'
+				if cF811Fil = "0101"
+					cLay := "001"
+				EndIf
+			EndIf
+			if cF811Emp == '05'
+				if cF811Fil = "0101"
+					cLay := "001"
+				EndIf
+			EndIf
+
+****   Tabela seria a sugestão .
+
+            
+
+
+Filial   C Filialsize()
+layout   C 3 
+Quando   ->  {{A Vencer 7',dRefVct+7},{'Vencido 2 D',dmenos2},{'Vencido 5 D',dmenos5}}
+Calendário C ZZ1 (empresa+Filial)  

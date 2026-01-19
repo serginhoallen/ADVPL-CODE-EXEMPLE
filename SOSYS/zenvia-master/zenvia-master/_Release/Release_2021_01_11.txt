@@ -1,0 +1,13 @@
+11/01/2021 - Guilherme Barrios
+    Fontes:
+        LP530.PRW - Solicitação da Talita e Harald
+        LP1708.PRW - Solicitação da Talita e Harald
+        PESQCTAF.PRW - Solicitação da Talita e Harald
+        incMulti.prw - Log para sucesso de inclusão da despesa
+    SIGACFG:
+        A1_EMAIL = Tamanho do campo alterado para 50 caracteres - Solicitação Janaina
+        C5_PREFPED = Campo para identificar o prefixo do pedido de venda - Necessário para faturamento de SP 
+        ZY_PREFIXO = Prefixo para faturas na detecção de pagamento - Necessário para detecção de pagamento de SP  
+        ZY_FROM = Identifica se fatura veio do CRM ou Chargify - Necessário para detecção de pagamento de SP 
+        Índice 3 SZY = Filial + Prefixo + Num + Zenctro - Necessário para detecção de pagamento de SP 
+    

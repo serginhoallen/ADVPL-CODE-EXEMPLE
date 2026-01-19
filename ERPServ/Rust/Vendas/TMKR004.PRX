@@ -1,0 +1,667 @@
+#INCLUDE "TMKR004.CH"
+#INCLUDE "TMKDEF.CH"
+#INCLUDE "REPORT.CH"
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡„o    ³ TMKR004  ³ Autor ³ Armando M. Tessaroli  ³ Data ³ 14/03/03 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o ³ Ranking de vendas por vendedores / Operadores              ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ TMKR004(void)                                              ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ ATUALIZACOES SOFRIDAS DESDE A CONSTRUCAO INICIAL.                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ANALISTA  ³ DATA   ³ BOPS ³MOTIVO DA ALTERACAO                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Marcelo K.³14/07/03³      ³1) Alteracao da QUERY para nao considerar o ³±±
+±±³          ³        ³      ³SUB - os totais estao no SUA                ³±±
+±±³          ³        ³      ³2) Imprimir a descricao "Operador" quando   ³±±
+±±³          ³        ³      ³houver quebra pelo Operador                 ³±±
+±±³Michel W. ³24/07/03³99179 ³Atualizacao para relatorio release 4.       ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+                   
+Function TMKR004()
+Local oReport	//Objeto relatorio TReport (Release 4)
+
+If !FindFunction("TRepInUse") .Or. !TRepInUse()
+	TMKR004R3()	
+Else
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Verifica as perguntas selecionadas                           ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	
+	Pergunte("TMK004",.F.)
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Variaveis utilizadas para parametros                         ³
+	//³ Mv_Par01           // Do Vendedor                            ³
+	//³ Mv_Par02           // Ate o Vendedor                         ³
+	//³ Mv_Par03           // A Partir de                            ³
+	//³ Mv_Par04           // Ate a Data                             ³
+	//³ Mv_Par05           // Total por Operador                     ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Interface de impressao³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	oReport := Tkr004RptDef()
+	oReport:PrintDialog() 
+EndIf
+Return(.T.)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³TMkr004R3 ³ Autor ³                       ³ Data ³          ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Rotina para criacao de relatorios de Ranking de Vendas      ³±±
+±±³          ³utilizando o release 3.	                                  ³±±
+±±³          ³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ TMkr004R3()                                                ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ CALL CENTER                                                ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Function TMKR004R3()
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Define Variaveis                                             ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Local wnrel   	:= "TMKR004"  	 	// Nome do Arquivo utilizado no Spool
+Local Titulo 	:= STR0001			// "Ranking de Vendas"
+Local cDesc1 	:= STR0002			// "Este programa ira emitir uma listagem contendo os vendedores e os totais"
+Local cDesc2 	:= STR0003			// "das vendas realizadas por eles e tambem podendo ser analisado por operador"
+Local cDesc3 	:= STR0004			// "A emissao ocorrera baseada nos parametros do relatorio"
+Local nomeprog	:= "TMKR004.PRX"	// nome do programa
+Local cString 	:= "SUA"			// Alias utilizado na Filtragem
+Local lDic    	:= .F. 				// Habilita/Desabilita Dicionario
+Local lComp   	:= .F. 				// Habilita/Desabilita o Formato Comprimido/Expandido
+Local lFiltro 	:= .T. 				// Habilita/Desabilita o Filtro
+
+Private Tamanho := "P" 				// P/M/G
+Private Limite  := 80 				// 80/132/220
+Private aReturn := { STR0005,;		// [1] Reservado para Formulario	//"Zebrado"
+					 1,;			// [2] Reservado para N§ de Vias
+					 STR0006,;		// [3] Destinatario					//"Administracao"
+					 2,;			// [4] Formato => 1-Comprimido 2-Normal	
+					 2,;	    	// [5] Midia   => 1-Disco 2-Impressora
+					 1,;			// [6] Porta ou Arquivo 1-LPT1... 4-COM1...
+					 "",;			// [7] Expressao do Filtro
+					 1 } 			// [8] Ordem a ser selecionada
+					 				// [9]..[10]..[n] Campos a Processar (se houver)
+Private m_pag   := 1  				// Contador de Paginas
+Private nLastKey:= 0  				// Controla o cancelamento da SetPrint e SetDefault
+Private cPerg   := "TMK004"  		// Pergunta do Relatorio
+Private aOrdem  := {}  				// Ordem do Relatorio
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Verifica as perguntas selecionadas                           ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+Pergunte(cPerg,.F.)
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Variaveis utilizadas para parametros                         ³
+//³ Mv_Par01           // Do Vendedor                            ³
+//³ Mv_Par02           // Ate o Vendedor                         ³
+//³ Mv_Par03           // A Partir de                            ³
+//³ Mv_Par04           // Ate a Data                             ³
+//³ Mv_Par05           // Total por Operador                     ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+wnrel:=SetPrint(cString,wnrel,cPerg,@titulo,cDesc1,cDesc2,cDesc3,lDic,aOrdem,lComp,Tamanho,lFiltro)
+
+If (nLastKey == 27)
+	DbSelectArea(cString)
+	DbSetOrder(1)
+	DbClearFilter()
+	Return
+Endif
+
+SetDefault(aReturn,cString)
+
+If (nLastKey == 27)
+	DbSelectArea(cString)
+	DbSetOrder(1)
+	DbClearFilter()
+	Return
+Endif
+
+RptStatus({|lEnd| TR004Imp(@lEnd,wnRel,cString,nomeprog,Titulo)},Titulo)
+
+Return(.T.)
+
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡„o    ³TR004Imp  ³ Autor ³ Armando M. Tessaroli  ³ Data ³ 24/03/03 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o ³ Chamada do Relatorio                                       ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ TMKR004			                                          ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ ATUALIZACOES SOFRIDAS DESDE A CONSTRUCAO INICIAL.                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ANALISTA  ³ DATA   ³ BOPS ³MOTIVO DA ALTERACAO                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³          ³        ³      ³                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function TR004Imp(lEnd,wnrel,cString,nomeprog,Titulo)
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Variaveis utilizadas para Impressao Do Cabecalho e Rodape    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Local nLi		:= 0			// Linha a ser impressa
+Local nMax		:= 58			// Maximo de linhas suportada pelo relatorio
+Local cbCont	:= 0			// Numero de Registros Processados
+Local cbText	:= SPACE(10)	// Mensagem do Rodape
+Local cCabec1	:= STR0007		// "Codigo Nome do Vendedor                         Valor Faturado     Raking"
+Local cCabec2	:= "" 			// Label dos itens
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Declaracao de variaveis especificas para este relatorio³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Local cSUA		:= "SUA"		// Gerencia o alias para top e dbf
+Local nTotGer	:= 0			// Total geral
+Local aTotVend	:= {}			// Total por vendedor
+Local aTotOper	:= {}			// Total por operador
+Local nI		:= 0			// Controle
+Local nPos		:= 0			// Ponteiro da pesquisa no array
+Local cNomeVen	:= ""	
+
+#IFDEF TOP
+	Local aSetField		:= {}			// Parametros para SetField do alias principal
+	Local cCampos		:= ""			// Campos do alias principal para select
+	Local cQuery		:= ""			// Armazena a expressao da query para top
+#ENDIF
+
+DbSelectArea("SUA")
+DbSetOrder(3)		// UA_FILIAL+UA_VEND+DTOS(UA_EMISSAO)+UA_NUM
+MsSeek(xFilial("SUA"))
+SetRegua(RecCount())
+
+#IFDEF TOP
+	
+	TkSelect(cString, @cCampos, @aSetField)
+	
+	cQuery :=	" SELECT	" + cCampos + ;
+				" FROM " + RetSqlName("SUA") + " SUA "+;
+				" WHERE	SUA.UA_FILIAL = '" + xFilial("SUA") + "' AND" +;
+				"		SUA.UA_VEND BETWEEN '" + Mv_Par01 + "' AND '" + Mv_Par02 + "' AND" +;
+				"		SUA.UA_EMISSAO BETWEEN '" + DtoS(Mv_Par03) + "' AND '" + DtoS(Mv_Par04) + "' AND" +;
+				"		SUA.UA_OPER = '1' AND" +;
+				"		SUA.UA_CANC = '' AND" +;
+				"		SUA.D_E_L_E_T_ = ' '" +;
+				" ORDER BY UA_FILIAL, UA_VEND, UA_OPERADO"
+		
+	cQuery	:= ChangeQuery(cQuery)
+	//MemoWrite("TMKR004.SQL", cQuery)
+	DbSelectArea("SUA")
+	DbCloseArea()
+	DbUseArea(.T., "TOPCONN", TCGenQry(,,cQuery), 'SUA', .F., .T.)
+	
+	For nI := 1 To Len(aSetField)
+		TCSetField(cString, aSetField[nI][1], aSetField[nI][2], aSetField[nI][3], aSetField[nI][4])
+	Next nI
+	
+	TCSetField('SUA', 'UA_VLRLIQ',	'N', 14, 2)//0
+
+#ELSE
+	DbSelectArea("SUA")
+	cIndex := CriaTrab(Nil,.F.)
+	IndRegua("SUA",cIndex,"UA_FILIAL+UA_VEND+UA_OPERADO",,,STR0008) //"Selecionando Registros..."
+	nIndex := RetIndex("SUA")
+	DbSetIndex(cIndex+OrdBagExt())
+	DbSetOrder(nIndex+1)
+	
+	MsSeek(xFilial("SUA") + Mv_Par01, .T.)
+#ENDIF
+
+
+While	(!Eof())							.AND.;
+		(cSUA)->UA_FILIAL == xFilial(cSUA)	.AND.;
+		(cSUA)->UA_VEND	>=	Mv_Par01		.AND.;
+		(cSUA)->UA_VEND	<=	Mv_Par02
+	
+	
+	
+	If lEnd
+		@Prow()+1,000 PSay STR0009 //"CANCELADO PELO OPERADOR"
+		Exit
+	Endif
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Considera filtro do usuario                                  ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If (!Empty(aReturn[7])) .AND. (!&(aReturn[7]))
+		DbSkip()
+		Loop
+	Endif
+
+	#IFNDEF TOP
+		If !Empty((cSUA)->UA_CANC)	// Cancelados
+			DbSkip()
+			Loop
+		Endif
+		
+		If (cSUA)->UA_EMISSAO <= Mv_Par03 .AND. (cSUA)->UA_EMISSAO >= Mv_Par04
+			DbSkip()
+			Loop
+		Endif
+		
+		If VAL((cSUA)->UA_OPER) <> FATURAMENTO
+			DbSkip()
+			Loop
+		Endif
+	#ENDIF
+			
+	nTotGer+=(cSUA)->UA_VLRLIQ
+			
+	// Procura pelo codigo do vendedor desse atendimento
+	nPos := ASCAN(aTotVend, {|x| x[1]==(cSUA)->UA_VEND} )
+	If nPos == 0
+		// Adiciona o Vendedor no array de totais
+		AAdd( aTotVend, {(cSUA)->UA_VEND, (cSUA)->UA_VLRLIQ })
+	Else
+		// Acumula o total desse atendimento para esse vendedor
+		aTotVend[nPos][2] += (cSUA)->UA_VLRLIQ
+	Endif
+			
+	nPos := ASCAN(aTotOper, {|x| x[1] == (cSUA)->UA_VEND .AND. x[2] == (cSUA)->UA_OPERADO })
+	If nPos == 0
+		AAdd( aTotOper, {(cSUA)->UA_VEND, (cSUA)->UA_OPERADO, (cSUA)->UA_VLRLIQ })
+	Else
+		aTotOper[nPos][3] += (cSUA)->UA_VLRLIQ
+	Endif
+	
+	DbSelectArea(cSUA)
+	DbSkip()
+End
+
+SetRegua(Len(aTotVend))
+aSort(aTotVend,,, {|x,y| x[2] > y[2]} )		// Decrescente
+aSort(aTotOper,,, {|x,y| x[1] < y[1]} )		// Crescente
+
+For nI := 1 To Len(aTotVend)
+	
+	
+	DbSelectArea("SA3")
+	DbSetOrder(1)
+	If MsSeek(xFilial("SA3") + aTotVend[nI][1])
+	   cNomeVen := SA3->A3_NOME
+	Else
+	   cNomeVen := STR0013 //"Nao Localizado"  
+	Endif	   
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,000		PSay PadR(aTotVend[nI][1],6)
+	@ nLi,PCol()+1	PSay PadR(cNomeVen,40)
+	@ nLi,PCol()+1	PSay aTotVend[nI][2] Picture "@E 999,999,999.99"
+	@ nLi,PCol()+5	PSay aTotVend[nI][2]/nTotGer*100 Picture "@E 999.99"
+	@ nLi,PCol()+1	PSay "%"
+	
+	// Se foi selecionado a quebra por Operador
+	If Mv_Par05 == 1
+		TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+		@ nLi,000	PSay __PrtThinLine()
+		
+		nPos := ASCAN(aTotOper, {|x| x[1] == aTotVend[nI][1] })
+		If nPos > 0
+			While aTotOper[nPos][1] == aTotVend[nI][1]
+				
+				DbSelectArea("SU7")
+				DbSetOrder(1)
+				MsSeek(xFilial("SU7") + aTotOper[nPos][2])
+				
+				TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+				@ nLi,000		PSay PadR(aTotOper[nPos][2],6)
+				@ nLi,PCol()+1	PSay PadR(STR0014+SU7->U7_NOME,40)  //" Operador: "
+				@ nLi,PCol()+1	PSay aTotOper[nPos][3] Picture "@E 999,999,999.99"
+				@ nLi,PCol()+5	PSay aTotOper[nPos][3]/aTotVend[nI][2]*100 Picture "@E 999.99"
+				@ nLi,PCol()+1	PSay "%"
+				
+				nPos++
+				If nPos > Len(aTotOper)
+					Exit
+				Endif
+			End
+		Endif
+		
+		TkIncLine(@nLi,2,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	Endif
+
+Next nI
+
+If nTotGer > 0
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,000	PSay __PrtFatLine()
+	
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,000		PSay PadR(STR0010 + DtoC(Mv_Par03) + "a" + DtoC(Mv_Par04),47) //"Faturamento no periodo de "###" a "
+	@ nLi,PCol()+1	PSay nTotGer Picture '@E 999,999,999.99'
+	@ nLi,PCol()+5	PSay "100.00 %"
+	
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi,000	PSay __PrtFatLine()
+Endif
+
+If nLi == 0
+	TkIncLine(@nLi,1,nMax,titulo,cCabec1,cCabec2,nomeprog,tamanho)
+	@ nLi+1,000 PSay STR0012 //"Nao ha informacoes para imprimir este relatorio, Verifique os parametros informados"
+Endif
+
+
+Roda(cbCont,cbText,Tamanho)
+
+#IFDEF TOP
+	DbSelectArea(cSUA)
+	DbCloseArea()
+	ChkFile(cSUA)
+#ELSE
+	FErase(cIndex+OrdBagExt())
+#ENDIF
+
+Set Device To Screen
+If ( aReturn[5] = 1 )
+	Set Printer To
+	dbCommitAll()
+	OurSpool(wnrel)
+Endif
+MS_FLUSH()
+
+Return(.T.)
+                     
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³TKR004RptDef ³ Autor ³Michel W. Mosca     ³ Data ³24/07/2006³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Rotina que define os itens que serao apresentados no relato-³±±
+±±³          ³rio de Ranking de Vendas no release 4.                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ Tkr004RptDef()                                             ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³                                                            ³±±
+±±³          ³                                                            ³±±
+±±³          ³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ CALL CENTER                                                ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/              
+Function Tkr004RptDef()
+Local oReport 				//Objeto relatorio TReport (Release 4)
+Local oSection1             //Objeto secao 1 do relatorio (Cabecalho, campos das tabelas SUA e SA3)
+Local oSection2             //Objeto secao 2 do relatorio (Itens, campos das tabelas SUA e SU7)
+Local oSection3             //Objeto secao 3 do relatorio (Totalizador)
+Local oSumLiq
+Local cAlias1 := "SUA"     //Alias da consulta Embedded SQL
+
+#IFDEF TOP
+	cAlias1	:= GetNextAlias()						// Pega o proximo Alias Disponivel
+#ENDIF
+
+// "Ranking de Vendas" # // "Este programa ira emitir uma listagem contendo os vendedores e os totais" #
+// "das vendas realizadas por eles e tambem podendo ser analisado por operador" #
+// "A emissao ocorrera baseada nos parametros do relatorio"
+DEFINE REPORT oReport NAME "TMKR004" TITLE STR0001 PARAMETER "TMK004" ACTION {|oReport| Tkr004PrtRpt( oReport, cAlias1 )} DESCRIPTION STR0002 + STR0003 + STR0004
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Define a secao1 do relatorio, informando que o arquivo principal ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+DEFINE SECTION oSection1 OF oReport TITLE STR0011 TABLES "SUA", "SA3" //Vendedor
+DEFINE SECTION oSection2 OF oSection1 TITLE STR0018 TABLES "SUA", "SU7" //Operador 
+DEFINE SECTION oSection3 OF oReport TITLE STR0019 //Total do ranking 
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Define as celulas que irao aparecer na secao1³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ   
+DEFINE CELL NAME "UA_VEND" 	OF oSection1 SIZE 10
+DEFINE CELL NAME "A3_NOME" 	OF oSection1 SIZE 30
+DEFINE CELL NAME "S1_VRFAT" OF oSection1 TITLE STR0017 SIZE 15 	// "Valor faturado"
+DEFINE CELL NAME "S1_RANK" 	OF oSection1 TITLE STR0018 SIZE 8 	// "Ranking"
+
+DEFINE CELL NAME "UA_VEND" 	OF oSection2 SIZE 10
+DEFINE CELL NAME "U7_NOME" 	OF oSection2 SIZE 30
+DEFINE CELL NAME "S1_VRFAT" OF oSection2 TITLE STR0017 SIZE 15	// "Valor faturado"
+DEFINE CELL NAME "S1_RANK" 	OF oSection2 TITLE STR0018 SIZE 8 	// "Ranking"
+
+DEFINE CELL NAME "S3_LABEL"	OF oSection3 TITLE STR0020 SIZE 50 	// "Descrição"
+DEFINE CELL NAME "S3_VRFAT"	OF oSection3 TITLE STR0019 SIZE 15	// "Total faturado"
+DEFINE CELL NAME "S3_RANK"	OF oSection3 TITLE STR0018 SIZE 8	// "Ranking"
+
+Return(oReport)  
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³Tkr004PrtRpt ³ Autor ³Michel W. Mosca     ³ Data ³24/07/2006³±±
+±±³          ³             ³       ³                    ³      ³          ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Rotina responsavel pela impressao do relatorio de           ³±±
+±±³          ³Ranking de vendas no release 4.                             ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ Tkr004PrtRept(ExpO1,ExpC2)                                 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ ExpO1 = objeto relatorio                                   ³±±
+±±³          ³ ExpC1 = alias da query atual                               ³±±
+±±³          ³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ Generico                                                   ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function Tkr004PrtRpt(oReport, cAlias1)
+Local oSection1 := oReport:Section(1)		//Objeto secao 1 do relatorio (Cabecalho, campos das tabelas SUA e SB1)
+Local oSection2 := oSection1:Section(1)		//Objeto secao 2 do relatorio (Itens, campos da tabela SU2)
+Local oSection3 := oReport:Section(2)		//Objeto secao 3 do relatorio (Totalizador)
+Local cFiltro	:= ""                      //String contendo o filtro de busca a ser utilizado com DBF
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Declaracao de variaveis especificas para este relatorio³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Local nTotGer	:= 0			// Total geral
+Local aTotVend	:= {}			// Total por vendedor
+Local aTotOper	:= {}			// Total por operador
+Local nI		:= 0			// Controle
+Local nPos		:= 0			// Ponteiro da pesquisa no array
+Local cNomeVen	:= ""
+
+#IFDEF TOP 
+	Local cCanc := ""               //Codigo para cancelados
+	Local cMV03 := DtoS(mv_par03)	//Parametro 03 convertido no formato de data do sistema
+	Local cMV04 := DtoS(mv_par04)	//Parametro 04 convertido no formato de data do sistema
+
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Transforma parametros do tipo Range em expressao SQL para ser utilizada na query ³
+	//³Exemplo Word, nao intervalos pre definidos (mais utilizado pelo RH - Ferias)     ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	MakeSqlExpr("TMKR007")      
+	
+	BEGIN REPORT QUERY oSection1
+ 	BeginSQL alias cAlias1
+		SELECT 	UA_FILIAL,	UA_VEND,	UA_CANC,	UA_EMISSAO
+				UA_OPER,	UA_VLRLIQ,	UA_OPERADO		
+		FROM 	%table:SUA% SUA
+		WHERE	 SUA.UA_FILIAL = %xFilial:SUA% AND
+				 SUA.UA_VEND BETWEEN %exp:mv_par01% AND %exp:mv_par02% AND
+				 SUA.UA_EMISSAO BETWEEN %exp:cMV03% AND %exp:cMV04% AND				 				 
+				 SUA.UA_OPER = '1' AND
+				 SUA.UA_CANC = %exp:cCanc% AND
+				 SUA.%notDel%
+		ORDER BY UA_FILIAL, UA_VEND, UA_OPERADO    
+
+    EndSql    
+	END REPORT QUERY oSection1 
+                       
+
+#ELSE 
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Utilizar a funcao MakeAdvlExpr, somente quando for utilizar o range de parametros³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	MakeAdvplExpr("TMK004")       
+	
+	DbSelectArea("SUA")
+	cIndex := CriaTrab(Nil,.F.)
+	IndRegua("SUA",cIndex,"UA_FILIAL+UA_VEND+UA_OPERADO",,,STR0008) //"Selecionando Registros..."
+	nIndex := RetIndex("SUA")
+	DbSetIndex(cIndex+OrdBagExt())
+	DbSetOrder(nIndex+1)
+	
+	MsSeek(xFilial("SUA") + Mv_Par01, .T.)	
+	oReport:SetMeter(RecCount())
+
+#ENDIF
+
+While	(!Eof())							.AND.;
+		(cAlias1)->UA_FILIAL == xFilial("SUA")	.AND.;
+		(cAlias1)->UA_VEND	>=	Mv_Par01		.AND.;
+		(cAlias1)->UA_VEND	<=	Mv_Par02
+
+	If oReport:Cancel()
+		Exit
+	EndIf	
+	
+
+	#IFNDEF TOP
+		If !Empty((cAlias1)->UA_CANC)	// Cancelados
+			DbSkip()
+			Loop
+		Endif
+		
+		If (cAlias1)->UA_EMISSAO <= Mv_Par03 .AND. (cAlias1)->UA_EMISSAO >= Mv_Par04
+			DbSkip()
+			Loop
+		Endif
+		
+		If VAL((cAlias1)->UA_OPER) <> FATURAMENTO
+			DbSkip()
+			Loop
+		Endif
+	#ENDIF
+			
+	nTotGer+=(cAlias1)->UA_VLRLIQ
+			
+	// Procura pelo codigo do vendedor desse atendimento
+	nPos := ASCAN(aTotVend, {|x| x[1]==(cAlias1)->UA_VEND} )
+	If nPos == 0
+		// Adiciona o Vendedor no array de totais
+		AAdd( aTotVend, {(cAlias1)->UA_VEND, (cAlias1)->UA_VLRLIQ })
+	Else
+		// Acumula o total desse atendimento para esse vendedor
+		aTotVend[nPos][2] += (cAlias1)->UA_VLRLIQ
+	Endif
+			
+	nPos := ASCAN(aTotOper, {|x| x[1] == (cAlias1)->UA_VEND .AND. x[2] == (cAlias1)->UA_OPERADO })
+	If nPos == 0
+		AAdd( aTotOper, {(cAlias1)->UA_VEND, (cAlias1)->UA_OPERADO, (cAlias1)->UA_VLRLIQ })
+	Else
+		aTotOper[nPos][3] += (cAlias1)->UA_VLRLIQ
+	Endif
+	
+	DbSelectArea(cAlias1)
+	DbSkip()                
+	oReport:IncMeter()	
+End  
+
+If nTotGer > 0
+	oSection1:Init()
+	aSort(aTotVend,,, {|x,y| x[2] > y[2]} )		// Decrescente
+	aSort(aTotOper,,, {|x,y| x[1] < y[1]} )		// Crescente
+	
+	For nI := 1 To Len(aTotVend)
+			
+		DbSelectArea("SA3")
+		DbSetOrder(1)
+		If MsSeek(xFilial("SA3") + aTotVend[nI][1])
+		   cNomeVen := SA3->A3_NOME
+		Else
+		   cNomeVen := STR0013 //"Nao Localizado"  
+		Endif	   
+		oSection1:Cell("UA_VEND"):SetValue(aTotVend[nI][1])
+		oSection1:Cell("A3_NOME"):SetValue(cNomeVen)
+		oSection1:Cell("S1_VRFAT"):SetValue(Transform(aTotVend[nI][2],'@E 999,999,999.99'))
+		oSection1:Cell("S1_RANK"):SetValue(Transform(aTotVend[nI][2]/nTotGer*100,'@E 999.99') + " %")
+		oSection1:PrintLine()
+		
+		// Se foi selecionado a quebra por Operador
+		If Mv_Par05 == 1		
+			nPos := ASCAN(aTotOper, {|x| x[1] == aTotVend[nI][1] })
+			If nPos > 0      
+                oSection2:Init()
+				While aTotOper[nPos][1] == aTotVend[nI][1]
+					
+					DbSelectArea("SU7")
+					DbSetOrder(1)
+					MsSeek(xFilial("SU7") + aTotOper[nPos][2])
+					
+
+			  		oSection2:Cell("UA_VEND"):SetValue(aTotOper[nPos][2])
+			  		oSection2:Cell("U7_NOME"):SetValue(STR0014+SU7->U7_NOME)
+			  		oSection2:Cell("S1_VRFAT"):SetValue(Transform(aTotOper[nPos][3],'@E 999,999,999.99'))
+			  		oSection2:Cell("S1_RANK"):SetValue(Transform(aTotOper[nPos][3]/aTotVend[nI][2]*100,'@E 999.99') + " %")
+					oSection2:PrintLine()
+
+					
+					nPos++
+					If nPos > Len(aTotOper)
+						Exit
+					Endif
+				End
+				oSection2:Finish()
+			Endif
+			
+			
+		Endif
+	
+	Next nI
+	oSection1:Finish()	
+	If nTotGer > 0
+		oSection3:Init()
+		oReport:FatLine()
+		oSection3:Cell("S3_LABEL"):SetValue(STR0010 + DtoC(Mv_Par03) + "a" + DtoC(Mv_Par04))//"Faturamento no periodo de "###" a "
+		oSection3:Cell("S3_VRFAT"):SetValue(Transform(nTotGer,'@E 999,999,999.99'))	
+		oSection3:Cell("S3_RANK"):SetValue("100.00 %")
+		oSection3:PrintLine()                         
+		oReport:FatLine()		
+		oSection3:Finish()
+	Endif                           
+
+Else
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Caso nada tenha sido impresso, entao imprime uma menssagem de aviso³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	oReport:PrintText(STR0012)  	
+EndIf	
+            
+
+
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Quebra a linha, caso existam muitas colunas³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+oSection1:SetLineBreak()
+
+
+
+Return(.T.)

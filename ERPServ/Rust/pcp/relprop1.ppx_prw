@@ -1,0 +1,604 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 2 "e:\protheus12\rdmake\vendas\relprop1.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\TOPCONN.CH"
+#line 21 "e:\protheus12\rdmake\vendas\relprop1.prw"
+Function U_RELPROP1()
+
+Local   cDesc1      := "Este programa tem como objetivo imprimir o relatorio "
+Local   cDesc2      := "de Relacao de Propostas Comerciais Resinar"
+Local   cDesc3      := ""
+Local   cPict       := ""
+Local   aOrd        := {}
+Local   aSaldo      := {}
+Local   titulo      := ""
+Local   nLin        := 80
+Local   Cabec1      := ""
+Local   Cabec2      := ""
+Local   lImprime    := .T. 
+Private CbTxt       := ""
+Private cPerg       := "RELPROP1"
+Private lEnd        := .F. 
+Private lAbortPrint := .F. 
+Private tamanho     := "G"
+Private nomeprog    := "RELPROP1"
+Private nTipo       := 18
+Private aReturn     := {"Zebrado", 1, "Administracao", 2, 2, 1, "", 1}
+Private nLastKey    := 0
+Private cbtxt       := Space(10)
+Private cbcont      := 00
+Private nCONTFL     := 01
+Private m_pag       := 01
+Private wnrel       := "RELPROP1"
+Private cString     := "SCJ"
+Private nQuant      := 0
+Private nTot        := 0
+Private nTot1       := 0
+Private cQuery      := ""
+Private cOrdem      := ""
+Private nEntrada    := 0
+Private nSaida      := 0
+Private nSaldoAnt   := 0
+Private cCarga		:= ""
+Private nTot 		:= 0
+Private cTipDev		:= ""
+Private cMot		:= ""
+PRIVATE nTamObs     := 0
+PRIVATE nlinObs     := 0
+
+IF SM0->M0_CODIGO <> "01"
+
+
+Pergunte(cPerg, .T. )
+
+If MV_PAR01 = 1 .OR.  MV_PAR01 = 3
+	Private limite      := 220
+ELSE
+	Private limite      := 80
+ENDIF
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+If mv_par01 = 1
+
+
+	Cabec1      := oemtoansi("Num.Prop.  Emissao    Vendedor         Cli/Pro  Cod.Loj Cli/Pro  Nome Cli/Pro                              Cod.Produto      Descricao                        U.M.    Qtde.     Preço.Unit.  Total do Item   Status")
+
+	titulo      := "Relação de Propostas Comerciais - Analítico"
+ElseIF MV_PAR01 = 2
+
+
+	Cabec1      := oemtoansi("Num.Prop.  Emissao    Vendedor         Cli/Pro  Cod.Loj Cli/Pro  Nome Cli/Pro                              Total da Proposta   Prev.Fechmto   Status     ")
+
+	titulo      := "Relação de Propostas Comerciais - Sintético"
+ELSE
+	Cabec1      := oemtoansi("Num.Prop.  Emissao    Vendedor         Cli/Pro  Cod.Loj Cli/Pro  Nome Cli/Pro                              Total da Proposta   Prev.Fechmto   Status        Follow-Up")
+
+	titulo      := "Relação de Propostas Comerciais - Sintético"
+Endif
+
+
+
+
+wnrel := SetPrint(cString,NomeProg,cperg,@titulo,cDesc1,cDesc2,cDesc3, .T. ,aOrd, .T. ,Tamanho,, .T. )
+
+If nLastKey == 27
+	Return
+Endif
+
+SetDefault(aReturn,cString)
+
+If nLastKey == 27
+	Return
+Endif
+
+nTipo := If(aReturn[4]==1,15,18)
+
+
+
+
+
+RptStatus({|lEnd| R10RunReport(Cabec1,Cabec2,Titulo,nLin,@lEnd) },Titulo)
+ELSE
+	Alert("Nao funciona na empresa Rust !!!")
+ENDIF
+
+Return Nil
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function R10RunReport(Cabec1,Cabec2,Titulo,nLin,lEnd)
+
+Local nOrdem    := 0
+Local dultent   := ctod("  /  /  ")
+Local nqtdent   := 0
+Local nnaoatend := 0
+Local natend    := 0
+Local ntotreg   := 0
+
+If mv_par02 = " " .OR.  mv_par02 = NIL
+	mv_par02 := "Z"
+Endif
+
+
+
+cQuery := "SELECT CJ_FILIAL,CJ_NUM,CJ_EMISSAO,CJ_CLIENTE,CJ_LOJA,CJ_PROSPE,CJ_LOJPRO,CJ_VEND,CJ_ADVCOML,CJ_PREVFEC,CJ_ENVIADA, "
+cQuery += " CJ_DUPLIC,CJ_MOTPERD,CJ_STATUS, "
+cQuery += " ISNULL(CONVERT(VARCHAR(2047), CONVERT(VARBINARY(2047), CJ_FOLOWUP)),'') AS FOLOWUP, "
+cQUERY += " CK_FILIAL,CK_NUM,CK_ITEM,CK_PRODUTO,CK_DESCRI,CK_UM,CK_QTDVEN,CK_PRCVEN,CK_VALOR "
+cQuery += "FROM " + RetSQLname("SCJ") + " CJ, " + RetSQLname("SCK") + " CK "
+cQuery += "WHERE CJ.D_E_L_E_T_ <> '*' AND CK.D_E_L_E_T_ <> '*' "
+cQuery += " AND CJ.CJ_FILIAL = CK.CK_FILIAL AND CJ.CJ_NUM = CK.CK_NUM"
+
+If mv_par02 <> "Z"
+	cQuery += " AND CJ.CJ_STATUS = '"+MV_PAR02+"'"
+Endif
+
+cQuery += " AND CJ.CJ_EMISSAO BETWEEN '"+dtos(MV_PAR03)+"' AND '"+dtos(MV_PAR04)+"'"
+cQuery += " AND CJ.CJ_VEND BETWEEN '"+MV_PAR05+"' AND '"+MV_PAR06+"'"
+cQuery += " AND CJ.CJ_CLIENTE BETWEEN '"+MV_PAR07+"' AND '"+MV_PAR09+"'"
+cQuery += " AND CJ.CJ_LOJA BETWEEN '"+MV_PAR08+"' AND '"+MV_PAR10+"'"
+
+
+
+
+cOrdem := " ORDER BY CK.CK_FILIAL, CK.CK_NUM, CK.CK_ITEM"
+
+cQuery := cQuery + cOrdem
+
+MEMOWRIT("RELPROP1.SQL",cQuery)
+cQuery := ChangeQuery(cQuery)
+dbUseArea(.T., "TOPCONN", TCGENQRY(,,cQuery), "TMP" , .F. , .T. )
+
+dbSelectArea("TMP")
+dbGotop()
+
+SetRegua(TMP->(RecCount()) )
+
+dbGotop()
+cnumprop :=	TMP->CJ_NUM
+
+ntotvlprop  := 0
+ntotvlGeral := 0
+nStatus1    := 0
+nStatus2    := 0
+nStatus3    := 0
+nStatus4    := 0
+nStatus5    := 0
+nStatus6    := 0
+vlStatus1   := 0
+vlStatus2   := 0
+vlStatus3   := 0
+vlStatus4   := 0
+vlStatus5   := 0
+vlStatus6   := 0
+
+If mv_par01 = 1
+	While !Eof()
+		If TMP->CJ_CLIENTE<>"000001"
+			If (TMP->CJ_CLIENTE < MV_PAR07 .and.  TMP->CJ_LOJA <= MV_PAR08) .or.  (TMP->CJ_CLIENTE > MV_PAR09 .and.  TMP->CJ_LOJA >= MV_PAR10)
+				DbSkip()
+				Loop
+			Endif
+
+
+
+
+
+
+
+
+
+		Endif
+
+   		If mv_par11 = 2 .and.  TMP->CJ_STATUS="R"
+			DbSkip()
+			Loop
+		Endif
+		If mv_par12 = 2 .and.  (TMP->CJ_DUPLIC="S" .OR.  TMP->CJ_STATUS="E")
+			DbSkip()
+			Loop
+		Endif
+
+
+
+
+		If lEnd
+			PrintOut(nLin,00,"*** CANCELADO PELO OPERADOR ***",)
+			Exit
+		Endif
+
+
+
+
+
+		If nLin > 66
+			Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+			nLin := 8
+		Endif
+
+
+
+
+
+
+		PrintOut(nLin,001,TMP->CJ_NUM,)
+		PrintOut(nLin,011,STOD(TMP->CJ_EMISSAO),)
+		PrintOut(nLin,022,POSICIONE("SA3",1,XFILIAL("SA3")+TMP->CJ_VEND,"A3_NREDUZ"),)
+		PrintOut(nLin,042,IIF(TMP->CJ_CLIENTE="000001","P","C"),)
+		PrintOut(nLin,051,IIF(TMP->CJ_CLIENTE="000001",TMP->CJ_PROSPE+"-"+TMP->CJ_LOJPRO,TMP->CJ_CLIENTE+"-"+TMP->CJ_LOJA),)
+		PrintOut(nLin,065,IIF(TMP->CJ_CLIENTE="000001",POSICIONE("SUS",1,XFILIAL("SUS")+TMP->CJ_PROSPE+TMP->CJ_LOJPRO,"US_NOME"),POSICIONE("SA1",1,XFILIAL("SA1")+TMP->CJ_CLIENTE+TMP->CJ_LOJA,"A1_NOME")),)
+		PrintOut(nLin,107,TMP->CK_PRODUTO,)
+		PrintOut(nLin,124,TMP->CK_DESCRI,)
+		PrintOut(nLin,157,TMP->CK_UM,)
+		PrintOut(nLin,163,TMP->CK_QTDVEN,"@E 99999.999")
+		PrintOut(nLin,174,TMP->CK_PRCVEN,"@E 99,999.99")
+		PrintOut(nLin,188,TMP->CK_VALOR,"@E 9,999,999.99")
+		nLin := nLin + 1
+
+		ntotvlprop  += TMP->CK_VALOR
+		ntotvlGeral += TMP->CK_VALOR
+
+		cStatusOld := TMP->CJ_STATUS
+		dbSelectArea("TMP")
+		dbSkip()
+
+		If 	TMP->CJ_NUM <> cnumprop .or.  eof()
+			cStatus := ""
+			Do Case
+				Case cStatusOld="A"
+					cStatus := "Em Aberto"
+					nStatus1 += 1
+					vlStatus1 += ntotvlprop
+				Case cStatusOld="B"
+					cStatus := "Efetivada"
+					nStatus2 += 1
+					vlStatus2 += ntotvlprop
+				Case cStatusOld="C"
+					cStatus := "Não Efetivada"
+					nStatus3 += 1
+					vlStatus3 += ntotvlprop
+				Case cStatusOld="D"
+					cStatus := "Não Enviada"
+					nStatus4 += 1
+					vlStatus4 += ntotvlprop
+				Case cStatusOld="R"
+					cStatus := "Revisada"
+					nStatus5 += 1
+					vlStatus5 += ntotvlprop
+				Case cStatusOld="E"
+					cStatus := "Em Duplicidade"
+					nStatus6 += 1
+					vlStatus6 += ntotvlprop
+			EndCase
+
+			ntotreg += 1
+
+			If nLin+5 > 66
+				Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+				nLin := 8
+				PrintOut(nLin,001,replicate("-",limite),)
+				nLin := nLin + 1
+				PrintOut(nLin,160,"Total da Proposta:",)
+				PrintOut(nLin,188,ntotvlprop,"@E 9,999,999.99")
+				PrintOut(nLin,205,oemtoansi(cStatus),)
+				nLin := nLin + 1
+				PrintOut(nLin,001,replicate("-",limite),)
+				nLin := nLin + 1
+				ntotvlprop := 0
+				cnumprop :=	TMP->CJ_NUM
+			Else
+				PrintOut(nLin,001,replicate("-",limite),)
+				nLin := nLin + 1
+				PrintOut(nLin,160,"Total da Proposta:",)
+				PrintOut(nLin,188,ntotvlprop,"@E 9,999,999.99")
+				PrintOut(nLin,205,oemtoansi(cStatus),)
+				nLin := nLin + 1
+				PrintOut(nLin,001,replicate("-",limite),)
+				nLin := nLin + 1
+				ntotvlprop := 0
+				cnumprop :=	TMP->CJ_NUM
+			Endif
+		Endif
+	EndDo
+Elseif mv_par01 >= 2
+	While !Eof()
+		If TMP->CJ_CLIENTE<>"000001"
+			If (TMP->CJ_CLIENTE < MV_PAR07 .and.  TMP->CJ_LOJA <= MV_PAR08) .or.  (TMP->CJ_CLIENTE > MV_PAR09 .and.  TMP->CJ_LOJA >= MV_PAR10)
+				DbSkip()
+				Loop
+			Endif
+
+
+
+
+
+
+
+
+
+		Endif
+
+		If mv_par11 = 2 .and.  TMP->CJ_STATUS="R"
+			DbSkip()
+			Loop
+		Endif
+
+		If mv_par12 = 2 .and.  (TMP->CJ_DUPLIC="S" .OR.  TMP->CJ_STATUS="E")
+			DbSkip()
+			Loop
+		Endif
+
+
+
+		If lEnd
+			PrintOut(nLin,00,"*** CANCELADO PELO OPERADOR ***",)
+			Exit
+		Endif
+
+
+
+		If nLin > 66
+			Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+			nLin := 8
+		Endif
+		cnum     	:= TMP->CJ_NUM
+		demissao 	:= TMP->CJ_EMISSAO
+		cvend    	:= TMP->CJ_VEND
+		ccliente 	:= TMP->CJ_CLIENTE
+		cloja    	:= TMP->CJ_LOJA
+		cprospe  	:= TMP->CJ_PROSPE
+		clojpro  	:= TMP->CJ_LOJPRO
+		nvalor   	:= TMP->CK_VALOR
+		dprevfec 	:= TMP->CJ_PREVFEC
+		cnumprop    := TMP->CJ_NUM
+		ntotvlprop  += TMP->CK_VALOR
+		ntotvlGeral += TMP->CK_VALOR
+		cStatusOld  := TMP->CJ_STATUS
+		cFolowup    := TMP->FOLOWUP
+		nTamObs		:= len(alltrim(cFolowup))
+
+		dbSelectArea("TMP")
+		dbSkip()
+
+		If 	TMP->CJ_NUM <> cnumprop .or.  eof()
+			cStatus := ""
+			Do Case
+				Case cStatusOld="A"
+					cStatus := "Em Aberto"
+					nStatus1 += 1
+					vlStatus1 += ntotvlprop
+				Case cStatusOld="B"
+					cStatus := "Efetivada"
+					nStatus2 += 1
+					vlStatus2 += ntotvlprop
+				Case cStatusOld="C"
+					cStatus := "Não Efetivada"
+					nStatus3 += 1
+					vlStatus3 += ntotvlprop
+				Case cStatusOld="D"
+					cStatus := "Não Enviada"
+					nStatus4 += 1
+					vlStatus4 += ntotvlprop
+				Case cStatusOld="R"
+					cStatus := "Revisada"
+					nStatus5 += 1
+					vlStatus5 += ntotvlprop
+				Case cStatusOld="E"
+					cStatus := "Em Duplicidade"
+					nStatus6 += 1
+					vlStatus6 += ntotvlprop
+			EndCase
+
+
+
+
+
+
+			PrintOut(nLin,001,cnum,)
+			PrintOut(nLin,011,STOD(demissao),)
+			PrintOut(nLin,022,POSICIONE("SA3",1,XFILIAL("SA3")+cvend,"A3_NREDUZ"),)
+			PrintOut(nLin,042,IIF(ccliente="000001","P","C"),)
+			PrintOut(nLin,051,IIF(ccliente="000001",cprospe+"-"+clojpro,ccliente+"-"+cloja),)
+			PrintOut(nLin,065,IIF(ccliente="000001",POSICIONE("SUS",1,XFILIAL("SUS")+cprospe+clojpro,"US_NOME"),POSICIONE("SA1",1,XFILIAL("SA1")+ccliente+cloja,"A1_NOME")),)
+			PrintOut(nLin,111,ntotvlprop,"@E 99,999,999.99")
+			PrintOut(nLin,129,STOD(dprevfec),)
+			PrintOut(nLin,142,oemtoansi(cStatus),)
+
+			If mv_par01 = 3
+
+
+
+				_cObserv  := cFolowup
+				IF LEN(ALLTRIM(_cObserv)) = 0
+					PrintOut(nlin,0157,oemtoansi(ALLTRIM(_cObserv)),)
+				ELSE
+					For _ni := 1 to MlCount(ALLTRIM(_cObserv),58)
+						_cLine := Memoline(ALLTRIM(_cObserv),58,_ni,, .T. )
+						PrintOut(nlin,0157,oemtoansi(_cLine),)
+						nlin++
+
+						If nlin > 66
+							nlin := 8
+							Cabec(titulo,cabec1,cabec2,nomeprog,Tamanho,nTipo)
+						EndIf
+					next
+				ENDIF
+			ENDIF
+			nLin ++
+			ntotvlprop 	:= 0
+			ntotreg     += 1
+		Endif
+	EndDo
+Endif
+
+
+If nLin+10 > 66
+	Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+	nLin := 8
+Endif
+
+PrintOut(nLin,001,replicate("-",limite),)
+nLin := nLin + 1
+PrintOut(nLin,070,oemtoansi("Valor Total das Propostas Listadas: "),)
+PrintOut(nLin,_PCOL()+2,ntotvlGeral,"@E 99,999,999,999.99")
+nLin := nLin + 1
+PrintOut(nLin,070,oemtoansi("Propostas Em Aberto...............: "),)
+PrintOut(nLin,_PCOL()+2,vlStatus1,"@E 99,999,999,999.99")
+PrintOut(nLin,_PCOL()+6,((vlStatus1/ntotvlGeral)*100),"@E 999.99")
+PrintOut(nLin,_PCOL(),"%",)
+PrintOut(nLin,_PCOL()+2,nStatus1,"@E 9,999,999")
+nLin := nLin + 1
+PrintOut(nLin,070,oemtoansi("Propostas Efetivadas..............: "),)
+PrintOut(nLin,_PCOL()+2,vlStatus2,"@E 99,999,999,999.99")
+PrintOut(nLin,_PCOL()+6,((vlStatus2/ntotvlGeral)*100),"@E 999.99")
+PrintOut(nLin,_PCOL(),"%",)
+PrintOut(nLin,_PCOL()+2,nStatus2,"@E 9,999,999")
+nLin := nLin + 1
+PrintOut(nLin,070,oemtoansi("Propostas Não Efetivadas..........: "),)
+PrintOut(nLin,_PCOL()+2,vlStatus3,"@E 99,999,999,999.99")
+PrintOut(nLin,_PCOL()+6,((vlStatus3/ntotvlGeral)*100),"@E 999.99")
+PrintOut(nLin,_PCOL(),"%",)
+PrintOut(nLin,_PCOL()+2,nStatus3,"@E 9,999,999")
+nLin := nLin + 1
+PrintOut(nLin,070,oemtoansi("Propostas Não Enviadas............: "),)
+PrintOut(nLin,_PCOL()+2,vlStatus4,"@E 99,999,999,999.99")
+PrintOut(nLin,_PCOL()+6,((vlStatus4/ntotvlGeral)*100),"@E 999.99")
+PrintOut(nLin,_PCOL(),"%",)
+PrintOut(nLin,_PCOL()+2,nStatus4,"@E 9,999,999")
+nLin := nLin + 1
+PrintOut(nLin,070,oemtoansi("Propostas Revisadas...............: "),)
+PrintOut(nLin,_PCOL()+2,vlStatus5,"@E 99,999,999,999.99")
+PrintOut(nLin,_PCOL()+6,((vlStatus5/ntotvlGeral)*100),"@E 999.99")
+PrintOut(nLin,_PCOL(),"%",)
+PrintOut(nLin,_PCOL()+2,nStatus5,"@E 9,999,999")
+nLin := nLin + 1
+PrintOut(nLin,070,oemtoansi("Propostas Em Duplicidade..........: "),)
+PrintOut(nLin,_PCOL()+2,vlStatus6,"@E 99,999,999,999.99")
+PrintOut(nLin,_PCOL()+6,((vlStatus6/ntotvlGeral)*100),"@E 999.99")
+PrintOut(nLin,_PCOL(),"%",)
+PrintOut(nLin,_PCOL()+2,nStatus6,"@E 9,999,999")
+nLin := nLin + 1
+PrintOut(nLin,070,oemtoansi("Total de Propostas Listadas.......: "),)
+PrintOut(nLin,_PCOL()+25,((nstatus1/ntotreg)*100)+((nstatus2/ntotreg)*100)+((nstatus3/ntotreg)*100)+((nstatus4/ntotreg)*100)+((nstatus5/ntotreg)*100)+((nstatus6/ntotreg)*100),"@E 999.99")
+PrintOut(nLin,_PCOL(),"%",)
+PrintOut(nLin,_PCOL()+2,ntotreg,"@E 9,999,999")
+nLin := nLin + 1
+PrintOut(nLin,001,replicate("-",limite),)
+
+
+
+
+
+Set( 20, "SCREEN" )
+
+
+
+
+If aReturn[5]==1
+	dbCommitAll()
+	Set( 24, "" )
+	OurSpool(wnrel)
+Endif
+
+MS_FLUSH()
+dbclosearea( "TMP" )
+
+Return Nil
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function RP9CRIASX1()
+
+Local cAlias := Alias()
+Local aRegs  := {}
+Local  nI    := 0
+Local  nJ    := 0
+
+cPerg := PADR(cPerg,6)
+
+dbSelectArea("SX1")
+dbSetOrder(1)
+
+
+AADD(aRegs,{cPerg,"01"	,"Tipo de Relatorio   ?"	,"Tipo de Relatorio ?"		,"Tipo de Relatorio ?"	,"mv_ch1"	,"N"	,01			,0			,2			,"C"	,""			,"mv_par01"	,"Analitico","Analitico","Analitico",""			,""			,"Sintetico","Sintetico","Sintetico",""		 ,""		,"Sintetico FOL-UP","Sintetico","Sintetico"	,""      ,""      ,""     ,""			,""			,""		 ,""		 ,""        ,""        ,""        ,""      ,""   ,"S"	 ,""		,""		,""			,""})
+AADD(aRegs,{cPerg,"02"	,"Status de Propostas ?"	,"Status de Propostas ?" 	,"Status de Propostas ?","mv_ch2"	,"C"	,01			,0			,0			,"C"	,""			,"mv_par02" ,""			,""			,""   		,"Z"		,""			,""			,""			,""			,""		 ,""		,""		 	,""			,""				,""      ,""      ,""     ,""			,""			,""		 ,""		 ,""        ,""        ,""        ,""      ,"ZS" ,"S"	 ,""		,""		,""			,""})
+AADD(aRegs,{cPerg,"03"	,"Emissao de ?"		   		,"Emissao de ?"				,"Emissao de ?"			,"mv_ch3"	,"D"	,08			,0			,0			,"G"	,""			,"mv_par03"	,""			,""			,""   		,"20110101" ,""			,""			,""			,""			,""		 ,""		,""		 	,""			,""				,""      ,""      ,""     ,""			,""			,""		 ,""		 ,""        ,""        ,""        ,""      ,""	  ,""	 ,""		,""		,""			,""})
+AADD(aRegs,{cPerg,"04"	,"Emissao ate ?"			,"Emissao ate ?"			,"Emissao ate ?"		,"mv_ch4"	,"D"	,08			,0			,0			,"G"	,""			,"mv_par04"	,""			,""			,""   		,"20110427" ,""			,""			,""			,""			,""		 ,""		,""			,""			,""				,""      ,""      ,""     ,""			,""			,""		 ,""		 ,""        ,""        ,""        ,""      ,""	  ,""	 ,""		,""		,""			,""})
+AADD(aRegs,{cPerg,"05"	,"Vendedor de ?"			,"Vendedor de ?"			,"Vendedor de ?"		,"mv_ch5"	,"C"	,06			,0			,0			,"G"	,""			,"mv_par05"	,""			,""			,""   		,"027	  "	,""			,""			,""			,""			,""		 ,""		,""		 	,""			,""				,""      ,""      ,""     ,""			,""			,""		 ,""		 ,""        ,""        ,""        ,""      ,"SA3","	S"   ,""		,""		,""			,""})
+AADD(aRegs,{cPerg,"06"	,"Vendedor ate ?"			,"Vendedor ate ?"			,"Vendedor ate ?"		,"mv_ch6"	,"C"	,06			,0			,0			,"G"	,""			,"mv_par06"	,""			,""			,""   		,"027	  "	,""			,""			,""			,""			,""		 ,""		,""		 	,""			,""				,""      ,""      ,""     ,""			,""			,""		 ,""		 ,""        ,""        ,""        ,""      ,"SA3","	S"	 ,""		,""		,""			,""})
+AADD(aRegs,{cPerg,"07"	,"Cliente de ?"				,"Cliente de ?"				,"Cliente de ?"			,"mv_ch7"	,"C"	,06			,0			,0			,"G"	,""			,"mv_par07"	,""			,""			,""   		,"RU0042  "	,""			,""			,""			,""			,""		 ,""		,""		 	,""			,""		   		,""      ,""      ,""     ,""			,""			,""		 ,""		 ,""        ,""        ,""        ,""      ,"SA1","	S"	 ,""		,""		,""			,""})
+AADD(aRegs,{cPerg,"08"	,"Loja de ?"				,"Loja de ?"				,"Loja de ?	"			,"mv_ch8"	,"C"	,02			,0			,0			,"G"	,""			,"mv_par08"	,""			,""			,""   		,"01	  "	,""			,""			,""			,""			,""		 ,""		,""		 	,""			,""				,""      ,""      ,""     ,""			,""			,""		 ,""		 ,""        ,""        ,""        ,""      ,""	  ,""	 ,""		,""		,""			,""})
+AADD(aRegs,{cPerg,"09"	,"Cliente ate ?"			,"Cliente ate ?"			,"Cliente ate ?	"		,"mv_ch9"	,"C"	,06			,0			,0			,"G"	,""			,"mv_par09"	,""			,""			,""   		,"RU0042  "	,""			,""			,""			,""			,""		 ,""		,""		 	,""			,""				,""      ,""      ,""     ,""			,""			,""		 ,""		 ,""        ,""        ,""        ,""      ,"SA1","S"	 ,""		,""		,""			,""})
+AADD(aRegs,{cPerg,"10"	,"Loja ate ?"				,"Loja ate ?"				,"Loja ate ?	"		,"mv_cha"	,"C"	,02			,0			,0			,"G"	,""			,"mv_par10"	,""			,""			,""   		,"01	  " ,""			,""			,""			,""			,""		 ,""		,""		 	,""			,""				,""      ,""      ,""     ,""			,""			,""		 ,""		 ,""        ,""        ,""        ,""      ,""	  ,""	 ,""		,""		,""			,""})
+AADD(aRegs,{cPerg,"11"	,"Lista Revisadas ?"		,"Lista Revisadas ?"		,"Lista Revisadas ?	"	,"mv_chB"	,"N"	,01			,0			,2			,"C"	,""			,"mv_par11"	,"Sim"		,"Sim"		,"Sim"		,""			,""			,"Nao"		,"Nao"		,"Nao"		,""		 ,""		,""		 	,""			,""				,""      ,""      ,""     ,""			,""			,""		 ,""		 ,""        ,""        ,""        ,""      ,""	  ,""	 , ""		,""		,""			,""})
+AADD(aRegs,{cPerg,"12"	,"Lista Duplicadas ?"		,"Lista Duplicadas ?"		,"Lista Duplicadas ?"	,"mv_chC"	,"N"	,01			,0			,2			,"C"	,""			,"mv_par12"	,"Sim"		,"Sim"		,"Sim"		,""			,""			,"Nao"		,"Nao"		,"Nao"		,""		 ,""		,""			,""			,""		   		,""      ,""      ,""     ,""			,""			,""		 ,""		 ,""        ,""        ,""        ,""      ,""	  ,""	 ,""		,""		,""			,""})
+
+
+
+
+
+
+
+For i:= 1 to Len(aRegs[i,2])
+	If !dbSeek(cPerg+aRegs[i,2])
+		RecLock("SX1", .T. )
+		For j:= 1 to FCount()
+			If j <= Len(aRegs[i])
+				FieldPut(j,aRegs[i,j])
+			Endif
+		next
+		MsUnlock()
+	Endif
+next
+
+dbSelectArea(cAlias)
+
+Return Nil

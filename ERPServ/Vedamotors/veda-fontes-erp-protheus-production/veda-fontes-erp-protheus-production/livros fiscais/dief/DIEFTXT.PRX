@@ -1,0 +1,220 @@
+#include "rwmake.ch"
+
+User Function Dieftxt()
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Declaracao de variaveis utilizadas no programa atraves da funcao    ³
+//³ SetPrvt, que criara somente as variaveis definidas pelo usuario,    ³
+//³ identificando as variaveis publicas do sistema utilizadas no codigo ³
+//³ Incluido pelo assistente de conversao do AP5 IDE                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+SetPrvt("CPERG,AREGISTROS,I,J,LPERG,CEXER")
+SetPrvt("CARQMTA,CARQTXT,NFEZ,AOP,CTITULO,CMSG")
+SetPrvt("NOP,CARQBKP,NHANDLE,NLINSC,CINSCX,NLINHAS")
+SetPrvt("NDIEF,CINSCA,CLINHA,CVALOR,NPOS,CVALS")
+
+/*SIGAVILLE
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³ Cliente     ³ TODOS DA SIGAVILLE                                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Programa     ³ DIEFTXT.PRX      ³ Responsavel ³ CRELE C. DA COSTA      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o    ³ GERA O .TXT PARA A RECEITA.                             ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Data        ³ 17/04/99         ³ Implantacao ³                        ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Programador ³ CRELE C. DA COSTA                                       ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Objetivos   ³ GERAR ARQUIVO .TXT PARA A RECEITA.                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Arquivos    ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Indices     ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Parametros  ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Observacoes ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Cuidados na ³                                                         ³±±
+±±³ Atualizacao ³                                                         ³±±
+±±³ de versao   ³                                                         ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+
+cPerg := "DIEFTT"
+aRegistros := {}
+AADD(aRegistros,{cPerg,"01","Caminho do arquivo:","mv_ch1","C",30,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+
+//Cria as perguntas no SX1
+CriaSX1(cPerg,aRegistros)
+
+lPerg := Pergunte(cPerg,.t.)
+
+cExer := Strzero(Year(dDataBase),4)
+if lPerg
+   Processa({|| Geratxt()},"Gerando .TXT")// Substituido pelo assistente de conversao do AP5 IDE em 24/04/00 ==>           Processa({|| Execute(Geratxt)},"Gerando .TXT")
+endif
+RETURN
+
+Static FUNCTION GeraTXT()
+cArqMTA   := "DIEF"+Strzero(Year(dDataBase),4)+".MTA"
+cArqTXT   := alltrim(mv_par01)+"\DIEF"+Strzero(Year(dDataBase),4)+".TXT"
+nFez      := 0
+
+IF !FILE(cArqMTA)
+   MsgBox ("O arquivo "+cArqMTA+" nao existe!!!","Informa‡Æo","INFO")
+   RETURN
+ENDIF
+
+MakeDir(ALLTRIM(mv_par01))
+
+IF FILE(cArqTXT)
+   FERASE(cArqTXT)
+ENDIF
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Grava arquivo texto (.TXT)                                   ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Processa( {|| GrvTXT()} )// Substituido pelo assistente de conversao do AP5 IDE em 24/04/00 ==>        Processa( {|| Execute(GrvTXT)} )
+Return
+
+// Substituido pelo assistente de conversao do AP5 IDE em 24/04/00 ==> Function GrvTXT
+Static Function GrvTXT()
+***********************
+cArqBkp:=StrTran(cArqTXT,".TXT",".#TX")
+ferase(cArqBkp)
+FRename(cArqTXT,cArqBkp)
+nHandle:=MSFCREATE(cArqTXT)
+dbSelectArea("TMP")
+dbgoto(4)
+Procregua(reccount())
+nlInsc := 0
+cInscX := subs(TMP->texto,7,9)
+nLinhas:= 0
+nDief  := 1
+While !eof()
+      incproc()
+
+      if subs(TMP->texto,1,1)=="[".and.subs(TMP->texto,18,2)#"01"
+         dbSelectArea("TMP")
+         dbSkip()
+         Loop
+      endif
+
+      cInscA :=iif(subs(TMP->texto,1,1)#"[",subs(TMP->texto,7,9),subs(TMP->texto,2,9))
+      if recno()==5
+         cInscX := subs(TMP->texto,7,9)
+      endif
+
+      if cInscA#cInscX .and. recno()#4
+         cLinha := SPACE(02)+cExer+cInscX+"80"+strzero(nlInsc,03)
+         FWrite(nHandle,cLinha+chr(13)+chr(10),len(cLinha)+2)
+         nLinhas := nLinhas + 1
+         nlInsc  := 1
+         cInscX  := iif(subs(TMP->texto,1,1)#"[",subs(TMP->texto,7,9),subs(TMP->texto,2,9))
+         nDief   := nDief + 1
+      endif
+
+      if subs(TMP->texto,1,1)#"["
+         FWrite(nHandle,RTRIM(TMP->texto)+chr(13)+chr(10),len(RTRIM(TMP->texto))+2)
+         nlInsc := nlInsc+1
+         nLinhas := nLinhas + 1
+      elseif subs(TMP->texto,13,3) < "150"
+         dbSelectArea("TRB")
+         dbSeek(subs(TMP->texto,2,9)+subs(TMP->texto,13,3)+subs(TMP->texto,18,2))
+
+         if !empty(TRB->valor)
+            cValor := strzero(TRB->valor,19,2)
+            Troca()
+            cLinha := SPACE(02)+cExer+TRB->insc+"22"+TRB->codigo+cValor
+            FWrite(nHandle,cLinha+chr(13)+chr(10),len(cLinha)+2)
+            nlInsc := nlInsc+1
+            nLinhas := nLinhas + 1
+         endif
+      endif
+
+      dbSelectArea("TMP")
+      dbSkip()
+End
+cLinha := SPACE(02)+cExer+cInscX+"80"+strzero(nlInsc,03)
+FWrite(nHandle,cLinha+chr(13)+chr(10),len(cLinha)+2)
+nLinhas := nLinhas + 2
+cLinha := "99999999999999990"+strzero(nLinhas,5)+space(11)+strzero(nDief,4)
+FWrite(nHandle,cLinha+chr(13)+chr(10),len(cLinha)+2)
+FClose(nHandle)
+Return(nil)
+
+Static FUNCTION TROCA()
+**********************
+nPos   := AT(".",cValor)
+cValS  := subs(cValor,1,nPos-1)+","+subs(cValor,nPos+1,2)
+cValor := cValS
+Return(nil)
+
+Static FUNCTION V_TROCA()  
+************************
+nPos   := AT(",",cValor)
+cValS  := subs(cValor,1,nPos-1)+"."+subs(cValor,nPos+1,2)
+cValor := cValS
+Return(nil)
+
+Static Function CriaSX1(cGrupo,aPer)
+**********************************
+LOCAL lRetu := .T.
+LOCAL aReg  := {}
+Local _l, _m, _k
+dbSelectArea("SX1")
+If (FCount() == 39)
+	For _l := 1 to Len(aPer)                                   
+		Aadd(aReg,{cGrupo,aPer[_l,2],aPer[_l,3],"","",aPer[_l,4],aPer[_l,5],;
+		                  aPer[_l,6],aPer[_l,7],aPer[_l,8],aPer[_l,9],aPer[_l,10],;
+		                  aPer[_l,11],aPer[_l,12],"","",aPer[_l,13],aPer[_l,14],;
+		                  aPer[_l,15],"","",aPer[_l,16],aPer[_l,17],aPer[_l,18],"","",;
+		                  aPer[_l,19],aPer[_l,20],aPer[_l,21],"","",aPer[_l,22],;
+		                  aPer[_l,23],aPer[_l,24],"","",aPer[_l,25],aPer[_l,26],""})
+	Next _l
+Elseif (FCount() == 40)
+	For _l := 1 to Len(aPer)                                   
+		Aadd(aReg,{cGrupo,aPer[_l,2],aPer[_l,3],"","",aPer[_l,4],aPer[_l,5],;
+		                  aPer[_l,6],aPer[_l,7],aPer[_l,8],aPer[_l,9],aPer[_l,10],;
+		                  aPer[_l,11],aPer[_l,12],"","",aPer[_l,13],aPer[_l,14],;
+		                  aPer[_l,15],"","",aPer[_l,16],aPer[_l,17],aPer[_l,18],"","",;
+		                  aPer[_l,19],aPer[_l,20],aPer[_l,21],"","",aPer[_l,22],;
+		                  aPer[_l,23],aPer[_l,24],"","",aPer[_l,25],aPer[_l,26],"",""})
+	Next _l
+Elseif (FCount() == 41)
+	For _l := 1 to Len(aPer)                                   
+		Aadd(aReg,{cGrupo,aPer[_l,2],aPer[_l,3],"","",aPer[_l,4],aPer[_l,5],;
+		                  aPer[_l,6],aPer[_l,7],aPer[_l,8],aPer[_l,9],aPer[_l,10],;
+		                  aPer[_l,11],aPer[_l,12],"","",aPer[_l,13],aPer[_l,14],;
+		                  aPer[_l,15],"","",aPer[_l,16],aPer[_l,17],aPer[_l,18],"","",;
+		                  aPer[_l,19],aPer[_l,20],aPer[_l,21],"","",aPer[_l,22],;
+		                  aPer[_l,23],aPer[_l,24],"","",aPer[_l,25],aPer[_l,26],"","",""})
+	Next _l
+Elseif (FCount() == 26)
+	aReg := aPer
+Endif
+
+dbSelectArea("SX1")
+For _l := 1 to Len(aReg)
+	If !dbSeek(cGrupo+StrZero(_l,02,00))
+		RecLock("SX1",.T.)
+		For _m := 1 to FCount()
+			FieldPut(_m,aReg[_l,_m])
+		Next _m
+		MsUnlock("SX1")
+	Elseif Alltrim(aReg[_l,3]) <> Alltrim(SX1->X1_PERGUNT)
+		RecLock("SX1",.F.)
+		For _k := 1 to FCount()
+			FieldPut(_k,aReg[_l,_k])
+		Next _k
+		MsUnlock("SX1")
+	Endif
+Next _l
+
+Return lRetu

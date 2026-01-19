@@ -1,0 +1,5 @@
+09/05/2021 - Guilherme Barrios
+    Fontes:
+        Brasil - Correção para texto Pix não aparecer em cliente cadastrado como pix que tenha um contrato pós 
+        
+    

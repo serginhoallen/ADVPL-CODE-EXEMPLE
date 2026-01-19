@@ -1,0 +1,21 @@
+Abrindo o fechamento 
+
+Vá para SB9
+
+SB9 -> Filtre pela ultima data do mês no qual voce vai reabrir o estoque (caso for abril, filtre pela data 30/04/2022) ->
+
+faça backup da tabela ->
+
+1632 registro bkup b9 ->
+
+delete todas as tabelas do mes ->
+
+depois vá para ->
+
+SX6
+
+Filtre por X6_VAR= MV_ULTMES
+
+X6CONTEUD= DATA DO MES ANTERIOR AO MES DO FECHAMENTO (EXEMPLO, SE PRECISA ABRIR O MES DE ABRIL, COLOQUE A ULTIMA DATA DO MES DE MARÇO)
+X6CONTSPA= DATA DO MES ANTERIOR AO MES DO FECHAMENTO (EXEMPLO, SE PRECISA ABRIR O MES DE ABRIL, COLOQUE A ULTIMA DATA DO MES DE MARÇO)
+X6CONTENG= DATA DO MES ANTERIOR AO MES DO FECHAMENTO (EXEMPLO, SE PRECISA ABRIR O MES DE ABRIL, COLOQUE A ULTIMA DATA DO MES DE MARÇO)

@@ -1,0 +1,207 @@
+//{IX} ================================================================================
+//{IX} 000010 = user function RefazSC9(cPedido)
+//{IX} ================================================================================
+#INCLUDE "PROTHEUS.CH"
+#INCLUDE "TOPCONN.CH"
+// leef - machado - 23/12/22
+// funcao para refazer a SC9, eliminando quebras e removendo lotes.
+// para posterior integração spark/carlos.
+//*******************************************************
+user function RefazSC9(cPedido)
+   local aAreaC9 := getarea()
+   local cFilSC6 := xfilial("SC6")
+   local cFilSC9 := xFilial("SC9")
+   local cFilSC0 := xFilial("SC0")
+   local aItemC9 := {}
+   local aLinhaC9:= {}
+   local nf      := 0
+   local nc      := 0
+   local z
+   local cCampo  := ""
+   local nC9Recno:= 0
+   private nPosArr := 0
+   private nPosPed := 0
+   private nPosQtd := 0
+   private nPosQt2 := 0
+   private nPosLot := 0
+   private nPosRes := 0
+   private nPosRec := 0
+   private nPosQRe := 0
+   private nPosFil := 0
+   private nPosLoc := 0
+   private nPosBli := 0
+   private nPosCre := 0
+   private nPosEst := 0
+   private nPosSeq := 0 
+   private nPosIte := 0
+   DEFAULT CPEDIDO := SC5->C5_NUM
+   //------------------------
+   conout("******************Refazsc9 pedido "+cPedido+" - "+GetEnvServer())
+   for z:=1 to 5
+       conout(procname(z))
+   next
+   //------------------------
+
+   CONOUT("  ENTROU NA REFAZ SC9 AS "+TIME())
+
+   if JaFezC9(cPedido, cFilSC9)
+      conout("JA FEZ O REFAZ, IGNORA E VOLTA") 
+      RETURN
+   endif   
+   //
+   dbselectarea("SC6")
+   dbsetorder(1)  // filial+num+item
+   if !dbseek(cFilSc6+cPedido)
+      restarea(aAreaC9)
+      RETURN
+   endif
+   dbselectarea("SC9")
+   // obtem posicao dos campos
+   for nf:=1 to fcount()
+      cCampo:=alltrim(fieldname(nf))
+      if     cCampo=="C9_PEDIDO"
+         nPosPed:=nf
+      ELSEIF cCampo=="C9_PRODUTO"
+         nPosPrd:=nf
+      ELSEIF cCampo=="C9_SEQUEN"
+         nPosSeq:=nf
+      ELSEIF cCampo=="C9_ITEM"
+         nPosIte:=nf      
+      ELSEIF cCampo=="C9_QTDLIB"
+         nPosQtd:=nf
+      ELSEIF cCampo=="C9_QTDLIB2"
+         nPosQt2:=nf
+      ELSEIF cCampo=="C9_LOTECTL"
+         nPosLot:=nf
+      ELSEIF cCampo=="C9_RESERVA"
+         nPosRes:=nf
+      ELSEIF cCampo=="C9_QTDRESE"
+         nPosQRe:=nf
+      ELSEIF cCampo=="C9_FILIAL"
+         nPosFil:=nf
+      ELSEIF cCampo=="C9_LOCAL"
+         nPosLoc:=nf
+      ELSEIF cCampo=="C9_BLINF"
+         nPosBli:=nf
+      ELSEIF cCampo=="C9_BLCRED"
+         nPosCre:=nf
+      ELSEIF cCampo=="C9_BLEST"
+         nPosEst:=nf   
+      endif
+   next
+   nPosRec:=fcount()+1
+   // obtem array com copia de campos e acumulados.
+   //BEGIN TRANSACTION
+      dbselectarea("SC9")
+      dbsetorder(1)  // filial+pedido+item+produto
+      dbseek(cFilSC9+cPedido)
+      if !found()
+         conout("NAO ACHOU SC9 PARA "+cFilSC9+cPedido)
+      ENDIF
+      do while sc9->c9_filial==cFilSC9 .and. sc9->c9_pedido=cPedido .and. !eof()
+         If sc9->c9_local == "01"
+         DbSelectArea("SC6")
+         DbSetOrder(1)  // filial+num+item+produto
+         dbseek(cFilSC6+sc9->c9_pedido+sc9->c9_item+SC9->C9_PRODUTO)
+         nPosArr :=ascan(aItemC9, {|x| x[nPosPed]==sc9->c9_pedido .and. x[nPosIte]==sc9->c9_item })
+         aLinhaC9:={}
+         nC9Recno:=sc9->(Recno())
+         DbSelectArea("SB2")
+         dbsetorder(1)  // filial+cod+local
+         dbseek(sc9->c9_filial+sc9->c9_produto+sc9->c9_local)
+         // se houver reserva, libera.
+         dbselectarea("SC9")
+         if !empty(sc9->c9_reserva)
+            conout("Desfaz Reserva "+sc9->c9_reserva)
+            cC9Reserva:=sc9->c9_reserva
+            RecLock("SC9", .f.)
+            sc9->c9_reserva:=""
+            MsUnlock()
+            //
+            DbSelectArea('SC0')
+            DbSetOrder(1)
+            DbSeek(cFilSC0+cc9reserva)
+            C0QTDORIG:=SC0->C0_QTDORIG
+            IF a430reserv({3,SC0->C0_TIPO,SC0->C0_DOCRES,SC0->C0_SOLICIT,SC0->C0_FILRES},;
+               SC0->C0_NUM,;
+               SC0->C0_PRODUTO,;
+               SC0->C0_LOCAL,;
+               SC0->C0_QUANT,;
+               { SC0->C0_NUMLOTE,;
+               SC0->C0_LOTECTL,;
+               SC0->C0_LOCALIZ,;
+               SC0->C0_NUMSERI})
+               dbselectarea("SC0")
+               msunlock()
+               DbSelectArea("SB2")
+               MsUnlock()
+            else
+               lf_conout("exclusao da reserva anterior falhou "+cC9Reserva)
+               RETURN
+            endif
+         endif
+         //
+         dbselectarea("SC9")
+         if nPosArr==0
+            for nf:=1 to fcount()
+               aadd(aLinhaC9, fieldget(nf) )
+            next
+            aadd(aLinhaC9, nC9Recno )
+            aadd(aItemC9 , aLinhaC9 )
+         else
+            // acumulo
+            aItemC9[nPosArr][nPosQtd]:=aItemC9[nPosArr][nPosQtd]+sc9->C9_QTDLIB
+            aItemC9[nPosArr][nPosQt2]:=aItemC9[nPosArr][nPosQt2]+sc9->C9_QTDLIB2
+            aItemC9[nPosArr][nPosQRe]:=aItemC9[nPosArr][nPosQRe]+sc9->C9_QTDRESE
+         endif
+         //---------------------------------------
+         // já mato o registro
+         dbselectarea("SC9")
+         dbgoto(nC9Recno)
+         if !deleted()
+            reclock("SC9",.f.)
+            dbdelete()
+            MsUnlock()
+         endif
+         Endif
+         dbselectarea("SC9")
+         dbskip()
+      enddo
+      //---------------------------------------
+      // limpo campos e refaço reservas
+      for nf:=1 to len(aItemC9)
+         aItemC9[nf][nPosRes]:= ""
+         if empty(aItemC9[nf][nPosEst]) .and. empty(aItemC9[nf][nPosCre])
+            aItemC9[nf][nPosQRe]:= 0
+         endif   
+         aItemC9[nf][nPosLot]:= ""
+      next
+      //---------------------------------------
+      // agora reincluo com as novas quantidades e reservas
+      dbselectarea("SC9")
+      for nf:=1 to len(aItemC9)
+         reclock("SC9", .t.)
+         for nc:=1 to len(aItemC9[nf])-1  // o ultimo é o recno
+            fieldput(nc, aItemC9[nf][nc])
+         NEXT
+         sc9->c9_blinf:="AG"+dtos(date())+" "+left(time(),5)+" "+GetEnvServer()
+         sc9->c9_lfagl:="S"
+         MsUnlock()
+      next
+   //END TRANSACTION
+   restarea(aAreaC9)
+RETURN
+//*******************************************************
+static function JaFezC9(cPedido, cFilSC9)
+   // verifica se a aglutinação já foi feita.
+   local lret  :=.f.
+   local aAreaQ:=getarea()
+   local cqry  :="SELECT * FROM "+retsqlname("SC9")+" WHERE C9_PEDIDO='"+cPedido+"' AND C9_FILIAL='"+cFilSC9+"' AND D_E_L_E_T_<>'*' AND C9_LFAGL='S'"
+   tcquery cqry new alias "QSC9"
+   dbgotop()
+   lRet:=!eof()
+   dbclosearea()
+   restarea(aAreaQ)
+return lRet
+//*******************************************************
+

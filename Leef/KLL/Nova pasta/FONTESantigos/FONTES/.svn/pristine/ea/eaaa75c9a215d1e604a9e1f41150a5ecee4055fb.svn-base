@@ -1,0 +1,91 @@
+#include 'protheus.ch'
+#include 'parmtype.ch'
+
+/*/{Protheus.doc} KLLOSMNT
+Programa para criar o registro na SC2 quando a OS não foi criada
+
+@type function
+@author Rafael Scheibler
+@since 13/05/2021
+@version P12.1.25
+
+@return null
+/*/
+User Function KLLOSMNT()
+
+Local aPergs    := {}
+
+Local cOrdem   := SPACE(TamSX3("TJ_ORDEM")[1])
+
+//Perguntas da rotina
+aAdd(aPergs, {1, "Ordem"    , cOrdem   ,  "", ".T."     , "STJ", ".T.", 80,  .F.})
+
+ 
+If !ParamBox(aPergs, "Informe os parâmetros da Rotina")
+
+    Return
+
+ENDIF
+
+    MsgRun("Aguarde ... ", "Montando Consulta", {|| CorrigeOS()})
+
+
+Return
+
+
+//Rotina para criar a OS correspondente
+Static Function CorrigeOS()
+
+Local cItem   := "OS"
+Local cSequen := "001"
+
+    DBSelectArea("STJ")
+    DBSetOrder(1) //TJ_FILIAL+TJ_ORDEM+TJ_PLANO+TJ_TIPOOS+TJ_CODBEM+TJ_SERVICO+TJ_SEQRELA
+    IF DBSeek(xFilial("STJ")+MV_PAR01)
+
+        //Procura a OP correspondente:
+        DBSelectArea("SC2")
+        DBSetOrder(1)
+        if !DBSeek(xFilial("SC2")+cItem+cSequen)
+
+            //Não achou a OS - Cria o registro
+            Reclock("SC2",.t.)
+
+                SC2->C2_FILIAL  := STJ->TJ_FILIAL
+                SC2->C2_NUM     := STJ->TJ_ORDEM
+                SC2->C2_ITEM    := cItem
+                SC2->C2_SEQUEN  := cSequen
+                SC2->C2_PRODUTO := "MANUTENCAO"
+                SC2->C2_CC      := STJ->TJ_CCUSTO
+                SC2->C2_EMISSAO := STJ->TJ_DTORIGI
+                SC2->C2_OBS     := "PLANO 000000"
+                SC2->C2_DATPRI  := STJ->TJ_DTPRINI
+                SC2->C2_DATPRF  := STJ->TJ_DTPRINI
+                SC2->C2_PRIOR   := "500"
+                SC2->C2_STATUS  := "U"
+                SC2->C2_DESTINA := "E"
+                SC2->C2_DATAJI  := STJ->TJ_DTPRINI
+                SC2->C2_DATAJF  := STJ->TJ_DTPRINI
+                SC2->C2_REVISAO := "001"
+                SC2->C2_BATUSR  := RetCodUsr()
+                SC2->C2_SEQPAI  := "000"
+                SC2->C2_BATROT  := "MNTA490"
+                SC2->C2_BATCH   := "S"
+                SC2->C2_BATORCA := "N"
+                SC2->C2_DIASOCI := 99
+                SC2->C2_LOCAL   := "01"
+                SC2->C2_UM      := "UN"
+                SC2->C2_TPPR    := "I"
+                SC2->C2_BLQAPON := "2"
+                SC2->C2_OPTERCE := "2"
+                SC2->C2_QUANT   := 1
+
+            MsUnlock()
+
+            MsgInfo("OP criada com sucesso!","INFO")
+        ENDIF
+
+
+    ENDIF
+
+Return

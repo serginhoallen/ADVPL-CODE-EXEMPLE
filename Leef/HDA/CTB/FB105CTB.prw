@@ -1,0 +1,237 @@
+#include "Protheus.ch"
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+ฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑ
+ฑฑษออออออออออัออออออออออหอออออออัออออออออออออออออออออหออออออัอออออออออออออปฑฑ
+ฑฑบPrograma  ณFB105CTB  บAutor  ณLucas Rodrigues     บ Data ณ  08/17/10   บฑฑ
+ฑฑฬออออออออออุออออออออออสอออออออฯออออออออออออออออออออสออออออฯอออออออออออออนฑฑ
+ฑฑบDesc.     ณ Programa para realizar a limpeza dos flags de contabiliza-บฑฑ
+ฑฑบ          ณ cao das movimentacoes bancarias 			              	 บฑฑ
+ฑฑฬออออออออออุออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออนฑฑ
+ฑฑบUso       ณ FB105CTB                                                  บฑฑ
+ฑฑศออออออออออฯออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออผฑฑ
+ฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑ
+฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿
+*/
+
+User Function FB105CTB()
+
+Local cGetTit:= Space(9)
+Local cGetPar:= Space(2)
+Local nX := 0
+Local cTitulo := "Nบ Titulo:"
+Local cParcela := "Parcela:"
+Local cPrefixo := "Prefixo:"
+Local LCHECKMARCA:= .F.
+Local LCHECKINV:= .F.
+Local dGetDT:= CtoD("")
+Local cData    := "Data Emissใo:"
+local _sFiltro := ""
+Private aDados:= {}
+Private cGetPre := UPPER(Space(3))
+Private oDlg  := Nil
+Private oBrw  := Nil
+Private oGetTit:= Nil
+Private oGetPar:= Nil
+Private oNo   := LoadBitmap(GetResources(), "LBNO")
+Private oOk   := LoadBitmap(GetResources(), "LBTIK")
+Private nopc := 0
+
+AADD(aDados, {.T., '', '', '', '', '', '', '', '', 0})
+
+DEFINE MSDIALOG oDlg FROM 0,0 TO 300,567 PIXEL TITLE 'Limpeza Flags Contabiliza็ใo (Movimenta็ใo Bancแria)'
+@ 0.1, 01 SAY cPrefixo OF oDlg
+@ 0.7, 01 GET cGetPre  OF oDlg
+@ 0.1, 05 SAY cTitulo  OF oDlg
+@ 0.7, 05 GET oGetTit VAR cGetTit OF oDlg
+@ 0.1, 12 SAY cParcela OF oDlg
+@ 0.7, 12 GET oGetPar VAR cGetPar VALID BuscaDupli(@aDados,cGetPre := UPPER(cGetPre), cGetTit, cGetPar, dGetDT, _sFiltro) OF oDlg
+@ 0.1, 15 SAY cData    OF oDlg
+@ 0.7, 15 GET oGetDt  VAR dGetDT VALID BuscaDupli(@aDados,cGetPre := UPPER(cGetPre), cGetTit, cGetPar, dGetDT, _sFiltro ) OF oDlg
+
+oBrw:= TCBrowse():New(20, 02, 285, 115, , {'', 'Dt Emissใo','Tipo Doc','Prefixo','N๚mero', 'Parcela', 'Cli/For', 'Loja', 'Valor', 'Recno'}, {15, 30, 15, 15, 25, 20, 20, 15, 20, 20}, oDlg,,,,,{||},,,,,,,.F.,,.T.,,.F.,,,)
+oBrw:SetArray(aDados)
+oBrw:bLine:= {|| {IIF(	aDados[oBrw:nAt, 01], oOk, oNo),;
+						aDados[oBrw:nAt, 02],;
+						aDados[oBrw:nAt, 03],;
+						aDados[oBrw:nAt, 04],;
+						aDados[oBrw:nAt, 05],;
+						aDados[oBrw:nAt, 06],;
+						aDados[oBrw:nAt, 07],;
+						aDados[oBrw:nAt, 08],;
+						Transform(aDados[oBrw:nAt, 09],"@e 999,999,999,999.99"),;
+						aDados[oBrw:nAt, 10]}}
+
+TButton():New(006, 170, "Marcar Todos" 		, oDlg,{|| MarkAll(@aDados,.T.) },50,010,,,.F.,.T.,.F.,,.F.,,,.F. )
+TButton():New(006, 230, "Desmarcar Todos"	, oDlg,{|| MarkAll(@aDados,.F.) },50,010,,,.F.,.T.,.F.,,.F.,,,.F. )
+
+TButton():New(138, 050, "Filtro" , oDlg,{|| _Filtro(@aDados,cGetPre, cGetTit, cGetPar, dGetDT, @_sFiltro) },40,010,,,.F.,.T.,.F.,,.F.,,,.F. )
+TButton():New(138, 190, "Confirmar" , oDlg,{|| nOpc:= 1, oDlg:End()},40,010,,,.F.,.T.,.F.,,.F.,,,.F. )
+TButton():New(138, 240, "Cancelar"	, oDlg,{|| nOpc:= 0, oDlg:End()},40,010,,,.F.,.T.,.F.,,.F.,,,.F. )
+
+
+// Evento de duplo click na celula
+oBrw:bLDblClick   := {|| AcaoOnClick()}
+
+ACTIVATE MSDIALOG oDlg CENTERED
+
+IF nOpc == 1
+	
+	cGetPre := UPPER(cGetPre)
+	
+	FOR nX := 1 TO Len(aDados)
+		
+		IF aDados[nX , 1] == .T. //para todos os dados do array ele testa se esta marcado o checkbox para deletar do banco
+			
+			DbSelectArea("SE5")
+			DbGoto(aDados[nX, 10])
+			
+			RecLock("SE5",.F.)
+			SE5->E5_LA := "N"
+			SE5->(MsUnLock())
+			
+			//MsgInfo("Baixa/Compensa็ใo do tํtulo "+aDados[nX, 3]+" "+aDados[nX, 4]+" "+aDados[nX, 5]+" "+aDados[nX, 6]+" liberado para recontabiliza็ใo")
+			
+		ENDIF
+		
+	NEXT nX
+ENDIF
+
+Return
+
+// --------------------------------------------------------------------------
+// Filtra registros no markbrowse
+Static Function _Filtro (aDados,cGetPre, cGetTit, cGetPar, dGetDT, _sFiltro)
+
+SE5->(_sFiltro := BuildExpr("SE5",oDlg))
+
+BuscaDupli(@aDados,cGetPre, cGetTit, cGetPar, dGetDT, _sFiltro)
+
+
+Return
+
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+ฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑ
+ฑฑษออออออออออัออออออออออหอออออออัออออออออออออออออออออหออออออัอออออออออออออปฑฑ
+ฑฑบPrograma  ณFB105CTB  บAutor  ณLucas Rodrigues     บ Data ณ  08/17/10   บฑฑ
+ฑฑฬออออออออออุออออออออออสอออออออฯออออออออออออออออออออสออออออฯอออออออออออออนฑฑ
+ฑฑบDesc.     ณ  confere se a duplicata   informada pelo o usuario existe  บฑฑ
+ฑฑบ          ณ  no banco de dados                                         บฑฑ
+ฑฑฬออออออออออุออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออนฑฑ
+ฑฑบUso       ณ AP                                                        บฑฑ
+ฑฑศออออออออออฯออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออผฑฑ
+ฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑ
+฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿
+*/
+
+Static Function BuscaDupli(aDados,cGetPre, cGetTit, cGetPar, dGetDT, _sFiltro)
+Local lRet			:= .T.
+Local _lContinua	:= .F.
+Local _cFilTel 		:= "E5_FILIAL == '"+xFilial("SE5")+"' "
+cGetPre 			:= UPPER(cGetPre)
+
+IF !empty(cGetPre+cGetTit+cGetPar)
+	_cFilTel += " .and. E5_PREFIXO == '"+cGetPre+"' "
+	_cFilTel += " .and. E5_NUMERO == '"+cGetTit+"' "
+	IF !empty(cGetPar)
+		_cFilTel += " .and. E5_PARCELA == '"+cGetPar+"' "
+	endif
+	_lContinua	:= .T.
+endif
+
+IF !empty(dGetDT)
+	_cFilTel += " .and. DtoS(E5_DATA) == '"+DtoS(dGetDT)+"' "
+	_lContinua	:= .T.
+endif
+
+IF !empty(_sFiltro)
+	_cFilTel += " .and. " + _sFiltro
+	_lContinua	:= .T.
+endif
+
+IF _lContinua
+	// Aplica o filtro
+	dbselectarea ("SE5")
+	set filter to &(_cFilTel)
+	SE5->(dbGoTop ())
+	aDados:= {}
+	Do While !EOF()
+		AADD(aDados, {.T., SE5->E5_DATA,SE5->E5_TIPODOC, SE5->E5_PREFIXO, SE5->E5_NUMERO, SE5->E5_PARCELA, SE5->E5_CLIFOR , SE5->E5_LOJA, SE5->E5_VALOR, SE5->(RecNo())})
+		SE5->(dbSkip())
+	EndDo
+	
+	dbselectarea ("SE5")
+	set filter to
+	
+endif                                 
+
+IF Len(aDados)==0
+	AADD(aDados, {.T., '', '', '', '', '', '', '', '', 0})
+endif  
+
+oBrw:SetArray(aDados)
+oBrw:bLine:= {|| {IIF(	aDados[oBrw:nAt, 01], oOk, oNo),;
+						aDados[oBrw:nAt, 02],;
+						aDados[oBrw:nAt, 03],;
+						aDados[oBrw:nAt, 04],;
+						aDados[oBrw:nAt, 05],;
+						aDados[oBrw:nAt, 06],;
+						aDados[oBrw:nAt, 07],;
+						aDados[oBrw:nAt, 08],;
+						Transform(aDados[oBrw:nAt, 09],"@e 999,999,999,999.99"),;
+						aDados[oBrw:nAt, 10]}}
+
+oBrw:Refresh()
+
+Return
+
+
+Static Function MarkAll(_aMark,_lMark)
+
+For _i := 1 to Len(_aMark)
+	_aMark[_i,01] := _lMark
+next
+
+// Seta vetor para a browse
+oBrw:SetArray(_aMark)
+
+// Monta a linha a ser exibina no Browse
+oBrw:bLine:= {|| {IIF(_aMark[oBrw:nAt, 01], oOk, oNo),;
+_aMark[oBrw:nAt, 02],;
+_aMark[oBrw:nAt, 03],;
+_aMark[oBrw:nAt, 04],;
+_aMark[oBrw:nAt, 05],;
+_aMark[oBrw:nAt, 06],;
+_aMark[oBrw:nAt, 07],;
+_aMark[oBrw:nAt, 08],;
+Transform(_aMark[oBrw:nAt, 09],"@e 999,999,999,999.99"),;
+aDados[oBrw:nAt, 10]}}
+
+Return
+
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+ฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑ
+ฑฑฺฤฤฤฤฤฤฤฤฤฤยฤฤฤฤฤฤฤฤฤฤยฤฤฤฤฤฤฤยฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤยฤฤฤฤฤฤยฤฤฤฤฤฤฤฤฤฤฟฑฑ
+ฑฑณFuncao    ณAcaoOnClick() ณ Autor ณ Lucas Rodrigues   ณ Data ณ17/08/2010ณฑฑ
+ฑฑรฤฤฤฤฤฤฤฤฤฤลฤฤฤฤฤฤฤฤฤฤมฤฤฤฤฤฤฤมฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤมฤฤฤฤฤฤมฤฤฤฤฤฤฤฤฤฤดฑฑ
+ฑฑณDescricao ณ Fun็ใo do duplo clique na linha. Atualiza a op็ใo de edi็ใoณฑฑ
+ฑฑณ          ณ                                                            ณฑฑ
+ฑฑรฤฤฤฤฤฤฤฤฤฤลฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤดฑฑ
+ฑฑณUso       ณ FB105CTB                                                   ณฑฑ
+ฑฑภฤฤฤฤฤฤฤฤฤฤมฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤูฑฑ
+ฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑ
+฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿
+/*/
+Static Function AcaoOnClick()
+
+Do Case
+	Case oBrw:ColPos() == 1
+		aDados[oBrw:nAt][1] := !aDados[oBrw:nAt][1]
+EndCase
+
+Return

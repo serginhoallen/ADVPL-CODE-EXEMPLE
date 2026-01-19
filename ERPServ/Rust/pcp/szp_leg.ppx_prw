@@ -1,0 +1,19 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\RWMAKE.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "RWMAKE.CH"
+#line 2 "e:\protheus12\rdmake\crm\szp_leg.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\COLORS.CH"
+#line 17 "e:\protheus12\rdmake\crm\szp_leg.prw"
+Function U_SZP_Leg()
+
+
+
+
+
+
+
+Local aLegenda := {	{"BR_BRANCO"  , oemtoansi("Início de Projeto (0-20%)") }, {"BR_AZUL"    , oemtoansi("Proj.em Desenvolvimento (21-50%)") }, {"BR_AMARELO" , oemtoansi("Proj.em Desenvolvimento (51-70%)") }, {"BR_LARANJA" , oemtoansi("Proj.em Desenvolvimento (71-99%)") }, {"BR_VERDE"   , oemtoansi("Projeto Efetivado")                }, {"BR_VERMELHO", oemtoansi("Projeto Perdido")                  }, {"BR_PRETO"   , oemtoansi("Projeto Cancelado")              } }
+
+BrwLegenda(oemtoansi("Novos Projetos"),"Legenda",aLegenda)
+
+Return .T. 

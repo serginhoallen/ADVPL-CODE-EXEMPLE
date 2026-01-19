@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<BorlandProject>
+	<Transactions>
+    <Transaction>2012/10/23 14:52:15.000.564,=C:\Users\Machado.HTNUTRI2\Documents\RAD Studio\Projects\Unit2.pas</Transaction>
+    <Transaction>2013/01/23 09:07:02.000.259,=C:\Users\Machado.HTNUTRI2\Documents\RAD Studio\Projects\Unit2.pas</Transaction>
+    <Transaction>2013/02/14 15:04:29.000.839,=C:\Users\Machado.HTNUTRI2\Documents\RAD Studio\Projects\Unit2.pas</Transaction>
+    <Transaction>2013/02/14 15:13:05.000.836,C:\Users\Machado.HTNUTRI2\Documents\RAD Studio\Projects\Unit2.dfm=C:\Users\Machado.HTNUTRI2\Documents\RAD Studio\Projects\CAMPOS\Unit2.dfm</Transaction>
+    <Transaction>2013/02/14 15:13:05.000.836,C:\Users\Machado.HTNUTRI2\Documents\RAD Studio\Projects\Unit2.pas=C:\Users\Machado.HTNUTRI2\Documents\RAD Studio\Projects\CAMPOS\Unit2.pas</Transaction>
+    <Transaction>2013/02/14 15:13:08.000.997,C:\Users\Machado.HTNUTRI2\Documents\RAD Studio\Projects\Project2.dproj=C:\Users\Machado.HTNUTRI2\Documents\RAD Studio\Projects\CAMPOS\CAMPOS.dproj</Transaction>
+    <Transaction>2013/02/19 17:08:03.000.020,=T:\CPD\FONTES\EM DESENVOLVIMENTO\CAMPOS\Unit1.pas</Transaction>
+    <Transaction>2015/01/05 10:08:14.000.046,=T:\CPD\FONTES\httec\HTLIB\uSenha.pas</Transaction>
+    <Transaction>2015/01/05 10:16:55.000.003,T:\CPD\FONTES\httec\HT015ManFisc\Unit1.pas=</Transaction>
+    <Transaction>2015/09/08 11:46:08.000.978,=T:\DES\FONTES\httec\HT015ManFisc\Unit1.pas</Transaction>
+    <Transaction>2015/09/08 11:46:22.000.569,T:\DES\FONTES\httec\HT015ManFisc\Unit1.dfm=T:\DES\FONTES\httec\HT015ManFisc\uDtm.dfm</Transaction>
+    <Transaction>2015/09/08 11:46:22.000.569,T:\DES\FONTES\httec\HT015ManFisc\Unit1.pas=T:\DES\FONTES\httec\HT015ManFisc\uDtm.pas</Transaction>
+    <Transaction>2019/11/17 11:30:17.000.969,T:\DES\FONTES\httec\HT015ManFisc2020\HTManFisc.dproj=T:\DES\FONTES\httec\HT015ManFisc2020\HTManFisc2020.dproj</Transaction>
+  </Transactions>
+</BorlandProject>

@@ -1,0 +1,53 @@
+Group 
+   Version=7.0
+   VSSDB=
+   HasProperties=1
+   Properties
+      BeforeApply=
+      AfterApply=
+      Icon=
+      ID=
+      Version=
+      PalmName=
+      OutPut=
+   End
+   ProjectsCount=1
+   Project Novo Projeto
+      FoldersCount=2
+      Folder Fontes
+         VSSPath=Fontes
+         FilesCount=8
+         File \Documents\TDS\Workspace\Projeto William\Fontes - RdMake\IMPSPI.PRW
+             Type=T
+         End
+         File \Documents\TDS\Workspace\Projeto William\Fontes - RdMake\fAjSpB.PRW
+             Type=T
+         End
+         File \Documents\TDS\Workspace\Projeto William\Fontes - RdMake\PONAP160.prw
+             Type=T
+         End
+         File \Documents\TDS\Workspace\Projeto William\Fontes - RdMake\MntFalta.PRW
+             Type=T
+         End
+         File \Documents\TDS\Workspace\Projeto William\Fontes - RdMake\NewBenef.PRW
+             Type=T
+         End
+         File \Documents\TDS\Workspace\Projeto William\Fontes - RdMake\NewCalcB.prw
+             Type=T
+         End
+         File \Documents\TDS\Workspace\Projeto William\Fontes - RdMake\ArqEspPon.prw
+             Type=T
+         End
+         File \Documents\TDS\Workspace\Projeto William\Fontes - RdMake\pgtfer927.prw
+             Type=T
+         End
+      End
+      Folder Definições
+         VSSPath=Definições
+         FilesCount=1
+         File \Documents\TDS\Workspace\Projeto William\Fontes - RdMake\fImpSpf.PRW
+             Type=T
+         End
+      End
+   End
+End

@@ -1,0 +1,5 @@
+05/04/2022 - Eduardo e Guilherme
+    Fontes:
+        Compilar Todos os fontes da pasta lerXml -> XMLTV da Master
+    Patch:
+        --

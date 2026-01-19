@@ -1,0 +1,49 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 14 "e:\protheus12\rdmake\lancamentos\lp620v.prw"
+Function U_LP620V()
+
+     _nValor:= 0
+     _cSeq  := SI5->I5_SEQUENC
+     _cTP   := Substr(ALLTRIM(SC5->C5_RR_TM),1,1)
+
+  do case
+    case _cTP$"2|V|B|Z|7|C|F"
+        do case
+
+           case _cSeq == "01"
+                _nValor := SF2->F2_VALBRUT
+           case _cSeq == "02"
+                _nValor := SF2->F2_VALICM
+           case _cSeq == "03"
+                _nValor := SF2->F2_VALIPI
+
+           case _cSeq == "04"
+                _nValor := SF2->F2_VALBRUT
+           case _cSeq == "05"
+                _nValor := SF2->F2_VALICM
+           case _cSeq == "06"
+                _nValor := SF2->F2_VALIPI
+        endcase
+    case _cTP == "5"
+        do case
+
+           case _cSeq == "01"
+                _nValor := 0
+           case _cSeq == "02"
+                _nValor := SF2->F2_VALICM
+           case _cSeq == "03"
+                _nValor := 0
+
+           case _cSeq == "04"
+                _nValor := 0
+           case _cSeq == "05"
+                _nValor := SF2->F2_VALICM
+           case _cSeq == "06"
+                _nValor := 0
+        endcase
+
+  endcase
+
+Return(_nValor)

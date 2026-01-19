@@ -1,0 +1,734 @@
+Group Rust/Resinar P11
+   Version=7.0
+   VSSDB=
+   HasProperties=1
+   Properties
+      BeforeApply=
+      AfterApply=
+      Icon=
+      ID=
+      Version=
+      PalmName=
+      OutPut=
+   End
+   ProjectsCount=1
+   Project Rdmakes
+      FoldersCount=16
+      Folder TI
+         VSSPath=Nova Pasta1
+         FilesCount=8
+         File \Protheus12\rdmake\TI\ADM_HOOK.prw
+             Type=T
+         End
+         File \Protheus12\RDMAKE\TI\ESTUDO.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\TI\ras011_ap5.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\TI\GExpExcel.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\TI\plconta.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\TI\AXCGSR.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\TI\Atucg9.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\TI\CVFL0004.prw
+             Type=T
+         End
+      End
+      Folder Controle de Caixa
+         VSSPath=Nova Pasta2
+         FilesCount=8
+         File \Protheus12\rdmake\Controle de Caixa\RUSAT02.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Controle de Caixa\RUSAT03.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Controle de Caixa\RUSAT04.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Controle de Caixa\RUSAT01.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Controle de Caixa\RUSAT05.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Controle de Caixa\RUSAT06.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Controle de Caixa\RUSAT07.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Controle de Caixa\RUSAT08.prw
+             Type=T
+         End
+      End
+      Folder Faturamento
+         VSSPath=Nova Pasta3
+         FilesCount=38
+         File \Protheus12\rdmake\faturamento\tmtr730a.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\Lista2.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\nfresiras.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\ADV001.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\nfresi02.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\Lista3.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\Lista4.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\Lista1.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\RFAT01.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\NFERUST.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\xfatr320.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\DECLCARG.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\xMATR550.PRX
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\RFCPRO.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\RESFAT01.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\NFERUST2.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\NFERUST1.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\tmtr730.prx
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\NFERESI1.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\nfresi01.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\nfrust03.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\nfrust05.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\nfrust04.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\M030Inc.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\RUSMC01.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\rfatcr1.prx
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\GFATA02.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\GFATA01.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\NFRUST02.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\nfrust01.prx
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\RPROD.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\CADCEP.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\RGF.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\FATR9001.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\MATR9001.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\ROMTRANS.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\RUSR0002.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\faturamento\RUSR0001.prw
+             Type=T
+         End
+      End
+      Folder Financeiro
+         VSSPath=Nova Pasta4
+         FilesCount=4
+         File \Protheus12\rdmake\Financeiro\CADHIST.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Financeiro\DATAS.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Financeiro\VENCTO.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Financeiro\VALIMP.PRX
+             Type=T
+         End
+      End
+      Folder Contabilidade
+         VSSPath=Nova Pasta5
+         FilesCount=13
+         File \Protheus12\rdmake\Lancamentos\LP510H.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Lancamentos\LP510.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Lancamentos\LP660H.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Lancamentos\LP620H.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Lancamentos\LP620CC.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Lancamentos\LP620.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Lancamentos\LP620V.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Lancamentos\LP660.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Lancamentos\LPNATUR.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Planilha\PlanCont.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Contabil\xctbr400.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Contabil\RUST0010.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Contabil\FISR9001.prw
+             Type=T
+         End
+      End
+      Folder Ponto de Entrada
+         VSSPath=Nova Pasta6
+         FilesCount=26
+         File \Protheus12\rdmake\Ponto de Entrada\F420SOMA.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Ponto de Entrada\FA070CAN.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Ponto de Entrada\FA080OWN.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Ponto de Entrada\FA080PE.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Ponto de Entrada\FA100CAN.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Ponto de Entrada\FA100PAG.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Ponto de Entrada\FA100REC.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Ponto de Entrada\FA100TRF.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Ponto de Entrada\A100BL01.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Ponto de Entrada\SACI008.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Ponto de Entrada\M650BCHOI.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Ponto de Entrada\MA650TOK.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Ponto de Entrada\MTA650E.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Ponto de Entrada\MA651GRV.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Ponto de Entrada\MA650BUT.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Ponto de Entrada\A720op.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Ponto de Entrada\EMP650.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Ponto de Entrada\MTA650I.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Ponto de Entrada\a650proc.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Ponto de Entrada\MT250TOK.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Ponto de Entrada\MSD2460.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Ponto de Entrada\msd2520.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Ponto de Entrada\M440SC9I.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Ponto de Entrada\MTA410.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Ponto de Entrada\A250ETRAN.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Ponto de Entrada\MTA416PV.prw
+             Type=T
+         End
+      End
+      Folder Estoques/Custos
+         VSSPath=Nova Pasta7
+         FilesCount=10
+         File \Protheus12\rdmake\Estoque\CAD_SZ9.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Estoque\estemb.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Estoque\ConvPeso.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Estoque\ma010fil.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Estoque\a650BatchCard.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Estoque\Mata651.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Estoque\Mata650.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Estoque\RsnCARegras.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Estoque\MC010CUS.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Estoque\MT103IPC.prw
+             Type=T
+         End
+      End
+      Folder Vendas
+         VSSPath=Nova Pasta9
+         FilesCount=38
+         File \Protheus12\rdmake\Vendas\adv002.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\adv004.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\adv005.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\Lista2_1.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\Lista1_1.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\adv006.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\ADV003.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\ADV003a.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\adv007.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\XFATA320.PRX
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\RLAGEND1.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\RLAGEND2.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\xmata415.prx
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\MT415BRW.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\MT415CPY.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\MA415END.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\MTA416BX.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\MA415COR.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\MA415LEG.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\OBSPROP.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\ORCRES.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\CADAD8.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\CADAD7.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\MA416COR.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\xmatr605.prx
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\NOMCLIFOR.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\NCLIFOR.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\RELPROP1.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\MA415BUT.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\CONV2UM.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\MA415MNU.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\MA410MNU.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\Lista3_1.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\Lista4_1.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\CADSZI.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\CADZG.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\RU0002.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Vendas\RGV.prw
+             Type=T
+         End
+      End
+      Folder Pcp
+         VSSPath=Nova Pasta10
+         FilesCount=21
+         File \Protheus12\rdmake\pcp\RsnLotes.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\pcp\QIER901.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\pcp\cadasz1.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\pcp\rlmprima.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\pcp\Certif.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\pcp\mtr820.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\pcp\ETIQZEBY.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\pcp\CADSUBP.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\pcp\mtr8201.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\pcp\ETIQZEBXI.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\pcp\ETIQANAN.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\pcp\AnMet.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\pcp\QIER902.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\pcp\PROR9001.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\pcp\ETIQARCA.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\pcp\ETIQPETR.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\pcp\ETIQGAIL.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\pcp\relgraf.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\pcp\ETIQYAN.prw
+             Type=T
+         End
+         File \PROTHEUS12\RDMAKE\PCP\MTR820.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\pcp\ETIQZEBX.prw
+             Type=T
+         End
+      End
+      Folder Rh
+         VSSPath=Nova Pasta11
+         FilesCount=13
+         File \Protheus12\rdmake\rh\Gpr030l.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\rh\GRAF004.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\rh\RelGpe03.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\rh\GPR030.PRX
+             Type=T
+         End
+         File \Protheus12\rdmake\rh\RGPE01.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\rh\RGPE02.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\rh\RGPE03.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\rh\RGPE04.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\rh\GPR040.PRX
+             Type=T
+         End
+         File \Protheus12\rdmake\rh\xGPER250.PRX
+             Type=T
+         End
+         File \Protheus12\rdmake\MDFe\DAMDFE.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Ponto Eletronico\gpe001r.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\rh\CADADV.prw
+             Type=T
+         End
+      End
+      Folder Compras
+         VSSPath=Nova Pasta12
+         FilesCount=7
+         File \Protheus12\rdmake\compras\RLMPRI2.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\compras\COM01.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\compras\MT120GOK.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\compras\MA120BUT.prw
+             Type=T
+         End
+         File \Protheus12\RDMAKE\COMPRAS\MA110BAR.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\compras\m110stts.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\compras\xmatr110.prx
+             Type=T
+         End
+      End
+      Folder NFe
+         VSSPath=Nova Pasta13
+         FilesCount=5
+         File \Protheus12\rdmake\NF-e\NfeSefaz.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\NF-e\NFeMsg.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\NF-e\NFeMsg2.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\NF-e\danfeii.prw
+             Type=T
+         End
+         File \protheus12\rdmake\nf-e\danfeiii.prw
+             Type=T
+         End
+      End
+      Folder CRM
+         VSSPath=Nova Pasta13
+         FilesCount=14
+         File \Protheus12\rdmake\CRM\CAD_SZQ.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\CRM\CAD_SZP.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\CRM\CAD_SZS.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\CRM\CAD_SZV.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\CRM\SZP_Leg.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\CRM\REL_SZP.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\CRM\REL_SZP2.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\CRM\FtMsRel.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\CRM\CAD_SZR.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\CRM\CAD_SZT.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\CRM\SZT_Leg.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\CRM\SZP_ORIG.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\CRM\SZP_LOG.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\CRM\JORNAL.prw
+             Type=T
+         End
+      End
+      Folder Utilidades
+         VSSPath=Nova Pasta14
+         FilesCount=8
+         File \Protheus12\rdmake\Utilidade\VALIDTES.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Utilidade\VALCSGP.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Utilidade\FINVAL1.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Utilidade\BROWSER.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Utilidade\VALNCM.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\TI\AJUSTSRZ.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\TI\relgraf.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\Utilidade\validpro.prw
+             Type=T
+         End
+      End
+      Folder NF Nova Rust
+         VSSPath=Nova Pasta15
+         FilesCount=2
+         File \Protheus12\rdmake\NF nova Rust\NFSRUST1.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\NF nova Rust\NFSRUST2.prw
+             Type=T
+         End
+      End
+      Folder MDFe
+         VSSPath=Nova Pasta16
+         FilesCount=2
+         File \Protheus12\rdmake\MDFe\DAMDFE.prw
+             Type=T
+         End
+         File \Protheus12\rdmake\MDFe\MDFESEFAZ.prw
+             Type=T
+         End
+      End
+   End
+   BatchBuild_Item0=Rdmakes · Producao
+End

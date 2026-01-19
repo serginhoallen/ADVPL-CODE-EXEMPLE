@@ -1,0 +1,32 @@
+
+USER function testeCB()
+
+Local nx
+_cPorta := "COM2:9600,n,8,1"
+MSCBPRINTER("ALLEGRO",_cPorta)
+//MSCBLOADGRF('SIGA.BMP')
+
+For nx:=1 to 1
+	MSCBBEGIN() //Inicio da Imagem da Etiqueta
+// 	MSCBGRAFIC(10,10,'SIGA')
+//	MSCBLineH(000,030,80,3) //Monta Linha Horizontal   // fim da etiq  30
+//	MSCBLineV(040,030,55,3) //Monta Linha Horizontal   // fim da etiq  30	
+//	MSCBBox(010,010,40,40,3) //Monta Linha Horizontal   // fim da etiq  30		
+ //	MSCBLineH(000,000,80,2) //Monta Linha Horizontal   // inicio da etiq.
+	MSCBSAY(005,029,"Nosso Codigo       Codigo cliente","N","1","01,01")
+	MSCBSAY(005,026,'1919191919',"N","2","01,01")
+//	MSCBLineH(000,025,054,1) //Monta Linha Horizontal
+	MSCBSAY(005,023,"Descricao Produto","N","1","01,01")
+	MSCBSAY(005,020,'descricao',"N","1","01,01")
+  //	MSCBLineH(000,019,054,1)
+	MSCBSAY(000,015,"Ent.","N","1","01,01")
+  //	MSCBSAY(005,015,DTOC(date()),"N","2","01,01")
+  //	MSCBSAY(018,015,"OP:"+strzero(nx,6),"N","3","01,01")
+  //	MSCBSAYBAR(003,002,'0101'+strzero(nx,3),"N","E",15,.f.,.t.,,,3,2,.f.,.t.,"3",.t.) //monta codigo de barras   
+//	nXPixel,nYPixel,cConteudo,cRotacao,cTypePrt,nAltura,lDigVer,lLinha,lLinBaixo,cSubSetIni,nLargura,nRelacao,lCompacta,lSerial,cIncr,lZerosL))
+	
+	cResult := MSCBEND() 
+	memowrit('teste',cResult)
+Next                         
+MSCBCLOSEPRINTER()
+return

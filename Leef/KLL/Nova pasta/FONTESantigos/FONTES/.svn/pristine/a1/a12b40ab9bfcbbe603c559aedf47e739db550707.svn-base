@@ -1,0 +1,43 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"name": "Smart25",
+			"program": "${command:AskForProgramName}",
+			"cwb": "${workspaceFolder}",
+			"smartclientBin": "C:\\TOTVS\\smartclient_x64-PRD\\smartclient.exe",
+			"isMultiSession": true,
+			"enableTableSync": true
+		}
+	],
+	"lastPrograms": [
+		{
+			"args": [],
+			"label": "sigaadv",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "sigaesp",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "U_UPDTL",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "UPDDISTR",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "sigacfg",
+			"description": ""
+		}
+	],
+	"lastProgramExecuted": "sigaadv"
+}

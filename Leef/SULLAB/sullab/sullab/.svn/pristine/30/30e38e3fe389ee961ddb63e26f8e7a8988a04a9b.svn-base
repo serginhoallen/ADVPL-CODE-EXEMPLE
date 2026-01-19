@@ -1,0 +1,85 @@
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\TOTVS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\protheus.ch"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Dialog.ch"
+#line 28 "protheus.ch"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Font.ch"
+#line 29 "protheus.ch"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\PTMenu.ch"
+#line 31 "protheus.ch"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Print.ch"
+#line 33 "protheus.ch"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Colors.ch"
+#line 35 "protheus.ch"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Folder.ch"
+#line 37 "protheus.ch"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\msobject.ch"
+#line 38 "protheus.ch"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\VKey.ch"
+#line 42 "protheus.ch"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\WinApi.ch"
+#line 44 "protheus.ch"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\FWCommand.ch"
+#line 47 "protheus.ch"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\FWCSS.CH"
+#line 50 "protheus.ch"
+#line 2 "a:\totvs\erp\protheus12_producao\protheus12\my projects\sullab\ws\frddroid.prw"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\APWEBSRV.CH"
+#line 4 "a:\totvs\erp\protheus12_producao\protheus12\my projects\sullab\ws\frddroid.prw"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\TOPCONN.CH"
+#line 5 "a:\totvs\erp\protheus12_producao\protheus12\my projects\sullab\ws\frddroid.prw"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\TbiConn.ch"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Ap5Mail.ch"
+#line 10 "TbiConn.ch"
+#line 6 "a:\totvs\erp\protheus12_producao\protheus12\my projects\sullab\ws\frddroid.prw"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\TbiCode.ch"
+#line 8 "a:\totvs\erp\protheus12_producao\protheus12\my projects\sullab\ws\frddroid.prw"
+
+_ObjNewClass( FRDDROID , WSSERVICE ); _ObjClassData( DESCRIPTION_FRDDROID , string, , "WebService para integração com Android" )
+	_ObjClassData( dData,Date, , )
+	_ObjClassData( aReturn,arrayof_FRDBANCO, , )
+
+	_ObjClassMethod( sldBnc, , ); _ObjClassData( DESCRIPTION_sldBnc , string, , "Retorna todos os bancos e os saldos da data especificada" )
+_ObjEndClass()
+
+
+Function ___FRDDROID____sldBnc( dData,aReturn)
+Local cAlias := getNextAlias(), dDt := Self:dData, nX := 0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+__execSql(cAlias," SELECT A6_NOME, E8_SALATUA FROM  "+RetSqlName('SE8')+" X INNER JOIN  "+RetSqlName('SA6')+" A ON A6_COD = E8_BANCO AND A6_AGENCIA = E8_AGENCIA AND A6_NUMCON = E8_CONTA WHERE X.D_E_L_E_T_ = ' ' AND A.D_E_L_E_T_ = ' ' AND E8_DTSALAT = ( SELECT MAX(E8_DTSALAT) FROM  "+RetSqlName('SE8')+" Y WHERE D_E_L_E_T_ = ' ' AND X.E8_FILIAL = Y.E8_FILIAL AND X.E8_BANCO = Y.E8_BANCO AND X.E8_AGENCIA = Y.E8_AGENCIA AND X.E8_CONTA = Y.E8_CONTA AND Y.E8_DTSALAT <=  "+___SQLGetValue(DDT)+" )",{},.F.)
+
+while !(cAlias)->(EOF())
+	aAdd(Self:aReturn,WSClassNew("FRDBANCO"))
+
+	nX := len(Self:aReturn)
+
+	Self:aReturn[nX]:cNome  := allTrim((cAlias)->A6_NOME)
+	Self:aReturn[nX]:nSaldo := (cAlias)->E8_SALATUA
+
+	(cAlias)->( dbSkip() )
+ENDDO
+
+(cAlias)->( dbCloseArea() )
+
+Return .T. 
+
+
+_ObjNewClass( FRDBANCO , WSSTRUCT )
+	_ObjClassData( cNome,String, , )
+	_ObjClassData( nSaldo,Float, , )
+_ObjEndClass()

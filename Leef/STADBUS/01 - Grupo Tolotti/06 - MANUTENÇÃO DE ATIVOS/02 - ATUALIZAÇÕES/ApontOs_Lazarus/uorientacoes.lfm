@@ -1,0 +1,61 @@
+object frmAjuda: TfrmAjuda
+  Left = 455
+  Height = 463
+  Top = 212
+  Width = 677
+  BorderStyle = bsSingle
+  Caption = 'Orientações de Uso - 151021 1235HS'
+  ClientHeight = 463
+  ClientWidth = 677
+  LCLVersion = '2.0.6.0'
+  object Memo1: TMemo
+    Left = 0
+    Height = 416
+    Top = 0
+    Width = 677
+    Lines.Strings = (
+      'Apontamento de OS  - 13/10/21 - Leef tecnologia - Paulo Machado'
+      'Outubro de 2021 - Base Produção'
+      'Lazarus v2.0.6 + Zeos 7.2.6'
+      '-----------------------------------'
+      ''
+      'Passe a Filial na linha de Comando'
+      ''
+      'Exemplo: ApontOs.Exe 020101'
+      ''
+      'Se desejar exibir o logo da empresa, disponibilize o arquivo com o nome LOGO.JPG na mesma pasta da aplicação.'
+      ''
+      'Ele será carregado automaticamente.'
+      ''
+      '==================='
+      ''
+      'O endereço do REST está chumbado no Fonte :'
+      ''
+      'const url = ''http://192.168.0.11:8099/rest/gravastl'';    '
+      ''
+      '==================='
+      ''
+      'Connexão SQL chumbada no fonte:'
+      ''
+      'Catalogo base teste :'
+      'Provider=SQLOLEDB.1;Password=******;Persist Security Info=True;User ID=Integra_Protheus;Initial Catalog=DBTESTE;Data Source=192.168.0.10'
+      ''
+      'Catalogo base producao'
+      'Provider=SQLOLEDB.1;Password=******;Persist Security Info=True;User ID=Integra_Protheus;Initial Catalog=P12;Data Source=192.168.0.10'
+      ''
+      '==================='
+    )
+    ReadOnly = True
+    ScrollBars = ssAutoVertical
+    TabOrder = 0
+  end
+  object Button1: TButton
+    Left = 303
+    Height = 25
+    Top = 424
+    Width = 75
+    Caption = 'OK'
+    OnClick = Button1Click
+    TabOrder = 1
+  end
+end

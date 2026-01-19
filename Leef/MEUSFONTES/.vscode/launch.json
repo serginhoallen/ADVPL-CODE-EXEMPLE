@@ -1,0 +1,97 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"name": "TOTVS Language Debug",
+			"program": "${command:AskForProgramName}",
+			"cwb": "${workspaceFolder}",
+			"smartclientBin": "../totvs/bin/smartclient/smartclient.exe",
+			"isMultiSession": true,
+			"enableTableSync": true
+		},
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"cwb": "${workspaceRoot}",
+			"name": "TOTVS Language sullab",
+			"smartclientBin": "C:\\Users\\Sérgio\\OneDrive - Leef Tecnologia em Negocios\\TOTVS\\SULLAB\\TESTE\\SmartClient X64 - Homologacao\\SmartClient X64 - Homologacao\\smartclient.exe",
+			"program": "${command:AskForProgramName}",
+			"programArguments": [],
+			"enableMultiThread": true,
+			"enableProfile": true,
+			"isMultiSession": true,
+			"isAccessibilityMode": false,
+			"doNotShowSplash": false,
+			"openglMode": false,
+			"dpiMode": false,
+			"olddpiMode": false,
+			"language": "",
+			"ignoreFiles": false,
+			"enableTableSync": true
+		},
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"cwb": "${workspaceRoot}",
+			"name": "TOTVS Language Leef",
+			"smartclientBin": "C:\\Users\\Sérgio\\OneDrive - Leef Tecnologia em Negocios\\TOTVS\\LEEF\\21-10-08-P12-SMARTCLIENT_BUILD 20.3.0.0_WINDOWS_X86\\smartclient.exe",
+			"program": "${command:AskForProgramName}",
+			"programArguments": [],
+			"enableMultiThread": true,
+			"enableProfile": true,
+			"isMultiSession": true,
+			"isAccessibilityMode": false,
+			"doNotShowSplash": false,
+			"openglMode": false,
+			"dpiMode": false,
+			"olddpiMode": false,
+			"language": "",
+			"ignoreFiles": false,
+			"enableTableSync": true
+		},
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"cwb": "${workspaceRoot}",
+			"name": "TOTVS Language Convip",
+			"smartclientBin": "C:\\Users\\Sérgio\\OneDrive - Leef Tecnologia em Negocios\\TOTVS\\QISVI\\smartclient_CONVIP_TESTE\\smartclient.exe",
+			"program": "${command:AskForProgramName}",
+			"programArguments": [],
+			"enableMultiThread": true,
+			"enableProfile": true,
+			"isMultiSession": true,
+			"isAccessibilityMode": false,
+			"doNotShowSplash": false,
+			"openglMode": false,
+			"dpiMode": false,
+			"olddpiMode": false,
+			"language": "",
+			"ignoreFiles": false,
+			"enableTableSync": true
+		}
+	],
+	"lastPrograms": [
+		{
+			"label": "SIGAFIN"
+		},
+		{
+			"label": "SIGAPCP"
+		},
+		{
+			"label": "SIGAMDI"
+		},
+		{
+			"label": "SIGAFAT"
+		},
+		{
+			"label": "sigaest"
+		},
+		{
+			"args": [],
+			"label": "U_KATA200"
+		}
+	],
+	"lastProgramExecuted": "SIGAFAT"
+}

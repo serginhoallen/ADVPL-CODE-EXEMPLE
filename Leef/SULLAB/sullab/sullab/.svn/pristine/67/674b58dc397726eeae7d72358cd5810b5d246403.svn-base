@@ -1,0 +1,103 @@
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Protheus.ch"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Dialog.ch"
+#line 28 "Protheus.ch"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Font.ch"
+#line 29 "Protheus.ch"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\PTMenu.ch"
+#line 31 "Protheus.ch"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Print.ch"
+#line 33 "Protheus.ch"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Colors.ch"
+#line 35 "Protheus.ch"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Folder.ch"
+#line 37 "Protheus.ch"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\msobject.ch"
+#line 38 "Protheus.ch"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\VKey.ch"
+#line 42 "Protheus.ch"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\WinApi.ch"
+#line 44 "Protheus.ch"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\FWCommand.ch"
+#line 47 "Protheus.ch"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\FWCSS.CH"
+#line 50 "Protheus.ch"
+#line 2 "a:\totvs\erp\protheus12_producao\protheus12\my projects\sullab\ws\wslogin.prw"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\APWebSrv.ch"
+#line 3 "a:\totvs\erp\protheus12_producao\protheus12\my projects\sullab\ws\wslogin.prw"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\TBICONN.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Ap5Mail.ch"
+#line 10 "TBICONN.CH"
+#line 4 "a:\totvs\erp\protheus12_producao\protheus12\my projects\sullab\ws\wslogin.prw"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\APWEBEX.CH"
+#line 6 "a:\totvs\erp\protheus12_producao\protheus12\my projects\sullab\ws\wslogin.prw"
+
+
+
+
+
+
+
+
+_ObjNewClass( oWssUsuario , WSSTRUCT )
+_ObjClassData( cid,opt_string, , )
+_ObjClassData( cnome,opt_string, , )
+_ObjClassData( cstatus,opt_string, , )
+_ObjEndClass()
+
+_ObjNewClass( WS_USUARIO , WSSERVICE ); _ObjClassData( DESCRIPTION_WS_USUARIO , string, , "Servico para login e retorno de dados de usuario " )
+
+_ObjClassData( _cLogin,String, , )
+_ObjClassData( _cPassword,String, , )
+
+
+_ObjClassData( _oWssUsuario,opt_oWssUsuario, , )
+
+_ObjClassMethod( Logar, , ); _ObjClassData( DESCRIPTION_Logar , string, , "Login de usuario" )
+
+_ObjEndClass()
+
+Function ___WS_USUARIO____Logar(  _cLogin, _cPassword,_oWssUsuario)
+
+Private     _aUser := {}
+Private     _aGrupos := {}
+
+Self:_oWssUsuario := WSClassNew("oWssUsuario")
+Self:_oWssUsuario:cid := ""
+Self:_oWssUsuario:cnome := ""
+Self:_oWssUsuario:cstatus:= ""
+
+
+
+
+
+
+
+
+PswOrder(2)
+
+	If PswSeek(Self:_cLogin, .T. )
+
+		_aUser := PswRet()
+
+
+		If PswName(Self:_cPassword) .and.  !(_aUser[1,17])
+			Self:_oWssUsuario:cid        :=     alltrim(_aUser[1,1])
+			Self:_oWssUsuario:cnome     :=     alltrim(_aUser[1,4])
+
+
+
+			Self:_oWssUsuario:cstatus    :=       "[T] OK"
+
+
+		Else
+			Self:_oWssUsuario:cid        :=     "ZERO"
+			Self:_oWssUsuario:cnome     :=     "ZERO"
+			Self:_oWssUsuario:cstatus := "[F] NEGADO"
+		Endif
+	Else
+		Self:_oWssUsuario:cid        :=     "ZERO"
+		Self:_oWssUsuario:cnome     :=     "ZERO"
+		Self:_oWssUsuario:cstatus := "[F] NEGADO"
+	Endif
+
+Return .T. 

@@ -1,0 +1,159 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"name": "TOTVS Language Debug",
+			"program": "${command:AskForProgramName}",
+			"cwb": "${workspaceFolder}",
+			"smartclientBin": "../totvs/bin/smartclient/smartclient.exe",
+			"isMultiSession": true,
+			"enableTableSync": true,
+			"extendFeatures": {
+				"charDetails": false
+			}
+		},
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"cwb": "${workspaceRoot}",
+			"name": "TOTVS Language DIWIBOM",
+			"smartclientBin": "E:\\TOTVS\\ERP\\Protheus12\\bin\\SmartClient\\smartclient.exe",
+			"program": "${command:AskForProgramName}",
+			"programArguments": [],
+			"enableMultiThread": true,
+			"enableProfile": true,
+			"isMultiSession": true,
+			"isAccessibilityMode": false,
+			"doNotShowSplash": false,
+			"openglMode": false,
+			"dpiMode": false,
+			"olddpiMode": false,
+			"language": "1",
+			"ignoreFiles": false,
+			"enableTableSync": true
+		},
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"cwb": "${workspaceRoot}",
+			"name": "AAAAAAAAA",
+			"smartclientBin": "E:\\TOTVS\\ERP\\Protheus12_HML\\Protheus\\Bin\\SmartClient\\smartclient.exe",
+			"program": "${command:AskForProgramName}",
+			"programArguments": [],
+			"enableMultiThread": true,
+			"enableProfile": true,
+			"isMultiSession": true,
+			"isAccessibilityMode": false,
+			"doNotShowSplash": false,
+			"openglMode": false,
+			"dpiMode": false,
+			"olddpiMode": false,
+			"language": "",
+			"ignoreFiles": true,
+			"enableTableSync": true
+		},
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"cwb": "${workspaceRoot}",
+			"name": "2310",
+			"smartclientBin": "C:\\TOTVS\\ERP\\Protheus12\\bin\\smartclient\\smartclient.exe",
+			"program": "${command:AskForProgramName}",
+			"programArguments": [],
+			"enableMultiThread": true,
+			"enableProfile": true,
+			"isMultiSession": true,
+			"isAccessibilityMode": false,
+			"doNotShowSplash": false,
+			"openglMode": false,
+			"dpiMode": false,
+			"olddpiMode": false,
+			"language": "1",
+			"ignoreFiles": true,
+			"enableTableSync": true
+		},
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"cwb": "${workspaceRoot}",
+			"name": "APPDEBUG",
+			"smartclientBin": "E:\\TOTVS\\ERP\\Protheus12_HML\\bin\\SmartClient\\smartclient.exe",
+			"program": "${command:AskForProgramName}",
+			"programArguments": [],
+			"enableMultiThread": true,
+			"enableProfile": true,
+			"isMultiSession": true,
+			"isAccessibilityMode": false,
+			"doNotShowSplash": false,
+			"openglMode": false,
+			"dpiMode": false,
+			"olddpiMode": false,
+			"language": "1",
+			"ignoreFiles": true,
+			"enableTableSync": true
+		}
+	],
+	"lastPrograms": [
+		{
+			"label": "SIGAFAT"
+		},
+		{
+			"label": "u_DWPB2B10"
+		},
+		{
+			"label": "SIGAOMS"
+		},
+		{
+			"label": "xxxxx"
+		},
+		{
+			"args": [],
+			"label": "u_fInclLinha"
+		},
+		{
+			"label": "xxxxxx"
+		},
+		{
+			"label": "xxxxxxxx"
+		},
+		{
+			"label": "SIGAEST"
+		},
+		{
+			"label": "sigagms"
+		},
+		{
+			"label": "SIGAmdi"
+		},
+		{
+			"args": [],
+			"label": "u_ml_epalv"
+		},
+		{
+			"label": "xxxxxxxxxx"
+		},
+		{
+			"label": "SIGAGPE"
+		},
+		{
+			"label": "SIGACFG"
+		},
+		{
+			"args": [],
+			"label": "u_CriaTB"
+		},
+		{
+			"label": "sigaatv"
+		},
+		{
+			"label": "u_dwpb2b08"
+		},
+		{
+			"label": "SIGAcom"
+		}
+	],
+	"lastProgramExecuted": "xxxxx",
+	"lastProgramArguments": []
+}

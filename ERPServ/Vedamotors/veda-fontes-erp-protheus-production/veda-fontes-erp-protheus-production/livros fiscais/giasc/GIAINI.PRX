@@ -1,0 +1,336 @@
+#include "rwmake.ch"        // incluido pelo assistente de conversao do AP5 IDE em 24/01/01
+
+User Function Giaini1()        // incluido pelo assistente de conversao do AP5 IDE em 24/01/01
+
+Local j,i,zEmp
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Declaracao de variaveis utilizadas no programa atraves da funcao    ³
+//³ SetPrvt, que criara somente as variaveis definidas pelo usuario,    ³
+//³ identificando as variaveis publicas do sistema utilizadas no codigo ³
+//³ Incluido pelo assistente de conversao do AP5 IDE                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+SetPrvt("ZCODEMP,ZEMP,CCODEMP,CCODFIL,CNOMEMP,CNOMFIL")
+SetPrvt("CNOMCOM,CTELEMP,NFAT,LFEZFAT,CCOND,CARQTEMP")
+SetPrvt("CKEY,CPERG30,AREGISTROS,I,J,NORDEM")
+SetPrvt("CTOTFUNC,C030EMPR,C030DESP,C030APUR,C030DDD,C030TEL")
+SetPrvt("C030ACRE,C030FATU,C030RECO,C030CLAS,C030MOVI,C030PORT")
+SetPrvt("C030SIMP,ITEMSAPU,ITEMSMOV,ITEMSPOR,ITEMSSIM,ITEMSCLA")
+SetPrvt("ITEMSREC,CSVTELA,ACRA,NOPCB,ARESP,_P")
+
+/*SIGAVILLE
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³ Cliente     ³ TODOS DA SIGAVILLE                                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Programa     ³ GIAINI.PRX       ³ Responsavel ³ CLOVIS KNOPP           ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o    ³ PREENCHER DADOS DOS DADOS INICIAIS                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Data        ³ 23/06/2000       ³ Implantacao ³                        ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Programador ³ BETO                                                    ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Objetivos   ³ DADOS INICIAIS                                          ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Arquivos    ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Indices     ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Parametros  ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Observacoes ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Cuidados na ³                                                         ³±±
+±±³ Atualizacao ³                                                         ³±±
+±±³ de versao   ³                                                         ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Digitacao dos dados iniciais                                 ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+zCodEmp:=zEmpDef
+For zEmp := 1 to Len(arrEmpresas)
+      cCODEMP:=arrEmpresas[zEmp][1]
+      cCODFIL:=arrEmpresas[zEmp][2]
+      cNOMEMP:=arrEmpresas[zEmp][3]
+      cNOMFIL:=arrEmpresas[zEmp][4]
+      cNOMCOM:=arrEmpresas[zEmp][5]
+      cTELEMP:=arrEmpresas[zEmp][6]
+
+      If cCODEMP #zCodEmp
+         zCodEmp:=cCODEMP
+         dbCloseAll()
+         OpenFile(cCODEMP)
+      End
+
+      nFAT:=0
+      If c010FATU == "C"
+         lFezfat:=.t.
+         dbSelectArea("SF2")
+         cCond := 'F2_FILIAL=="'+cCODFIL+ '".And. DTOS(F2_EMISSAO) >= "'+DTOS(c010DINI)+'".And. DTOS(F2_EMISSAO) <= "'+DTOS(c010DFIM)+'"'
+         //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+         //³ Pega o nome do arquivo de indice de trabalho             ³
+         //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+         cArqTemp := CriaTrab("",.F.)
+         //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+         //³ Cria o indice de trabalho                                ³
+         //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+         dbSelectArea("SF2")
+         dbSetorder(1)
+         cKey := IndexKey()
+         IndRegua("SF2",cArqTemp,cKey,,cCond,"Calculando Faturamento...")
+
+         dbSelectArea("SF2")
+         dbGotop()
+         WHILE !Eof()
+               IF F2_TIPO == "D"
+                  nFAT:=nFAT - F2_VALFAT
+               ELSE
+                  nFAT:=nFAT + F2_VALFAT
+               ENDIF
+               dbSelectArea("SF2")
+               DBSKIP()
+         END
+
+         dbSelectArea("SF2")
+         DBSETORDER(1);DBGOTOP()
+      ENDIF
+
+      cPerg30 := "DI"+cCODEMP+cCODFIL   //Dados Iniciais
+      aRegistros := {}
+      
+      Aadd(aRegistros,{cPerg30,"01","Num.Empregados        ?","","","mv_ch1","N",05,0,0,"G","","mv_par01","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+      Aadd(aRegistros,{cPerg30,"02","Desp. Pessoal         ?","","","mv_ch2","N",15,2,0,"G","","mv_par02","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+      Aadd(aRegistros,{cPerg30,"03","Periodo Apuracao      ?","","","mv_ch3","C",02,0,0,"G","","mv_par03","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+      Aadd(aRegistros,{cPerg30,"04","DDD                   ?","","","mv_ch4","C",04,0,0,"G","","mv_par04","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+      Aadd(aRegistros,{cPerg30,"05","Telefone              ?","","","mv_ch5","C",14,0,0,"G","","mv_par05","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+      Aadd(aRegistros,{cPerg30,"06","Acres.Financeiro      ?","","","mv_ch6","N",14,2,0,"G","","mv_par06","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+      Aadd(aRegistros,{cPerg30,"07","Valor Faturamento     ?","","","mv_ch7","N",14,2,0,"G","","mv_par07","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+      Aadd(aRegistros,{cPerg30,"08","Codigo Recolhimento   ?","","","mv_ch8","C",04,0,0,"G","","mv_par08","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+      Aadd(aRegistros,{cPerg30,"09","Classe de Vencimento  ?","","","mv_ch9","C",05,0,0,"G","","mv_par09","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+      Aadd(aRegistros,{cPerg30,"10","Movimento             ?","","","mv_chA","C",01,0,0,"G","","mv_par10","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+      Aadd(aRegistros,{cPerg30,"11","Porte da Empresa      ?","","","mv_chB","C",02,0,0,"G","","mv_par11","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+      Aadd(aRegistros,{cPerg30,"12","Porte da Empresa      ?","","","mv_chC","C",01,0,0,"G","","mv_par12","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+
+      dbSelectarea("SX1")
+      dbSeek(cPerg30)
+      If !Found()
+         dbSeek(cPerg30)
+         While X1_GRUPO==cPerg30 .and. !Eof()
+               Reclock("SX1",.f.)
+                  dbDelete()
+               MsUnlock("SX1")
+               dbSkip()
+         End
+         For i:=1 to Len(aRegistros)
+             RecLock("SX1",.T.)
+             For j:=1 to FCount()
+                 FieldPut(j,aRegistros[i,j])
+             Next
+             MsUnlock("SX1")
+         Next    
+         dbSeek(cPerg30)
+      Endif
+
+      dbSelectarea("SX1")
+      dbSeek(cPerg30)
+      nOrdem := 1
+      While X1_GRUPO==cPerg30 .and. !Eof()
+            dbSelectarea("SX1")
+            Do Case
+               Case nOrdem == 1
+                    // Sugere o n£mero de funcion rios da empresa automaticamente. S¢ qdo for a 1a. Vez
+                    cTotFunc := 0
+                    SRA->(dbSetorder(1))
+                    SRA->(dbSeek(cCODFIL),.T.)
+                    While SRA->(!Eof()) .And. (SRA->RA_Filial == cCODFIL)
+                       // Funcion rio da empresa em questÆo
+                       If Empty(SRA->RA_Demissa)
+                          cTotFunc := cTotFunc + 1
+                       End
+                       SRA->(dbSkip())
+                    End
+                    If cTotFunc > 0
+                       c030EMPR:=cTotFunc
+                    End
+               Case nOrdem == 2
+                    c030DESP:=VAL(X1_CNT01)
+               Case nOrdem == 3
+                    c030APUR:=X1_CNT01
+               Case nOrdem == 4
+                    c030DDD :=X1_CNT01
+               Case nOrdem == 5
+                    c030TEL :=X1_CNT01
+               Case nOrdem == 6
+                    c030ACRE:=VAL(X1_CNT01)
+               Case nOrdem == 7
+                    If nFAT == 0
+                       c030FATU:=VAL(X1_CNT01)
+                    Else
+                       c030FATU:=nFAT
+                    End
+               Case nOrdem == 8
+                    c030RECO:=X1_CNT01
+               Case nOrdem == 9
+                    c030CLAS:=X1_CNT01
+               Case nOrdem == 10
+                    c030MOVI:=X1_CNT01
+               Case nOrdem == 11
+                    c030PORT:=X1_CNT01
+               Case nOrdem == 12
+                    c030SIMP:=X1_CNT01
+            End
+            nOrdem := nOrdem + 1
+
+            dbSelectarea("SX1")
+            dbSkip()
+      End
+
+      
+      @ 165,115 TO 560,730 DIALOG oInicia TITLE "Informa‡äes Iniciais"
+      @ 005, 08 SAY OemToAnsi("Nr.Empregados      ") Size 60,08
+      @ 015, 08 SAY OemToAnsi("Despesas c/ Pessoal") Size 60,08
+      @ 025, 08 SAY OemToAnsi("Cod. Apuracao      ") Size 60,08
+      @ 035, 08 SAY OemToAnsi("DDD                ") Size 60,08
+      @ 045, 08 SAY OemToAnsi("Telefone           ") Size 60,08
+      @ 055, 08 SAY OemToAnsi("Acres.Financeiro   ") Size 60,08
+      @ 065, 08 SAY OemToAnsi("Faturamento        ") Size 60,08
+      @ 075, 08 SAY OemToAnsi("Cod.Recolhimento   ") Size 60,08
+      @ 085, 08 SAY OemToAnsi("Classe Vencimento  ") Size 60,08
+      @ 095, 08 SAY OemToAnsi("Movimento          ") Size 60,08
+      @ 105, 08 SAY OemToAnsi("Porte da Empresa   ") Size 60,08
+      @ 115, 08 SAY OemToAnsi("Simples Optante    ") Size 60,08
+
+      @ 140,05 to 174,300
+      @ 150,08 SAY OemToAnsi("Empresa: "+cNOMCOM) Size 180,08
+      @ 160,08 SAY OemToAnsi("Filial.: "+cCODEMP+"/"+cCODFIL+" - "+cNOMEMP+"/"+cNOMFIL) Size 180,08
+      ItemsApu:={"11-Mensal","21-Primeira Quinzena","22-Segunda Quinzena","31-Primeiro Decendio","32-Segundo Decendio","33-Terceiro Decendio"}
+      ItemsMov:={"1-Sem Movimento","2-Com Movimento"}
+      ItemsPor:={"ME-Micro Empresa","PP-Pequeno Porte","OU-Outra"}
+      ItemsSim:={"1-Unico","2-Centralizado","3-Centralizador","0-Nao optante"}
+      ItemsCla:={}
+      Aadd(ItemsCla,"10073-Encomendas Areas Internacionais-Regime Especial")
+      Aadd(ItemsCla,"10014-Prazo Normal")
+      Aadd(ItemsCla,"10049-Substituicao Tributaria-Pagamento Normal")
+      Aadd(ItemsCla,"10022-Estab. Agro-Industriais-Imposto Resp.-Regime Especial")
+      Aadd(ItemsCla,"10030-Combustiveis e Outros - Repasse")
+      Aadd(ItemsCla,"10057-Lingotes e Tarugos de Metais Nao Ferrosos-Regime Especial")
+      Aadd(ItemsCla,"10065-Transporte Aereo-70% do Imposto")
+      Aadd(ItemsCla,"10227-Alho, Arroz, Feijao e Outros-Regime Especial")
+      Aadd(ItemsCla,"10235-Couro e Outros-Regime Especial")
+      Aadd(ItemsCla,"10081-Pagamento Regular Por Seis Meses")
+      Aadd(ItemsCla,"10090-Combustivel e Outros-Repasse Complementar")
+      Aadd(ItemsCla,"10103-Pagamento Regular Por Doze Meses")
+      Aadd(ItemsCla,"10111-Pagamento Regular Por Dezoito Meses")
+      Aadd(ItemsCla,"10120-Transp. Ferrov. Interestadual e Internacional - DAICMS,DSICMS e DCICMS")
+      Aadd(ItemsCla,"10138-CONAB-Imposto Devido")
+      Aadd(ItemsCla,"10146-Empresa de Pequeno Porte-EPP-Imposto Devido")
+      Aadd(ItemsCla,"10154-EPP-Pagamento Regular Por Seis Meses")
+      Aadd(ItemsCla,"10162-EPP-Pagamento Regular Por Doze Meses")
+      Aadd(ItemsCla,"10170-EPP-Pagamento Regular Por Dezoito Meses")
+      Aadd(ItemsCla,"10189-Transporte Aereo - 30% do Imposto")
+      Aadd(ItemsCla,"10197-Produtos Importados - Regime Especial")
+      Aadd(ItemsCla,"10200-Sub. Trib.-Receb. Mercad. Desacompanhada de GNRE")
+      Aadd(ItemsCla,"10219-Veiculos Automotores-Inclusao Regime Trib. Por Subst. Trib.")
+      Aadd(ItemsCla,"19992-Qualquer Outro Caso")
+      Aadd(ItemsCla,"10243-PRODEC")
+
+      ItemsRec:={}
+      Aadd(ItemsRec,"1449-ICMS Normal")
+      Aadd(ItemsRec,"1457-ICMS Importacao")
+      Aadd(ItemsRec,"1465-ICMS Estimativa Fixa")
+      Aadd(ItemsRec,"1473-ICMS Substituto")
+      Aadd(ItemsRec,"1481-ICMS Gado Bovino")
+      Aadd(ItemsRec,"1554-ICMS Outros")
+      Aadd(ItemsRec,"1651-ICMS Responsabilidade Tributaria")
+      Aadd(ItemsRec,"1660-ICMS 1a. Operacao Com Minerais")
+      Aadd(ItemsRec,"1678-ICMS Estimativa Variavel")
+      Aadd(ItemsRec,"1686-ICMS Veiculos Usados")
+            
+      @ 005,090 GET c030EMPR PICTURE "99999" SIZE 60,50       //VALID NAOVAZIO()
+      @ 015,090 GET c030DESP PICTURE "@E 999,999,999.99" SIZE 60,50 //VALID NAOVAZIO() 
+      @ 025,090 COMBOBOX c030APUR ITEMS ItemsApu SIZE 80,50
+      @ 035,090 GET c030DDD  PICTURE "@r 9999"               //VALID NAOVAZIO()
+      @ 045,090 GET c030TEL  PICTURE "@r 99999999"        //VALID NAOVAZIO()
+      @ 055,090 GET c030ACRE PICTURE "@E 999,999,999.99" SIZE 60,50 // VALID NAOVAZIO()
+      @ 065,090 GET c030FATU PICTURE "@E 999,999,999.99" SIZE 60,50 //VALID NAOVAZIO()
+      @ 075,090 COMBOBOX c030RECO ITEMS ItemsRec SIZE 100,50
+      @ 085,090 COMBOBOX c030CLAS ITEMS ItemsCla SIZE 210,50
+      @ 095,090 COMBOBOX c030MOVI ITEMS ItemsMov SIZE 80,50
+      @ 105,090 COMBOBOX c030PORT ITEMS ItemsPor SIZE 80,50
+      @ 115,090 COMBOBOX c030SIMP ITEMS ItemsSim SIZE 80,50
+             
+      @  180,242 BMPBUTTON TYPE 1 ACTION GrvPar30()// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==>              @  180,242 BMPBUTTON TYPE 1 ACTION Execute(GrvPar30)
+      @  180,272 BMPBUTTON TYPE 2 ACTION Close(oInicia)
+      ACTIVATE DIALOG oInicia CENTERED
+      dlgRefresh(oDlg)
+     
+Next 
+Return(Nil)
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Grava as perguntas dos dados iniciais                        ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==> FUNCTION GRVPAR30
+Static FUNCTION GRVPAR30()
+*****************
+Local _p
+aResp    := array(12)
+aResp[01]:=c030EMPR
+aResp[02]:=c030DESP
+aResp[03]:=c030APUR
+aResp[04]:=c030DDD
+aResp[05]:=c030TEL
+aResp[06]:=c030ACRE
+aResp[07]:=C030FATU
+aResp[08]:=C030RECO
+aResp[09]:=C030CLAS
+aResp[10]:=C030MOVI
+aResp[11]:=C030PORT
+aResp[12]:=C030SIMP
+
+dbSelectArea("SX1")
+dbSeek(cPerg30)
+For _p:=1 to len(aResp)
+       dbSelectArea("SX1")
+       recLock("SX1",.f.)
+       Do Case
+          Case _p == 1
+               SX1->X1_cnt01 := str(aResp[_p],5)
+          Case _p == 2
+               SX1->X1_cnt01 := str(aResp[_p],14,2)
+          Case _p == 3
+               SX1->X1_cnt01 := aResp[_p]
+          Case _p == 4
+               SX1->X1_cnt01 := aResp[_p]
+          Case _p == 5
+               SX1->X1_cnt01 := aResp[_p]
+          Case _p == 6
+               SX1->X1_cnt01 := str(aResp[_p],14,2)
+          Case _p == 7
+               SX1->X1_cnt01 := str(aResp[_p],14,2)
+          Case _p == 8
+               SX1->X1_cnt01 := aResp[_p]
+          Case _p == 9
+               SX1->X1_cnt01 := aResp[_p]
+          Case _p == 10
+               SX1->X1_cnt01 := aResp[_p]
+          Case _p == 11
+               SX1->X1_cnt01 := aResp[_p]
+          Case _p == 12
+               SX1->X1_cnt01 := aResp[_p]
+       End
+       msUnlock("SX1")
+       dbskip()
+Next _p
+
+       Close(oInicia)
+       dlgRefresh(oDlg)
+
+RETURN

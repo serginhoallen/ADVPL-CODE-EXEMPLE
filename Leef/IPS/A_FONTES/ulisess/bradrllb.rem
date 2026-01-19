@@ -1,0 +1,61 @@
+Codigo Registro001001 "0"                                                         
+Codigo Remessa 002002 "1"                                                         
+Literal Remessa003009 "REMESSA"                                                   
+Codigo Servico 010011 "01"                                                        
+Literal Servico012026 "COBRANCA"                                                  
+Codigo Empresa 027046 STRZERO(VAL(SEE->EE_CODEMP),20)                             
+Nome da Empresa047076 "TRANSPORTES LUFT LTDA"                                     
+Codigo do Banco077079 "237"                                                       
+Nome do Banco  080094 "BRADESCO"                                                  
+Data Gravacao  095100 GravaData(dDataBase,.F.)                                    
+Branco         101108 SPACE(08)                                                   
+Ident.Sistema  109110 "MX"                                                        
+N.Rem.Crescente111111 "0"                                                         
+N.Rem.Crescente112117 SEE->EE_ULTDSK                                              
+Branco         118394 SPACE(277)                                                  
+N.Seq.Registro 395400 "000001"                                                    
+Codigo Registro001001 "1"                                                         
+Ag. Debito     002006 "00000"                                                     
+Dig. Ag. Debito007007 "0"                                                         
+Razao Cta.Corre008012 "00000"                                                     
+Cta.Corrente   013019 "0000000"                                                   
+Dig.Cta.Corrent020020 "0"                                                         
+Ident. Emp. Bco021037 U_IDENTB()                                                  
+N.Cont.Particip038062 SE1->E1_PREFIXO+SE1->E1_NUM+SE1->E1_PARCELA+SE1->E1_TIPO    
+Cod.Bco Compens063065 "000"                                                       
+Zeros          066070 "00000"                                                     
+Nosso numero   071082 "00000000000"                                               
+Desc.Bonif.Dia 083092 "0000000000"                                                
+Bloqueto Cobran093093 "1"                                                         
+Emis.Bloq.Db.Au094094 "N"                                                         
+Ident.Op.Bco   095104 SPACE(10)                                                   
+Branco         105105 "R"                                                         
+End.Cob.Db.Auto106106 "2"                                                         
+Branco         107108 SPACE(02)                                                   
+Ident.Ocorrenci109110 IF(EMPTY(SE1->E1_OCORREN),"01",SE1->E1_OCORREN)             
+Num.Titulo     111120 SE1->E1_PREFIXO+SE1->E1_NUM + SE1->E1_PARCELA               
+Data Vencto Tit121126 GravaData(SE1->E1_VENCTO,.F.)                               
+Valor Titulo   1271390STRZERO(INT(SE1->E1_SALDO*100),13)                          
+Bco Encar.Cobra140142 "000"                                                       
+Ag.Depositaria 143147 "00000"                                                     
+Especie Titulo 148149 TABELA("17", SE1->E1_TIPO)                                  
+Identificacao  150150 "N"                                                         
+Dt.Emis.Titulo 151156 GravaData(SE1->E1_EMISSAO,.F.)                              
+1a. Instrucao  157158 IF(EMPTY(SE1->E1_INSTR1),"00",SE1->E1_INSTR1)               
+2a. Instrucao  159160 IF(EMPTY(SE1->E1_INSTR2),"00",SE1->E1_INSTR2)               
+Vr Cob p/Dia At161173 VAL(STRZERO(((SE1->E1_SALDO*5)/100)/30,13))                 
+Dt.Lim.p/Descon174179 "000000"                                                    
+Valor Desconto 180192 "0000000000000"                                             
+Valor IOF      193205 "0000000000000"                                             
+Vr. Ab. Con/Can206218 "0000000000000"                                             
+Tipo Inscricao 219220 "02"                                                        
+No.Insc.Sacado 221234 STRZERO(VAL(SUBS(SA1->A1_CGC,1,14)),14)                     
+Nome do Sacado 235274 SUBSTR(SA1->A1_NOME,1,40)                                   
+Endereco Sacado275314 IF(EMPTY(SA1->A1_ENDCOB),SA1->A1_END,SA1->A1_ENDCOB)        
+1a.Mensagem    315326 SPACE(12)                                                   
+Cep do Sacado  327334 IF(EMPTY(SA1->A1_CEPC),SA1->A1_CEP,SA1->A1_CEPC)            
+Mensagem       335394 SPACE(60)                                                   
+No.Seq.Registro395400 INCREMENTA()                                                
+Codigo Registro001001 "9"                                                         
+Brancos        002394 SPACE(393)                                                  
+Numero Sequenc 395400 Incrementa()                                                

@@ -1,0 +1,98 @@
+#include "rwmake.ch"        // incluido pelo assistente de conversao do AP5 IDE em 19/11/99
+User Function MSD2460()        // incluido pelo assistente de conversao do AP5 IDE em 19/11/99
+	SF4->(DBSEEK(XFILIAL("SF4")+SD2->D2_TES))
+	DBSELECTAREA("SD2")
+	RECLOCK("SD2",.F.)
+
+	D2_TOTAL    := SC6->C6_PREMB1 * SC6->C6_XEMBLIB
+
+	D2_BASEIMP5 := SC6->C6_PREMB1 * SC6->C6_XEMBLIB
+	D2_BASEIMP6 := SC6->C6_PREMB1 * SC6->C6_XEMBLIB
+
+	D2_BASEIPI  := (SC6->C6_PREMB1 * SC6->C6_XEMBLIB)
+	D2_VALIPI   := (SC6->C6_PREMB1 * SC6->C6_XEMBLIB) / 100 * D2_IPI
+
+	D2_BASEICM  := SC6->C6_PREMB1 * SC6->C6_XEMBLIB + IIF(SF4->F4_INCIDE="N",0,(SC6->C6_PREMB1 * SC6->C6_XEMBLIB) / 100 * D2_IPI)
+	D2_VALICM   := (SC6->C6_PREMB1 * SC6->C6_XEMBLIB + IIF(SF4->F4_INCIDE="N",0,(SC6->C6_PREMB1 * SC6->C6_XEMBLIB) / 100 * D2_IPI)) / 100 *  D2_PICM
+
+	D2_VALBRUT  := SC6->C6_PREMB1 * SC6->C6_XEMBLIB + (SC6->C6_PREMB1 * SC6->C6_XEMBLIB) / 100 * D2_IPI
+
+	MSUNLOCK()                                              
+	DBCOMMIT()
+RETURN
+
+User Function MTASF2()        // incluido pelo assistente de conversao do AP5 IDE em 19/11/99
+	VALMERC := 0
+	VALBRUT := 0
+	VALFAT  := 0
+	
+	BASEICM := 0
+	VALICM  := 0
+    
+    BASEIPI := 0
+    VALIPI  := 0
+
+    DBSELECTAREA("SD2")
+    DBSETORDER(3)
+    IF DBSEEK(XFILIAL("SD2")+SF2->(F2_DOC+F2_SERIE+F2_CLIENTE+F2_LOJA))
+       WHILE SF2->(F2_DOC+F2_SERIE) = SD2->(D2_DOC+D2_SERIE) .AND. .NOT. EOF()
+       		VALMERC += SD2->D2_TOTAL
+			VALBRUT += SD2->D2_VALBRUT
+			BASEICM += SD2->D2_BASEICM
+			VALICM  += SD2->D2_VALICM
+		    BASEIPI += SD2->D2_BASEIPI
+		    VALIPI  += SD2->D2_VALIPI
+       		DBSELECTAREA("SD2")
+       		DBSKIP()
+       END
+    ENDIF
+	
+	DBSELECTAREA("SF2")
+	RECLOCK("SF2",.F.)
+   	F2_VALMERC := VALMERC
+   	F2_VALBRUT := VALBRUT
+   	F2_BASEICM := BASEICM
+   	F2_VALICM  := VALICM
+	F2_BASEIPI := BASEIPI
+	F2_VALIPI  := VALIPI
+	MSUNLOCK()
+	DBCOMMIT()
+
+RETURN
+
+User Function m460fim()
+
+Local _nAmb := GetArea()
+Local _aAreaSE1
+DBSELECTAREA("SF2")
+RECLOCK("SF2",.F.)
+F2_VALFAT := F2_VALBRUT
+MSUNLOCK()
+DBCOMMIT()
+// ********* Reposiciona o SE1
+dbSelectArea("SE1")
+_aAreaSE1 := GetArea()
+VALORACUM  := 0
+TITATUAL   := SF2->F2_SERIE+SF2->F2_DOC
+DbSetOrder(1)
+dbseek(xfilial("SE1")+SF2->F2_SERIE+SF2->F2_DOC,.T.)
+WHILE TITATUAL = E1_PREFIXO + E1_NUM
+	VALORACUM  +=   SE1->E1_VALOR
+	DBSKIP()
+END
+IF  VALORACUM <> SF2->F2_VALFAT
+	DIF := (SF2->F2_VALFAT -  VALORACUM)
+	IF dbseek(xfilial("SE1")+SF2->F2_SERIE+SF2->F2_DOC,.T.)
+		RECLOCK("SE1",.F.)
+		SE1->E1_VALOR    := E1_VALOR + DIF
+		SE1->E1_SALDO    := SE1->E1_VALOR
+		SE1->E1_VLCRUZ   := SE1->E1_VALOR
+		MSUNLOCK()
+		DBCOMMIT()
+	Endif
+ENDIF
+RestArea(_aAreaSE1)
+
+RestArea(_nAmb)
+
+Return

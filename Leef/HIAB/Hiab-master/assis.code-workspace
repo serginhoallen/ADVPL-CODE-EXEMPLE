@@ -1,0 +1,15 @@
+{
+	"folders": [
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"totvsLanguageServer.welcomePage": false,
+		"[advpl]": {
+			"files.encoding": "windows1252"
+		},
+		"totvsLanguageServer.askEncodingChange": false,
+		"totvsLanguageServer.askCompileResult": true
+	}
+}

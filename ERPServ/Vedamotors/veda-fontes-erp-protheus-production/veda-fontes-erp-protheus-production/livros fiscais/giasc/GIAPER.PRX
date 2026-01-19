@@ -1,0 +1,182 @@
+#include "rwmake.ch"        // incluido pelo assistente de conversao do AP5 IDE em 24/01/01
+
+User Function Giaper1()        // incluido pelo assistente de conversao do AP5 IDE em 24/01/01
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Declaracao de variaveis utilizadas no programa atraves da funcao    ³
+//³ SetPrvt, que criara somente as variaveis definidas pelo usuario,    ³
+//³ identificando as variaveis publicas do sistema utilizadas no codigo ³
+//³ Incluido pelo assistente de conversao do AP5 IDE                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+SetPrvt("CPERG10,AREGISTROS,I,J,C010DINI,C010DFIM")
+SetPrvt("C010DVEN,C010FATU,CSVTELA,ACRA,NOPCB,ARESP")
+SetPrvt("_P,")
+
+/*SIGAVILLE
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³ Cliente     ³ TODOS DA SIGAVILLE                                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Programa     ³ GIAPER.PRX       ³ Responsavel ³ CLOVIS KNOPP           ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o    ³ PREENCHER OS PERIODOS                                   ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Data        ³ 23/06/2000       ³ Implantacao ³                        ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Programador ³ BETO                                                    ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Objetivos   ³ PERIODOS DA GIA                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Arquivos    ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Indices     ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Parametros  ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Observacoes ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Cuidados na ³                                                         ³±±
+±±³ Atualizacao ³                                                         ³±±
+±±³ de versao   ³                                                         ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Digitacao dos per¡odos                                       ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+cPerg10 := "GIAPER"
+aRegistros := {}
+Aadd(aRegistros,{cPerg10,"01","Data Inicial      ?","mv_ch1","D",08,0,0,"G","","mv_par01","","","","","","","","","","","","","","",""})
+Aadd(aRegistros,{cPerg10,"02","Data Final        ?","mv_ch2","D",08,0,0,"G","","mv_par02","","","","","","","","","","","","","","",""})
+Aadd(aRegistros,{cPerg10,"03","Data Vencimento   ?","mv_ch3","D",08,0,0,"G","","mv_par03","","","","","","","","","","","","","","",""})
+Aadd(aRegistros,{cPerg10,"04","Fatur.(Inf./Calc) ?","mv_ch4","C",01,0,0,"G","","mv_par04","","","","","","","","","","","","","","",""})
+
+S031CriaPerguntas(cPerg10,aRegistros)
+
+cPerg10 := "GIAPER"
+Pergunte(cPerg10,.f.)
+c010DINI:=mv_par01
+c010DFIM:=mv_par02
+c010DVEN:=mv_par03
+c010FATU:=mv_par04
+
+#IFDEF WINDOWS
+       @ 165,115 TO 400,400 DIALOG oPeriodo TITLE "Per¡odos Iniciais" 
+       @  23, 20 SAY OemToAnsi("Data Inicial"      ) Size 80,08
+       @  38, 20 SAY OemToAnsi("Data Final"        ) Size 80,08
+       @  53, 20 SAY OemToAnsi("Data Vencimento"   ) Size 80,08
+       @  68, 20 SAY OemToAnsi("Fatur.(Inf/Calc)  ") Size 80,08
+
+       @  23, 80 GET c010DINI VALID NAOVAZIO() SIZE 50,08
+       @  38, 80 GET c010DFIM VALID NAOVAZIO() SIZE 50,08
+       @  53, 80 GET c010DVEN VALID NAOVAZIO() SIZE 50,08
+       @  68, 80 GET c010FATU PICTURE "@!" VALID c010FATU $ "IC"
+
+       @  98,070 BMPBUTTON TYPE 1 ACTION GrvPar10()// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==>        @  98,070 BMPBUTTON TYPE 1 ACTION Execute(GrvPar10)
+       @  98,100 BMPBUTTON TYPE 2 ACTION Close(oPeriodo)
+       ACTIVATE DIALOG oPeriodo CENTERED
+       dlgRefresh(oDlg)
+#ELSE
+       Set Device to Screen
+       cSvTela := Savescreen(03,03,17,77)
+       DrawAdvWindow("Periodos Iniciais",05,05,16,75)
+       @  07, 07 SAY "Data Inicial"     COLOR "B/BG"
+       @  08, 07 SAY "Data Final"       COLOR "B/BG"
+       @  09, 07 SAY "Data Vencimento"  COLOR "B/BG"
+       @  10, 07 SAY "Fatur.(Inf/Calc)" COLOR "B/BG"
+
+       While .t.
+             @  07, 27 GET c010DINI  PICTURE "  /  /  "     VALID NAOVAZIO()
+             @  08, 27 GET c010DFIM  PICTURE "  /  /  "     VALID NAOVAZIO()
+             @  09, 27 GET c010DVEN  PICTURE "  /  /  "     VALID NAOVAZIO()
+             @  10, 27 GET c010FATU  PICTURE "!"            VALID NAOVAZIO()
+
+             Read
+             aCRA  := {"Confirma","Redigita","Abandona"}
+             nOpcb :=menuh(aCRA,16,05,"b/w,w+/n,r/w","CRA","",1)
+             if nOpcb == 1
+                GrvPar10()
+             Endif
+             if nOpcb == 2
+                Loop
+             Endif
+             Exit
+       End
+       Restscreen(03,03,17,77,cSvTela)
+#ENDIF
+
+RETURN
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Grava as perguntas do per¡odo                                ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==> FUNCTION GRVPAR10
+Static FUNCTION GRVPAR10()
+
+Local _p
+aResp    := array(04)
+aResp[01]:= c010DINI
+aResp[02]:= c010DFIM
+aResp[03]:= c010DVEN
+aResp[04]:= c010FATU
+    
+dbSelectArea("SX1")
+dbSeek(cPerg10)
+For _p:=1 to len(aResp)
+    recLock("SX1",.f.)
+    if _p == 4
+       SX1->X1_cnt01 := aResp[_p]
+    else
+       SX1->X1_cnt01 := dtoc(aResp[_p])
+    endif
+    msUnlock("SX1")
+    sele sx1
+    dbskip()
+Next
+#IFDEF WINDOWS
+       Close(oPeriodo)
+#ENDIF
+RETURN
+
+
+Static Function S031CriaPerguntas(cGrupo,aPer)
+*******************************************
+LOCAL lRetu := .T.
+LOCAL aReg  := {}
+Local _l,_m, _k
+dbSelectArea("SX1")
+If (FCount() == 39)
+	For _l := 1 to Len(aPer)                                   
+		Aadd(aReg,{cGrupo,aPer[_l,2],aPer[_l,3],"","",aPer[_l,4],aPer[_l,5],;
+		                  aPer[_l,6],aPer[_l,7],aPer[_l,8],aPer[_l,9],aPer[_l,10],;
+		                  aPer[_l,11],aPer[_l,12],"","",aPer[_l,13],aPer[_l,14],;
+		                  aPer[_l,15],"","",aPer[_l,16],aPer[_l,17],aPer[_l,18],"","",;
+		                  aPer[_l,19],aPer[_l,20],aPer[_l,21],"","",aPer[_l,22],;
+		                  aPer[_l,23],aPer[_l,24],"","",aPer[_l,25],aPer[_l,26],""})
+	Next _l
+Elseif (FCount() == 26)
+	aReg := aPer
+Endif
+
+dbSelectArea("SX1")
+For _l := 1 to Len(aReg)
+	If !dbSeek(cGrupo+StrZero(_l,02,00))
+		RecLock("SX1",.T.)
+		For _m := 1 to FCount()
+			FieldPut(_m,aReg[_l,_m])
+		Next _m
+		MsUnlock("SX1")
+	Elseif Alltrim(aReg[_l,3]) <> Alltrim(SX1->X1_PERGUNT)
+		RecLock("SX1",.F.)
+		For _k := 1 to FCount()
+			FieldPut(_k,aReg[_l,_k])
+		Next _k
+		MsUnlock("SX1")
+	Endif
+Next _l
+
+Return lRetu

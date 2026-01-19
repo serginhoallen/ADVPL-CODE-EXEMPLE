@@ -1,0 +1,113 @@
+Menu:
+    Call Center -> Atualizações -> Especificos -> Textos para Proposta ( KLLA030 )
+
+Tabelas:
+    SZ4 - Cadastro de Textos para Proposta (Nova tabela)
+    SZ5 - Controle de Histórico de Ligações (Nova tabela)
+
+Campos:
+    SUA:
+        Marcar os campos UA_INICIO e UA_FIM como usados no Configurador
+        Novo campo UA_TXTPROP
+        Novo campo UA_QTDLIG <<<ATENÇÂO>>> revisar o inicializador padrão desse campo pois deve ter a chamada para a função u_KLLQTDLIG()
+        UA_OPERADO -> Alterado o inicializador padrão: IIF(INCLUI, TKOPERADOR(),SUA->UA_OPERADO)
+        UA_DESCOPE -> Alterado o inicializador browse: IF(!INCLUI,POSICIONE("SU7",1,XFILIAL("SU7") + SUA->UA_OPERADO, "U7_NOME"),IF(!EMPTY(M->UA_OPERADO),SU7->U7_NOME,""))
+        UA_VEND    -> Incluído o inicializador padrão: IIF(INCLUI,POSICIONE("SU7",1,XFILIAL("SU7")+TKOPERADOR(),"U7_CODVEN"),SUA->UA_VEND)
+        UA_DESCVEN -> Incluído o inicializador padrão: POSICIONE("SA3",1,XFILIAL("SA3")+IIF(INCLUI,M->UA_VEND,SUA->UA_VEND),"A3_NOME")
+        Novo campo UA_SEGMENT (C,3) "Segmento" e consulta padrão ZBSX5 - Segmentos KLL
+        Novo campo UA_APROV (C,6) Aprovador
+        Novo campo UA_DTAPROV ( Date )
+        Novo campo UA_HRAPROV (C,8) picture 99:99:99
+        No campo UA_OPER foi incluída a funão U_ValPrdGen() na validação do campo.
+        Novo campo UA_DESCTP virtual para mostrar a Descrição da Tabela de preço
+        UA_TMK -> Alterado o inicializador padrão para o valor "4" Representante.
+        
+    SUB:
+        Novos campos: UB_TXTPROP, UB_PRODGEN, UB_VRCACRE, UB_TOTACRE, UB_ST ( 12,2 ), UB_ACREIPI ( 12,2 ), UB_ALIQIPI ( 12,2 ) e UB_VALIPI ( 12,2 )
+    
+    SZ4:
+        Diversos novos campos
+    
+    SZ5:
+        Diversos novos campos
+    
+    DA0:
+        Novo campo DA0_IMPOST
+
+Índices:
+    SZ4:
+        Índice novo Z4_CODIGO
+    SZ5:
+        Índice novo Z5_NUMSUA
+
+Gatilhos:
+    SUA:
+        Disparador: UA_CLIENTE Retornar: UA_CLIENTE Função: U_aColsReCalc() Local: aColsReCalc.prw
+        Disparador: UA_CLIENTE Retornar: UA_VEND    Função: Irá retornar o Código do vendedor relacionado com o Operador
+        Disparador: UA_CLIENTE Retornar: UA_DESCVEN Função: Irá retornar o Nome do vendedor relacionado com o Operador
+        Disparador: UA_TABELA  Retornar: UA_TABELA  Função: U_aColsReCalc() Local: aColsReCalc.prw
+        Disparador: UA_TABELA  Retornar: UA_DESCTP  Função: Ira retornar a Descrição da Tabela de Preço
+        Disparador: UA_CONDPG  Retornar: UA_CONDPG  Função: U_aColsReCalc() Local: aColsReCalc.prw
+        Disparador: UA_DESC1   Retornar: UA_DESC1   Função: U_aColsReCalc() Local: aColsReCalc.prw
+        Disparador: UA_DESC2   Retornar: UA_DESC2   Função: U_aColsReCalc() Local: aColsReCalc.prw
+        Disparador: UA_DESC3   Retornar: UA_DESC3   Função: U_aColsReCalc() Local: aColsReCalc.prw
+        Disparador: UA_DESC4   Retornar: UA_DESC4   Função: U_aColsReCalc() Local: aColsReCalc.prw
+
+    SUB:
+        Disparador: UB_PRODUTO Retornar: UB_TXTPROP Função: ""
+        Disparador: UB_PRODUTO Retornar: UB_PRODUTO Função: U_PrcReCalc() Local: ReCalcPrc.prw
+        Disparador: UB_QUANT   Retornar: UB_QUANT   Função: U_PrcReCalc() Local: ReCalcPrc.prw
+        Disparador: UB_TES     Retornar: UB_TES     Função: U_PrcReCalc() Local: ReCalcPrc.prw
+        Disparador: UB_OPER    Retornar: UB_OPER    Função: U_PrcReCalc() Local: ReCalcPrc.prw
+        Disparador: UB_ACRE    Retornar: UB_ACRE    Função: U_PrcReCalc() Local: ReCalcPrc.prw
+        Disparador: UB_VALACRE Retornar: UB_VALACRE Função: U_PrcReCalc() Local: ReCalcPrc.prw
+        Disparador: UB_DESC    Retornar: UB_DESC    Função: U_PrcReCalc() Local: ReCalcPrc.prw
+        Disparador: UB_VALDESC Retornar: UB_VALDESC Função: U_PrcReCalc() Local: ReCalcPrc.prw
+
+Parâmetros:
+    ES_TMKGRAT  Caracter com o conteúdo "ADMIN/ADMINISTRADOR/SOLUTIO.JORGE/SOLUTIO.RENATO"
+        Descrição: Usuários que poderão Aprovar atendimentos realizados no TeleVendas.
+
+    ES_PRDGETV  Caracter com o conteúdo "100"
+        Descrição: Codigo do Produto Generico utilizado no TeleVendas.
+    
+    ES_SEGEMPT Caracter com o conteúdo "003/005/006/007"
+        Descrição: Código dos Segmentos que poderão ter Proposta Técnica.
+
+    ES_IMPNCAL Caracter com conteúdo IPI\ICR
+        Descrição: Impostos que não entram no cálculo customizado no TeleVendas.
+
+Consulta padrão:
+
+
+Fontes:
+
+    Cadastros
+        \CallCenter\Cadastro_Texto_Proposta\KLLA030.prw
+
+    Historico_Ligacoes
+        \CallCenter\Historico_Ligacoes\KLLHISTLIG.prw
+
+    PE
+        \CallCenter\PE\PE_TK271ABR.prw
+        \CallCenter\PE\PE_TK271BOK.prw
+        \CallCenter\PE\PE_TMKACTIVE.prw
+        \CallCenter\PE\PE_TKKBARLA.prw
+        \CallCenter\PE\PE_TMKCBPRO.prw
+        \CallCenter\PE\PE_TMKVFIM.prw
+
+    Recalculos
+        \CallCenter\Recalculos\PrcReCalc.prw
+        \CallCenter\Recalculos\aColsReCalc.prw
+
+    Relatorios
+        \CallCenter\Relatorios\KLLR010.prw
+        \CallCenter\Relatorios\TMKR03.prx
+        \CallCenter\Relatorios\TMKR03.ch
+        \CallCenter\Relatorios\TMKR3A.prx
+        \CallCenter\Relatorios\TMKR3A.ch
+
+Compatibilizador
+    Campos abaixo para o compatibilizador:
+    UA_INICIO;UA_FIM;UA_TXTPROP;UA_QTDLIG;UA_OPERADO;UA_DESCOPE;UA_VEND;UA_DESCVEN;UA_SEGMENT;UA_APROV;UA_DTAPROV;UA_HRAPROV;UA_OPER;UA_DESCTP;UA_TMK;UB_TXTPROP;UB_PRODGEN;UB_VRCACRE;UB_TOTACRE;UB_ST;UB_ACREIPI;UB_ALIQIPI;UB_VALIPI;DA0_IMPOST;UA_CLIENTE;UA_TABELA;UA_CONDPG;UB_PRODUTO;UB_QUANT;UB_TES;UB_OPER;UB_ACRE;UB_VALACRE;UB_DESC;UB_VALDESC;U5_FCOM1;UA_CODCONT;US_END;US_TEL;US_EMAIL;UA_DESC1;UA_DESC2;UA_DESC3;UA_DESC4
+   

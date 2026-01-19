@@ -1,0 +1,70 @@
+#INCLUDE "TOTVS.CH"
+
+
+/*/{Protheus.doc} AMTMSA01
+Função para visualiza/alterar a taxa do dólar da fatura
+
+@type		function
+@author		Experfite
+@since 		02/05/14
+
+@obs		Atualização 2021.05.06. Eurai Rapelli - #68932 - #68912 - Ajuste para atualizar campo moeda TMS
+/*/
+User Function AMTMSA01(oLbxDocto)
+	Local aRet      := {}   AS ARRAY
+	Local aDoctos   := oLbxDocto:aArray                 AS ARRAY
+	Local aAreas    := {DT6->(GetArea()), GetArea()}    AS ARRAY
+	Local aParam    := {}   AS ARRAY
+
+	Local lDifMoeda := .F.  AS Logical
+
+	Local nTxMoeda  := 0    AS Numeric
+	Local nA1XTXFIXA:= 0    AS Numeric
+	Local nMark     := 0    AS Numeric
+
+//Obtem a Tx dos Doctos Marcados, verificando se são iguais.
+	aEval(aDoctos, {|xDoc| Iif(xDoc[1],;
+		( DT6->(DbGoto(xDoc[Len(xDoc)])),Iif(++nMark == 1,;
+		nTxMoeda := DT6->DT6_TXMOED,;
+		lDifMoeda := nTxMoeda <> DT6->DT6_TXMOED);
+		),;
+		Nil)})
+
+	If nTxMoeda == 0
+		If SM2->( dbSeek( Dtos( Date() ) ) )
+			nTxMoeda    := SM2->M2_MOEDA2
+		Endif
+	EndIf	
+	If INCLUI .OR. ALTERA
+		nA1XTXFIXA  := Posicione('SA1',1,xFilial('SA1') + cCliFat + cLojaFat,'A1_XTXFIXA')
+	Else
+		nA1XTXFIXA  := Posicione('SA1',1,xFilial('SA1') + SE1->E1_CLIENTE + SE1->E1_LOJA,'A1_XTXFIXA')
+	Endif
+	If nA1XTXFIXA > 0
+		nTxMoeda    := nA1XTXFIXA
+	Endif
+// nTxMoeda := 2.21
+
+//Monta o Array para a Parambox 
+	aParam := {	{ 1 ,RetTitle("DT6_TXMOED"), nTxMoeda,PesqPict("DT6","DT6_TXMOED"  ) 	 ,"Vazio() .Or. Positivo()"  ,"" ,"" ,65 ,.F. } }
+
+//Se fora selecionado mais de um docto e houver diferença na taxa, questiona ao usuário antes de apresentar a tela com a taxa.
+	If (!lDifMoeda .OR. MsgYesNo("Há mais de um docto marcado e a "+ AllTrim(RetTitle("DT6_TXMOED")) + " está diferente entre eles."+CRLF+" Deseja alterar assim mesmo?")) ;
+			.AND. ParamBox(aParam,"Alterar " + RetTitle("DT6_TXMOED"),aRet)
+
+		aEval(aDoctos,{|x| Iif( x[1],(;						 //-- Apenas para os Doctos da Fatura
+		DT6->(DbGoto(x[Len(x)]))   ,; //-- Posiciona DT6 no registro
+		RecLock("DT6",.F.)         ,; //-- Altera o Valor na Tabela DT6
+		DT6->DT6_TXMOED := aRet[1] ,;
+			MsUnLock();
+			),Nil) })
+
+
+		oLbxDocto:Refresh()
+		DT6->(DbCommit())
+	EndIf
+
+	aEval(aAreas, {|xArea| RestArea(xArea) })
+Return( Nil )
+
+

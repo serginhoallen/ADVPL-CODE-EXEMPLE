@@ -1,0 +1,128 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"name": "TESTE",
+			"program": "${command:AskForProgramName}",
+			"cwb": "${workspaceFolder}",
+			"smartclientBin": "M:\\ERP\\HML1\\protheus\\bin\\SMARTCLIENT\\smartclient.exe",
+			"isMultiSession": true,
+			"enableTableSync": true
+		},
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"name": "HML1",
+			"program": "${command:AskForProgramName}",
+			"cwb": "${workspaceFolder}",
+			"smartclientBin": "M:\\ERP\\HML1\\protheus\\bin\\SMARTCLIENT\\smartclient.exe",
+			"isMultiSession": true,
+			"enableTableSync": true
+		},
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"name": "HML2",
+			"program": "${command:AskForProgramName}",
+			"cwb": "${workspaceFolder}",
+			"smartclientBin": "M:\\ERP\\HML1\\protheus\\bin\\SMARTCLIENT\\smartclient.exe",
+			"isMultiSession": true,
+			"enableTableSync": true
+		}
+	],
+	"lastPrograms": [
+		{
+			"args": [],
+			"label": "sigaadv",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "sigaesp",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "U_UPDTL",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "UPDDISTR",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "sigacfg",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "sigaest",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "SIGAMDI",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "vtdebug",
+			"description": ""
+		},
+		{
+			"label": "sigaadv",
+			"description": ""
+		},
+		{
+			"label": "sigaesp",
+			"description": ""
+		},
+		{
+			"label": "sigapcp",
+			"description": ""
+		},
+		{
+			"label": "sigamdi",
+			"description": ""
+		},
+		{
+			"label": "sigacfg",
+			"description": ""
+		},
+		{
+			"label": "vtdebug",
+			"description": "<nil>"
+		},
+		{
+			"label": "v",
+			"description": "<nil>"
+		},
+		{
+			"label": "m",
+			"description": "<nil>"
+		},
+		{
+			"label": "sigamkt"
+		},
+		{
+			"label": "sigaTMK"
+		},
+		{
+			"label": "sigacom"
+		},
+		{
+			"label": "SIGAFAT"
+		},
+		{
+			"label": "KLLTW02"
+		},
+		{
+			"label": "KLLTW02.PRW"
+		}
+	],
+	"lastProgramExecuted": "sigacom"
+}

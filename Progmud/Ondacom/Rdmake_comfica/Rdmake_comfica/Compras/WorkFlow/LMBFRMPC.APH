@@ -1,0 +1,219 @@
+<% #include "Protheus.Ch" %>    
+<% #include "Tbiconn.Ch" %>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<title> Totvs - Aprovacao de Pedido de Compras</title>
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1"/> 
+    <% SA2->( DbSetOrder( 1 ) ) %>  
+    <% SA2->( DbSeek( xFilial("SA2") + SC7->C7_FORNECE + SC7->C7_LOJA ) ) %> 
+    <% DBM->( DbSetOrder( 1 ) ) %>  
+    <% SB1->( DbSetOrder( 1 ) ) %>  
+   
+ 	<title>:: WF - <%='Aprova&ccedil;&atilde;o de Pedido de Compra: ' + SC7->C7_NUM%> ::</title>
+	<style type="text/css">
+		.table  { border-bottom:1px solid #999; border-right:1px solid #999; border-left:1px solid #999; border-top:1px solid #999; margin:1em auto } 
+		.top_bg { background-color:#00008B; font-family: Verdana, Arial; font-size: 18px; font-weight: bold; text-align:center; color:#fff } 
+		.style3 { font-family: Arial; font-size: 16px }
+		.grid_titulo { padding-right: 5px; padding-left: 5px; font-size: 12pt; color: #FFFFFF; font-family: Arial; background-color: #000080; border: 1px solid #2F4F4F; }
+		.grid_par {	font-family: Arial; font-size: 10pt; color: #000000; background-color: #F0FFF0; border: 1px solid #F0FFF0; padding-right: 2px; padding-left: 2px }
+		.grid_cabec { font-family: Arial; font-size: 14pt; color: #000000; background-color: #DCDCDC; border: 1px solid #2F4F4F; padding-right: 5px; padding-left: 5px }
+		.btn{ font-family: arial; font-size:14px; font-weight:700; text-transform: uppercase; border:none; padding:10px; cursor: pointer; display:inline-block }
+		.btn-green{ background:blue; color:#fff; box-shadow:0 5px 0 #00008B; }	
+		.btn-green:hover{ background:#00008B; box-shadow:0 5px 0 #0000FF; }
+		.btn-green:active{ position:relative; top:5px; box-shadow:none; }
+	</style>
+</head>
+<body>
+	<script language="javascript" type="text/javascript">
+	function validar() {
+	if (!form1.OpcWF.value || form1.OpcWF.value.length === 0 ){
+		alert('Selecione uma opção!');
+		return false;
+		}
+	if (form1.Observ.value == "" && form1.OpcWF.value == "R" ){
+		alert('Campo observação obrigatório');
+		return false;
+		}
+	}
+	</script>
+   	<form id="form1"  method='get' name="form1" action="u_lmbwfped.apw" >
+   		<input id="Hidden1" name="C7NUM" type="hidden" value='<%=SC7->C7_NUM %>' />
+   		<input id="Hidden2" name="CEMP" type="hidden" value='<%=cEmpAnt %>' />            
+   		<input id="Hidden3" name="CFIL" type="hidden" value='<%=cFilAnt %>' />            
+   		<input id="Hidden4" name="CRREG" type="hidden" value='<%=SCR->(recno())%>' />    
+   		<% cServWF := GetNewPar( "LMB_SRVWF" ) %>
+   		<table width="08%" align="left">     
+   			<tr> 
+   				<td width="08%" rowspan="2"><p align="left"><img src="<%=cServWF + 'comfica.png'%>" width="115" height="75"></p></td>
+   			</tr>      
+   		</table>
+   		<table width="90%" align="right" class="table" bgcolor='#6495ED'>
+			<tr> 
+				<td align="center" class="top_bg" height="40px"><b><%='Aprova&ccedil;&atilde;o de Pedido de Compra: ' + SC7->C7_NUM%></b></td>
+			</tr>
+			<tr> 
+				<td align="center" class="top_bg" height="25px"><b><%=SM0->M0_FILIAL %></b></td>
+			</tr>
+		</table>
+		<table width="100%" class="table" bgcolor="#6495ED" >     
+			<tr>
+				<td width="05%" align="left"></td> 
+				<td width="40%" class="style3" align="left"><b>Fornecedor:</b><%= SA2->A2_NOME%></td>
+				<td width="27%" class="style3" align="left"><b>Emissao:</b><%= DTOC(SC7->C7_EMISSAO)%> </td>
+				<td width="27%" class="style3" align="left"><b>Nivel:</b><%= SCR->CR_NIVEL%></td>
+				<td width="03%" height="05">&nbsp;</td>
+			</tr>
+			<tr>
+				<td width="05%" align="left"></td>
+				<td width="45%" class="style3" align="left"><b>Comprador:</b><%= Alltrim(UsrFullName(SCR->CR_USER))%></td>
+				<td width="45%" colspan="2" class="style3" align="left"><b>Condicao de Pagamento:</b><%= GetAdvFVal( "SE4", "E4_DESCRI", XFILIAL("SE4")+SC7->C7_COND, 1 )%></td>
+				<td height="05">&nbsp;</td>
+			</tr>
+		</table>
+
+		<table width="110%" class="table"  bgcolor="#4169E1" >
+			<tr>
+				<td colspan="9" align="center" class="grid_titulo" ><b>Itens em aprova&ccedil;&atilde;o</b<</td> 
+			</tr>
+			<tr>
+				<td width="03%" class="grid_titulo" ><b>Item</b></td>
+				<td width="08%" class="grid_titulo" ><b>Produto</b></td>
+				<td width="16%" class="grid_titulo" ><b>Descri&ccedil;&atilde;o</b></td>
+				<td width="06%" class="grid_titulo" ><b>Qtd.</b></td>
+				<td width="08%" class="grid_titulo" ><b>Preco Unit.</b></td>
+				<td width="10%" class="grid_titulo" ><b>Total</b></td>
+				<td width="22%" class="grid_titulo" ><b>Centro de Custo</b></td>
+				<td width="22%" class="grid_titulo" ><b>Classe</b></td>
+				<td width="15%" class="grid_titulo" ><b>Observa&ccedil;&atilde;o</b></td>
+
+			</tr>
+			<% nTotFret := 0 %>
+			<% nTotMerc := 0 %>
+			<% cItemPed  := ""  %>
+		    <% DBM->( DbSeek( xFilial("DBM") + SCR->(CR_TIPO + CR_NUM + CR_GRUPO) ) ) %> 
+   			<% While !DBM->(Eof()) .And. DBM->(DBM_FILIAL + DBM_TIPO + DBM_NUM + DBM_GRUPO) == xFilial("DBM") + SCR->(CR_TIPO + CR_NUM + CR_GRUPO) %>
+   				<% If DBM->DBM_USAPRO == SCR->CR_APROV %>
+					<% lRateio  := !Empty(DBM->DBM_ITEMRA)  %>
+					<% If lRateio %>
+						<% If cItemPed <> DBM->DBM_ITEM  %>
+							<% cItemPed  := DBM->DBM_ITEM  %>
+						<% Else  %>
+							<% DBM->(DbSkip())  %>
+							<% Loop  %>
+						<% EndIf  %>
+					<% EndIf  %>
+
+   					<% If SC7->( DbSeek( xFilial("SC7") + LEFT(DBM->DBM_NUM, LEN(SC7->C7_NUM)) + DBM->DBM_ITEM ) ) %>
+						<% cDscPrd := IIf(SB1->( DbSeek( xFilial("SB1") + SC7->C7_PRODUTO ) ), ALLTRIM(SB1->B1_DESC)," ")  %>
+						<% cDscCC  := IIf(CTT->( DbSeek( xFilial("CTT") + SC7->C7_CC ) ), ALLTRIM(CTT->CTT_DESC01)," ")  %>
+						<% cObs  := SC7->C7_OBS  %>
+						<tr>
+							<td class="grid_par"><%= SC7->C7_ITEM %></td>
+							<td class="grid_par"><%= SC7->C7_PRODUTO %></td>
+							<td class="grid_par"><%= cDscPrd %></td>
+							<td class="grid_par"><%= TRANSFORM(SC7->C7_QUANT,PesqPict("SC7","C7_QUANT")) %></td>
+							<td class="grid_par"><%= TRANSFORM(SC7->C7_PRECO,PesqPict("SC7","C7_PRECO")) %></td>
+							<td class="grid_par"><%= TRANSFORM(SC7->C7_TOTAL,PesqPict("SC7","C7_TOTAL")) %></td> 
+							<td class="grid_par"><%= ALLTRIM(SC7->C7_CC) + ' ' + cDscCC %></td>								
+							<td class="grid_par"><%= ALLTRIM(SC7->C7_XCODCLA) + ' ' + ALLTRIM(SC7->C7_XCLASSE) %></td>								
+							<td class="grid_par"><%= ALLTRIM(SC7->C7_OBS) %></td>								
+						</tr>
+						<% nTotFret += SC7->C7_FRETE %>
+						<% nTotMerc += SC7->C7_TOTAL %>
+
+   					<% EndIf %>
+				<% EndIf %>
+				<% DBM->(dbSkip()) %>
+			<% EndDo %>
+		</table> 
+		<table width="100%" class="table" bgcolor="#6495ED" >
+			<tr>
+				<td width="05%" align="left"></td>
+				<td width="30%" class="style3" align="left"><b>Total Frete:</b> <%= TRANSFORM(nTotFret,PesqPict("SC7","C7_TOTAL")) %></td>
+				<td width="30%" class="style3" align="left"><b>Total Produtos:</b> <%= TRANSFORM(nTotMerc,PesqPict("SC7","C7_TOTAL")) %></td>
+				<td width="30%" class="style3" align="left"><b>Total Pedido:</b> <%= TRANSFORM((nTotFret+nTotMerc),PesqPict("SC7","C7_TOTAL")) %></td>
+				<td width="05%" align="left"></td>
+			</tr>
+		</table> 
+		<table width="40%" class="table"  bgcolor="#4169E1" >
+			<tr>
+				<td <td colspan="4" align="center" class="grid_titulo" ><b>Hierarquia de Aprova&ccedil;&otilde;es</b></td> 
+			</tr>
+			<tr>
+				<td width="10%" class="grid_titulo" ><b>N&iacute;vel</b></td>
+				<td width="50%" class="grid_titulo" ><b>Aprovador</b></td>
+				<td width="25%" class="grid_titulo" ><b>Dt. Aprova&ccedil;&atilde;o</b></td>
+				<td width="15%" class="grid_titulo" ><b>Status</b></td>
+			</tr>
+			<% nRegSCR := SCR->(recno()) %>
+			<% cFilSCR := xFilial("SCR") %> 
+			<% cTipPed := SCR->CR_TIPO %>
+			<% cNumPed := SCR->CR_NUM %>
+			<% cGrupo  := SCR->CR_GRUPO %>
+			<% SCR->(dbSetOrder(1)) %>
+		    <% SCR->( DbSeek( cFilSCR + cTipPed + cNumPed )) %> 
+   			<% While !SCR->(Eof()) .And. SCR->(CR_FILIAL + CR_TIPO + CR_NUM) == cFilSCR + cTipPed + cNumPed %>
+   				<% If SCR->CR_GRUPO == cGrupo %>
+   					<% cStatus := "" %>
+   					<% IF SCR->CR_STATUS == '01' %>
+   						<% cStatus := "Aguardando outros níveis" %>
+   					<% ElseIf SCR->CR_STATUS == '02' %> 
+   						<% cStatus := "Pendente" %>
+   					<% ElseIf SCR->CR_STATUS == '03' %> 
+   						<% cStatus := "Aprovado" %>
+   					<% ElseIf SCR->CR_STATUS == '04' %> 
+   						<% cStatus := "Bloqueado" %>
+   					<% ElseIf SCR->CR_STATUS == '05' %> 
+   						<% cStatus := "Aprovado por outro usu&aacute;rio" %>
+   					<% ElseIf SCR->CR_STATUS == '06' %> 
+   						<% cStatus := "Rejeitado" %>
+   					<% EndIf %>
+  					<tr>
+   						<td class="grid_par"><%= SCR->CR_NIVEL %></td>
+   						<td class="grid_par"><%= UsrFullName(SCR->CR_USER) %></td>
+   						<td class="grid_par"><%= DTOC(SCR->CR_DATALIB) %></td>
+   						<td class="grid_par"><%= cStatus %></td>
+   					</tr>
+   				<% EndIf %>
+   				<% SCR->(dbSkip()) %>
+			<% EndDo %>
+			<% SCR->(dbGoto(nRegSCR)) %>
+ 			
+		</table>
+		<table width="62%" class="table" bgcolor="#DCDCDC" >
+			<tr>
+				<td <td colspan="5" align="center" class="grid_titulo" ><b>Dados da Aprova&ccedil;&atilde;o</b></td> 
+			</tr>
+			<tr>
+				<td width="05%" align="left"></td> 
+				<td width="18%" align="left"><b>Aprovador:</b></td>
+				<td width="77%" colspan = 3 align="left"><b><%=UsrFullName(SCR->CR_USER) %></b></td>
+			</tr>
+         	<tr><td height="01"></td></tr>
+         	<tr>
+         		<% cCompra := IIF(SC7->( DbSeek( xFilial("SC7") + LEFT(SCR->CR_NUM, LEN(SC7->C7_NUM)) )), UsrFullName(SC7->C7_USER), " " ) %>
+				<td width="05%" align="left"></td> 
+				<td width="18%" align="left"><b>Comprador:</b></td>
+				<td width="77%" colspan = 3 align="left"><b><%=cCompra %></b></td>
+			</tr>
+         	<tr><td height="01"></td></tr>
+  			<tr>
+				<td width="05%" align="left"></td> 
+				<td width="18%" align="left"><strong>Selecione uma op&ccedil;&atilde;o</strong></td>
+				<td width="12%" align="left"><strong><input type="radio" name="OpcWF" Value="A">Aprovar</strong></td>
+				<td width="12%" align="left"><strong><input type="radio" name="OpcWF" Value="R">Rejeitar</strong></td>
+				<td width="53%"></td>
+			</tr>
+			<tr>
+				<td width="05%" align="left"></td> 
+				<td width="18%"><b>Observa&ccedil;&atilde;o do Aprovador </b></td>
+				<td width="77%"  colspan = 3 align="left"><font face="Verdana" size="2"><textarea id="TextArea1" name="Observ" rows="3" cols="80"></textarea></font></td>
+			</tr>
+			<tr>
+   	   			<td colspan="5" align="center"><input class="btn btn-green" id="Submit1" type="submit" value=" Enviar " onclick="return validar()"></td>
+			</tr>
+		</table> 
+   	</form>
+ </body>
+</html>

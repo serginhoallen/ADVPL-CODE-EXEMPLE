@@ -1,0 +1,17 @@
+Para zerar o saldo negativo:
+
+Rodar refaz saldo do produto
+
+Se não der certo, verifique se existe saldo em terceiro amarro, 
+
+verificar o fechamento do estoque e desde quando o item esta sendo fechado.
+
+SEMPRE VERIFICAR O KARDEX DO ULTIMO FECHAMENTO PARA FRENTE
+
+
+
+solução não correta
+
+Alterar o B2_QFIM =0
+
+Alterar B9_QINI = 0

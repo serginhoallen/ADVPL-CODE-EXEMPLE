@@ -1,0 +1,35 @@
+object frmAviso: TfrmAviso
+  Left = 372
+  Height = 212
+  Top = 275
+  Width = 826
+  BorderStyle = bsSingle
+  Caption = 'Aviso'
+  ClientHeight = 212
+  ClientWidth = 826
+  OnShow = FormShow
+  Position = poScreenCenter
+  LCLVersion = '2.0.6.0'
+  object Memo1: TMemo
+    Left = 0
+    Height = 212
+    Top = 0
+    Width = 826
+    Align = alClient
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -21
+    Font.Name = 'Arial Rounded MT Bold'
+    Font.Pitch = fpVariable
+    Font.Quality = fqDraft
+    ParentFont = False
+    TabOrder = 0
+  end
+  object Timer1: TTimer
+    Enabled = False
+    Interval = 3000
+    OnTimer = Timer1Timer
+    left = 244
+    top = 22
+  end
+end

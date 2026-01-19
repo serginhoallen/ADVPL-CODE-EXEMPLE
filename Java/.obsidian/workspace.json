@@ -1,0 +1,232 @@
+{
+  "main": {
+    "id": "25c78d78f141fbcd",
+    "type": "split",
+    "children": [
+      {
+        "id": "2c1314d180d113ac",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "a4dbaa10c6f7c2b6",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Java/10 - Construct ou Método Construtor.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "10 - Construct ou Método Construtor"
+            }
+          },
+          {
+            "id": "acfab1f5f7f89834",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Java/9 - Setters ou Método Modificador.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "9 - Setters ou Método Modificador"
+            }
+          }
+        ],
+        "currentTab": 1
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "57d8c35df295b0ed",
+    "type": "split",
+    "children": [
+      {
+        "id": "7944ec3524e9734d",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "2b5ec5ef99312c21",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Explorador de arquivos"
+            }
+          },
+          {
+            "id": "91dfac9c29ea31c1",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Procurar"
+            }
+          },
+          {
+            "id": "07c9e05623347b38",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Marcadores"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "5d989454f7f7fab2",
+    "type": "split",
+    "children": [
+      {
+        "id": "bd75be68558d856f",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "86be86e12d529391",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "Java/9 - Setters ou Método Modificador.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Links inversos para 9 - Setters ou Método Modificador"
+            }
+          },
+          {
+            "id": "34a99678544ad4a0",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "Junho/1 - Sintaxe básica.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Links de saída para 1 - Sintaxe básica"
+            }
+          },
+          {
+            "id": "1ff6d01976033a30",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "25e5155b47736788",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "Junho/1 - Sintaxe básica.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Sumário de 1 - Sintaxe básica"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "bases:Criar nova base": false,
+      "switcher:Abrir a troca rápida": false,
+      "graph:Abrir visualização em gráfico": false,
+      "canvas:Criar novo canvas": false,
+      "daily-notes:Abrir a nota de hoje": false,
+      "templates:Inserir modelo": false,
+      "command-palette:Abrir paleta de comandos": false
+    }
+  },
+  "active": "acfab1f5f7f89834",
+  "lastOpenFiles": [
+    "Java/10 - Construct ou Método Construtor.md",
+    "Java/9 - Setters ou Método Modificador.md",
+    "Java/8 - Getters ou Método acessor.md",
+    "Java/11 - EHP (Encapsulamento, Herança, Polimorfismo).md",
+    "Java Comando POO/Comandos.md",
+    "Pasted image 20260104225050.png",
+    "Pasted image 20260104225041.png",
+    "z/Pasted image 20260104223351.png",
+    "z/Pasted image 20260104224656.png",
+    "Docker/Criar um banco PostgreSQL no Docker.md",
+    "Java Comando POO",
+    "Java/Rodar no terminal local.md",
+    "z/Pasted image 20260104223506.png",
+    "Java/4 - Orientação a Objeto.md",
+    "Java/4.5 - Mais POO.md",
+    "Java/5 - Modificador de acesso.md",
+    "z/Pasted image 20260102184639.png",
+    "z/Pasted image 20260102184651.png",
+    "Docker/Comandos.md",
+    "Java/3 - Casting.md",
+    "Java/2 - Estruturas de controle.md",
+    "Java/0 - O que vamos aprender este mês.md",
+    "Java/1 - Sintaxe básica.md",
+    "z/Pasted image 20260102203531.png",
+    "z/Pasted image 20260102203422.png",
+    "z/Pasted image 20260102184341.png",
+    "Java/11 - EHP (Encapsulamento, Herança, Polimorfismo)",
+    "Sem título.canvas",
+    "Java/7 - Classes Abstratas.md",
+    "Swing/componentes_swing_metodos.pdf",
+    "Java/6 - Interfaces.md",
+    "Swing/componentes_swing.pdf",
+    "2025-10-09.md",
+    "Docker",
+    "z/Sem título.md",
+    "z/Sem título 1.md",
+    "Sem título 1.md",
+    "z",
+    "RoadMap/RoadMap.md",
+    "Swing",
+    "Não confirmado 542796.crdownload",
+    "Não confirmado 739207.crdownload",
+    "Java"
+  ]
+}

@@ -1,0 +1,23 @@
+USE [HTTEC]
+GO
+
+/****** Object:  Table [dbo].[PRT_PORT]    Script Date: 10/06/2016 10:22:35 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+SET ANSI_PADDING ON
+GO
+
+CREATE TABLE [dbo].[PRT_PORT](
+	[NOME] [char](10) NULL,
+	[SENHA] [nchar](6) NULL
+) ON [PRIMARY]
+
+GO
+
+SET ANSI_PADDING OFF
+GO
+

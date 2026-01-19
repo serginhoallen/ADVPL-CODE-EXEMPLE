@@ -1,0 +1,717 @@
+//{IX} ================================================================================
+//{IX} 000034 = User Function CADZ02() // LOG DO CALLCENTERT
+//{IX} 000041 = User Function CADZ03() // OBS DO CALLCENTERT
+//{IX} 000048 = user function CADZ04  //  axCadastro para Administraores do CallCenter
+//{IX} 000059 = User Function CADZ05() // PRODUTOS RELACIONADOS
+//{IX} 000070 = User Function CADZ06()  // cadastro followup prodto
+//{IX} 000077 = User Function CADSZK() // cadastro de concorrentes
+//{IX} 000088 = User Function CADZ08() // relacionamentos entre vendedores
+//{IX} 000099 = static function acessook
+//{IX} 000116 = User Function CADZ07() // Tabela Anvisa
+//{IX} 000124 = User Function ChkExec()    // na entrada da rotina após afterlogin
+//{IX} 000127 = User Function AfterLogin()  // quando entra na rotina
+//{IX} 000139 = User Function MSQUIT()     // quando fecha o protheus ou faz logoff
+//{IX} 000145 = USER FUNCTION LFMOSTRA(PVAR)  // mostra saldos de produto por lote
+//{IX} 000158 = USER FUNCTION LFIMP  // apresenta impostos
+//{IX} 000207 = user function pilha  // mostra pilha de chamada
+//{IX} 000224 = user function logccn(pusradm, pusrccn, pcota, pitem, pprod, pHist)  // log de liberações do ccn
+//{IX} 000244 = User Function LGCCN // AXCADASTRO DE LOGS DO CALLCENTER
+//{IX} 000251 = USER FUNCTION PRANV(pprod, pccli, pcloj, PPPK, PUFCLI, ppruni) // RETORNA O PRECO ANVISA
+//{IX} 000288 = user function bioconf(pnCota, pVended)  //  obtem e marca cotações aprovadas em CCN
+//{IX} 000398 = user function apoiocf(pnCota, pVended)  //  obtem e marca cotações aprovadas em CCN
+//{IX} 000534 = static function GRVCONF(pXml, cZ7Origem)  // trata o xml de retorno
+//{IX} 000644 = USER function qryucota(pcli,ploj,pprd)  // obtem o ultimo valor cotado.
+//{IX} 000670 = user function lfconout(cTexto, nProc)
+//{IX} ================================================================================
+//****************************************************
+#INCLUDE "TOPCONN.CH"
+#INCLUDE "PROTHEUS.CH"
+#Include "TBICONN.CH"
+#include "fileio.ch"
+#INCLUDE "apwebsrv.CH"
+#INCLUDE "XMLXFUN.CH"
+// MACHADO 05/05/21
+User Function CADZ02() // LOG DO CALLCENTERT
+   Private cCadastro := "LOG DO CALLCENTER"
+   PRIVATE aRotina   := {}
+   PRIVATE aTarefa   := {}
+   AxCadastro("Z02",cCadastro,".F.",".F.",,,,,,,,,,)
+Return
+//****************************************************
+User Function CADZ03() // OBS DO CALLCENTERT
+   Private cCadastro := "OBSERVAÇÕES DO CALLCENTER"
+   PRIVATE aRotina   := {}
+   PRIVATE aTarefa   := {}
+   AxCadastro("Z03",cCadastro,".F.",".F.",,,,,,,,,,)
+Return
+//****************************************************
+user function CADZ04  //  axCadastro para Administraores do CallCenter
+   Private cCadastro := "ADMINISTRADORES DO CALLCENTER"
+   PRIVATE aRotina   := {}
+   PRIVATE aTarefa   := {}
+   if retcodusr()<>"000000" .and. retcodusr()<>"000427"
+      msgalert("Acesso somente para Admin do Protheus", "Acesso Negado")
+      return .t.
+   endif
+   AxCadastro("Z04",cCadastro,,,,,,,,,,,,)
+return .t.
+//****************************************************
+User Function CADZ05() // PRODUTOS RELACIONADOS
+   Private cCadastro := "PRODUTOS RELACIONADOS"
+   PRIVATE aRotina   := {}
+   PRIVATE aTarefa   := {}
+   if !acessook()
+      return .t.
+   endif
+   dbselectarea("Z05")
+   AxCadastro("Z05",cCadastro,,,,,,,,,,,,)
+Return
+//****************************************************
+User Function CADZ06()  // cadastro followup prodto
+   Private cCadastro := "Follow UP produto"
+   PRIVATE aRotina   := {}
+   PRIVATE aTarefa   := {}
+   AxCadastro("Z06",cCadastro,".F.",".F.",,,,,,,,,,)
+Return
+//****************************************************
+User Function CADSZK() // cadastro de concorrentes
+   Private cCadastro := "Concorrentes"
+   PRIVATE aRotina   := {}
+   PRIVATE aTarefa   := {}
+   if !acessook()
+      return .t.
+   endif
+   dbselectarea("SZK")
+   AxCadastro("SZK",cCadastro,,,,,,,,,,,,)
+Return
+//****************************************************
+User Function CADZ08() // relacionamentos entre vendedores
+   Private cCadastro := "Relacionamentos entre vendedores"
+   PRIVATE aRotina   := {}
+   PRIVATE aTarefa   := {}
+   if !acessook()
+      return .t.
+   endif
+   dbselectarea("Z08")
+   AxCadastro("Z08",cCadastro,,,,,,,,,,,,)
+Return
+//****************************************************
+static function acessook
+   local lRet:=.f.
+   Private CodUsu :=alltrim(RetCodUsr())
+   DBSELECTAREA("Z04")
+   dbgotop()
+   DO WHILE !EOF()
+      if alltrim(z04->z04_codprt)==codusu
+         lret:=.t.
+         exit
+      endif
+      dbskip()
+   enddo
+   if !lRet
+      msgalert("Acesso somente para Admin do Calcenter", "Acesso Negado")
+   endif
+return lRet
+//****************************************************
+User Function CADZ07() // Tabela Anvisa
+   Private cCadastro := "Tabela Anvisa"
+   PRIVATE aRotina   := {}
+   PRIVATE aTarefa   := {}
+   aadd(aRotina,{"Importa","U_TBLANV",0,3})
+   AxCadastro("Z07",cCadastro,".F.",".F.",aRotina,,,,,,,,,)
+Return
+//****************************************************
+User Function ChkExec()    // na entrada da rotina após afterlogin
+Return .t.                 // se .F. nao executa rotina
+//****************************************************
+User Function AfterLogin()  // quando entra na rotina
+   //Local cId      := ParamIXB[1]  // codigo do usuario
+   //Local cNome    := ParamIXB[2]  // nome do usuario
+   // ***********************************************
+   // informa se simfrete será executado em MT410TOK
+   // solução antipática e forçada para atender necessidade do cliente. Machado 11/10/19
+   public exesmfrt:= .t.
+   // para que quando houver desdobramento de lotes em M410PVNF o sim frete só seja executado no fim da operacao
+   // eh criado aqui de forma que a variavel seja visivel por qualquer modulo que o usuário acesse o protheus.
+   // ***********************************************
+Return
+//****************************************************
+User Function MSQUIT()     // quando fecha o protheus ou faz logoff
+   //Local lLogoff:= ParamIxb[1] //variável lógica que identifica se o P.E. está sendo executado pelo Logoff.
+   //local hdlponto
+   // sem codigo em 26092020 - machado
+Return
+//****************************************************
+USER FUNCTION LFMOSTRA(PVAR)  // mostra saldos de produto por lote
+   local cvar       :=varinfo("VARINFO", pvar, 0 ,.f.)
+   local oDlg1
+   local oSay1
+   local oMGet1
+   local oBtn1
+   oDlg1  := MSDialog():New( 092,232,600,803,"VARINFO",,,.F.,,,,,,.T.,,,.T. )
+   oSay1  := TSay():New( 004,004,{||"oSay1"},oDlg1,,,.F.,.F.,.F.,.T.,CLR_BLACK,CLR_WHITE,072,008)
+   oMGet1 := TMultiGet():New( 020,004,{|u| If(PCount()>0,cvar:=u,cvar)},oDlg1,272,204,,,CLR_BLACK,CLR_WHITE,,.T.,"",,,.F.,.F.,.F.,,,.F.,,  )
+   oBtn1  := TButton():New( 228,116,"OK",oDlg1,{||oDlg1:End()},037,012,,,,.T.,,"",,,,.F. )
+   oDlg1:Activate(,,,.T.)
+RETURN .T.
+//****************************************************
+USER FUNCTION LFIMP  // apresenta impostos
+   local filsb1:=xfilial("SB1")
+   local cTipo := Posicione("SA1",1,xFilial("SA1") + c5CodCli + c5Loja,"A1_TIPO")
+   MaFisIni(c5CodCli,;                      // 01 - Codigo Cliente/Fornecedor
+   c5loja,;                                 // 02 - Loja do Cliente/Fornecedor
+   "C",;                                    // 03 - C:Cliente , F:Fornecedor
+   "N",;                                    // 04 - Tipo da NF
+   cTipo,;                                  // 05 - Tipo do Cliente/Fornecedor
+   MaFisRelImp("MT100", {"SF2", "SD2"}),;   // 06 - Relacao de Impostos que suportados no arquivo
+   ,;                                       // 07 - Tipo de complemento
+   ,;                                       // 08 - Permite Incluir Impostos no Rodape .T./.F.
+   "SB1",;                                  // 09 - Alias do Cadastro de Produtos - ("SBI" P/ Front Loja)
+   "MATA461")                               // 10 - Nome da rotina que esta utilizando a funcao
+   //Enquanto houver itens
+   dbselectarea("SUB5")
+   dbgotop()
+   do While ! eof()
+      //Adiciona o item nos tratamentos de impostos
+      dbselectarea("SB1")
+      dbsetorder(1)
+      DbSeek(filsb1+sub5->ubproduto)
+      cTes := MaTesInt(2,c5TpVndn,c5CodCli,c5Loja,"C",SB1->B1_COD)
+      MaFisAdd( sub5->ubproduto   ,; // 01 - Codigo do Produto                    ( Obrigatorio )
+      cTes           ,; // 02 - Codigo do TES                        ( Opcional )
+      sub5->ubquant    ,; // 03 - Quantidade                           ( Obrigatorio )
+      sub5->ubvrunit   ,; // 04 - Preco Unitario                       ( Obrigatorio )
+      0                 ,; // 05 - Desconto
+      ""              ,; // 06 - Numero da NF Original                ( Devolucao/Benef )
+      ""                ,; // 07 - Serie da NF Original                 ( Devolucao/Benef )
+      0      ,; // 08 - RecNo da NF Original no arq SD1/SD2
+      0      ,; // 09 - Valor do Frete do Item               ( Opcional )
+      0      ,; // 10 - Valor da Despesa do item             ( Opcional )
+      0      ,; // 11 - Valor do Seguro do item              ( Opcional )
+      0      ,; // 12 - Valor do Frete Autonomo              ( Opcional )
+      sub5->ubvlritem   ,; // 13 - Valor da Mercadoria                  ( Obrigatorio )
+      0      ,; // 14 - Valor da Embalagem                   ( Opcional )
+      SB1->(RecNo())   ,; // 15 - RecNo do SB1
+      0)                         // 16 - RecNo do SF4
+      dbselectarea("SUB5")
+      dbskip()
+   EndDo
+   dbselectarea("SUB5")
+   dbgotop()
+   oDlg1 := MSDialog():New( 092,232,322,970,"Impostos",,,.F.,,,,,,.T.,,,.T. )
+   OiMP1 := MaFisRodape(1    ,oDlg1,           ,{004,008,356,100},,.T. )
+   oDlg1:Activate(,,,.T.)
+   MaFisEnd()
+RETURN .T.
+//****************************************************
+user function pilha  // mostra pilha de chamada
+   local cpilha:=""
+   local crlf  :=chr(13)+chr(10)
+   local npilha:=0
+   local cname :=""
+   local nlin  :=0
+   for npilha:=1 to 50
+      cname:=procname(npilha)
+      nlin :=procline(npilha)
+      if empty(cname)
+         exit
+      endif
+      cpilha:=cpilha+cname+" "+str(nlin,6,0)+crlf
+   next
+   msgalert(cpilha, "Pilha de chamada")
+return .t.
+//****************************************************
+user function logccn(pusradm, pusrccn, pcota, pitem, pprod, pHist, pJust)  // log de liberações do ccn
+   local lgarea :=getarea()
+   local filz10:=xFilial("Z10")
+   LOCAL nomeadm:=posicione("SA3",7,xfilial("SA3")+pusradm, "A3_NREDUZ") // CODUSR
+   LOCAL nomeven:=posicione("SA3",1,xfilial("SA3")+pusrccn, "A3_NREDUZ") // COD
+   dbselectarea("Z10")
+   reclock("Z10",.t.)
+   z10->z10_filial:= filz10
+   z10->z10_data  := date()
+   z10->z10_hora  := time()
+   z10->z10_usulog:= nomeven
+   z10->z10_usuadm:= nomeadm
+   z10->z10_docum := pcota
+   z10->z10_item  := pitem
+   z10->z10_produt:= pprod
+   z10->z10_evento:= phist
+   if fieldpos("Z10_JUSTIF") > 0  //Grava apenas se campo existir
+      Z10->Z10_JUSTIF:= pJust
+   Endif
+   msunlock()
+   restarea(lgarea)
+return
+//****************************************************
+User Function LGCCN // AXCADASTRO DE LOGS DO CALLCENTER
+   Private cCadastro := "LOG DE LIBERAÇÃO DO CALLCENTER NOVO"
+   PRIVATE aRotina   := {}
+   PRIVATE aTarefa   := {}
+   AxCadastro("Z10",cCadastro,".F.",".F.",,,,,,,,,,)
+Return
+//****************************************************
+USER FUNCTION PRANV(pprod, pccli, pcloj, PPPK, PUFCLI, ppruni) // RETORNA O PRECO ANVISA
+   // leef - machado - 29/12/20 - chamado 51174
+   // qdo informado ppruni retorno .t. ou .f. (logico) e mostra aviso
+   // qdo nao informado ppruni retorno o preco anvisa (numerico)
+   // valid em Z8_PRCUNIT = U_PRANV(acolsit[oGridIt:oBrowse:nAt][4],m->z7_cliente,m->z7_loja, m->z7_tpclien, m->z7_ufcli,M->Z8_PRCUNIT)
+   // valid em C6_PRCVEN  = U_PRANV(acols[oGridIt:oBrowse:nAt][4],m->z7_cliente,m->z7_loja, m->z7_tpclien, m->z7_ufcli,M->Z8_PRCUNIT)
+   local nbPrAnv :=999999
+   local areaxx  :=getarea()
+   local areab1  :=SB1->(getarea())
+   local areaa1  :=SA1->(getarea())
+   local xret
+   default ppruni:=0
+   //
+   // posiciona no cliente
+   IF PPPK=="P"  // PROPECT
+      ACLILOJ:=U_PPKTOCLI(PUFCLI)
+      PCCLI:=ACLILOJ[1]
+      PCLOJ:=ACLILOJ[2]
+   ENDIF
+   nbpranv   := u_anvisa(pProd,pCCli,pCLoj )
+   //
+   restarea(areab1)
+   restarea(areaa1)
+   restarea(areaxx)
+   xRet:=nbPrAnv
+   if ppruni>0
+      if ppruni>nbpranv
+         msgALERT('Preço máximo ANVISA :'+transform(nbpranv,"@E 999,999.9999"), "Produto : "+pprod)
+         xret:=.f.
+      else
+         xret:=.t.
+      endif
+   else
+      xret := .t.
+   endif
+return xRet
+//******************************************************************
+user function bioconf(pnCota, pVended)  //  obtem e marca cotações aprovadas em CCN
+   // Leef - Machado - 17/03/21
+   // chamado 53222 - obtem e marca cotações aprovadas em CCN
+   //--------------------------------------------------------
+   Local   aParamWS := {}
+   Local   nStatus  := 0
+   Local   nX       := 0
+   Local   cXml     := ""
+   Local   UltAtu   := "18/03/202115:00:00"
+   Local   Partida  := ""
+   Local   OldFmt
+   Private cDtDe
+   Private cDtAte
+   Private cHRDe
+   Private cHRAte
+   Private cMsg     := ""
+   Private oXml     := Nil
+   Private oObj     := Nil
+   Private filsua   :=""
+   Private filsub   :=""
+   Private filsz7   :=""
+   Private lJob     := Type( 'dDataBase' ) == 'U' // Se estah definido, eh via menu (.F.)
+   Private erros    :=0
+   If lJob
+      RPCSetType(3)
+      PREPARE ENVIRONMENT EMPRESA '01' FILIAL '0101' MODULO 'TMK' TABLES 'SUA,SUB,SZ7'
+   endif
+   //------------------------------
+   OldFmt := Set(_SET_DATEFORMAT, 'dd/mm/yyyy')
+   filsua := xfilial("SUA")
+   filsub := xfilial("SUB")
+   filsz7 := xfilial("SZ7")
+   Partida:= dtoc(date())+time()
+   cCodCot:= pnCota
+   //------------------------------
+   u_lfconout(,2)  // liga log de processo para download de confirmacoes
+   u_lfconout("INICIO DA ATUALIZACAO CCN COM COTACOES APROVADAS BIONEXO")
+   if lJob
+      u_lfconout("PROCESSAMENTO POR SCHEDULE")
+      //Verifica ultima atualização
+      ultatu:=getmv("LF_BIOCONF")             // 18/03/202115:00:00
+      cDtDe    := substr(ultatu,01,10)        // 123456789012345678
+      cHRDe    := substr(ultatu,11,08)        //           12345678
+   else
+      u_lfconout("EXECUTADO POR USUARIO "+retcodusr()+"-"+UsrRetName(retcodusr())+" Cotacao: "+cCodCot+" Vendedor "+pVended)
+      cDtDe    := dtoc(date())
+      cHRDe    := "00:00:00"
+   endif
+   cDtAte   := dtoc(date())
+   cHRAte   := "23:59:59"
+   if empty(cDtDe)
+      u_lfconout("Data de Inicio inválida - Processo interrompido")
+      u_lfconout(,0) // desliga log de processo
+      return
+   ENDIF
+   u_lfconout("De : "+cDtDe+cHRDe+" Ate "+cDtAte+cHRAte+" Cotacao : *")//+if(cCodCot!=NIL,cCodCot,""))
+   //------------------------------
+   oObj  := WSBionexoBeanService():New()
+   dbselectarea("SZ9")
+   DbSetOrder(2)
+   DBSEEK(XFILIAL("SZ9")+"B")  // MACHADO - LEEF - 13/05/21
+   oObj:clogin     := EncodeUTF8(alltrim(SZ9->Z9_USUARIO))
+   oObj:cpassword  := EncodeUTF8(alltrim(SZ9->Z9_SENHA))
+   oObj:coperation := EncodeUTF8("WJG")
+   oObj:cparameters:= EncodeUTF8("LAYOUT=WJ;DT_BEGIN="+ cDtDe +" "+ cHRDe +";DT_END=" + cDtAte + " "+ cHRAte)
+   if !lJob
+      if cCodCot != Nil
+         oObj:cparameters += ";ID=" + cCodCot
+      endIf
+   endif
+   if oObj:request()
+      aParamWS := strTokArr(oObj:creturn:text,";")
+      nStatus  := val(aParamWS[1])
+      if nStatus< 0
+         cMsg     := aParamWS[3]
+         u_lfconout("ERRO : "+cMsg)
+      elseif nStatus== 0
+         cMsg := "não existe cotação dentro dos parâmetros informados"
+         u_lfconout("ERRO : "+cMsg)
+      elseif nStatus > 0
+         // -- gera arquivo xml e envia para importador xml
+         for nX :=3 to len(aParamWS)
+            cMsg     += aParamWS[nX]
+         next // nX
+         cXml     := ENCODEUTF8(cMsg,"cp1252")
+         //cXml := ENCODEUTF8(cMsg,"iso8859-1")
+         GRVCONF(cXml,'B')
+         if lJob
+            PUTMV( "LF_BIOCONF", Partida )
+         else
+            if erros>0
+               cMsg:="Foram ignoradas "+str(erros,4,0)+" confirmações inválidas."
+               if isblind()
+                  u_lfconout("ERRO : "+cMsg)
+               else
+                  alert(cMsg)
+               endif
+            endif
+         endif
+      endif
+   else
+      cMsg := "Houve erro na conexão com o servidor Bionexo"
+      u_lfconout("ERRO : "+cMsg)
+   endif
+   oObj:Reset()
+   u_lfconout("FIM DA ATUALIZACAO CCN COM COTACOES APROVADAS PELO BIONEXO")
+   u_lfconout(,0) // desliga log de processo
+   Set(_SET_DATEFORMAT, OldFmt)
+return
+//******************************************************************
+user function apoiocf(pnCota, pVended)  //  obtem e marca cotações aprovadas em CCN
+   // Leef - Machado - 17/05/2022
+   // chamado 57165 - obtem e marca cotações aprovadas em CCN
+   //--------------------------------------------------------
+   Local   aParamWS := {}
+   Local   nStatus  := 0
+   Local   nX       := 0
+   Local   cXml     := ""
+   Local   UltAtu   := "18/03/202115:00:00"
+   Local   Partida  := ""
+   local   cAgora   :=dtos(date())+time()
+   local cDtHrAte   :=""
+   Local   OldFmt
+   Private cDtDe
+   Private cDtAte
+   Private cHRDe
+   Private cHRAte
+   Private cMsg     := ""
+   Private oXml     := Nil
+   Private oObj     := Nil
+   Private filsua   :=""
+   Private filsub   :=""
+   Private filsz7   :=""
+   Private lJob     := Type( 'dDataBase' ) == 'U' // Se estah definido, eh via menu (.F.)
+   Private erros    :=0
+   If lJob
+      RPCSetType(3)
+      PREPARE ENVIRONMENT EMPRESA '01' FILIAL '0101' MODULO 'TMK' TABLES 'SUA,SUB,SZ7'
+   endif
+
+   //ljob:=.t.
+   //pncota:=NIL
+
+   //------------------------------
+   OldFmt := Set(_SET_DATEFORMAT, 'dd/mm/yyyy')
+   filsua := xfilial("SUA")
+   filsub := xfilial("SUB")
+   filsz7 := xfilial("SZ7")
+   Partida:= dtoc(date())+time()
+   cCodCot:= pnCota
+   //------------------------------
+   u_lfconout(,2)  // inicia log para download de confirmações
+   u_lfconout("INICIO DA ATUALIZACAO CCN COM COTACOES APROVADAS APOIO")
+   if lJob
+      u_lfconout("PROCESSAMENTO POR SCHEDULE")
+      //Verifica ultima atualização
+      ultatu:=getmv("LF_APOIOCF")             // 18/03/202115:00:00
+      cDtDe    := substr(ultatu,01,10)        // 123456789012345678
+      cHRDe    := substr(ultatu,11,08)        //           12345678
+      dDtAte   := ctod(substr(ultatu,01,10))
+      cHRAte   := IncTime(cHrDe,0,15,0)
+      if val(left(cHrAte,2))>24
+         dDtAte:=dDtAte+1
+         cHrAte:=DecTime(cHrAte,24,0,0)
+      endif
+      cDtAte :=dtoc(dDtAte)
+      cDtHrAte:=dtos(dDtAte)+cHrAte
+      Partida:=cDtAte+cHrAte
+   else
+      u_lfconout("EXECUTADO POR USUARIO "+retcodusr()+"-"+UsrRetName(retcodusr())+" Cotacao: "+cCodCot+" Vendedor "+pVended)
+      cDtDe    := dtoc(date())
+      cHRDe    := "00:00:00"
+      cDtAte   := dtoc(date())
+      cHRAte   := "23:59:59"
+   endif
+   if empty(cDtDe)
+      u_lfconout("Data de Inicio inválida - Processo interrompido")
+      u_lfconout(,0) // desliga log de processo
+      return
+   ENDIF
+   oObj  := WSApoioBeanService():New()
+   do while cDtHrAte<=cAgora
+      u_lfconout("De : "+cDtDe+cHRDe+" Ate "+cDtAte+cHRAte+" Cotacao: *")
+      //------------------------------
+      dbselectarea("SZ9")
+      DbSetOrder(2)
+      DBSEEK(XFILIAL("SZ9")+"A")
+      oObj:clogin     := EncodeUTF8(alltrim(SZ9->Z9_USUARIO))
+      oObj:cpassword  := EncodeUTF8(alltrim(SZ9->Z9_SENHA))
+      oObj:coperation := EncodeUTF8("WJG")
+      oObj:cparameters:= EncodeUTF8("LAYOUT=WSF06;DT_BEGIN="+ cDtDe +" "+ cHRDe +";DT_END=" + cDtAte + " "+ cHRAte)
+      if !lJob
+         if cCodCot != Nil
+            oObj:cparameters := EncodeUTF8("LAYOUT=WSF06;ID=" + alltrim(cCodCot))
+         endIf
+      endif
+      if oObj:request()
+         aParamWS := strTokArr(oObj:creturn,";")
+         nStatus  := val(aParamWS[1])
+         if nStatus< 0
+            cMsg     := aParamWS[3]
+            u_lfconout("ERRO : "+cMsg)
+         elseif nStatus== 0
+            cMsg := "não existe cotação dentro dos parâmetros informados"
+            u_lfconout("ERRO : "+cMsg)
+         elseif nStatus > 0
+            // -- gera arquivo xml e envia para importador xml
+            cMsg:=""
+            for nX :=3 to len(aParamWS)
+               cMsg     += aParamWS[nX]
+            next // nX
+            cXml     := ENCODEUTF8(cMsg,"cp1252")
+            GRVCONF(cXml,'A')
+            if erros>0
+               cMsg:="Foram ignoradas "+str(erros,4,0)+" confirmações inválidas."
+               if isblind()
+                  u_lfconout("ERRO : "+cMsg)
+               else
+                  alert(cMsg)
+               endif
+            endif
+         endif
+         if lJob
+            PUTMV( "LF_APOIOCF", Partida )
+         endif
+      else
+         cMsg := "Houve erro na conexão com o servidor APOIO"
+         u_lfconout("ERRO : "+cMsg)
+      endif
+      oObj:Reset()
+      if lJob
+         //pega o proximo inicio
+         ultatu:=getmv("LF_APOIOCF")             // 18/03/202115:00:00
+         cDtDe    := substr(ultatu,01,10)        // 123456789012345678
+         cHRDe    := substr(ultatu,11,08)        //           12345678
+         dDtAte   := ctod(substr(ultatu,01,10))
+         cHRAte   := IncTime(cHrDe,0,15,0)
+         if val(left(cHrAte,2))>24
+            dDtAte:=dDtAte+1
+            cHrAte:=DecTime(cHrAte,24,0,0)
+         endif
+         cDtAte  :=dtoc(dDtAte)
+         cDtHrAte:=dtos(dDtAte)+cHrAte
+         Partida :=cDtAte+cHrAte
+      else
+         exit
+      endif
+   enddo
+   u_lfconout("FIM DA ATUALIZACAO CCN COM COTACOES APROVADAS PELO APOIO")
+   u_lfconout(,0) // desliga log de processo
+   Set(_SET_DATEFORMAT, OldFmt)
+return
+//******************************************************************
+static function GRVCONF(pXml, cZ7Origem)  // trata o xml de retorno
+   local oXml
+   local aConf     := {}
+   Local nCot      := 0
+   Local nIte      := 0
+   Local aItApv    := {}
+   local UABIOCONF := ""
+   local cubprdcli :=""
+   local cubcotcli :=""
+   local nTamPdCli :=0
+   local cObsCota  := ""
+   local cNewObs   := ""
+   local cError    := ""
+   Local cWarning  := ""
+   Local Cont      := 0
+   Private oCabConf
+   default cZ7Origem:="?"
+   //
+   nTamCtCli :=tamsx3('UB_COTCLI')[1]
+   nTamPdCli :=tamsx3('UB_PRDCLI')[1]
+   //
+   if valtype(pXml)=="O"
+      oXml := pXml
+   else
+      oXml := XmlParser(pXML, "_", @cError, @cWarning )
+   endif
+   //
+   aConf := oXml:_Confirmados:_Confirmado
+   If (valType(aConf) == "O")
+      aConf := {oXml:_Confirmados:_Confirmado}
+   EndIf
+   cont:=0
+   u_lfconout(str(len(aConf),6,0)+" Confirmacoes Baixadas Origem : "+cZ7Origem)
+   For nCot:= 1 to len(aConf)
+      cubcotcli:=""
+      cNewObs  :=""
+      oCabConf := aConf[nCot]:_Cabecalho
+      cubcotcli:= PADR(oCabConf:_ID_PDC:TEXT,nTamCtCli)
+      //----------------
+      dbselectarea('SUA')
+      DbOrderNickName('CODBION')  // codbion
+      dbSeek(filsua + cubcotcli)
+      if !found()
+         u_lfconout(cZ7Origem+" "+cubcotcli+" cotação nao está no CCN - loop")
+         loop
+      endif
+      u_lfconout(cZ7Origem+" Processando Cotacao : "+cubcotcli)
+      if Type("oCabConf:_Observacao")<>"U"
+         cNewObs:= oCabConf:_Observacao:TEXT
+      endif
+      cObsCota:= alltrim(MSMM(SUA->UA_CODOBS))
+      //-----------------
+      xxx:=aConf[nCot]:_Itens_Confirmados
+      yyy:=type("xxx:_Item_Confirmado")
+      if !(yyy$"CAO")
+         u_lfconout(cZ7Origem+" "+cubcotcli+" "+str(nCot,6,0)+" Falta Item_Confirmado - loop")
+         erros:=erros+1
+         loop
+      endif
+      aItApv  := aConf[nCot]:_Itens_Confirmados:_Item_Confirmado
+      If (valType(aItApv) == "O")
+         aItApv := {aConf[nCot]:_Itens_Confirmados:_Item_Confirmado}
+      EndIf
+      UABIOCONF:=""
+      if len(aItApv)==0
+         u_lfconout(" aItApv tamanho ZERO")
+      endif
+      For nIte:= 1 to len(aItApv)
+         //   cSeqIt := padr(aItApv[nIte]:_Sequencia:TEXT, nTamSeqBio)
+         //   dbselectarea("SUB")
+         //   DbOrderNickName('CODBIO')  // UB_codbio+UB_seqbio
+         //   dbseek(filsub+cZ7Cod+cSeqIt)
+         //---------------------------------------------
+         //18/05/2022
+         cubprdcli:=padr(aItApv[nIte]:_Codigo_Produto:TEXT, nTamPdCli)
+         dbselectarea("SUB")
+         DbOrderNickName('COTCLI')    // UB_FILIAL+UB_COTCLI+UB_PRDCLI = numcto bionexo + codprd bionexo
+         Dbseek(filsub+cubcotcli+cubprdcli)
+         if found()
+            if empty(SUB->UB_BIOCONF)  // evita tratamento duplo.
+               reclock("SUB",.F.)
+               SUB->UB_BIOCONF:=dtos(date())+time()
+               msunlock()
+               u_lfconout(cZ7Origem+" "+cubcotcli+" PrdCli "+cubprdcli+" Confirmado na SUB")
+               if empty(SUB->UB_NUMPV) // se ja tem pedido nao atualiza SUA posteriormente
+                  UABIOCONF:=dtos(date())+time()
+               ENDIF
+               cont:=cont+1
+            endif
+         else
+            u_lfconout(cZ7Origem+" "+cubcotcli+" PrdCli "+cubprdcli+" Nao encontrado na SUB.")
+         endif
+      next // nIte
+      if !empty(UABIOCONF)
+         uacodobs:=""
+         if !empty(cNewObs)
+            cObsCota:=alltrim(cObsCota)+" "+alltrim(cNewObs)
+            uacodobs:=MSMM(SUA->UA_CODOBS,35,,cObsCota,1,,,"SUA","UA_CODOBS")
+         endif
+         dbselectarea("SUA")
+         reclock("SUA",.f.)
+         sua->ua_BIOCONF:=UABIOCONF
+         if !empty(uacodobs)
+            sua->ua_codobs:=uacodobs
+         endif
+         msunlock()
+         u_lfconout(cZ7Origem+" "+cubcotcli+" Confirmada da SUA")
+      endif
+   Next // nCot
+   u_lfconout(str(cont,6,0)+" Itens Liberados.")
+   u_lfconout()
+return
+//******************************************************************
+USER function qryucota(pcli,ploj,pprd)  // obtem o ultimo valor cotado.
+   // chamado em gatilho do Z8_PROD
+   local qucarea:=getarea()
+   local cQuery :=""
+   local ENTER  :=chr(13)+chr(10)
+   local cRet   :=""
+   local filsub :=xfilial("SUB")
+   cQuery:=""
+   cQuery+="SELECT TOP 1 UB_PRODUTO, UB_VRUNIT, CASE UB_NUMPV WHEN '' THEN 'NAO' ELSE 'SIM' END AS FATUR, UA_EMISSAO"+ENTER
+   cQuery+=" FROM "+RetSqlName("SUB")+" UB"+ENTER
+   cQuery+=" INNER JOIN "+RetSqlName("SUA")+" UA ON (UB_FILIAL=UA_FILIAL AND UB_NUM=UA_NUM AND UA.D_E_L_E_T_=' ' AND UA_CLIENTE='"+pCli+"' AND UA_LOJA='"+pLoj+"')"+ENTER
+   cQuery+=" WHERE UB_FILIAL='"+filSUB+"' AND UB_PRODUTO='"+pPrd+"' AND UB.D_E_L_E_T_=' '"+ENTER
+   cQuery+=" ORDER BY UA_EMISSAO DESC"+ENTER
+   cQuery:= ChangeQuery(cQuery)
+   DbUseArea(.T.,"TOPCONN",TcGenQry(,,cQuery),"XSUB",.T.,.T.)
+   dbgotop()
+   //CRET:=FILSUB+'/'+PPRD+'/'+PCLI+'/'+pLoj
+   if !eof()
+      cRet:=dtoc(stod(xsub->ua_emissao))+" "+xsub->fatur+" R$ "+transform(xsub->ub_vrunit,"@E 9999,999.9999")
+      // 1234567890123456789012345678901
+      // 88/88/8888 SIM R$ 9999,999.9999
+   endif
+   dbclosearea()
+   restarea(qucarea)
+return cRet
+//******************************************************************
+user function lfconout(cTexto, nProc)
+   // conout padrao leef
+   // o segundo parametro inicia um lote de processamento.
+   // deve ser informado no inicio da rotina que se quer monitorar
+   local choje   :=dtoc(date())
+   local cagora  :=left(time(),5)
+   local crotina :=procname(1)
+   local clinha  :=padl(procline(1),5,'0')
+   local cstring :=""
+   default cTexto:=""
+   Static nIdProc
+   if nIdProc==NIL
+      nIdProc:=0
+   endif
+   if nProc<>NIL
+      if nIdProc<>nProc
+         nIdProc:=nProc
+      endif
+   endif
+   if     nIdProc==1  // download cotações bio/apoio
+      cString:="[dw_cot]"
+   elseif nIdproc==2  // download confirmacoes bio/apoio
+      cString:="[dw_cnf]"
+   elseif nIdproc==3  // upload respostas bio/apoio
+      cString:="[up_rsp]"
+   endif
+   cstring:=cstring+"["+crotina+"]["+clinha+" "+choje+" "+cagora+"] "
+   if empty(cTexto)
+      cstring:=cstring+replicate("-",40)
+   else
+      cstring:=cstring+cTexto
+   endif
+   conout(cString)
+return
+//******************************************************************

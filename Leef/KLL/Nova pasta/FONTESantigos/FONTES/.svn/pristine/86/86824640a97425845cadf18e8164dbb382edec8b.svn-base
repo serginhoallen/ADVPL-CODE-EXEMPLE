@@ -1,0 +1,2275 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:wmh="http://www.wmhelp.com/2003/eGenerator" elementFormDefault="qualified">
+	<xs:complexType name="BNFeB2B">
+		<xs:sequence>
+			<xs:element name="iCab" type="BiCab" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Grupo de Informações do Cabeçalho</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BiCab">
+		<xs:sequence>
+			<xs:element name="fMensg" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+				   Função da mensagem:
+				   1 = Cancelamento 
+				   5 = Substituição
+				   9 = Original (utilizado para o 1o. envio sem ressalvas)
+				   31 = Cópia Referência BGM - 1225
+					</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="nDoc" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+				Número do documento (adendo financeiro).
+			</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="10"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="dEmiDoc" type="xs:dateTime">
+				<xs:annotation>
+					<xs:documentation>Data de emissão do documento (adendo financeiro), Formato: AAAA-MM-DDTHH:MM:SS (se não tiver HHMM adicionar zeros no final)
+				</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="tpNF" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Tipo da Nota Fiscal + Adendo Financeiro: 
+										  325 = Fatura Próforma
+										  380 = Fatura Comercial (para o envio da NF-e original)
+										  384 = Fatura Corrigida
+										  386 = Fatura para Pagamento Antecipado
+										  389 = Auto Fatura - Referência BGM - 1001
+			</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="nNF" type="BNF" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número da Nota Fiscal (NF-e)</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="serie" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Série da Nota Fiscal (NF-e)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:whiteSpace value="preserve"/>
+						<xs:pattern value="0|[1-9]{1}[0-9]{0,2}"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="dEmi" type="BData">
+				<xs:annotation>
+					<xs:documentation>Data da emissão da NF-e, Formato: AAAA-MM-DD</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="dhPrevEntrega" type="xs:dateTime" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Data de  previsão de entrega, Formato: AAAA-MM-DDTHH:MM:SS (se não tiver HHMM adicionar zeros no final)
+				</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="xPed" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número do pedido no Sistema do comprador</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="60"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="xForn" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número do pedido no Sistema do Fornecedor</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="60"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="xCont" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número do Contrato (Sistema do Comprador)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="60"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="xContForn" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número do Contrato (Sistema Fornecedor)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="60"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="nFatImport" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número da Fatura de Importação, Número da fatura de importação que deu origem a nota fiscal de 
+											  nacionalização do material (Nota de Entrada). Para produtos importados e nacionalizados
+				</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="60"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="chNFe" type="BChNFe" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Chave de Acesso da Nota Fiscal l, Chave de acesso da NF-e  composta por Código da UF + AAMM da emissão + CNPJ do
+											  Emitente + Modelo, Série e Número da NFe + Código Numérico + DV.
+				</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="vProd" type="BDec_1302Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Valor total dos produtos da Nota, Valor total dos produtos da Nota Fiscal. Somatória da quantidade de produtos 
+											  X preço unitário de cada um. Somente deverá ser preenchido quando o arquivo for desacompanhado do arquivo da 
+											  Nota Fiscal. Este campo servirá para checar Nota fiscal X arquivo logistico
+				</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="NFInd" type="BNFInd" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Dados da Nota Fiscal do Produto Final do Beneficiamento (quando a NFe se referir ao retorno dos componentes utilizados no beneficiamento /industrialização) ou nota por conta e ordem - Obs: Caso a chave de acesso seja informada, não há a necessidade do envio do número, série e data da NFe.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="infNFEmb" type="BinfNFEmb" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>
+						Informações sobre a NF de embalagem Retornável, Controla nivel de NF e não nivel de item para garantir o retorno de Ativos retornáveis.
+Esta informação deverá ser enviada preferencialmente em nível de item, neste caso grupo de tags não precisa ser informada
+OBS: Obs: Caso a chave de acesso seja informada, não há a necessidade do envio do número, série e data da NFe</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="vPremSeg" type="BDec_1602Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Valor do Prêmio do Seguro, Utilizado para cálculo do Seguro.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="vMoedFat" type="BDec_1602Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Valor da moeda correspondente ao faturamento, Ex: valor do dolar no dia do faturamento</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="vTribMoed" type="BDec_1602Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Valor Tributado na Moeda Comercializada, Ex: Valor em dolar</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="vPagAnt" type="BDec_1602Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Valor Pago Antecipadamente</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="partes" type="Bpartes" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>TAG de grupo de identificação das partes na NF-e</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="transp" type="Btransp" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Tag de grupo Segmento Transporte</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="infPgt" type="BinfPgt" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Tag de grupo de Informações de Pagamento</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="infEncDesc" type="BinfEncDesc" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>Tag de grupo de informações relativas a encargos e descontos</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="prod" type="Bprod" minOccurs="1" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>TAG de grupo do detalhamento de Produtos e Serviços da NF-e</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+		<xs:attribute name="versao" type="BVerNFeb2b" use="required">
+			<xs:annotation>
+				<xs:documentation>Versão do leiaute (v1.20)</xs:documentation>
+			</xs:annotation>
+		</xs:attribute>
+	</xs:complexType>
+	<xs:complexType name="BNFInd">
+		<xs:sequence>
+			<xs:element name="nNFInd" type="BNF" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número da Nota Fiscal Fatura do Produto Final Industrializado</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="serieNFInd" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Série da Nota Fiscal Fatura do Produto Final Industrializado</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="4"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="dNFInd" type="BData" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Data Nota Fiscal Fatura do Produto Final Industrializado, Formato: AAAA-MM-DD</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="chNFInd" type="BChNFe" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Chave de Acesso da Nota Fiscal Fatura do Produto Final Industrializado, Chave de acesso composta por Código da UF + AAMM da emissão + CNPJ do Emitente + Modelo, Série e Número da NFe + Código Numérico + DV.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BinfNFEmb">
+		<xs:sequence>
+			<xs:element name="nNFEmb" type="BNF" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número da Nota Fiscal de Embalagem Retornável</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="serieNFEmb" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Série da Nota Fiscal de Embalagem Retornável</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="4"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="dNFEmb" type="BData" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Data da nota fiscal da Embalagem Retornável, Formato: AAAA-MM-DD</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="chNFEmb" type="BChNFe" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Chave de Acesso da Nota Fiscal da Embalagem Retornável, Chave de acesso da NF-e da embalagem composta por
+Emitente + Modelo, Série e Número da NFe + Código Numérico + DV.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Bpartes">
+		<xs:sequence>
+			<xs:element name="emit" type="Bemit" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>TAG de grupo de identificação do Emitente/Emissor da NF-e</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="embarque" type="Bembarque" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>TAG de grupo de identificação do Local de Embarque das Mercadorias (Saída, retirada, Doca…)</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="entrega" type="Bentrega" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>TAG de grupo de identificação do Local de Entrega das Mercadorias</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="comprador" type="Bcomprador" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>TAG de grupo de identificação do Comprador/Destinatário das Mercadorias</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="faturado" type="Bfaturado" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>TAG de grupo de identificação do Faturado</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="pagador" type="Bpagador" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>TAG de grupo de identificação do Pagador</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="fabricante" type="Bfabricante" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>TAG de grupo de identificação do fabricante das mercadorias</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="comissionada" type="Bcomissionada" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>TAG de grupo de identificação da Parte Comissionada</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Bemit">
+		<xs:sequence>
+			<xs:element name="tpEmit" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Tipo do código do emitente/emissor da NF-e, 001 - CNPJ, 002 - GLN, 003 - Odette Id, 004 - DUNs ,005 - Código Interno do, Emissor da NF-e, 006 - Código Interno do Destinatário da NF-e</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="3"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="cEmit" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código do emitente/emissor da NF-e, Se CNPJ - Tamanho = Numérico 14, Se GLN - Tamanho = Numérico de 13, Se Odette Id - Tamanho = Numérico de 13. Se DUNs - Tamanho = Numérico de 9, Se Código Interno - Tamanho = Alfanumérico de até 35</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Bembarque">
+		<xs:sequence>
+			<xs:element name="tpEmbarque" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Tipo do código do local de embarque das mercadorias, 001 - CNPJ, 002 - GLN, 003 - Odette Id, 004 - DUNs, 005 - Código Interno do Emissor da NF-e
+006 - Código Interno do Destinatário da NF-e</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="3"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="cEmbarque" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código do local de embarque das mercadorias, Se CNPJ - Tamanho = Numérico 14, Se GLN - Tamanho = Numérico de 13
+Se Odette Id - Tamanho = Numérico de 13. Se DUNs - Tamanho = Numérico de 9 Se Código Interno - Tamanho = Alfanumérico de até 35</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Bentrega">
+		<xs:sequence>
+			<xs:element name="tpEntrega" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Tipo do código do local de entrega das mercadorias, 001 - CNPJ, 002 - GLN, 003 - Odette Id, 004 - DUNs, 005 - Código Interno do Emissor da NF-e, 006 - Código Interno do Destinatário da NF-e</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="3"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="cEntrega" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código do local de entrega das mercadorias, Se CNPJ - Tamanho = Numérico 14, Se GLN - Tamanho = Numérico de 13
+Se Odette Id - Tamanho = Numérico de 13. Se DUNs - Tamanho = Numérico de 9, Se Código Interno - Tamanho = Alfanumérico de até 35</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Bcomprador">
+		<xs:sequence>
+			<xs:element name="tpComprador" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Tipo do código do Comprador/Destinatário das mercadorias, 001 - CNPJ, 002 - GLN, 003 - Odette Id, 004 - DUNs, 005 - Código Interno do Emissor da NF-e, 006 - Código Interno do Destinatário da NF-e</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="3"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="cComprador" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código do Comprador/Destinatário das mercadorias, Se CNPJ - Tamanho = Numérico 14, Se GLN - Tamanho = Numérico de 13, Se Odette Id - Tamanho = Numérico de 13. Se DUNs - Tamanho = Numérico de 9, Se Código Interno - Tamanho = Alfanumérico de até 35</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Bfaturado">
+		<xs:sequence>
+			<xs:element name="tpfaturado" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Tipo do código do Faturado, 001 - CNPJ, 002 - GLN, 003 - Odette Id, 004 - DUNs, 005 - Código Interno do Emissor da NF-e 006 - Código Interno do Destinatário da NF-e</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="3"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="cfaturado" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código do Faturado, Se CNPJ - Tamanho = Numérico 14, Se GLN - Tamanho = Numérico de 13, Se Odette Id - Tamanho = Numérico de 13.
+Se DUNs - Tamanho = Numérico de 9, Se Código Interno - Tamanho = Alfanumérico de até 35</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Bpagador">
+		<xs:sequence>
+			<xs:element name="tppagador" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Tipo do código do Pagador, 001 - CNPJ, 002 - GLN, 003 - Odette Id, 004 - DUNs, 005 - Código Interno do Emissor da NF-e
+006 - Código Interno do Destinatário da NF-e</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="3"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="cpagador" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código do Pagador, Se CNPJ - Tamanho = Numérico 14, Se GLN - Tamanho = Numérico de 13, Se Odette Id - Tamanho = Numérico de 13. Se DUNs - Tamanho = Numérico de 9, Se Código Interno - Tamanho = Alfanumérico de até 35</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Bfabricante">
+		<xs:sequence>
+			<xs:element name="tpFabricante" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Tipo do código do fabricante, 001 - CNPJ, 002 - GLN, 003 - Odette Id, 004 - DUNs, 005 - Código Interno do Emissor da NF-e, 006 - Código Interno do Destinatário da NF-e</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="3"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="cFabricante" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código do fabricante, Se CNPJ - Tamanho = Numérico 14, Se GLN - Tamanho = Numérico de 13, Se Odette Id - Tamanho = Numérico de 13. Se DUNs - Tamanho = Numérico de 9, Se Código Interno - Tamanho = Alfanumérico de até 35</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Bcomissionada">
+		<xs:sequence>
+			<xs:element name="tpComissionada" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Tipo do parte comissionada, 001 - CNPJ, 002 - GLN, 003 - Odette Id, 004 - DUNs, 005 - Código Interno do Emissor da NF-e, 006 - Código Interno do Destinatário da NF-e</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="3"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="cComissionada" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código da parte comissionada, Se CNPJ - Tamanho = Numérico 14, Se GLN - Tamanho = Numérico de 13, Se Odette Id - Tamanho = Numérico de 13.
+Se DUNs - Tamanho = Numérico de 9, Se Código Interno - Tamanho = Alfanumérico de até 35</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Btransp">
+		<xs:sequence>
+			<xs:element name="codEntrega" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Condição de entrega das mercadorias, CIF = Custo, Seguro, Frete por conta do vendedor até o destino designado 
+FOB= Posto a bordo - "Free on board"  - responsabilidadedo comprador</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="nCTe" type="BNF" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número do Conhecimento de Transporte (CTe)</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="dEmisCTe" type="BData" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Data de emissão do Cte, Formato: AAAA-MM-DD</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="chCTe" type="BChNFe" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Chave de Acesso do Cte</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="nAutEnt" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Numero da Autorização Prévia de Entrada, Autorização dada previamente para o motorista entrar com o transporte e descarregar, sem a necessidade de parada no gate (portaria) - Entrada direta</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="20"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="cIdVeic" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Identificação do Veículo, Identificação do veículo responsável pelo Transporte. Ex. Número da Placa
+Se Id = Placa do Veículo Formato XXXNNNN</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="20"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="motorista" type="Bmotorista" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>TAG de grupo para identificação do motorista</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="tipMTransp" type="BtipMTransp" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Tipo do Meio deTransporte</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="transportadora" type="Btransportadora" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>TAG de grupo de identificação da Transportadora, Grupo com as informações da transportadora
+OBS: Apesar do CNPJ existir na NF-e, no momento de geração esta informação pode não estar disponível, ou não foi enviada. Também poderá ser enviada posteriormente.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="redesp" type="Bredesp" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Tag de grupo Redespacho</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Bmotorista">
+		<xs:sequence>
+			<xs:element name="tpDocMotorista" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Tipo da identificação do documento do Motorista, 001 - CNH, 002 - CPF, 003 - RG</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="3"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="docMotorista" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Documento de Identificação do Motorista Normalmente CNH.</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="11"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BtipMTransp">
+		<xs:sequence>
+			<xs:element name="tpTrans" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Identificação do Tipo do Meio de Transporte, 23 = Vagão Ferroviário Graneleiro, 21 = Vagão Ferroviário para Líquidos
+31 = Caminhão (carga seca)  ... - Referência EANCOM C228\8179</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="8"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="descTpTrans" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Tipo do Meio deTransporte - Descrição, Tipo de embarcação, caminhão, modelo da aeronave, etc</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="18"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Btransportadora">
+		<xs:sequence>
+			<xs:element name="tpTransportadora" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Tipo do codigo da transportadora, 001 - CNPJ, 002 - GLN, 003 - Odette Id, 004 - DUNs, 005 - Código Interno do Emissor da NF-e, 006 - Código Interno do Destinatário da NF-e</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="3"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="cTransportadora" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código da transportadora, Se CNPJ - Tamanho = Numérico 14, Se GLN - Tamanho = Numérico de 13, Se Odette Id - Tamanho = Numérico de 13. Se DUNs - Tamanho = Numérico de 9, Se Código Interno - Tamanho = Alfanumérico de até 35</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Bredesp">
+		<xs:sequence>
+			<xs:element name="mTransRedSub" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Meio de Transporte - Redespacho / Subcontratação, 23 = Vagão Ferroviário Graneleiro, 21 = Vagão Ferroviário para, Líquidos, 31 = Caminhão (carga seca) ... Referência EANCOM C228\8179</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="xNome" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Nome do Transportador Redespacho / Subcontratação</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="60"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="transpRedesp" type="BtranspRedesp" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>TAG de grupo de identificação da Transportadora de Redespacho</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BtranspRedesp">
+		<xs:sequence>
+			<xs:element name="tpTranspRedesp" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Tipo do código da transportadora de Redespacho, 001 - CNPJ, 002 - GLN, 003 - Odette Id, 004 - DUNs, 005 - Código, Interno do Emissor da NF-e, 006 - Código Interno do Destinatário da NF-e</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="3"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="cTranspRedesp" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código da transportatora de Redespacho, Se CNPJ - Tamanho = Numérico 14, Se GLN - Tamanho = Numérico de 13, Se Odette Id - Tamanho = Numérico de 13. Se DUNs - Tamanho = Numérico de 9, Se Código Interno - Tamanho = Alfanumérico de até 35</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BinfPgt">
+		<xs:sequence>
+			<xs:element name="cBanPag" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código do Banco para Pagamento</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:whiteSpace value="preserve"/>
+						<xs:pattern value="[0-9]{1,3}"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="cAgPag" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código da Agencia para Pagamento</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="10"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="ccPag" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Conta Corrente para Pagamento</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="20"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="cMoeFat" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código da Moeda da Fatura, Tabela ISO 4217, BRL = Real, EUR = Euro, USD = Dolar</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="condPgt" type="BcondPgt" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>Tag de grupo de Condições de Pagamento, Grupo com as informações das condições de pagamento. Repete-se para cada parcela de pagamento</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BcondPgt">
+		<xs:sequence>
+			<xs:element name="nDup" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número da Duplicata</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:whiteSpace value="preserve"/>
+						<xs:pattern value="[0-9]{1,60}"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="nBol" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número do Boleto para pagamento</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="forPag" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Forma de Pagamento, 1 = Básico, 3 = Data Fixada, 21 = Pagamento Parcelado</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="refPrazo" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Referência Prazo 1 = Data do Pedido, 5 = Data da Fatura, 21 = Data do recebimento das mercadorias pelo comprador
+Referência EANCOM C112\2475</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="refTemp" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Referência de Tempo , 1 = Na Data de Referência, 2 = Antes da Data de Referência, 3 = Após a Data de Referência
+Referência EANCOM C112\2009</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:whiteSpace value="preserve"/>
+						<xs:pattern value="[0-9]{1,3}"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="ndPag" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número de dias para pagamento, </xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:whiteSpace value="preserve"/>
+						<xs:pattern value="[0-9]{1,3}"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="mAtrPag" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Multa por atraso no pagamento</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:whiteSpace value="preserve"/>
+						<xs:pattern value="[0-9]{1,18}"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="pDescDup" type="BDec_0802Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>% do Desconto na duplicata</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="dVenc" type="BData" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Data de Vencimento, Formato: AAAA-MM-DD</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="vDup" type="BDec_1602Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Valor da Duplicata ou parcela de Pagamento </xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BinfEncDesc">
+		<xs:sequence>
+			<xs:element name="cAbatEnc" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Codigo Abatimento ou Encargo, C=Encargo, A=Abatimento, N = Dado Informativo, não será utilizado para calculo do valor da nota</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="tpAbatEnc" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Tipo Abatimento ou Encargo, EAB = Desconto Financeiro, TD = Desconto Comercial -(já consta na NF-e), PAE = Desconto Promocional, FI = Encargo Financeiro
+IN = Seguro, FC = Frete, PI = Encargo de Coleta, GAC = Garantia - Indenização, Referência EANCOM C214\7161</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="pAbatEnc" type="BDec_1002Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Percentual de Abatimento ou Encargo</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="vAbatEnc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Valor do Abatimento ou Encargo</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Bprod">
+		<xs:sequence>
+			<xs:element name="nLin" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número da Linha de Item, Nro Sequencial</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:whiteSpace value="preserve"/>
+						<xs:pattern value="[0-9]{1,6}"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="cProd" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código do Produto ou Serviço (no fornecedor), </xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="cEAN" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>GTIN do Produto (código EAN) Faturado</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="14"/>
+						<xs:maxLength value="14"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="nLinPed" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número da linha deste item no pedido</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="6"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="cAdicProdClie" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código interno do produto no Cliente</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="cAmost" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código da Amostra (definido mutuamente), Somente se o produto faturado é uma amostra</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="nLisPre" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número da Lista de Preços, Estas informações serão enviadas somente se a lista de preço/contrato NÃO for única para esta nota fical e as condições variem por item, caso contrário, utilizar informações do cabeçalho</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="npComp" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número do pedido no sistema do comprador</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="npForn" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número do pedido no Sistema do Fornecedor</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="ncComp" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número do Contrato (Sistema do Comprador)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="ncForn" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número do Contrato (Sistema Fornecedor)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="codOnuProd" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código ONU do Produto</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="nDraBack" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número Draw Back Fornecedor</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="vProd" type="BDec_1602Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Valor Total Bruto dos Produtos ou Serviços</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="vLiqTot" type="BDec_1602Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Valor Líquido Total, Quantidade faturada * preço líquido</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="vLiqUni" type="BDec_1602Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Valor Líquido Unitário, Valor sem IPI, com descontos, com encargos, com ICMS</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="vUnCom" type="BDec_1602Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Preço Unitário - Sem Imposto (Líquido do Líquido)</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="iPesoB" type="BDec_1503Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Peso Bruto (em kg), Peso bruto do ítem, 15 numeros inteiros e 3 decimais</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="iPesoL" type="BDec_1503Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Peso Liquido (em kg), Peso bruto do ítem, 15 numeros inteiros e 3 decimais</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="nLoteProd" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número do lote de produção</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="12"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="dValidLot" type="BData" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Data de Validade do produto / lote Formato: AAAA-MM-DD</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="qPed" type="BDec_0603Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Quantidade Pedida, Quantidade que foi Pedida (pode ser diferente da faturada</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="unidMedProd" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Unidade de Medida do Produto Pedido</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="itemLocEntrega" type="BitemLocEntrega" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Grupo informando o detalhamento do Local de Entrega do Item: prédio, departamento, linha de produção, etc</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="infNFEmbItem" type="BinfNFEmbItem" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>Informações sobre a NF da Embalagem Retornável, Caso este grupo de tags seja enviado, o grupo 'infNFEmb' não deve ser enviado</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="infEncDesc" type="B2infEncDesc" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>Tag de grupo de informações relativas a encargos e descontos</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="NFref" type="BNFref" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>Nota Fiscal Referenciada (de Beneficiamento / Triangulação / Remessa) ou conta e ordem, Equivalente ao atributo #17 da NFe. Dados da NF de envio do produto para o beneficiamento/armazenamento (do demandador para o beneficiador/armazem) = Nota Fiscal Referenciada da Nfe ou nota de conta e ordem</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="automotivo" type="Bautomotivo" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Grupo de TAGs específicas para o setor Automotivo</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="ReqIntern" type="BReqIntern" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>Distribuição Interna / Setor Automotivo - Loop</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="detOp" type="BdetOp" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Detalhe das operações realizadas</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="infoTemp" type="BinfoTemp" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Informação de temperatura</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BitemLocEntrega">
+		<xs:sequence>
+			<xs:element name="tpLocEntrega" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Tipo da Local de Entrega: 001 - CNPJ, 002 - GLN, 003 - Odette Id, 004 - DUNs, 005 - Código Interno do Emissor da NF-e
+006 - Código Interno do Destinatário da NF-e</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="3"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="nLocEntrega" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código da Local de Entrega: Se CNPJ - Tamanho = Numérico 14, Se GLN - Tamanho = Numérico de 13, Se Odette Id - Tamanho = Numérico de 13. Se DUNs - Tamanho = Numérico de 9, Se Código Interno - Tamanho = Alfanumérico de até 35</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BinfNFEmbItem">
+		<xs:sequence>
+			<xs:element name="nNFEmbItem" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número da Nota Fiscal de Embalagem Retornável</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="9"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="serieNFEmbItem" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Série da Nota Fiscal de Embalagem Retornável</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="4"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="dNFEmbItem" type="BData">
+				<xs:annotation>
+					<xs:documentation>Data da nota fiscal de embalagem Retornável Formato: AAAA-MM-DD</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="chNFEmbItem" type="BChNFe" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Chave de Acesso da Nota Fiscal da Embalagem Retornável, Chave de acesso da NF-e da embalagem composta por Código da UF + AAMM da emissão + CNPJ do Emitente + Modelo, Série e Número da NFe + Código Numérico + DV.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="B2infEncDesc">
+		<xs:sequence>
+			<xs:element name="codAbatEnc" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Codigo Abatimento ou Encargo, C=Encargo, A=Abatimento, N = Dado Informativo, não será utilizado para calculo do valor da nota</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="tipAbatEnc" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Tipo Abatimento ou Encargo, EAB = Desconto Financeiro, TD = Desconto Comercial -(já consta na NF-e), PAE = Desconto Promocional, FI = Encargo Financeiro, IN = Seguro, FC = Frete, PI = Encargo de Coleta, GAC = Garantia - Indenização</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="pAbatEnc" type="BDec_0502Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Percentual de Abatimento ou Encargo</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="vAbatEnc" type="BDec_1502Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Valor do Abatimento ou Encargo</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="aliqICMSAbatEnc" type="BDec_0502Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Alíquota do ICMS sobre Abatimento ou Encargo Seguro e Frete</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="vICMSAbatEnc" type="BDec_1502Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Valor do ICMS sobre Abatimento ou Encargo Seguro e Frete</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BNFref">
+		<xs:sequence>
+			<xs:element name="nNFref" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número da nota fiscal referenciada</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="9"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="sNFref" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Série da Nota Fiscal referenciada</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="4"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="dtNref" type="BData">
+				<xs:annotation>
+					<xs:documentation>Data da nota fiscal referenciada</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="cNFref" type="BChNFe" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Chave de Acesso da Nota Fiscal referenciada, Chave de acesso da NF-e referenciada composta por Código da UF + AAMM da emissão + CNPJ do Emitente + Modelo, Série e Número da NFe + Código Numérico + DV.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:choice>
+				<xs:element name="infItensComp" type="BinfItensComp" minOccurs="0" maxOccurs="unbounded">
+					<xs:annotation>
+						<xs:documentation>Informações sobre a composição de insumo/componente utilizado no beneficiamento</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="cCodMatInd" type="BcCodMatInd" minOccurs="0" maxOccurs="unbounded">
+					<xs:annotation>
+						<xs:documentation>'infItensComp' ou 'cCodMatInd' Escolha de um ou de outro, nunca ambos virão na mesma NF</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+			</xs:choice>
+			<xs:element name="InfProdBenef" type="BInfProdBenef" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Informações sobre o produto industrializado/beneficiado, quando a NFe refere-se a uma NF Simbolica de retorno de componente </xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BinfItensComp">
+		<xs:sequence>
+			<xs:element name="cCProd" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código do Componente (no fornecedor) utilizado no beneficiamento</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="cCEAN" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>GTIN do Componente (código EAN) utilizado no beneficamento Mandatório para quem utiliza (numérico de até 14)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="14"/>
+						<xs:maxLength value="14"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="cCAdicProdClie" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código interno do Componente no Cliente (demandador do beneficiamento) utilizado no beneficiamento</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="qComponente" type="BDec_0804Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Quantidade do Componente utilizado no beneficiamento</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="uComponente" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Unidade de Medida da Quantidade do componente</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="vUnitComponente" type="BDec_1602Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Valor Unitário  do componente</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BcCodMatInd">
+		<xs:sequence>
+			<xs:element name="cCProd" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código do Componente (no fornecedor) utilizado no beneficiamento</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="cCEAN" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>GTIN do Componente (código EAN) utilizado no beneficamento Mandatório para quem utiliza (numérico de até 14)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="14"/>
+						<xs:maxLength value="14"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="cCAdicProdClie" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código interno do Componente no Cliente (demandador do beneficiamento) utilizado no beneficiamento</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="qComponente" type="BDec_0804Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Quantidade do Componente utilizado no beneficiamento</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="uComponente" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Unidade de Medida da Quantidade do componente</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="vUnitComponente" type="BDec_1602Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Valor Unitário  do componente</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BInfProdBenef">
+		<xs:sequence>
+			<xs:element name="cBProd" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código do Produto Beneficiado (no fornecedor)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="cBEAN" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>GTIN do Produto Beneficiado (código EAN), Mandatório para quem utiliza (numérico de até 14)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="14"/>
+						<xs:maxLength value="14"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="cBAdicProdClie" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código interno do Produto Beneficiado no Cliente (demandador do beneficiamento)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Bautomotivo">
+		<xs:sequence>
+			<xs:element name="cAltTecProdt" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código do tipo/da versão da alteração técnica dos produtos faturados</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="4"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="nDTec" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número do desenho técnico do produto alterado, Indica o numero do desenho do ítem alterado no cliente/montadora</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="dValDTec" type="BData" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Data de Validade do desenho técnico, Formato: AAAA-MM-DD</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="tpFornec" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Tipo de fornecimento - Atrelado a programação de entrega: Este campo é por ítem. A = Amostra, E = Exportação, F = Ferramentas e soluções, P = Produção, R = Reposição, T = Triangulação, X = Outros</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="1"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="nPedConc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número Pedido da Concessionaria para a Montadora, Operação com concessionarias.
+Pedido de compra gerado pela revenda/concessionárias para a montadora, onde o fornecedor da peça que faturará e entregará a peça diretamente para a revenda. OBS: Esta informação somente será preenchida caso este arquivo seja utilizado como Aviso de Embarque/Despacho (do fornecedor para a montadora sem a NFe)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="cPExp" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código do pais exportador, Código do pais de onde vem o material (fabricante), somente será informado caso a NFe seja uma nota de nacionalização. Utilizar a Tabela do BACEN (Anexo VII do Manual do Contribuinte - Tabela de UF, Município e
+País). </xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="4"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="dLotProd" type="BData" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Data Inicial de Lote de Produção no Fornecedor (CPI) Formato: AAAAMMDDHHMM Se não tiver HHMM, adionar ZEROS no final</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="modVeic" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Modelo do Veiculo Identifica o modelo do veiculo para o qual o item será utilizado Ex: 2011, 2012, etc</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:whiteSpace value="preserve"/>
+						<xs:pattern value="[0-9]{1,4}"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="qAcumEntrega" type="BDec_1203Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Quantidade Entrega/Embarque Acumulada Quantidade do item entregue/embarcado a partir de  uma determinada data, ate a data da ultima entrega/embarque.                         
+</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="gLocEntrega2" type="BgLocEntrega2" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Grupo do detalhamento do Local de Entrega - Nível 2, Identifica o local dentro da fabrica onde o material será entregue</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="gDocEntrega3" type="BgDocEntrega3" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Grupo do detalhamento do Local de Entrega - Nível 3, Identifica o local dentro da fabrica onde o material será entregue</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="gLocDesc4" type="BgLocDesc4" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Grupo do detalhamento do Local de Entrega - Nível 3, Identifica o local dentro da fabrica onde o material será entregue</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="infCompCarg" type="BinfCompCarg" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>Informações sobre a composição da carga</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BgLocEntrega2">
+		<xs:sequence>
+			<xs:element name="tpLocEntrega" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Tipo da Local de Entrega - Nível 2 - 001 - CNPJ, 002 - GLN, 003 - Odette Id, 004 - DUNs, 005 - Código Interno do Emissor da NF-e, 006 - Código Interno do Destinatário da NF-e</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="3"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="nLocEntrega" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Se CNPJ - Tamanho = Numérico 14, Se GLN - Tamanho = Numérico de 13, Se Odette Id - Tamanho = Numérico de 13.
+Se DUNs - Tamanho = Numérico de 9, Se Código Interno - Tamanho = Alfanumérico de até 35</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BgDocEntrega3">
+		<xs:sequence>
+			<xs:element name="tpDocaEntrega" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Tipo da Local de Entrega - Nível 2 - 001 - CNPJ, 002 - GLN, 003 - Odette Id, 004 - DUNs, 005 - Código Interno do Emissor da NF-e, 006 - Código Interno do Destinatário da NF-e</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="3"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="nDocaEntrega" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Se CNPJ - Tamanho = Numérico 14, Se GLN - Tamanho = Numérico de 13, Se Odette Id - Tamanho = Numérico de 13.
+Se DUNs - Tamanho = Numérico de 9, Se Código Interno - Tamanho = Alfanumérico de até 35</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BgLocDesc4">
+		<xs:sequence>
+			<xs:element name="tpLocDesc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Tipo da Local de Entrega - Nível 2 - 001 - CNPJ, 002 - GLN, 003 - Odette Id, 004 - DUNs, 005 - Código Interno do Emissor da NF-e, 006 - Código Interno do Destinatário da NF-e</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="3"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="nLocDesc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Se CNPJ - Tamanho = Numérico 14, Se GLN - Tamanho = Numérico de 13, Se Odette Id - Tamanho = Numérico de 13.
+Se DUNs - Tamanho = Numérico de 9, Se Código Interno - Tamanho = Alfanumérico de até 35</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BinfCompCarg">
+		<xs:sequence>
+			<xs:element name="cEmb" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código da UA/ Embalagem - 1o. Nível de Carregamento, Ex: Código do palete /conteiner (meio de transporte).  Quando não houver esta informação a Tag não precisa ser preenchida. Pasta Exemplos Ex: 01</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="qEmb" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Quantidade de UCs ou quantidade de embalagens  dentro do 1o. Nível de carregamento/ UA, Ex: Quantidade de caixas dentro do palete. Quando não houver esta informação a Tag não precisa ser preenchida. Pasta Exemplos Ex. 01</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:whiteSpace value="preserve"/>
+						<xs:pattern value="[0-9]{1,4}"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="dEmbContida" type="BdEmbContida" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>Dados da UC/embalagem contidas na UA - 2o. Nível de carregamento, Informações dos itens contidos dentro do 1o. Nível de carregamento</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BdEmbContida">
+		<xs:sequence>
+			<xs:element name="cEmbContida" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código da UC/Embalagem contida Ex: Código da caixa contida no palete</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="qEmbContida" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Quantidade de itens por UC ou quantidade de itens dentro embalagem contida, Ex: Quantidade de itens dentro da caixa	</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:whiteSpace value="preserve"/>
+						<xs:pattern value="[0-9]{1,9}"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="nSerialEmbContida" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número Serial da Embalagem Contida, Número gerado pelo fornecedor no momento da embalagem do material</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:whiteSpace value="preserve"/>
+						<xs:pattern value="[0-9]{1,9}"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="nLoteProdEmb" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número do lote de produção</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="12"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="dValidLotEmb" type="BData">
+				<xs:annotation>
+					<xs:documentation>Data de Validade do produto / lote Formato: AAAA-MM-DD</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="iPesobEmb" type="BDec_1503Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Peso Bruto da Embalagem(em kg) Peso bruto do ítem, 15 numeros inteiros e 3 decimais</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="iPesolEmb" type="BDec_1503Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Peso Liquido da Embalagem (em kg) Peso bruto do ítem, 15 numeros inteiros e 3 decimais</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BReqIntern">
+		<xs:sequence>
+			<xs:element name="tpPedCham" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Tipo de Pedido de Chamada/Requisição/Ordem de serviço 001 = JIT, 002 = Kanban, 003 = Sequenciado, 004 = Exportaçâo
+005 = Reposição</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="3"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="nPedCham" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número do Pedido de Chamada/Requisição interna/Ordem de Serviço (código do subpedido de entrega - coberto pelo pedido anual(aberto, guarda-chuva, etc)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="12"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="dhPedCham" type="xs:dateTime" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Data PedChamada / Requisição interna / Nro da Ordem de Serviço</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="qPedCham" type="BDec_1002Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Quantidade do Pedido de Chamada/ Requisição, ordem</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="locEntregaPedCham" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Código do local de entrega das mercadorias (atribuido pelo cliente)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="15"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="qEmbalag" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Quantidade de embalagens em que os itens da requisicao foram entregues O numero de embalagens é por requisição/chamada.</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:whiteSpace value="preserve"/>
+						<xs:pattern value="[0-9]{1,3}"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="nAutFat" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número da Autorização de Faturamento fornecido pela montadora, Autorização para emissão de NF de itens sujeitos a regime especial (produtos entregues sem NF)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="dadosFat" type="BdadosFat" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>Dados do Faturamento das Guias, Dados de faturamento dos produtos entregues sem NF e sujeitos a regime especial (guia acompanha a entrega)</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BdadosFat">
+		<xs:sequence>
+			<xs:element name="numGuiRem" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número da Guia de Remessa dos Produtos, Guias de remessa constantes na autorização de faturamento.</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:whiteSpace value="preserve"/>
+						<xs:pattern value="[0-9]{1,9}"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="dtGuiRem" type="xs:dateTime">
+				<xs:annotation>
+					<xs:documentation>Data da guia de remessa Formato: AAAA-MM-DDTHH:MM:SS (se não tiver HHMM adicionar zeros no final)</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="dtLibFat" type="xs:dateTime">
+				<xs:annotation>
+					<xs:documentation>Data da liberação para o faturamento Formato: AAAA-MM-DDTHH:MM:SS (se não tiver HHMM adicionar zeros no final)</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BdetOp">
+		<xs:sequence>
+			<xs:element name="locAbast" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Local de abastecimento Sigla IATA da base (Tam 03 para aviação) ; Navio (Tam até 50)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="50"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="nComprtEntrg" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número do Comprovante de Entrega Preencher com o número do comprovante do abastecimento (CE)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="10"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="prefxAerNav" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Prefixo da Aeronave / Navio Preencher com o prefixo da aeronave</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="6"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="ciaAerVoo" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Cia Aérea do Võo JJ = TAM, RG = Varig, ...</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="2"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="modAerNav" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Modelo da Aeornave / Navio</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="30"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="bandNav" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Bandeira do Navio</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="30"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="nomRespAerNav" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Nome do Responsável pela aeronave / navio</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="50"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="matrRespAerNav" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Matrícula do responsável pela aeronave / navio</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="15"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="nVoo" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Número do Vôo</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="6"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="dAbast" type="BData">
+				<xs:annotation>
+					<xs:documentation>Data do Abastecimento Formato: AAAA-MM-DD</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="inicAbast" type="BTime" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Início do Abastecimento Formato: HH:MM:SS</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="termAbast" type="BTime" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Término do Abastecimento Formato: HH:MM:SS</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="vUnitCe" type="BDec_0405Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Valor Unitário do CE Valor cobrado por litro (5 decimais)</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="qLitr" type="BDec_1003Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Quantidade em Litros</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="totCe" type="BDec_1105Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Total do CE Quantidade * Valor </xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="modAbast" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Modalidade do abastecimento Cabotagem, Admissão Temporária ou Longo Curso</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:whiteSpace value="preserve"/>
+						<xs:pattern value="[0-9]{1,30}"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BinfoTemp">
+		<xs:sequence>
+			<xs:element name="qProdTempPad" type="BDec_1503Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Quantidade do produto em temperatura padrão Ex: Quantidade do produto em 20 oC</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="unidMedQuantProd" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Unidade de Medida da quantidade do Produto Ex: Litros, quilos, etc</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="densProdTrasp" type="BDec_0305Opc" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Densidade do Produto que está sendo transportado</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="unidMedDens" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Unidade de Medida para a Densidade, GLI = Grama por litro GM3 = Grama por metro cúbico GML = Grama por mililitro 
+KD3 = Quilograma por decímetro cúbico KG1 = Quilograma por metro cúbico KGV = Quilograma por metro cúbico MGC = Miligrama por centímetro cúbico 
+MGL = Miligrama por litro MGQ = Miligrama por metro cúbico RH2 = Grama por centímetro cúbico à 20 ºC RHO = Grama por centímetro cúbico 
+TOM = Tonelada por metro cúbico MCGQ = Micrograma por metro cúbico</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="4"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="tempPadr" type="BDec_0502Opc" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Temperatura padrão Ex: 20</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="unidMedTempPadr" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Unidade de Medida da temperatura padrão CEL = Grau centígrado FAH = Fahrenheit K = Kelvin R = Grau Rankine</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="BString">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="4"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="BVerNFeb2b">
+		<xs:annotation>
+			<xs:documentation>Tipo versão do leiuate da NFeb2b 1.20</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:pattern value="1\.20"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="BString">
+		<xs:annotation>
+			<xs:documentation> String genérico</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:pattern value="[!-ÿ]{1}[ -ÿ]{0,}[!-ÿ]{1}|[!-ÿ]{1}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="BNF">
+		<xs:annotation>
+			<xs:documentation>Tipo Número do Documento Fiscal</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:pattern value="[1-9]{1}[0-9]{0,8}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="BData">
+		<xs:annotation>
+			<xs:documentation> Tipo data AAAA-MM-DD</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:pattern value="(((20(([02468][048])|([13579][26]))-02-29))|(20[0-9][0-9])-((((0[1-9])|(1[0-2]))-((0[1-9])|(1\d)|(2[0-8])))|((((0[13578])|(1[02]))-31)|(((0[1,3-9])|(1[0-2]))-(29|30)))))"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="BChNFe">
+		<xs:annotation>
+			<xs:documentation>Tipo Chave da Nota Fiscal</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:pattern value="[0-9]{44}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="BDec_1302Opc">
+		<xs:annotation>
+			<xs:documentation>Tipo Decimal com 15 dígitos, sendo 13 de corpo e 2 decimais, utilizado em tags opcionais</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:pattern value="0\.[0-9]{1}[1-9]{1}|0\.[1-9]{1}[0-9]{1}|[1-9]{1}[0-9]{0,12}(\.[0-9]{2})?"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="BDec_1502Opc">
+		<xs:annotation>
+			<xs:documentation>Decimal com 17 dígitos, sendo 15 de corpo e 2 decimais, utilizado em tags opcionais</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:pattern value="0\.[1-9]{1}[0-9]{1}|0\.[0-9]{1}[1-9]{1}|[1-9]{1}[0-9]{0,14}(\.[0-9]{2})?"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="BDec_1602Opc">
+		<xs:annotation>
+			<xs:documentation>Decimal com 18 dígitos, sendo 16 de corpo e 2 decimais, utilizado em tags opcionais</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:pattern value="0\.[1-9]{1}[0-9]{1}|0\.[0-9]{1}[1-9]{1}|[1-9]{1}[0-9]{0,15}(\.[0-9]{2})?"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="BDec_0802Opc">
+		<xs:annotation>
+			<xs:documentation>Tipo Decimal com 10 dígitos, sendo 8 de corpo e 2 decimais, utilizado em tags opcionais</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:pattern value="0\.[1-9]{1}[0-9]{1}|0\.[0-9]{1}[1-9]{1}|[1-9]{1}[0-9]{0,7}(\.[0-9]{2})?"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="BDec_0502Opc">
+		<xs:annotation>
+			<xs:documentation>Tipo Decimal com 7 dígitos, sendo 5 de corpo e 2 decimais, utilizado em tags opcionais</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:pattern value="0\.[1-9]{1}[0-9]{1}|0\.[0-9]{1}[1-9]{1}|[1-9]{1}[0-9]{0,4}(\.[0-9]{2})?"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="BDec_1503Opc">
+		<xs:annotation>
+			<xs:documentation>Tipo Decimal com até 18 dígitos, sendo 15 de corpo e até 3 decimais</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:pattern value="0\.[0-9]{1,3}|[1-9]{1}[0-9]{0,14}|[1-9]{1}[0-9]{0,14}(\.[0-9]{1,3})?"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="BDec_0603Opc">
+		<xs:annotation>
+			<xs:documentation>Tipo Decimal com 9 dígitos, sendo 6 de corpo e 3 decimais utilizado em tags opcionais</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:pattern value="0\.[1-9]{1}[0-9]{2}|0\.[0-9]{2}[1-9]{1}|0\.[0-9]{1}[1-9]{1}[0-9]{1}|[1-9]{1}[0-9]{0,5}(\.[0-9]{3})?"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="BDec_0804Opc">
+		<xs:annotation>
+			<xs:documentation>Tipo Decimal com 12 dígitos, sendo 8 de corpo e 4 decimais, utilizado em tags opcionais</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:pattern value="0\.[1-9]{1}[0-9]{3}|0\.[0-9]{3}[1-9]{1}|0\.[0-9]{2}[1-9]{1}[0-9]{1}|0\.[0-9]{1}[1-9]{1}[0-9]{2}|[1-9]{1}[0-9]{0,7}(\.[0-9]{4})?"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="BDec_1203Opc">
+		<xs:annotation>
+			<xs:documentation>Tipo Decimal com 14 dígitos, sendo 11 de corpo e 3 decimais, utilizado em tags opcionais</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:pattern value="0\.[1-9]{1}[0-9]{2}|0\.[0-9]{2}[1-9]{1}|0\.[0-9]{1}[1-9]{1}[0-9]{1}|[1-9]{1}[0-9]{0,10}(\.[0-9]{3})?"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="BDec_1002Opc">
+		<xs:annotation>
+			<xs:documentation>Tipo Decimal com 12 dígitos, sendo 10 de corpo e 2 decimais, utilizado em tags opcionais</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:pattern value="0\.[1-9]{1}[0-9]{1}|0\.[0-9]{1}[1-9]{1}|[1-9]{1}[0-9]{0,9}(\.[0-9]{2})?"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="BTime">
+		<xs:annotation>
+			<xs:documentation>hora HH:MM:SS </xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:pattern value="(([0-1][0-9])|([2][0-3])):([0-5][0-9]):([0-5][0-9])"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="BDec_0405Opc">
+		<xs:annotation>
+			<xs:documentation>Tipo Decimal com 9 dígitos, sendo 4 de corpo e 5 decimais, utilizado em tags opcionais</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:pattern value="0\.[0-9]{1}[1-9]{4}|0\.[1-9]{1}[0-9]{4}|[1-9]{1}[0-9]{0,3}(\.[0-9]{5})?"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="BDec_1003Opc">
+		<xs:annotation>
+			<xs:documentation>Tipo Decimal com 12 dígitos, sendo 9 de corpo e 3 decimais, utilizado em tags opcionais</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:pattern value="0\.[1-9]{1}[0-9]{2}|0\.[0-9]{1}[1-9]{2}|[1-9]{1}[0-9]{0,9}(\.[0-9]{3})?"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="BDec_1105Opc">
+		<xs:annotation>
+			<xs:documentation>Tipo Decimal com 16 dígitos, sendo 11 de corpo e 5 decimais, utilizado em tags opcionais</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:pattern value="0\.[1-9]{1}[0-9]{4}|0\.[0-9]{4}[1-9]{1}|0\.[0-9]{1}[1-9]{1}[0-9]{3}|[1-9]{1}[0-9]{0,10}(\.[0-9]{5})?"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="BDec_0305Opc">
+		<xs:annotation>
+			<xs:documentation>Tipo Decimal com 8 dígitos, sendo 3 de corpo e 5 decimais, utilizado em tags opcionais</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:pattern value="0\.[0-9]{1}[1-9]{4}|0\.[1-9]{1}[0-9]{4}|[1-9]{1}[0-9]{0,2}(\.[0-9]{5})?"/>
+		</xs:restriction>
+	</xs:simpleType>
+</xs:schema>

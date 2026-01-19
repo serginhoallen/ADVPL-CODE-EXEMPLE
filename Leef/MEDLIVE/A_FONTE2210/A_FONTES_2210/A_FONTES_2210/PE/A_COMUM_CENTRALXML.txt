@@ -1,0 +1,29 @@
+PontosEntradaProtheus Que são utilizados pelo centralxml
+Quanto usarmos estes pontos tem que chamar a função com X
+
+exemplo :
+
+ao invez de 
+user function ma140but
+escreva
+user function Xma140but
+
+que o ponto do central chamará o nosso automaticamente.
+
+A103CND2.prx
+F4NFORI.prx
+M103FILB.prw
+MA103BUT.prx
+MA116BUT.prx
+MA140BUT.prx
+MT100GRV.prx
+MT103CLAS.prx
+MT103DNF.prx
+MT103FIN.prx
+MT103MSG.prx
+MT116AGR.prx  usamos
+MT116GRV.prx
+MT1160K.prx
+MT140CPO.prx
+MTA103MNU.prx
+MTPROCP3.prx

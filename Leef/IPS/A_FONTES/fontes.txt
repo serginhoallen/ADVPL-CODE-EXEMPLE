@@ -1,0 +1,482 @@
+ O volume na unidade C n∆o tem nome.
+ O N£mero de SÇrie do Volume Ç 525D-EA55
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\IPS\A_FONTES
+
+19/05/2023  16:32            20.975 Aspweb.prw
+               1 arquivo(s)         20.975 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\IPS\A_FONTES\Cnab
+
+06/07/2007  16:33             1.813 IPSBB022.prw
+06/07/2007  16:33             1.852 IPSBB023.prw
+               2 arquivo(s)          3.665 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\IPS\A_FONTES\Coleta
+
+20/02/2014  14:34             5.280 ajuzf8.PRW
+29/11/2021  17:07             2.735 AJU_TRACK.prw
+24/08/2009  10:47             1.339 GIPSF100.prw
+18/03/2010  17:42             8.663 GIPSF101.prw
+02/08/2010  10:18             8.144 ImpRecibo.prw
+19/05/2016  11:41            17.909 IPSA010.prw
+24/07/2008  10:38               107 IPSF01.prw
+04/08/2008  11:53            20.779 IPSF02.prw
+22/08/2008  12:58            13.717 IPSF03.prw
+07/08/2008  19:07            20.416 IPSF04.prw
+06/06/2022  17:43            34.115 IPSF08.PRW
+28/09/2022  17:28           143.446 IPSF100.prw
+06/02/2020  11:13           119.785 IPSF100bkp.PRW
+06/08/2010  09:39             7.803 IPSF100R.PRW
+30/06/2016  12:00            20.342 IPSF110.PRW
+31/01/2018  12:57            64.213 IPSF120.PRW
+17/08/2017  15:46            35.466 IPSF130.PRW
+26/10/2009  08:17            31.823 IPSF130A.PRW
+04/09/2009  13:10            14.177 IPSF140.PRW
+15/12/2014  12:07             5.607 IPSF150.prw
+26/10/2009  10:54            13.413 IPSF18.prw
+02/06/2016  11:03            10.158 IPSF19.prw
+22/04/2010  16:39            10.649 IPSF20.prw
+23/06/2016  19:58            22.668 IPSF210.prw
+04/09/2009  13:13            18.210 IPSF220.prw
+29/02/2012  16:58               341 IPSF290.prw
+15/10/2008  12:01            10.272 IPSF300.PRW
+18/08/2016  11:59            11.624 IPSF310.PRW
+04/09/2009  12:48             8.288 IPSF350.prw
+11/08/2022  15:14            13.847 IPSF390.prw
+25/02/2021  08:28            18.498 IPSF400.prw
+24/02/2021  16:31            13.763 ipsf410.prw
+04/09/2009  12:53            14.386 IPSF420.prw
+28/09/2022  17:30            20.596 IPSF430.PRW
+14/10/2010  12:55            23.841 IPSF440.prw
+09/07/2010  13:01            15.097 IPSF450.prw
+04/09/2009  12:58            13.262 IPSF510.prw
+04/09/2009  12:45             9.034 IPSF550.prw
+11/05/2010  10:02            10.863 IPSF560.prw
+08/04/2010  10:42             7.976 IPSF570.PRW
+22/09/2010  10:51             9.203 IPSF580.PRW
+29/03/2016  16:11            25.316 IPSF600.PRW
+12/07/2021  15:12             3.534 IPSF610.prw
+14/01/2016  14:51             8.014 IPSF650.PRW
+23/02/2016  17:54             3.083 IPSF660.prw
+04/03/2016  14:16             8.585 IPSF661.PRW
+22/12/2015  09:14             7.688 IPSF670.prw
+18/08/2016  11:01            39.781 IPSF680.prw
+16/02/2016  09:50             1.316 IPSF690.prw
+10/06/2010  15:33            14.908 IPSF700.prw
+30/11/2022  14:06            12.498 IPSF710.PRW
+12/05/2016  11:12             3.074 IPSF720.PRW
+14/06/2016  10:17            12.959 IPSF730.PRW
+30/06/2016  10:15            12.053 IPSF740.prw
+22/06/2017  15:00             9.896 IPSF750.PRW
+17/08/2017  16:09             4.737 IPSF770.prw
+28/05/2009  01:26            11.103 IPSF777.prw
+04/09/2009  12:47            12.306 IPSF888.prw
+29/05/2023  15:24             8.097 ipsf889.prw
+22/06/2017  16:57            11.340 IPSF889_OLD.PRW
+05/11/2008  10:40             1.247 IPSF900.prw
+31/10/2008  08:16             1.335 IPSF910.prw
+31/10/2008  10:39               692 IPSF920.PRW
+04/09/2009  12:46            10.415 IPSF999.prw
+25/08/2022  14:16            22.832 IPSFR120 -bkp200423.PRW
+24/04/2023  14:08            23.102 IPSFR120.PRW
+26/02/2018  17:28            22.044 IPSFR120COMERRODEARREDONDAMENTO.PRW
+23/09/2010  23:07            19.301 IPSM100.PRW
+14/04/2010  17:24             8.074 IPSM110.PRW
+10/06/2010  18:15            24.483 IPSM120.prw
+20/08/2019  17:56            20.333 IPSR130.PRW
+22/09/2015  15:42            43.420 IPSR140.PRW
+09/07/2010  12:24            15.845 IPSR150.PRW
+28/02/2013  11:15            11.749 IPSR160.PRW
+18/03/2016  17:47            25.090 IPSR520.PRW
+              75 arquivo(s)      1.312.105 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\IPS\A_FONTES\Coleta\Ch65368
+
+17/04/2023  08:33           143.446 ipsf100.prw
+               1 arquivo(s)        143.446 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\IPS\A_FONTES\Coletores
+
+21/12/2009  09:10             3.940 BUSCAPRD.prw
+06/10/2010  11:35            10.816 CTRLINV.prw
+06/10/2010  18:22            13.171 CTRLMINT.prw
+28/12/2009  15:17             6.549 ETQCOL.prw
+21/12/2009  09:12             1.718 MENUTELNET.prw
+07/10/2010  15:11             9.014 TRANSFINT.prw
+               6 arquivo(s)         45.208 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\IPS\A_FONTES\Compras
+
+17/05/2002  20:46             2.480 chk_sc9.prw
+29/06/2007  14:05             1.564 IPS017.PRW
+10/01/2020  16:08             5.717 IPS018.PRW
+06/12/2019  17:16             3.611 IPS019.PRW
+22/10/2007  20:49             1.723 IPS020.PRW
+22/10/2007  10:42             1.742 IPS021.PRW
+03/09/2014  17:21             3.437 IPS025.prw
+10/01/2020  16:08             5.943 IPS026.PRW
+22/10/2007  20:03             1.753 IPS028.prw
+10/01/2020  14:41             9.548 IPS029.PRW
+06/07/2007  14:03               649 IPS030.PRW
+22/10/2007  20:49             1.727 IPS031.prw
+10/01/2020  16:07             6.101 IPS055.prw
+27/08/2009  19:01             8.250 IPSF560.prw
+17/04/2023  11:56             2.728 IPSW250.PRW
+07/06/2022  08:16            11.838 ipsw260.prw
+27/01/2020  14:48           125.330 matr110.prW
+27/01/2020  14:46            35.564 matr140.prw
+30/11/2010  13:30             1.498 MT097END.prw
+29/04/2009  15:55             1.540 MT160WF.prw
+10/01/2020  14:36             5.930 WFW120P.PRW
+              21 arquivo(s)        238.673 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\IPS\A_FONTES\esocial
+
+20/01/2014  06:48            16.005 ATUESOC.PRW
+               1 arquivo(s)         16.005 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\IPS\A_FONTES\Estoque
+
+23/05/2007  12:07             5.594 ENFR090.PRW
+16/08/2022  14:16             7.571 IPS003.PRW
+16/08/2022  14:16             3.140 IPS003a.PRW
+23/05/2007  18:13             2.915 IPS003b.PRW
+30/05/2007  18:04               628 IPS005.PRW
+19/03/2012  14:46             8.284 IPS010.prw
+22/06/2007  12:05             3.869 IPS016.prw
+22/08/2007  13:20               677 IPS037.PRW
+03/08/2007  13:53               635 IPS040.PRW
+05/12/2007  15:32             2.357 IPSA079.PRW
+23/09/2008  10:30             1.567 IPSA080.PRW
+23/09/2008  10:31             1.564 IPSA081.PRW
+15/09/2011  11:35             8.969 IPSF650.prw
+03/09/2009  19:10            57.677 IPSM078.PRW
+15/02/2019  12:50            68.781 IPSM078x - Copy.PRW
+13/06/2022  16:00            74.010 IPSM078x.PRW
+24/06/2021  18:57            77.475 IPSM078x_OLD.PRW
+16/11/2009  09:45            23.362 IPSR075.prw
+22/09/2010  12:06            23.471 IPSR076.prw
+27/05/2013  14:40            18.335 IPSR077.prw
+17/06/2008  10:33            56.353 IPSR110.PRW
+              21 arquivo(s)        447.234 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\IPS\A_FONTES\Faturamento
+
+18/12/2018  11:41            37.792 INFNFSAI.PRW
+11/05/2007  10:46            59.775 IPS001A.PRW
+11/12/2017  06:44            66.257 IPS001B.PRW
+25/05/2007  10:22             1.742 IPS002.PRW
+05/11/2007  14:31             3.634 IPS004.PRW
+25/05/2007  12:53             3.735 IPS004A.PRW
+05/11/2007  14:31             4.276 IPS004B.PRW
+05/11/2007  14:32             3.421 IPS004C.PRW
+02/08/2010  13:43             9.758 IPS006.PRW
+15/06/2007  15:04            12.658 IPS006a.PRW
+06/06/2007  14:18             1.353 IPS007.prw
+22/08/2007  13:58             3.641 IPS008.PRW
+06/08/2007  15:15             5.335 IPS008A.PRW
+06/08/2007  15:38             5.700 IPS008B.PRW
+22/08/2007  17:00             3.936 IPS008C.prw
+22/03/2016  15:59            10.112 IPS009.PRW
+22/06/2007  16:06             4.055 IPS0091.prw
+11/10/2012  11:09            13.611 IPS015.PRW
+22/06/2007  12:11             8.409 IPS016.prw
+11/10/2012  11:19            18.226 IPS032.PRW
+19/08/2007  15:35               613 IPS036.prw
+17/10/2007  11:38               635 IPS054.PRW
+11/10/2012  11:30            19.369 IPS500.PRW
+09/10/2012  15:32            38.031 IPS501.PRW
+13/12/2019  10:35            34.288 IPS502.PRW
+21/03/2014  11:04            28.340 IPS502A.PRW
+18/10/2011  15:26             5.503 IPSF810.prw
+23/08/2011  16:55            38.174 IPSPr0501.PRW
+13/03/2015  08:59            14.075 IPSR170.prw
+25/02/2016  13:03               477 NomeBrw.prw
+11/10/2012  11:26             8.834 RELTBV.PRW
+05/11/2012  06:47             3.960 VlImposto.PRW
+30/10/2007  11:58             1.044 VLTBASE.PRW
+              33 arquivo(s)        470.769 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\IPS\A_FONTES\Financeiro
+
+15/07/2015  14:27             1.478 F050MDVC.prw
+10/08/2018  15:03           260.869 FINR550.PRW
+04/03/2010  16:03            10.290 IPS011.PRW
+15/06/2007  14:28             9.916 IPS011200607.PRW
+03/06/2007  18:33             1.317 IPS011a.PRW
+03/06/2007  21:05             1.739 IPS012.PRW
+21/09/2007  12:12             1.744 IPS013.PRW
+11/10/2012  11:42            82.989 IPS033.PRW
+02/12/2009  14:33            90.833 ips034.prw
+03/09/2007  15:24             4.234 IPS046.PRW
+03/09/2009  19:36            17.125 IPS048.PRW
+19/09/2007  15:40               587 IPS051.prw
+26/10/2009  08:38            72.096 ips053.prw
+03/09/2009  19:36            48.388 IPS056.PRW
+07/11/2007  12:32            14.892 IPS076.prw
+03/09/2009  19:36            20.800 IPS080.PRW
+01/09/2010  15:04            36.809 IPS081.PRW
+10/08/2009  17:06            36.699 IPS081A.PRW
+09/10/2012  15:02            29.448 IPS503.PRW
+              19 arquivo(s)        742.253 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\IPS\A_FONTES\Financeiro\CNAB\BRADESCO
+
+06/06/2007  14:53               702 IPSBRA01.PRW
+06/06/2007  14:54               238 IPSBRA12.PRW
+06/06/2007  14:54               390 IPSBRA13.PRW
+06/06/2007  14:55               250 IPSBRA14.PRW
+06/06/2007  14:55             1.053 IPSBRA15.PRW
+06/06/2007  14:56             1.278 IPSBRA16.PRW
+20/06/2007  14:26             1.558 IPSBRA18.PRW
+20/06/2007  14:46             2.292 IPSBRA19.PRW
+20/06/2007  14:30             1.109 IPSBRA20.PRW
+20/06/2007  14:45             1.416 IPSBRA21.PRW
+20/06/2007  14:38             2.186 IPSBRA22.prw
+20/06/2007  14:50             2.189 IPSBRA23.prw
+06/06/2007  14:59             1.012 IPSBRA24.PRW
+06/06/2007  15:00             1.047 IPSBRA28.PRW
+06/06/2007  14:46             1.041 IPSBRA30.PRW
+06/06/2007  15:01             1.095 IPSBRA31.prw
+06/06/2007  15:02             1.459 IPSBRA32.prw
+06/06/2007  15:03               559 IPSBRA33.prw
+06/06/2007  15:03               538 IPSBRA34.prw
+06/06/2007  15:04               480 IPSBRA35.PRW
+06/06/2007  15:05               513 IPSBRA36.PRW
+06/06/2007  15:06               448 IPSBRA37.PRW
+25/10/2007  13:33             1.085 ipsPagcar.PRW
+25/10/2007  13:49             1.139 ipsPagnos.prw
+06/06/2007  15:07             3.722 IPSPGF01.PRW
+19/09/2007  11:07             4.566 IPSPGF02.prw
+06/06/2007  15:08             3.539 NOSSONUM.PRW
+              27 arquivo(s)         36.904 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\IPS\A_FONTES\Financeiro\CNAB\ITAU
+
+31/03/2004  12:24               444 CNABTIT.PRW
+23/05/2007  11:31               445 IPSFIN11.PRW
+23/05/2007  10:50             1.505 IPSFIN12.PRW
+23/05/2007  14:07             1.686 IPSFIN13.PRW
+23/05/2007  14:07             1.295 IPSFIN14.PRW
+23/05/2007  14:08             1.268 IPSFIN15.PRW
+               6 arquivo(s)          6.643 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\IPS\A_FONTES\Fontes_RH
+
+19/12/2017  12:06             1.385 2-ORDSRHDT.prw
+19/12/2017  12:06             1.134 3-RECSRHDT.PRW
+19/12/2017  12:06                18 4-DELSRHDT.PRW
+               3 arquivo(s)          2.537 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\IPS\A_FONTES\Fontes_RH\rdmakes_RH
+
+29/09/2020  17:46             3.007 AltDTSRA.prw
+29/09/2020  17:46             8.099 ATUACUM.PRW
+06/01/2022  19:35             3.209 ATUDESCEP.prw
+17/03/2022  10:09            11.182 ATUDTRJE.PRW
+29/09/2020  17:46            19.227 ATUESOC.PRW
+20/01/2022  14:40             4.372 AtuRDY.prw
+17/12/2021  14:52             2.389 AtuRJ1.prw
+21/01/2021  09:27             5.203 ATUSQB.PRW
+29/09/2020  17:46             1.773 AtuSX9.prw
+21/10/2021  15:16            40.487 benefarq.prw
+21/10/2021  15:07             9.397 CERT.PRW
+21/10/2021  14:59            12.726 COLETA.prw
+29/09/2020  17:46            17.315 CompatMuni.prw
+21/10/2021  15:07             9.775 CONVIT.PRW
+21/10/2021  15:04            14.696 csa010.prw
+21/10/2021  15:05            38.249 ETQVIST.PRW
+29/09/2020  17:46               800 ExcRegX9.prw
+28/01/2022  15:21            40.158 FERTAE.PRW
+29/09/2020  17:46               929 FORMALAN.prw
+29/09/2020  17:46            22.604 GERUMT927.PRW
+15/02/2022  15:19            15.893 GP290REPL.PRW
+29/09/2020  17:46             2.500 GPCONSIG.PRW
+21/10/2021  15:16            25.225 GPEM932.PRW
+29/09/2020  17:46            37.798 GPENCEMP.PRW
+21/10/2021  15:16            38.715 GPER023.prw
+21/10/2021  15:16            88.392 GPEWORD.PRW
+29/09/2020  17:46             9.527 GPEWORK.PRW
+22/02/2022  15:43            53.533 Imprcan.prw
+16/03/2022  11:49           101.694 IMPRESH.PRW
+17/12/2020  08:49            21.151 PGTFER927.PRW
+17/11/2021  19:35            28.932 raumsal.prw
+20/01/2022  14:40             4.224 RDYGPE.prw
+20/01/2022  14:40             3.967 RDYPON.prw
+20/01/2022  14:40             4.423 RDYRSP.prw
+21/10/2021  15:16            60.161 RecBrad.prw
+14/03/2022  10:07            56.654 RecITAU.prw
+21/10/2021  15:16            56.696 RecSantand.prw
+18/02/2022  17:13            30.121 RESULT.PRW
+21/03/2022  17:02            28.486 RHNPMEURH.prw
+27/10/2020  15:08            20.739 RHTAFKEY.PRW
+21/10/2021  15:06             4.656 rs150ml.prw
+22/12/2020  13:44            18.556 rsr004.prw
+05/08/2021  09:34             1.771 SX9CBO.PRW
+02/12/2021  13:51             1.736 SX9CBOBRA.prw
+29/09/2020  17:46             1.090 TMSEDIOTP.PRW
+29/09/2020  17:46             3.061 TOIXFormulas.PRW
+21/10/2021  15:07            25.333 TRM010.PRW
+16/11/2021  16:15            17.854 TRM020.PRW
+01/04/2022  18:30            14.734 TRM030.PRW
+21/10/2021  15:07            30.561 TRM040.PRW
+21/10/2021  15:07            24.226 TRM060.PRW
+21/10/2021  15:07            10.284 trm070.prw
+21/10/2021  15:07            22.185 trm080.prw
+29/09/2020  17:46             8.552 UPD131FER.PRW
+19/11/2021  16:30            18.537 UPDBINFER.PRW
+29/09/2020  17:46             9.607 UPDBINRES.PRW
+29/09/2020  17:46            18.124 UPDBIRFER.PRW
+29/09/2020  17:46             6.859 UPDCODUNIC.PRW
+29/09/2020  17:46             9.955 UPDDEP.prw
+04/02/2021  14:41             3.566 UPDDIFFER.PRW
+09/04/2021  11:57            15.014 UPDDIFPLA.PRW
+29/09/2020  17:46             4.706 UPDDPGMAT.prw
+29/09/2020  17:46             2.958 UPDDPGSR8.prw
+29/09/2020  17:46             5.224 UPDDTFER.prw
+29/09/2020  17:46             3.500 upddtres.prw
+29/09/2020  17:46            12.471 UPDFASRF.prw
+29/09/2020  17:46             9.874 UPDPERSRF.PRW
+29/09/2020  17:46            16.896 UPDRAWRAZ.PRW
+01/04/2022  16:22             8.677 UPDSR0RG2.PRW
+29/09/2020  17:46            11.442 UPDSRD.PRW
+14/02/2022  09:44            10.986 UPDSRD164.PRW
+29/09/2020  17:46            12.188 UPDSRF.prw
+15/06/2021  11:54             9.161 UPDSRFPEN.PRW
+29/09/2020  17:46            11.513 UPDSRFPRE.PRW
+12/07/2021  14:31            15.261 updsrfstat.prw
+29/09/2020  17:46             8.601 UPDSVA.PRW
+29/09/2020  17:46            10.314 UPDVB131.PRW
+              77 arquivo(s)      1.374.461 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\IPS\A_FONTES\Generico
+
+06/06/2022  17:43             1.857 IPSG900.PRW
+14/05/2008  15:15             6.564 IPSXFUN.prw
+               2 arquivo(s)          8.421 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\IPS\A_FONTES\Graficos
+
+26/05/2023  09:10            72.054 IPSR020.PRW
+04/09/2009  11:38            12.798 IPSR030.PRW
+04/09/2009  11:37            14.062 IPSR040.PRW
+05/04/2010  17:56            10.273 IPSR050.PRW
+               4 arquivo(s)        109.187 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\IPS\A_FONTES\Importacao
+
+12/07/2007  13:11             3.249 impcli.PRW
+01/06/2007  13:07             1.124 impfor.PRW
+01/11/2007  08:18             1.484 IMPPAG.PRW
+01/11/2007  06:35             1.977 IMPREC.PRW
+28/09/2007  13:04             1.139 IMPsimp.prw
+28/08/2007  18:44               461 ips035.prw
+28/08/2007  19:19               592 IPS045.PRW
+28/09/2007  13:03               530 IPS050.PRW
+11/10/2012  12:19               541 IPS991.prw
+11/10/2012  12:06               600 IPS999.PRW
+              10 arquivo(s)         11.697 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\IPS\A_FONTES\NFe
+
+01/10/2021  12:50            45.665 damdfe.prw
+23/01/2018  08:31           215.518 danfeii.prw
+25/09/2017  16:41           172.733 danfeiii.prw
+01/10/2021  12:50            47.618 mdfesefaz.prw
+30/09/2021  11:56           489.618 nfesefaz.prw
+30/08/2021  18:01           485.514 nfesefazIPS300821.prw
+17/09/2018  16:33            23.542 PE01NFESEFAZ.prw
+               7 arquivo(s)      1.480.208 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\IPS\A_FONTES\PCP
+
+23/09/2008  12:11             1.136 CALCEST.PRW
+27/11/2008  10:42             5.712 chamaex.prw
+29/09/2008  14:42             1.560 FZFB.prw
+21/05/2009  13:37            37.322 IPSDEMONTAGEM.PRW
+22/05/2009  12:16            15.637 IPSDESMONTAGEM.prw
+04/09/2009  13:40            19.405 IPSLEI01.prw
+23/09/2008  12:11            10.106 IPSLERTANQUE.prw
+08/10/2008  11:29            17.265 TelLeiTanque.PRW
+23/09/2008  12:12            16.838 TelLeiTanqueant.PRW
+15/05/2009  10:48            28.698 TesGaia.PRW
+              10 arquivo(s)        153.679 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\IPS\A_FONTES\Pessoal
+
+10/04/2008  12:23               777 AJDEMI.prw
+11/10/2017  10:17            87.484 gpeword.prw
+10/04/2008  13:00               979 INCCPL.PRW
+31/03/2008  12:22             2.482 IPS057.PRW
+20/01/2011  13:27             5.485 IPS058.PRW
+20/03/2008  11:33               426 IPS059.PRW
+20/03/2008  17:24             2.560 IPS060.PRW
+04/09/2009  12:24             5.139 IPS061.PRW
+04/09/2009  12:23             5.337 IPS062.PRW
+04/09/2009  12:21             7.231 IPS063.PRW
+17/04/2018  16:34           253.831 IPS064.PRW
+27/05/2009  13:05            22.924 IPS065.PRW
+27/05/2009  13:05            16.075 IPS066.PRW
+04/09/2009  12:15             2.387 IPS067.PRW
+04/09/2009  12:14            19.579 IPS068.PRW
+28/04/2008  18:34             1.570 IPS069.prw
+25/08/2017  18:00            12.304 IPS070.PRW
+20/03/2008  12:44             7.846 IPSAGPE.PRW
+03/07/2015  15:44               893 IPSCNAB.PRW
+04/09/2009  12:07            23.965 IPSR100.PRW
+13/11/2006  09:05               170 verfolha.prw
+              21 arquivo(s)        479.444 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\IPS\A_FONTES\Ponto de Entrada
+
+27/11/2014  10:53               542 AT010SN1.prw
+19/09/2007  16:53             1.145 F040BROW.PRW
+19/09/2007  16:53             1.145 F050BROW.PRW
+19/09/2007  17:09             1.145 F080BROW.PRW
+19/09/2007  17:04             1.145 F100BROW.PRW
+14/02/2008  09:47             1.656 F200VAR.PRW
+04/09/2015  17:01               963 F340Brow.prw
+01/06/2007  11:24             2.786 F440COM.PRW
+14/02/2008  09:50             1.686 F650VAR.prw
+19/09/2007  17:02             1.143 FA070D1.PRW
+28/09/2007  12:38             1.191 FA60FIL.prw
+09/10/2012  15:50            18.552 FABXSIX.prw
+28/04/2018  22:57             1.328 GPM19INTEG.prw
+12/04/2010  15:09             3.151 MT100AGR.prw
+10/03/2009  15:55             5.775 MT110GRV.prw
+06/07/2007  12:00             1.126 MT120BROW.PRW
+06/04/2016  11:05             5.107 MT120GOK.prw
+17/06/2008  12:53             1.392 MTA130C8.PRW
+06/07/2017  17:06               922 PE_A020DELE.PRW
+16/07/2015  10:25             1.483 PE_F050MDVC.PRW
+08/01/2020  16:10               285 PE_F470ALLF.PRW
+04/11/2009  14:46             2.061 PE_MA030TOK.prw
+31/08/2011  12:35             2.223 PE_MSD2520.PRW
+22/01/2020  16:48               175 PE_MTA110MNU.prw
+31/08/2011  12:27             2.663 PE_MTA410T.prw
+22/08/2011  10:39             1.997 PE_MTA450I.PRW
+22/08/2011  10:41             2.074 PE_MTA456I.PRW
+09/06/2022  18:18             8.508 PE_PNM80GRV.prw
+30/01/2023  09:02             1.589 PE_SX5Nota.prw
+16/11/2016  11:34             1.567 PONAPO7.prw
+              30 arquivo(s)         76.525 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\IPS\A_FONTES\ulisess
+
+25/10/2007  07:22               240 FITFIN12.PRW
+25/10/2007  07:22               392 FITFIN13.PRW
+25/10/2007  07:22               252 FITFIN14.PRW
+06/05/2009  12:23            11.736 IPSF888.prw
+27/12/2022  15:13            14.704 IPSF889.prw
+19/04/2009  20:36            10.406 IPSF999.prw
+               6 arquivo(s)         37.730 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\IPS\A_FONTES\UPDBINFER
+
+04/07/2022  15:28            15.838 UPDBINFER (1).PRW
+               1 arquivo(s)         15.838 bytes
+
+     Total de Arquivos na Lista:
+             384 arquivo(s)      7.233.607 bytes
+               0 pasta(s)   18.079.047.680 bytes dispon°veis

@@ -1,0 +1,169 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\RwMake.Ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "RwMake.Ch"
+#line 3 "e:\protheus12\rdmake\pcp\rlmprima.prw"
+Function U_Rlmprima()
+
+
+
+
+LOCAL wnrel
+LOCAL Tamanho  := "M"
+LOCAL cDesc1   := "Este relatorio imprime a Relacao de Materias Primas Necessarias "
+LOCAL cDesc2   := "Mediante os Parametros escolhidos pelo operador"
+LOCAL cDesc3   := ""
+PUBLIC _cFilial := SM0->M0_CODFIL
+
+
+
+PRIVATE nomeprog := "RLMPRIMA"
+PRIVATE aReturn := { OemToAnsi("Zebrado"), 1,OemToAnsi("Administracao"), 1, 2, 1, "",1 }
+PRIVATE nLastKey := 0
+PRIVATE cPerg := "RLMPR2"
+PRIVATE titulo   := "Relacao de Materias Primas Necessarias "
+
+cString := "SD4"
+
+
+
+
+
+totn3vorig1 := totn3vrdacm1 := totn3amplia1:= 0
+
+PRIVATE li := 80 ,m_pag := 1
+AJUSTASX1()
+
+IF !pergunte(cPerg)
+    RETURN
+ENDIF
+
+
+
+
+wnrel:=SetPrint(cString,NomeProg,cPerg,@titulo,cDesc1,cDesc2,cDesc3, .F. ,"", .F. ,Tamanho)
+
+If nLastKey = 27
+	dbClearFilter()
+	Return
+Endif
+
+SetDefault(aReturn,cString)
+
+If nLastKey = 27
+	dbClearFilter()
+	Return
+Endif
+
+RptStatus({|lEnd| R440Imp(@lEnd,tamanho,wnrel,cString)},Titulo)
+
+Return .T. 
+
+
+Static Function R440Imp(lEnd,tamanho,wnrel,cString)
+LOCAL nCntImpr := 0
+LOCAL cRodaTxt := ""
+LOCAL nTipo    := 0
+LOCAL cabec1,cabec2,cabec3
+LOCAL cQUERY := cALIASTOP := ""
+LOCAL _nLCCALC := 0
+
+
+
+
+nTipo  := IIF(aReturn[4]==1,15,18)
+
+
+
+
+cabec1 := " Periodo: "+dtoc(mv_par01)+ " a "+dtoc(mv_par02) + " - Ops de "+mv_par03 +" até "+mv_par04
+cabec2 := " Código          Descrição                                 UM         Empenho        Estoque         Saldo"
+
+cAliasTop1 := GetNextAlias()
+
+cQuery1 := "SELECT D4_COD,B1_COD, B1_DESC,B1_UM, SUM(D4_QUANT) AS D4_QUANT, B2_QATU - (SUM(D4_QUANT)) AS SALDO, B2_QATU "
+cQuery1 += "FROM "+retsqlname("SD4")+" D4"
+cQuery1 += " INNER JOIN "+retsqlname("SB1")+" ON B1_COD = D4_COD AND D4_QUANT <> 0 AND D4.D_E_L_E_T_ = ' ' "
+
+cQuery1 += " INNER JOIN "+retsqlname("SB2")+" ON B2_COD = D4_COD "
+cQuery1 += "WHERE D4_DATA BETWEEN '"+DTOS(MV_PAR01)+"' AND '"+DTOS(MV_PAR02)+"' "
+cQuery1 += " AND   D4_OP BETWEEN '"+(MV_PAR03)+"' AND '"+(MV_PAR04)+"' "
+cQuery1 += " AND   B1_TIPO BETWEEN '"+(MV_PAR05)+"' AND '"+(MV_PAR06)+"' "
+cQuery1 += " AND   B1_COD BETWEEN '"+(MV_PAR07)+"' AND '"+(MV_PAR08)+"' "
+cQuery1 += " AND   B2_LOCAL = '01' AND D4_FILIAL = '"+ (_cFilial) +"' AND B2_FILIAL = '"+(_cFilial)+"'"
+cQuery1 += "GROUP BY D4_COD, B1_COD, B1_DESC,B1_UM, B2_QATU, B2_QEMP "
+cQuery1 += "ORDER BY D4_COD, B1_COD, B1_DESC "
+memowrite("c:\sd4.sql",cQuery1)
+dbUseArea( .T. ,"TOPCONN",TcGenQry(,,cQuery1),cAliasTop1, .T. , .T. )
+
+dbSelectArea(cAliasTop1)
+
+SETREGUA(RecCount())
+DBGOTOP()
+
+While !Eof()
+
+	If lEnd
+		PrintOut(_PROW()+1,001,"CANCELADO PELO OPERADOR",)
+		Exit
+	Endif
+
+	IncRegua()
+
+	If li > 55
+		Cabec(titulo,cabec1,cabec2,nomeprog,Tamanho,nTipo)
+	EndIf
+
+
+
+
+	nCntImpr++
+
+	PrintOut(li,000,(cALIASTOP1)->D4_COD+"  "+(cALIASTOP1)->B1_DESC+"  "+(cALIASTOP1)->B1_UM,)
+	PrintOut(li,_PCOL()+3,(cALIASTOP1)->D4_QUANT,"@E 9999,999.9999")
+	PrintOut(li,_PCOL()+2,(cALIASTOP1)->B2_QATU,"@E 9999,999.9999")
+	PrintOut(li,_PCOL()+2,(cALIASTOP1)->SALDO,"@E 9999,999.9999")
+	li++
+
+	dbSelectArea(cALIASTOP1)
+	dbSkip()
+
+EndDo
+li++
+
+DbSelectArea(cAliasTOP1)
+DbCloseArea()
+
+
+
+
+
+dbSelectArea(cString)
+dbClearFilter()
+ordSetFocus( 1 )
+
+If aReturn[5] = 1
+	Set( 24, "" )
+	dbCommitAll()
+	OurSpool(wnrel)
+Endif
+
+MS_FLUSH()
+
+Return .T. 
+
+Static Function AjustaSX1()
+
+Local aArea := GetArea()
+
+PutSx1(cPerg,"01","Da  Data ","","","mv_ch1","D",8,0,0,"G","","mv_par01","","","","","","","","","","","","","","","","","","","","","","","","","","","","","")
+PutSx1(cPerg,"02","Ate Data ","","","mv_ch2","D",8,0,0,"G","","mv_par02","","","","","","","","","","","","","","","","","","","","","","","","","","","","","")
+PutSx1(cPerg,"03","Da  OP   ","","","MV_CH3","C",11,0,0,"G","","mv_par03","","","","","","","","","","","","","","","","","","","","","","","","","","","","","")
+PutSx1(cPerg,"04","Ate OP   ","","","MV_CH4","C",11,0,0,"G","","mv_par04","","","","","","","","","","","","","","","","","","","","","","","","","","","","","")
+PutSx1(cPerg,"05","Do  TP   ","","","MV_CH5","C",2,0,0,"G","","mv_par05","","","","","","","","","","","","","","","","","","","","","","","","","","","","","")
+PutSx1(cPerg,"06","Ate TP   ","","","MV_CH6","C",2,0,0,"G","","mv_par06","","","","","","","","","","","","","","","","","","","","","","","","","","","","","")
+PutSx1(cPerg,"07","Do  Prod ","","","MV_CH7","C",15,0,0,"G","","mv_par07","","","","","","","","","","","","","","","","","","","","","","","","","","","","","")
+PutSx1(cPerg,"08","Ate Prod ","","","MV_CH8","C",15,0,0,"G","","mv_par08","","","","","","","","","","","","","","","","","","","","","","","","","","","","","")
+
+RestArea(aArea)
+
+Return()

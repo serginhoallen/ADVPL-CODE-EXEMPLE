@@ -1,0 +1,40 @@
+#include "rwmake.ch"
+#include "Topconn.ch"
+#include "protheus.ch"
+  
+User Function SPDFIS02()
+ 
+Local aAliasIT  := ParamIXB[1]                                                  // Recebe o Alias principal
+Local cTipoMov  := ParamIXB[2]                                                  // Recebe o tipo de movimento - E = ENTRADA / S = SAIDA, para registros gerados a partir de notas fiscais. Para registros não originados de notas esta posição terá conteúdo Nil.
+Local cRegSped  := Iif  (Len(ParamIXB)  >  2,ParamIXB[3],"")                 // Recebe o  nome do registro, quando passado(1105, G140, H010, K200).
+Local aRet      := Array(4)                                                     // Array para armazenar dados do retorno da função
+Local cPrefix   := Iif (ValType(cTipoMov)=='C',Iif (cTipoMov$"E","D1","D2"),"") // Prefixo da tabela - D1_ / D2_
+Local aAreaAnt  := GetArea()
+ 
+If !Empty(cPrefix)
+ 
+    aRet[1]  := "MM" 
+    aRet[2]  :=  0
+    aRet[3]  :=  4     //Fator
+    aRet[4]  := "M"    //Tipo de Conversão
+ 
+Else
+   If cRegSped  ==  "K200"
+ 
+      If ("SB1")->(dbSeek(xFilial("SB1")+(aAliasIT)->COD_ITEM))
+ 
+         aRet[1]  :=  ("SB1")->B1_SEGUM 
+         aRet[2]  :=  (aAliasIT)->&("QTD")
+         aRet[3]  :=  ("SB1")->B1_CONV           //Fator
+         aRet[4]  :=  ("SB1")->B1_TIPCONV        //Tipo de Conversão
+ 
+      Else
+ 
+         aRet[1]  :=  "MM" 
+         aRet[2]  :=  0
+         aRet[3]  :=  4     //Fator
+         aRet[4]  :=  "M"   //Tipo de Conversão
+ 
+      Endif
+ 
+   Endif

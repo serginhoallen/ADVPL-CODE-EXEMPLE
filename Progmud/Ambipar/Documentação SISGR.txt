@@ -1,0 +1,2 @@
+https://docs.api.sisgr.com/#/financial/get_financial_credit__titleId__payment
+https://docs.api.sisgr.com/#/financial/delete_financial_credit__titleId__payment__paymentId_

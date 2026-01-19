@@ -1,0 +1,11 @@
+04/11/2021 - Eduardo e Guilherme
+Fontes:
+        Lp520.PRW      - AMBIENTE DEVELOP - CORREÇÃO PARA nao considerar na LP 018 prefixo MKM
+        TeleRRCTB.prw      - AMBIENTE DEVELOP - Inclusao do campo VALOR para SE5
+        MTANAT.prw         - AMBIENTE DEVELOP - Variavel cNatureza ser atualizada a cada mudança
+        PESQCTAF        - AMBIENTE DEVELOP - Mudança para contabilizar online e retornar o item contabil na SED corretamente
+        MA410MNU.PRW - Busca de título para Substituição 
+    SIGACFG:
+        
+    Patch:
+        --

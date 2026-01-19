@@ -1,0 +1,17 @@
+Function U_ADIFUNCFOL(cPdRot)
+    cVerbaRot := cPdRot
+
+    Begin Sequence
+        If ( AbortProc() )
+            Break
+        EndIf
+
+        IF ( SRA->RA_ADIFUNC="1" )
+
+            FGERAVERBA("106",(RA_VALADI/30)*Diastrab,,,,"V","G",,,, .T. ,,,,,,,,)
+
+        EndIF
+
+
+    end
+Return

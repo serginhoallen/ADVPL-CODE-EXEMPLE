@@ -1,0 +1,30 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"name": "TOTVS Language Debug",
+			"program": "${command:AskForProgramName}",
+			"cwb": "${workspaceFolder}",
+			"smartclientBin": "D:\\TOTVS\\P2210\\BIN\\smartclient_migra2210\\smartclient.exe",
+			"isMultiSession": true,
+			"enableTableSync": true
+		}
+	],
+	"lastPrograms": [
+		{
+			"label": "sigafat"
+		},
+		{
+			"label": "sigafin"
+		},
+		{
+			"label": "mpsdu"
+		},
+		{
+			"label": "sigatmk"
+		}
+	],
+	"lastProgramExecuted": "sigatmk"
+}

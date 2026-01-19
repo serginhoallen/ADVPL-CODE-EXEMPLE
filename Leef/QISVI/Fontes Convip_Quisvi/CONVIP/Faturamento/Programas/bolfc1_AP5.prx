@@ -1,0 +1,58 @@
+#include "rwmake.ch"        // incluido pelo assistente de conversao do AP5 IDE em 26/03/02
+#IFNDEF WINDOWS
+#DEFINE PSAY SAY
+#ENDIF
+
+User Function bolfc1()        // incluido pelo assistente de conversao do AP5 IDE em 26/03/02
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Declaracao de variaveis utilizadas no programa atraves da funcao    ³
+//³ SetPrvt, que criara somente as variaveis definidas pelo usuario,    ³
+//³ identificando as variaveis publicas do sistema utilizadas no codigo ³
+//³ Incluido pelo assistente de conversao do AP5 IDE                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+SetPrvt("CEND1,CEND2,CCEP,NJUR,LI,")
+
+#IFNDEF WINDOWS
+// Movido para o inicio do arquivo pelo assistente de conversao do AP5 IDE em 26/03/02 ==> #DEFINE PSAY SAY
+#ENDIF
+
+***** Procura o nome do cliente para jogar no boleto
+dbSelectArea( "SA1" )
+dbSeek(xFilial()+SE1->E1_CLIENTE+SE1->E1_LOJA)
+
+cEnd1 := SA1->A1_ENDCOB
+cEnd2 := SA1->A1_MUNCOB+" - "+SA1->A1_ESTCOB
+cCep := SA1->A1_CEPCOB
+
+dbSelectArea( "SE1" )
+*** Calcula os Juros    
+//nJur     := SE1->E1_SALDO/(25*30)
+nJur := SE1->E1_VALJUR
+
+@ LI+2, 000 PSAY Chr(18) + "Pagavel em qualquer banco ate o vencimento"
+@ LI+2, 050 PSAY DtoC( SE1->E1_VENCTO )
+@ LI+5, 000 PSAY DtoC( SE1->E1_EMISSAO )
+@ LI+5, 011 PSAY SE1->E1_NUM+SE1->E1_PARCELA
+@ LI+5, 028 PSAY "DUPL."
+@ LI+5, 035 PSAY "SIM"
+@ LI+5, 039 PSAY SE1->E1_EMISSAO
+@ LI+7, 049 PSAY (SE1->E1_VALOR-SE1->E1_IRRF) PICTURE "@E 999,999,999.99"
+@ LI+9, 000 PSAY chr(15)+"Valor Expresso em REAL"
+//@ LI+10, 000 PSAY "Cobrar Multa de 10% apos Vencto : "+TRANSFORM(SE1->E1_VALOR/10,"@EB 999,999,999.99")+" Reais"
+@ LI+10, 000 PSAY "Cobrar Taxa de Permanencia apos Vencto : "+Transform(nJur,"@EB 9999.99")+" Reais/Dia"
+@ LI+11,000 PSAY "Nao Dispensar juros de Mora"
+
+@ LI+14,000 PSAY chr(18)
+@ LI+16,006 PSAY chr(15)+SA1->A1_NOME+" CGC : "+TRANSFORM(SA1->A1_CGC,"@R 999.999.999/9999-99")
+@ LI+17,000 PSAY cEnd1 + " CEP : "+SubStr(cCep,1,5)+"-"+SubStr(cCep,6,3)
+@ LI+18,000 PSAY cEnd2+chr(18)
+
+// Exemplo de codigo de barras
+
+LI:=LI+24
+
+dbSelectArea( "SE1" )    
+
+Return

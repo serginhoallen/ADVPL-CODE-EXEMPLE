@@ -1,0 +1,6 @@
+User Function ChkFile()
+
+
+
+
+RETUR 

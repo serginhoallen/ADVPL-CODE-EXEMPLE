@@ -1,0 +1,159 @@
+#include "rwmake.ch"        // incluido pelo assistente de conversao do AP5 IDE em 27/04/01
+
+
+User Function Cts011a()        // incluido pelo assistente de conversao do AP5 IDE em 27/04/01
+
+Local _ni
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Declaracao de variaveis utilizadas no programa atraves da funcao    ³
+//³ SetPrvt, que criara somente as variaveis definidas pelo usuario,    ³
+//³ identificando as variaveis publicas do sistema utilizadas no codigo ³
+//³ Incluido pelo assistente de conversao do AP5 IDE                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+SetPrvt("NOPCX,NUSADO,AHEADER,SCAMPO,SPREF,SNUMDUPL")
+SetPrvt("ACOLS,_NI,NLINGETD,CTITULO,AC,AR")
+SetPrvt("ACGD,CLINHAOK,CTUDOOK,LRETMOD2,")
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³CTS011A   º Autor ³ Marcio Da Silva    º Data ³  21/03/01   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDescricao ³  Alterar Parcelas De contas a Receber                      º±±
+±±º          ³                                                            º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+
+
+//Ú==============================================================¿
+//³ Opcao de acesso para o Modelo 2                              ³
+//À==============================================================Ù
+// 3,4 Permitem alterar getdados e incluir linhas
+// 6 So permite alterar getdados e nao incluir linhas
+// Qualquer outro numero so visualiza
+
+nOpcx:=6
+//Ú==============================================================¿
+//³ Montando aHeader                                             ³
+//À==============================================================Ù
+nUsado:=0
+dbSelectArea("SX3")
+dbSeek("SC6")
+aHeader:={}
+While !Eof().And.(x3_arquivo=="SC6")
+	If X3USO(x3_usado).And.cNivel>=x3_nivel
+           sCampo := Alltrim(x3_campo)
+           If sCampo == "C6_VALOR"
+              nUsado:=nUsado+1
+              Aadd(aHeader,{"VALOR", x3_campo, x3_picture,;
+                    x3_tamanho, x3_decimal,"AllwaysTrue()",;
+                    x3_usado, x3_tipo, x3_arquivo, x3_context } )
+           EndIf
+           If sCampo == "C6_ENTREG"
+              nUsado:=nUsado+1
+              Aadd(aHeader,{"VENCIMENTO", x3_campo, x3_picture,;
+                    x3_tamanho, x3_decimal,"AllwaysTrue()",;
+                    x3_usado, x3_tipo, x3_arquivo, x3_context } )
+           EndIf
+	Endif
+    dbSkip()
+End
+
+dbSeek("SC6")
+While !Eof().And.(x3_arquivo=="SC6")
+	If X3USO(x3_usado).And.cNivel>=x3_nivel
+           sCampo := Alltrim(x3_campo)
+           If sCampo == "C6_VALOR"
+              nUsado:=nUsado+1
+              Aadd(aHeader,{"DESCONTO", x3_campo, x3_picture,;
+                    x3_tamanho, x3_decimal,"AllwaysTrue()",;
+                    x3_usado, x3_tipo, x3_arquivo, x3_context } )
+           EndIf
+	Endif
+  dbSkip()
+EndDo
+
+dbSeek("SC6")
+While !Eof().And.(x3_arquivo=="SC6")
+	If X3USO(x3_usado).And.cNivel>=x3_nivel
+           sCampo := Alltrim(x3_campo)
+           If sCampo == "C6_DESCRI"
+              nUsado:=nUsado+1
+              Aadd(aHeader,{"HISTORICO", x3_campo, x3_picture,;
+                    x3_tamanho, x3_decimal,"AllwaysTrue()",;
+                    x3_usado, x3_tipo, x3_arquivo, x3_context } )
+           EndIf
+	Endif
+  dbSkip()
+EndDo
+
+
+//Ú==============================================================¿
+//³ Montando aCols                                               ³
+//À==============================================================Ù
+sPref    := SE1->E1_PREFIXO
+sNumDupl := SE1->E1_NUM
+aCols:={}
+dbSelectArea("SE1")
+dbSetOrder(1)
+dbgotop()
+dbseek(xfilial("SE1") + sPref + sNumDupl,.T.)
+While !Eof() .And. xfilial("SE1") + sPref + sNumDupl == SE1->E1_FILIAL + SE1->E1_PREFIXO + SE1->E1_NUM .And.;
+      Empty(SE1->E1_BAIXA)
+      AADD(aCols,Array(nUsado+1))
+      For _ni:=1 to nUsado
+          If _ni == 1
+              aCols[Len(aCols),_ni]:=SE1->E1_VALOR
+          ElseIf _ni == 2
+              aCols[Len(aCols),_ni]:=SE1->E1_VENCREA
+          ElseIf _ni == 3
+              aCols[Len(aCols),_ni]:=SE1->E1_DESCONT
+          ElseIf _ni == 4
+              aCols[Len(aCols),_ni]:=SE1->E1_HIST
+          EndIf
+      Next
+      aCols[Len(aCols),nUsado+1]:=.F.
+      dbSkip()
+EndDo
+
+iF (Len(aCols)) < 1
+   MsgStop("Duplicata Invalida!")
+   Return
+EndIf
+
+//Ú==============================================================¿
+//³ Variaveis do Rodape do Modelo 2                              ³
+//À==============================================================Ù
+nLinGetD:=0
+
+//Ú==============================================================¿
+//³ Titulo da Janela                                             ³
+//À==============================================================Ù
+cTitulo:="ALTERACAO DE PRAZOS E VALORES DE CONTAS A RECEBER"
+
+//Ú==============================================================¿
+//³ Array com descricao dos campos do Cabecalho do Modelo 2      ³
+//À==============================================================Ù
+aC:={}
+
+//Ú==============================================================¿
+//³ Array com descricao dos campos do Rodape do Modelo 2         ³
+//À==============================================================Ù
+aR:={}
+//Ú==============================================================¿
+//³ Array com coordenadas da GetDados no modelo2                 ³
+//À==============================================================Ù
+aCGD:={20,5,130,315}
+
+//Ú==============================================================¿
+//³ Validacoes na GetDados da Modelo 2                           ³
+//À==============================================================Ù
+cLinhaOk:="ExecBlock('Cts011A1',.f.,.f.)"
+cTudoOk:="ExecBlock('Cts011A2',.f.,.f.)"
+lRetMod2:=Modelo2(cTitulo,aC,aR,aCGD,nOpcx,cLinhaOk,cTudoOk)
+dbSelectArea("SE1")
+Return

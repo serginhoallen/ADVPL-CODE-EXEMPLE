@@ -1,0 +1,16 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\app",
+    "\\app\\Models",
+    "\\app\\Models\\TI",
+    "\\config",
+    "\\resources",
+    "\\resources\\sass",
+    "\\resources\\views",
+    "\\resources\\views\\pdf",
+    "\\routes"
+  ],
+  "SelectedNode": "\\resources\\views\\pdf\\despesa.blade.php",
+  "PreviewInSolutionExplorer": false
+}

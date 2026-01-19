@@ -1,0 +1,14 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "Rwmake.ch"
+#line 18 "e:\protheus12\rdmake\controle de caixa\rusat07.prw"
+Function U_RUAT07()
+
+  DbSelectArea("SZB")
+  DbSetOrder(2)
+  If !(DbSeek(xFilial("SZB")+M->ZD_GRUPO+M->ZD_CONTA))
+     alert(OemToAnsi("Nao existe Amarração Grupo/Conta"))
+     Return( .F. )
+  EndIF
+
+Return( .T. )

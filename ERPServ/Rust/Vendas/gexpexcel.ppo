@@ -1,0 +1,40 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Dialog.ch"
+#line 28 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Font.ch"
+#line 29 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PTMenu.ch"
+#line 31 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Print.ch"
+#line 33 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Colors.ch"
+#line 35 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Folder.ch"
+#line 37 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\msobject.ch"
+#line 38 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\VKey.ch"
+#line 42 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\WinApi.ch"
+#line 44 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCommand.ch"
+#line 47 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCSS.CH"
+#line 50 "protheus.ch"
+#line 4 "e:\protheus12\rdmake\ti\gexpexcel.prw"
+Function U_GExpExcel()
+Local aCabExcel :={}
+Local aItensExcel :={}
+
+AADD(aCabExcel, {"A1_FILIAL" ,"C", 02, 0})
+AADD(aCabExcel, {"A1_COD" ,"C", 06, 0})
+AADD(aCabExcel, {"A1_LOJA" ,"C", 02, 0})
+AADD(aCabExcel, {"A1_NOME" ,"C", 40, 0})
+AADD(aCabExcel, {"A1_MCOMPRA" ,"N", 18, 2})
+
+MsgRun("Favor Aguardar.....", "Selecionando os Registros", {|| GProcItens(aCabExcel, @aItensExcel)})
+
+
+
+MsgRun("Favor Aguardar.....", "Exportando os Registros para o Excel", {||DlgToExcel({{"GETDADOS", "POSIÇÃO DE TÍTULOS DE VENDOR NO PERÍODO", aCabExcel,aItensExcel}})})
+Return

@@ -1,0 +1,212 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\RWMAKE.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "RWMAKE.CH"
+#line 2 "e:\protheus12\rdmake\compras\mt120gok.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Dialog.ch"
+#line 28 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Font.ch"
+#line 29 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PTMenu.ch"
+#line 31 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Print.ch"
+#line 33 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Colors.ch"
+#line 35 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Folder.ch"
+#line 37 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\msobject.ch"
+#line 38 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\VKey.ch"
+#line 42 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\WinApi.ch"
+#line 44 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCommand.ch"
+#line 47 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCSS.CH"
+#line 50 "PROTHEUS.CH"
+#line 3 "e:\protheus12\rdmake\compras\mt120gok.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\topconn.ch"
+#line 18 "e:\protheus12\rdmake\compras\mt120gok.prw"
+Function U_MT120GOK()
+
+oDlg     := NIL
+_cObserv := ""
+aArea    := GetArea()
+cAlias   := Alias()
+nOrder   := Indexord()
+nRecno   := Recno()
+lRet     := .T. 
+
+If INCLUI
+
+
+
+
+
+	_cNumPed  := CA120NUM
+
+
+
+
+
+
+
+
+	cTitulo   := OemToAnsi("Dados Adicionais do Pedido de Compras")
+
+
+
+	oDlg = TDialog():New( 110, 120, 400, 790, cTitulo,,,.F.,,,,, oDlg,.T.,,,,, )
+
+
+
+
+	 TGroup():New(005,005,140,330,OemToAnsi(OemToAnsi("Informe a observação para o Pedido de Compras:")),, , , .t. )
+
+	 TSay():New( 020, 015,{||  OemToAnsi("Ped.compra número:")},,,,.F.,.F.,.F.,.T.,,, 70, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+	 TSay():New( 020, 070,{||  _cNumPed},,,,.F.,.F.,.F.,.T.,,, 35, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	 TSay():New( 035, 015,{||  OemToAnsi("Observações:")},,,,.F.,.F.,.F.,.T.,,, 55, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+	 _oObserv := TMultiGet():New( 034, 070, { | u | If( PCount() == 0, _cObserv, _cObserv := u ) },oDlg, 250, 70,,.F.,,,,.T.,,.F.,,.F.,.F.,.F.,,,.F.,, )
+
+
+	 SButton():New(120, 255, 1,{|| (GravaSZ7(),SZ7Sai())},,)
+	 SButton():New(120, 290, 2,{|| (SZ7Sai())},,)
+
+
+	oDlg:Activate( oDlg:bLClicked, oDlg:bMoved, oDlg:bPainted,.T.,,,, oDlg:bRClicked, )
+
+Elseif ALTERA
+
+	_cNumPed  := SC7->C7_NUM
+
+	DbSelectArea("SZ7")
+	DbSetOrder(1)
+	IF dbseek(xfilial("SZ7")+_cNumPed)
+
+		_cObserv  := MSMM(SZ7->Z7_OBSERV,,,,3)
+
+		cTitulo   := OemToAnsi("Dados Adicionais do Pedido de Compras")
+
+
+
+		oDlg = TDialog():New( 110, 120, 400, 790, cTitulo,,,.F.,,,,, oDlg,.T.,,,,, )
+
+		 TGroup():New(005,005,0140,330,OemToAnsi(OemToAnsi("Informe a observação para o Pedido de Compras:")),, , , .t. )
+
+		 TSay():New( 020, 015,{||  OemToAnsi("Ped.compra número:")},,,,.F.,.F.,.F.,.T.,,, 70, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+		 TSay():New( 020, 070,{||  _cNumPed},,,,.F.,.F.,.F.,.T.,,, 35, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+		 TSay():New( 035, 015,{||  OemToAnsi("Observações:")},,,,.F.,.F.,.F.,.T.,,, 55, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+		 _oObserv := TMultiGet():New( 034, 070, { | u | If( PCount() == 0, _cObserv, _cObserv := u ) },oDlg, 250, 70,,.F.,,,,.T.,,.F.,,.F.,.F.,.F.,,,.F.,, )
+
+
+		 SButton():New(120, 255, 1,{|| (GravaSZ7(),SZ7Sai())},,)
+		 SButton():New(120, 290, 2,{|| (SZ7Sai())},,)
+
+
+		oDlg:Activate( oDlg:bLClicked, oDlg:bMoved, oDlg:bPainted,.T.,,,, oDlg:bRClicked, )
+
+
+	Else
+
+
+		_cNumPed  := SC7->C7_NUM
+		cTitulo   := OemToAnsi("Dados Adicionais do Pedido de Compras")
+
+
+
+		oDlg = TDialog():New( 110, 120, 400, 790, cTitulo,,,.F.,,,,, oDlg,.T.,,,,, )
+
+		 TGroup():New(005,005,140,330,OemToAnsi(OemToAnsi("Informe a observação para o Pedido de Compras:")),, , , .t. )
+
+		 TSay():New( 020, 015,{||  OemToAnsi("Ped.compra número:")},,,,.F.,.F.,.F.,.T.,,, 70, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+		 TSay():New( 020, 070,{||  _cNumPed},,,,.F.,.F.,.F.,.T.,,, 35, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+		 TSay():New( 035, 015,{||  OemToAnsi("Observações:")},,,,.F.,.F.,.F.,.T.,,, 55, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+		 _oObserv := TMultiGet():New( 034, 070, { | u | If( PCount() == 0, _cObserv, _cObserv := u ) },oDlg, 250, 70,,.F.,,,,.T.,,.F.,,.F.,.F.,.F.,,,.F.,, )
+
+
+		 SButton():New(120, 255, 1,{|| (GravaSZ7(),SZ7Sai())},,)
+		 SButton():New(120, 290, 2,{|| (SZ7Sai())},,)
+
+
+		oDlg:Activate( oDlg:bLClicked, oDlg:bMoved, oDlg:bPainted,.T.,,,, oDlg:bRClicked, )
+
+	Endif
+
+Elseif !INCLUI .AND.  !ALTERA
+
+	_cNumPed  := SC7->C7_NUM
+
+	DbSelectArea("SZ7")
+	IF dbseek(xfilial("SZ7")+_cNumPed)
+
+
+
+		RECLOCK("SZ7", .F. )
+
+		SZ7->(dbDelete())
+		MSMM(_cNumPed,,,,2)
+		MSUNLOCK()
+	endif
+
+Endif
+
+Return(NIL)
+
+
+Static Function GravaSZ7
+
+DBSELECTAREA("SZ7")
+DBSETORDER(1)
+If INCLUI
+	IF !dbseek(xfilial("SZ7")+_cNumPed)
+		RECLOCK("SZ7", .t. )
+		SZ7->Z7_FILIAL  := xFilial("SZ7")
+		SZ7->Z7_NUMPED  := _cNumPed
+		MSMM(_cNumPed,,,_cObserv,1,,,"SZ7","Z7_OBSERV")
+		MSUNLOCK()
+	endif
+ElseIf ALTERA
+	IF dbseek(xfilial("SZ7")+_cNumPed)
+		RECLOCK("SZ7", .F. )
+		MSMM(_cNumPed,,,_cObserv,1,,,"SZ7","Z7_OBSERV")
+		MSUNLOCK()
+	Else
+		RECLOCK("SZ7", .t. )
+		SZ7->Z7_FILIAL  := xFilial("SZ7")
+		SZ7->Z7_NUMPED  := _cNumPed
+		MSMM(_cNumPed,,,_cObserv,1,,,"SZ7","Z7_OBSERV")
+		MSUNLOCK()
+	endif
+endif
+
+Return
+
+Static Function SZ7Sai
+
+oDlg:End()
+RestArea(aArea)
+Dbselectarea(cAlias)
+Dbsetorder(nOrder)
+Dbgoto(nRecno)
+
+Return(NIL)

@@ -1,0 +1,68 @@
+<% #include "Protheus.Ch" %>    
+<% #include "Tbiconn.Ch" %>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<title> Totvs - WorkFlow - <%= "Aprova&ccedil;&atilde;o de Pedido de Compra"%>: <%=HttpGet->cNumero %> </title>
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1"/> 
+    <% SCR->( DbSetOrder( 1 ) ) %>  
+    <% SCR->( dbGoto( VAL(HttpGet->cRegSCR) ) ) %> 
+    
+ 	<title>:: WF - <%= "Aprova&ccedil;&atilde;o de Pedido de Compra"%>: <%=HttpGet->cNumero %> ::</title>
+	<style type="text/css">
+		.table  { border-bottom:1px solid #999; border-right:1px solid #999; border-left:1px solid #999; border-top:1px solid #999; margin:1em auto } 
+		.top_bg { background-color:#00008B; font-family: Verdana, Arial; font-size: 18px; font-weight: bold; text-align:center; color:#fff } 
+		.style3 { font-family: Arial; font-size: 16px }
+		.grid_titulo { padding-right: 5px; padding-left: 5px; font-size: 12pt; color: #000000; font-family: Arial; background-color: #0000FF; border: 1px solid #2F4F4F }
+		.grid_par {	font-family: Arial; font-size: 10pt; color: #000000; background-color: #F0FFF0; border: 1px solid #F0FFF0; padding-right: 2px; padding-left: 2px }
+		.grid_cabec { font-family: Arial; font-size: 14pt; color: #000000; background-color: #DCDCDC; border: 1px solid #2F4F4F; padding-right: 5px; padding-left: 5px }
+		.btn{ font-family: arial; font-size:14px; font-weight:700; text-transform: uppercase; border:none; padding:10px; cursor: pointer; display:inline-block }
+		.btn-green{ background:blue; color:#fff; box-shadow:0 5px 0 #00008B; }
+		.btn-green:hover{ background:#00008B; box-shadow:0 5px 0 #0000FF; }
+		.btn-green:active{ position:relative; top:5px; box-shadow:none; }
+	</style>
+</head>
+<body>
+   	<form id="form1"  method='post' name="form1" action="u_lmbwflog.apw" >
+   		<input id="Hidden1" name="CEMP" type="hidden" value='<%=cEmpAnt %>' />            
+   		<input id="Hidden2" name="CFIL" type="hidden" value='<%=cFilAnt %>' />            
+   		<input id="Hidden3" name="CRREG" type="hidden" value='<%=SCR->(recno())%>' />    
+ 
+   		<% cServWF := GetNewPar( "LMB_SRVWF" ) %>
+   		<table width="08%" align="left">     
+   			<tr> 
+   				<td width="08%" rowspan="2"><p align="left"><img src="<%=cServWF + 'comfica.png'%>" width="115" height="75"></p></td>
+   			</tr>      
+   		</table>
+   		<table width="90%" align="right" class="table" bgcolor=#6495ED>
+			<tr> 
+				<td align="center" class="top_bg" height="40px"><b><%= 'Aprova&ccedil;&atilde;o de Pedido de Compra'%>: <%=HttpGet->cNumero %></b></td>
+			</tr>
+			<tr> 
+				<td align="center" class="top_bg" height="25px"><b><%=SM0->M0_FILIAL %></b></td>
+			</tr>
+		</table>
+		<table width="62%" class="table" bgcolor="#DCDCDC" >
+			<tr>
+				<td <td colspan="5" align="center" class="grid_titulo" ><b>Autentica&ccedil;&atilde;o</b></td> 
+			</tr>
+			<tr>
+				<td width="05%" align="left"></td> 
+				<td width="18%"><b>Usu&aacute;rio Protheus:<b></td> 
+				<td width="10%" colspan = 2><b><%=UsrRetName(SCR->CR_USER) %></b></td>
+				<td width="57%"</td> 
+			</tr>
+			<tr><td height="01"></td></tr>
+			<tr>
+				<td width="05%" align="left"></td> 
+				<td width="18%"><b>Senha Protheus:<b></td> 
+				<td width="10%" colspan = 2><input type="password" name='CodKey' required></td>
+				<td width="57%"</td>
+			</tr>
+			<tr>
+   	   			<td colspan="5" align="center"><input class="btn btn-green" id="Submit1" type="submit" value=" Confirmar " ></td>
+			</tr>
+		</table> 
+   	</form>
+ </body>
+</html>

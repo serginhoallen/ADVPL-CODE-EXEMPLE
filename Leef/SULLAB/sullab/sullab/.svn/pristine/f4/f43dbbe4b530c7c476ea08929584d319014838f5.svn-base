@@ -1,0 +1,32 @@
+#include "totvs.ch"
+
+/*/{Protheus.doc} ClixSld
+//Função chamada no SX3 do campo C5_CLIENTE, valida saldo de duplicatas em aberto do cliente para avaliação do usuario..
+@author Samuel Schneider
+@since 18/09/2019
+@version 1.0
+@type function
+/*/
+
+User Function ClixSld()
+
+    Local aArea    := GetArea()
+    Local aSA1     := SA1->(getArea())
+    Local aSC5     := SC5->(getArea())
+    Local cCliente := PARAMIXB[1]
+    
+    dbSelectArea('SA1')
+    dbSetOrder(1)
+    if dbSeek(xFilial('SA1')+cCliente)
+        if SA1->A1_SALDUP > 0
+            Help(NIL, NIL, "Saldo Duplicatas", NIL, "Cliente com duplicatas em aberto", 1, 0,;
+                 NIL, NIL, NIL, NIL, NIL, {""})
+        endIf
+    endIf
+
+    RestArea(aArea)
+    RestArea(aSA1)
+    RestArea(aSC5)
+
+Return .T.
+

@@ -1,0 +1,203 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "Rwmake.ch"
+#line 13 "e:\protheus12\rdmake\ponto de entrada\fa100pag.prw"
+Function U_FA100PAG()
+If SM0->M0_CODIGO <> "04" .AND.  SM0->M0_CODIGO <> "05"
+	_cBanco := GETMV("RST_BCO")
+	_lFlag  := .F. 
+
+	If SE5->E5_BANCO == _cBanco
+
+
+
+
+		Private _cGrpD, _cCtaD, _cStaD, _cGrupo, _cConta
+		Private _cDesc1, _cDesc2, _cDesc3, _cDesc4, _cDesc5, _cDesc6
+		Private _dData, _nValor, _cHist
+
+		_cGrpD := Space(10)
+		_cDesc4:= ""
+		_cCtaD := Space(10)
+		_cDesc5:= ""
+		_cStaD := Space(10)
+		_cDesc6:= ""
+
+		_dData := Ctod("")
+		_nValor:= 0
+		_cHist := Space(60)
+
+
+
+
+		oRUST04A := MSDialog():New(050, 122, 300, 800, OemToAnsi(OemToAnsi("Movimentacao Controle de CAIXA")),,,,,,,,, .t. ,,,)
+
+
+		 TGroup():New(013,010,105,330,OemToAnsi(OemToAnsi("Informações")),, , , .t. )
+		 IW_Say(020,015,OemToAnsi("Grupo"),,,,35,8 )
+		 IW_Say(019,117,OemToAnsi("Conta"),,,,25,8 )
+		 IW_Say(019,230,OemToAnsi("Sub Conta"),,,,35,8 )
+		 IW_Edit(030,015,"_cGrpD",,76,10,{||_fGrupo()},,"SZA",,,{|x| iif(PCount()>0,_cGrpD := x,_cGrpD) })
+		 OGrpo := IW_Say(045,015,_cDesc1,,,,80,08 )
+		 IW_Edit(030,117,"_cCtaD",,76,10,{||_fConta()},,"ZB1",,,{|x| iif(PCount()>0,_cCtaD := x,_cCtaD) })
+		 OCtao := IW_Say(045,117,_cDesc2,,,,80,08 )
+		 IW_Edit(030,230,"_cStaD",,76,10,{||_fSbConta()},,"ZC1",,,{|x| iif(PCount()>0,_cStaD := x,_cStaD) })
+		 OSbco := IW_Say(045,230,_cDesc3,,,,80,08 )
+
+		_dData  := SE5->E5_DATA
+		_nValor := SE5->E5_VALOR
+		_cHist  := ALLTRIM(SE5->E5_HISTOR)+ "/" + ALLTRIM(SE5->E5_BENEF)
+
+		 IW_Say(065,017,OemToAnsi("Data"),,,,25,10 )
+		 IW_Edit(065,055,"_dData","@D",76,10,,{|| .F. },,,,{|x| iif(PCount()>0,_dData := x,_dData) })
+		 IW_Say(065,190,OemToAnsi("Valor"),,,,25,10 )
+		 IW_Edit(065,230,"_nValor","@E 999,999,999.99",76,10,,{|| .F. },,,,{|x| iif(PCount()>0,_nValor := x,_nValor) })
+		 IW_Say(085,018,OemToAnsi("Historico"),,,,35,10 )
+		 IW_Edit(085,055,"_cHist",,250,10,{||naovazio()},,,,,{|x| iif(PCount()>0,_cHist := x,_cHist) })
+
+
+
+		 SButton():New(110, 255, 1,{|| (_fMovim(),oRUST04A:End())},,)
+
+
+
+
+
+		oRUST04A:Activate(,,,.T.,{|Self|_fFechar()}, ,)
+
+	endif
+
+endif
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function _fMovim()
+Private oDLG
+
+dbSelectArea("SZD")
+If Reclock("SZD", .T. )
+	Begin Sequence; BeginTran()
+	ZD_FILIAL  := xFilial()
+	ZD_GRUPO   := _cGrpD
+	ZD_CONTA   := _cCtaD
+	ZD_SBCONTA := _cStaD
+	ZD_DATA    := _dData
+	ZD_HISTORI := _cHist
+	ZD_TIPOMOV := "S"
+	ZD_VALOR   := _nValor
+	EndTran(); end
+	MsUnlock()
+EndIf
+
+
+U_RUST04X1(SZD->ZD_GRUPO,SZD->ZD_CONTA,SZD->ZD_SBCONTA, SZD->ZD_TIPOMOV,SZD->ZD_DATA,SZD->ZD_VALOR)
+
+_lFlag := .T. 
+
+
+
+Return
+
+
+
+
+
+
+
+
+
+
+Static Function _fFechar()
+
+if empty(_cGrpD) .or.  empty(_cCtaD) .or.  empty(_cStaD) .or.  empty(_cHist)
+	alert("Falta preencher os Campos Obrigatorios")
+	Return( .F. )
+elseif _lFlag == .F. 
+	alert("A confirmação da operação é obrigatória")
+	Return( .F. )
+endif
+
+Return
+
+
+
+
+
+
+
+
+
+
+Static Function _fGrupo()
+
+DbSelectArea("SZA")
+DbSetOrder(1)
+If !(DbSeek(xFilial("SZA")+_cGrpD))
+	alert(OemToAnsi("Nao existe Grupo"))
+	Return( .F. )
+else
+	_cDesc1 := SZA->ZA_DESCRI
+
+	OGrpo:SetText(_cDesc1)
+EndIf
+OGrpo:Refresh()
+Return( .T. )
+
+
+
+
+
+
+
+
+
+
+Static Function _fConta()
+
+DbSelectArea("SZB")
+DbSetOrder(2)
+If !(DbSeek(xFilial("SZB")+_cGrpD+_cCtaD))
+	alert(OemToAnsi("Nao existe Amarração Grupo/Conta"))
+	Return( .F. )
+else
+	_cDesc2 := SZB->ZB_DESCRI
+
+	OCtao:SetText(_cDesc2)
+EndIf
+OCtao:Refresh()
+
+Return( .T. )
+
+
+
+
+
+
+
+
+
+Static Function _fSbConta()
+
+DbSelectArea("SZC")
+DbSetOrder(2)
+If !(DbSeek(xFilial("SZC")+_cCtaD+_cStaD))
+	alert(OemToAnsi("Nao existe Amarração Conta/Sub-Conta"))
+	Return( .F. )
+else
+	_cDesc3 := SZC->ZC_DESCRI
+
+	OSbco:SetText(_cDesc3)
+EndIf
+OSbco:Refresh()
+
+Return( .T. )

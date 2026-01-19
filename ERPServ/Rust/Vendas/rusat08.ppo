@@ -1,0 +1,14 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "Rwmake.ch"
+#line 18 "e:\protheus12\rdmake\controle de caixa\rusat08.prw"
+Function U_RUAT08()
+
+  DbSelectArea("SZC")
+  DbSetOrder(2)
+  If !(DbSeek(xFilial("SZC")+M->ZD_CONTA+M->ZD_SBCONTA))
+     alert(OemToAnsi("Nao existe Amarração Conta/Sub-Conta"))
+     Return( .F. )
+  EndIF
+
+Return( .T. )

@@ -1,0 +1,134 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"type": "totvs_language_web_debug",
+			"request": "launch",
+			"name": "Smart Client Web Debug",
+			"program": "${command:AskForProgramName}",
+			"isMultiSession": true,
+			"enableTableSync": true,
+			"cwb": "${workspaceFolder}",
+			"smartclientUrl": "http://localhost:4321/webapp/"
+		}
+	],
+	"lastProgramExecuted": "sigafat",
+	"lastProgramArguments": [],
+	"lastPrograms": [
+		{
+			"args": [],
+			"label": "U_POSTTMS"
+		},
+		{
+			"label": "U_MyTree"
+		},
+		{
+			"label": "sigafat"
+		},
+		{
+			"label": "SIGATMS"
+		},
+		{
+			"label": "SIGAMDI"
+		},
+		{
+			"label": "U_GETEST"
+		},
+		{
+			"args": [],
+			"label": "u_sitimportnf"
+		},
+		{
+			"label": "u_FISCANNFE"
+		},
+		{
+			"label": "u_FISENVNFE"
+		},
+		{
+			"args": [],
+			"label": "u_SolicitOC"
+		},
+		{
+			"label": "sigaPCP"
+		},
+		{
+			"args": [],
+			"label": "u_TesteSXNum"
+		},
+		{
+			"args": [],
+			"label": "u_IncPedVen"
+		},
+		{
+			"args": [],
+			"label": "u_BRCOM011"
+		},
+		{
+			"label": "sigacfg"
+		},
+		{
+			"label": "xxxxxxx"
+		},
+		{
+			"label": "XXXXXXXXX"
+		},
+		{
+			"label": "sigacom"
+		},
+		{
+			"label": "u_zTstExc1"
+		},
+		{
+			"label": "u_CriaTabCamp"
+		},
+		{
+			"args": [],
+			"label": "u_CriaTabCamp"
+		},
+		{
+			"args": [],
+			"label": "U_MigraBase"
+		},
+		{
+			"label": "u_chamatab"
+		},
+		{
+			"args": [],
+			"label": "u_chamatab"
+		},
+		{
+			"args": [],
+			"label": "CFGX031"
+		},
+		{
+			"args": [],
+			"label": "u_XTmpDevMan"
+		},
+		{
+			"args": [],
+			"label": "u_CriaTabCampo"
+		},
+		{
+			"label": "+"
+		},
+		{
+			"label": "SIGAFIN"
+		},
+		{
+			"args": [],
+			"label": "u_ApDataAuth"
+		},
+		{
+			"label": "u_IntegrateApData"
+		},
+		{
+			"label": "SIGACFG["
+		},
+		{
+			"label": "u_AjustX3"
+		},
+		{
+			"label": "U_EXPORDIC"
+		}
+	]
+}

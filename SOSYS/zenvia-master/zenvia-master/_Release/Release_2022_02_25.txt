@@ -1,0 +1,9 @@
+18/02/2022 - Eduardo e Guilherme
+    Fontes:
+        F200VAR.prw - Colocado no compila para fazer as baixas com os ajustes do fonte F200AVL que não estava baixando os títulos.
+        Alterei para esse fonte que ainda deixa as baixas do Santander na CT2, provavelmente, com a data vazia.
+        Minha ideia é usar o processo do fonte para fazer um update nos registros vazios que hoje é feito manualmente.
+    SIGACFG:
+        
+    Patch:
+        --

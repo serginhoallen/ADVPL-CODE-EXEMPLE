@@ -1,0 +1,469 @@
+#INCLUDE "PROTHEUS.CH"
+#INCLUDE "TOPCONN.CH"
+
+User Function PROCMARQ(lWorkFlow)
+
+DEFAULT lWorkFlow := .f.
+
+Local nOpca := 0
+Local aRegs	:={},aSays := {},aButtons := {}
+Local cCadastro := "Vericação marcações não lidas "
+	
+
+If !lWorkFlow
+
+
+    cPerg := SUBSTR("P3CMARYQ"+SPACE(10),1,10)
+                        
+    //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+    //³ Criando os Parametros       |
+    //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+    Aadd(aRegs,{cPerg,"01","Relogio de   ?","","","mv_cha","C",3,0,0,"G","","mv_par01","","","","","","","","","","","","","","","","","","","","","","","","","SP0"})
+    Aadd(aRegs,{cPerg,"02","Relogio Ate   ?","","","mv_chb","C",3,0,0,"G","","mv_par02","","","","","","","","","","","","","","","","","","","","","","","","","SP0"})
+    //Aadd(aRegs,{cPerg,"03","Diret. Arq. de saida ?","","","mv_chc","C",30,0,0,"G","","mv_par03","","","","","","","","","","","","","","","","","","","","","","","","",""})
+    //Aadd(aRegs,{cPerg,"04","Considerar Rejeitados ?","","","mv_chd","N",1,0,0,"C","","mv_par03","Sim","","","","","Nao","","","","","","","","","","","","","","","","","","",""})
+
+
+    AjustaSx1(aRegs) 
+    Pergunte(cPerg,.F.)
+                        
+    //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+    //³ Montando a tela do Programa |
+    //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+    AADD(aSays,OemToAnsi("Compara arquivo de marcaçoes com batidas gravadas ") )   
+
+    AADD(aButtons, { 5,.T.,{|| Pergunte(cPerg,.T. ) } } )
+    AADD(aButtons, { 1,.T.,{|o| nOpca := 1,FechaBatch() }} )
+    AADD(aButtons, { 2,.T.,{|o| FechaBatch() }} )
+
+    FormBatch( cCadastro, aSays, aButtons )   
+
+    //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+    //³ Chamando o Programa         |
+    //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+
+    IF nOpca == 1
+            Processa({|lEnd| fProcessa(mv_par01,mv_par02,lWorkFlow),"Lendo Arquivo ... "})
+    Endif
+
+    Return( Nil )   
+else
+
+   fProcessa("   ","999",lWorkFlow)
+    
+
+ENDIF
+
+
+
+Static Function fProcessa(cRelDe_,cRelAte_,lWorkFlow)
+
+Local __cEDILinTxt  := ""      
+Local cFil__		:= ""
+Local cMAt__ 		:= "" 
+Local aChaveBusca  
+Local cArquivo    := ""
+Local cRelogio 
+
+Private aFuncs__	:= {}
+Private anFuncs__	:= {} 
+Private aNLida		:= {}
+Private lAchou_		:= .F.
+Private lRep__ 
+
+
+
+If !lWorkFlow
+    ProcRegua(SP0->(RECCOUNT())) 
+EndIf 
+
+DbSelectArea("SP0")
+DbSeek(xFilial("SP0")+cRelDe_,.t.)
+While SP0->P0_FILIAL+SP0->P0_RELOGIO <= xFilial("SP0")+cRelAte_ .AND. !EOF()
+
+					
+				
+	cArquivo := alltrim(SP0->P0_ARQUIVO)
+    cRelogio := SP0->P0_RELOGIO
+    If !lWorkFlow
+        IncProc("Lendo arquivo " + cArquivo )
+    Else
+        ConOut( "inicio da leitura do arquivo "+cArquivo)
+        ConOut( "")
+    
+    ENDIF
+
+    If !lWorkFlow    
+
+        If ! File(cArquivo)
+           Help(" ",1,"A210NOPEN")
+           SP0->(DBSKIP())
+           lOOP
+        Endif
+
+    else
+        If ! File(cArquivo)
+            ConOut( "nao foi possivel abrir o arquivo")
+           SP0->(DBSKIP())
+           lOOP
+        ENDIF   
+    EndIf
+
+    //Busca posicoes no arquivo de relogio 
+    If EMPTY(SP0->P0_REP)
+
+        lRep__ := .f.
+    
+        nIniId   := SP0->P0_CODINI 
+        nFimId   := SP0->P0_CODFIM
+        nIniDia  := SP0->P0_DIAINI
+        nIniMes  := SP0->P0_MESINI
+        nIniAno  := SP0->P0_ANOINI
+        nFimAno  := SP0->P0_ANOFIM
+        nIniHora := SP0->P0_HORAINI
+        nIniMin  := SP0->P0_MINUINI
+
+    else
+        // Se for REP, posicões são fixas.
+        lRep__ := .t.
+
+        nIniId   := 24 
+        nFimId   := 34
+        nIniDia  := 11
+        nIniMes  := 13
+        nIniAno  := 15
+        nFimAno  := 18
+        nIniHora := 19
+        nIniMin  := 21
+    
+    EndIf
+
+    
+    FT_FUSE(cArquivo) // Abre o arquivo Texto
+    If !lWorkFlow
+        ProcRegua(FT_FLASTREC()) 
+    EndIf
+
+    FT_FGOTOP() // Posiciona no inicio do arquivo texto
+    aFuncs__	:= {} 
+    anFuncs__	:= {} 
+    aNLida		:= {}
+
+    lEntrou := .f.  
+    aChaveBusca := {}
+
+    nlinha := 1 
+   
+    While !FT_FEOF()
+
+    
+            If !lWorkFlow
+
+			    IncProc()
+
+            EndIf
+                //-- Verifica se a linha atual esta vazia
+                If Empty(AllTrim(FT_FREADLN()))
+                    FT_FSKIP()//Caso a linha esteja vazia - pula para a proxima
+                    nLinha ++     
+                    Loop
+                EndIf
+
+                __cEDILinTxt := "" 
+                cFil__		 := ""
+                cMAt__ 		 := ""
+                cID__		 := ""
+                lAchou_		 := .F.
+                 
+                __cEDILinTxt := FT_FREADLN()                  
+
+                cID__		:= AllTrim(Str(Val(Substr(__cEDILinTxt,nIniId,nFimId-nIniID+1))))
+
+                cData := Ctod(Substr(__cEDILinTxt,nIniDia,2)+"/"+Substr(__cEDILinTxt,nIniMes,2)+"/"+Substr(__cEDILinTxt,nIniAno,nFimAno-nIniAno+1))
+                cHOra := Substr(__cEDILinTxt,nIniHora,2) + "." + Substr(__cEDILinTxt,nINiMin,2)    
+                
+
+
+                 //EXECUTO A ROTINA PARA ENCONTRAR O REGISTRO NO SRA DA EMPRESA ATUAL
+
+    
+                If ( nPos := Ascan( aChaveBusca, { |x| x[1] == cID__ })) == 0 
+                   fBuscID_(cID__,@cFil__,@cMAt__)
+                   aAdd(aChaveBusca,{cID__,cFil__,cMat__,lAchou_})
+                else
+                   cFil__  := aChaveBusca[nPos,2]    
+                   cMat__  := aChaveBusca[nPos,3]
+                   lAchou_ := aChaveBusca[nPos,4]
+
+                ENDIF
+
+                If lAchou_
+                    aAdd(aFuncs__,{	cEmpAnt,;
+                                    cFil__,;
+                                    cMAt__,;
+                                    cID__,;
+                                    cData,;			//DATA 								
+                                    cHora}) //HORA
+
+                ElseIf !lAchou_
+                    aAdd(aNFuncs__,{"",;
+                                    "",;
+                                    "",;
+                                    cID__,;
+                                    cData,;			//DATA 								
+                                    cHora}) //HORA
+                
+                EndIf
+                
+                FT_FSKIP()   // Pula de linha
+
+                nLinha ++
+    EndDo      
+
+    FT_FUSE()    	// Fecha o arquivo texto - ENTRADA
+
+    aSort(aFuncs__,,,{|x,y| x[1]+x[2]+x[3] < y[1]+y[2]+y[3]})  
+
+    If Len(aFuncs__) > 0 
+        fVerfSp8_()
+    EndIf
+    
+    If lWorkFlow
+        ConOut( "final da leitura do arquivo "+cArquivo+" e inicio da geração do excel")
+    ENDIF
+
+    If Len(aNLida) > 0
+        fGeraExcel(lWorkFlow,cRelogio)
+    else
+        If lWorkFlow
+            ConOut( "final da geração do arquivo excel ")
+        Else
+            Alert("Não há registros divergentes para o Relogio: " + cArquivo)
+        EndIf
+    ENDIF
+
+    If lWorkFlow
+        ConOut( "final da geração do arquivo excel ")
+    ENDIF
+
+    DbSelectArea("SP0")
+	SP0->(DBSKIP())
+
+
+ENDDO
+
+
+Return
+
+****************************************
+** BUSCANDO QUAL EMPRESA O ID ESTA ATIVO **
+****************************************
+
+Static Function fBuscID_(cID__,cFil__,cMat__)
+
+Local aArea01	:= GetArea() 
+Local cQry01	:= ""
+
+
+	If lRep__ 
+        cID__ := Left(cID__+Space(12),12)
+        cQry01 := "SELECT RA_FILIAL, RA_MAT  FROM "+RetSqlName("SRA") + " SRA WHERE SRA.D_E_L_E_T_ <> '*' AND SRA.RA_PIS = '" + cID__ + "' "
+    else
+        cID__ := Left(cID__+Space(11),11)
+        cQry01 := "SELECT RA_FILIAL, RA_MAT  FROM "+RetSqlName("SRA") + " SRA WHERE SRA.D_E_L_E_T_ <> '*' AND SRA.RA_CRACHA = '" + cID__ + "' "
+	EndIf
+    cQry01 += "AND SRA.RA_DEMISSA = '' "
+	cQry01 += "AND SRA.RA_RESCRAI <> '30' AND SRA.RA_AFASFGT <> '5' "
+	cQry01 := CHANGEQUERY(cQry01)                  
+			                                   
+		If Select("VRB_A") > 0
+			dbSelectArea("VRB_A")
+		    dbCloseArea()
+		EndIf
+			
+		TCQUERY cQry01 NEW ALIAS "VRB_A" 
+			                                                                   
+		DBSelectArea("VRB_A") 
+		dbGoTop()          
+		While !VRB_A->(EOF())  
+	
+			lAchou_		 := .T.
+			cFil__		 := VRB_A->RA_FILIAL
+			cMAt__ 		 := VRB_A->RA_MAT
+	
+			VRB_A->(dbSkip())
+		EndDo
+					
+		If Select("VRB_A") > 0 
+			dbSelectArea("VRB_A")
+		    dbCloseArea()
+		EndIf
+
+	
+RestArea(aArea01)
+
+
+
+Return
+
+**********************************
+** BUSCANDO MARCACAO NA TABELA SP8 **
+**********************************
+
+Static Function fVerfSp8_() 
+
+Local nx02		:= 0 
+Local cQry		:= "" 
+Local lMarc__	:= .F.
+
+
+For nx02 := 1 To Len(aFuncs__)
+ 
+	cQry	:= ""
+	lMarc__	:= .F.
+	
+	cQry	:= "SELECT P8_DATAAPO FROM " + RetSqlName("SP8") 
+	cQry 	+= " SP8 WHERE SP8.P8_FILIAL = '" + aFuncs__[nx02,2] + "' "
+	cQry 	+= "AND SP8.P8_MAT = '" +  aFuncs__[nx02,3] + "' "
+	cQry 	+= "AND SP8.P8_DATA = '" + DTOS(aFuncs__[nx02,5]) + "' "
+	cQry 	+= "AND SP8.P8_HORA = " + aFuncs__[nx02,6]
+    cQry 	+= " AND SP8.P8_TPMCREP IN ('','D') "
+	cQry 	+= "AND SP8.D_E_L_E_T_ <> '*' "  
+	cQry := CHANGEQUERY(cQry)                  
+		                                   
+	If Select("VRB_0") > 0
+		dbSelectArea("VRB_0")
+	    dbCloseArea()
+	EndIf
+		
+	TCQUERY cQry NEW ALIAS "VRB_0" 
+		                                                                   
+	DBSelectArea("VRB_0") 
+	dbGoTop()          
+	While !VRB_0->(EOF()) 
+	    
+		lMarc__ := .T.
+		
+		VRB_0->(dbSkip())    		
+	EndDo     
+	
+	If !lMarc__
+		aADd(aNLida,{	aFuncs__[nx02,1],;
+						aFuncs__[nx02,2],;
+						aFuncs__[nx02,3],;
+						aFuncs__[nx02,4],;
+						aFuncs__[nx02,5],;
+						aFuncs__[nx02,6]})
+	EndIf
+
+				
+	If Select("VRB_0") > 0 
+		dbSelectArea("VRB_0")
+	    dbCloseArea()
+	EndIf   
+
+Next
+
+Return
+
+
+Static Function fGeraExcel(lWorkFlow,cRelogio)
+
+Local n
+Local cArq_	    := "C:\TEMP\RELOGIO_"+cRelogio+"_"+Dtos(Date())+"_"+Substr(time(),1,2)+Substr(time(),4,2)+".XML"
+Local lFez__    := .F.   
+Local nVz_	    := 0 
+Local cSubj     := "Protheus - Email"
+Local cMsg      := "Anexo arquivo com batidas não gravadas do relogio: " + cRelogio
+Local cMail     := ALLTRIM(GetMv("MV_MAILPO_"))
+
+
+Private oExcel 	 := FWMSEXCEL():NEW()  
+
+If At(".",Alltrim(cArq_)) > 0 
+	cArq_ := Substr(cArq_,1,At(".",Alltrim(cArq_))) + "XML"
+Else
+	cArq_ := AllTrim(cArq_) 
+EndIF   
+
+
+OEXCEL:ADDWORKSHEET	("MARCACOES_FUNCIONARIOS") 
+OEXCEL:ADDTABLE 	("MARCACOES_FUNCIONARIOS", "MARCACOES_FUNCIONARIOS")   
+OEXCEL:ADDCOLUMN	("MARCACOES_FUNCIONARIOS", "MARCACOES_FUNCIONARIOS",'EMPRESA'		,1 ,1)  
+OEXCEL:ADDCOLUMN	("MARCACOES_FUNCIONARIOS", "MARCACOES_FUNCIONARIOS",'FILIAL'		,1 ,1)  
+OEXCEL:ADDCOLUMN	("MARCACOES_FUNCIONARIOS", "MARCACOES_FUNCIONARIOS",'MATRICULA'		,1 ,1)  
+OEXCEL:ADDCOLUMN	("MARCACOES_FUNCIONARIOS", "MARCACOES_FUNCIONARIOS",'ID'		,1 ,1)  
+OEXCEL:ADDCOLUMN	("MARCACOES_FUNCIONARIOS", "MARCACOES_FUNCIONARIOS",'DATA'			,1 ,1)  
+OEXCEL:ADDCOLUMN	("MARCACOES_FUNCIONARIOS", "MARCACOES_FUNCIONARIOS",'HORA'	,1 ,1)  
+
+
+For n := 1 to len(aNLida)
+			
+			lFez__ := .T. 
+			nVz_++ 
+
+			oExcel:ADDROW		("MARCACOES_FUNCIONARIOS", "MARCACOES_FUNCIONARIOS",;
+													{aNLida[n,1],;
+											         aNLida[n,2],;
+													 aNLida[n,3],;
+													 aNLida[n,4],;											    	 
+													 dTOc(aNLida[n,5]),;
+													 aNLida[n,6]})  												     												    
+
+Next N
+
+If lFez__	
+
+	ConOut( "Arquivo Gerado em " + cArq_) 
+
+	/*
+	CRIANDO E FECHANDO O ARQUIVO XML
+	*/                                              
+	oExcel:ACTIVATE()
+	oExcel:GETXMLFILE( cArq_ )
+	
+
+Else
+
+	ConOut("Nao existe informacao !")
+	
+EndIf
+
+	
+oExcel := FreeObj(oExcel)
+
+lRetMail := GpeMail(cSubj,cMsg,cMail,{carq_})
+
+If !lWorkFlow .and. lRetMail
+    Msgalert("enviado com sucesso","Atencao")
+EndIf
+
+Return     
+
+Static FUNCTION AjustaSx1(_aPerg)
+
+Local _n,_aCampos,_nLimite,_x
+
+DbSelectArea("SX1")
+DbSetOrder(1)
+
+_aCampos := DbStruct()
+
+_nLimite := Iif(Len(_aPerg[1])<Len(_aCampos), Len(_aPerg[1]), Len(_aCampos))
+
+FOR _n:=1 TO Len(_aPerg)
+
+	IF !DbSeek(_aPerg[_n, 1] + _aPerg[_n, 2], .f.)
+		RecLock("SX1", .T.)
+			FOR _x:=1 TO _nLimite
+				FieldPut(FieldPos(_aCampos[_x, 1]), _aPerg[_n, _x])
+			NEXT
+		MsUnlock()
+	ENDIF
+	
+NEXT
+
+RETURN

@@ -1,0 +1,21 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 16 "e:\protheus12\rdmake\financeiro\cadhist.prw"
+Function U_CADHIST()
+
+
+
+
+
+Local cVldAlt := ".T."
+Local cVldExc := ".T."
+
+Private cString := "SZN"
+
+dbSelectArea("SZN")
+dbSetOrder(1)
+
+AxCadastro(cString,oemtoansi("Cadastro de Históricos"),cVldExc,cVldAlt)
+
+Return

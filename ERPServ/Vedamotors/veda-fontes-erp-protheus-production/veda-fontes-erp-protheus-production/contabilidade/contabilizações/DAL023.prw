@@ -1,0 +1,90 @@
+#include "rwmake.ch"
+
+User Function DAL023
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+ฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑ
+ฑฑษออออออออออัออออออออออหอออออออัออออออออออออออออออออหออออออัอออออออออออออปฑฑ
+ฑฑบPrograma  ณDAL023 บ Autor ณ Salvador da Silva     บ Data ณ  27/02/03   บฑฑ
+ฑฑฬออออออออออุออออออออออสอออออออฯออออออออออออออออออออสออออออฯอออออออออออออนฑฑ
+ฑฑบDescricao ณ Descontabilizacao do faturamento                           บฑฑ
+ฑฑบ          ณ                                                            บฑฑ
+ฑฑฬออออออออออุออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออนฑฑ
+ฑฑบUso       ณ Sigafat                                                    บฑฑ
+ฑฑศออออออออออฯออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออผฑฑ
+ฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑฑ
+฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿฿
+/*/
+
+//ฺฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฟ
+//ณ Define Variaveis                                             ณ
+//ภฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤู
+
+Private cFilde  := "  "
+Private cFilate := "ZZ"
+Private cLote   := "008820"
+Private dDataI  := CTOD("")
+Private dDataF  := CTOD("")
+
+//ฺฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฟ
+//ณ Solicita parametros iniciais                                 ณ
+//ภฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤฤู
+
+@ 000,000 TO 180,340 DIALOG oDlg1 TITLE "Desmarca Geracao da Contab.(Faturamento)"
+@ 010,010 SAY "Lote: "
+@ 010,040 GET cLote Picture "@!" Size 40,10
+@ 025,010 SAY "Data Inicial: "
+@ 025,040 GET dDataI SIZE 40,10
+@ 040,010 SAY "Data final: "
+@ 040,040 GET dDataF SIZE 40,10
+@ 055,010 SAY "Filial de: "
+@ 055,040 GET cFilde F3 "XM0" SIZE 10,10
+@ 070,010 SAY "Filial ate: "
+@ 070,040 GET cFilate F3 "XM0" SIZE 10,10
+
+@ 065,090 BMPBUTTON TYPE 1 ACTION Ok()
+@ 065,120 BMPBUTTON TYPE 2 ACTION Close(oDlg1)
+
+ACTIVATE DIALOG oDlg1 CENTERED
+
+Return
+
+Static Function Ok()
+
+Processa ({|| Proc01()},"Desmarcando Faturamento")
+Processa ({|| Proc03()},"Removendo Lancto.Contabil")
+MsgBox("Descontabiliza็ao realizada com sucesso!!","Informacao","INFO")
+Close(oDlg1)
+
+Return
+
+Static function Proc01()
+
+cQry := ""
+cQry += "UPDATE " + RetSqlName("SF2") + " SET F2_DTLANC = ' ' "
+cQry += "WHERE D_E_L_E_T_ <> '*' "
+cQry += "AND F2_EMISSAO BETWEEN '" + DTOS(dDataI) + "' AND '" + DTOS(dDataF) + "' " 
+cQry += "AND F2_FILIAL BETWEEN '" + cFilde + "' AND '" + cFilate + "' " 
+TCSQLExec(cQry)
+
+cQry := ""
+cQry += "UPDATE " + RetSqlName("SD2") + " SET D2_ORIGLAN = ' ' "
+cQry += "WHERE D_E_L_E_T_ <> '*' "
+cQry += "AND D2_EMISSAO BETWEEN '" + DTOS(dDataI) + "' AND '" + DTOS(dDataF) + "' " 
+cQry += "AND D2_FILIAL BETWEEN '" + cFilde + "' AND '" + cFilate + "' " 
+TCSQLExec(cQry)
+
+Return
+
+Static Function Proc03()
+
+cQry := ""
+cQry += "UPDATE " + RetSqlName("CT2") + " SET D_E_L_E_T_ = '*' "
+cQry += "WHERE D_E_L_E_T_ <> '*' "
+cQry += "AND CT2_LOTE = '" + cLote + "' " 
+cQry += "AND CT2_FILORI BETWEEN '" + cFilde + "' AND '" + cFilate + "' " 
+cQry += "AND CT2_DATA BETWEEN '" + DTOS(dDataI) + "' AND '" + DTOS(dDataF) + "' "
+TCSQLExec(cQry)
+
+Return

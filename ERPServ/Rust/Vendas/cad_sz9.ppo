@@ -1,0 +1,12 @@
+
+
+
+
+
+
+
+Function U_CAD_SZ9()
+
+axcadastro("SZ9","DIVISAO EMBALAGENS")
+
+return

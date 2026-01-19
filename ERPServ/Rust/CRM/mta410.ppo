@@ -1,0 +1,60 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\RWMAKE.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "RWMAKE.CH"
+#line 16 "e:\protheus12\rdmake\ponto de entrada\mta410.prw"
+Function U_MTA410
+
+Local _aArea    := GetArea()
+Local _aAreaSC5 := SC5->(GetArea())
+Local _aAreaSC6 := SC6->(GetArea())
+Local nPos := aScan(aHeader, {|x| Alltrim(Upper(x[2])) == "C6_CF" })
+Local _lReturn := .T. 
+Local cEstado  := GetMv("MV_ESTADO")
+LOCAL cEMPRESA := SM0->M0_CODIGO
+LOCAL cFILIAL  := SM0->M0_CODFIL
+
+If M->C5_TIPO $ "NCIP"
+
+	cUF := Posicione("SA1",1,xFilial("SA1")+M->C5_CLIENTE+M->C5_LOJACLI,"A1_EST")
+
+Elseif M->C5_TIPO$"DB"
+
+	cUF := Posicione("SA2",1,xFilial("SA2")+M->C5_CLIENTE+M->C5_LOJACLI,"A2_EST")
+
+Endif
+
+For nLin := 1 to Len(aCols)
+	Do Case
+		Case cUF=cEstado .and.  substr(aCols[nLin][nPos],1,1)>"5"
+			_lReturn := .F. 
+		Case cUF<>cEstado .and.  cUF<>"EX" .and.  substr(aCols[nLin][nPos],1,1)<>"6"
+			_lReturn := .F. 
+		Case cUF="EX" .and.  substr(aCols[nLin][nPos],1,1)<>"7"
+			_lReturn := .F. 
+	Endcase
+next
+
+
+IF cEMPRESA == "01" .AND.  cFILIAL == "01"
+	If M->C5_CLIENTE="RU0090" .AND.  M->C5_LOJACLI="01"
+		_lReturn := .T. 
+	Endif
+ElseIF cEMPRESA == "01" .AND.  cFILIAL == "02"
+	If M->C5_CLIENTE="RU0100" .AND.  M->C5_LOJACLI="01"
+		_lReturn := .T. 
+	Endif
+ElseIF cEMPRESA == "02" .AND.  cFILIAL == "01"
+	If M->C5_CLIENTE="001332" .AND.  M->C5_LOJACLI="01"
+		_lReturn := .T. 
+	Endif
+Endif
+
+If !_lReturn
+	IW_MsgBox("Existem produtos com CFOP divergentes quanto ao estado do cliente/fornecedor! Favor corrigir!","A T E N C A O","ALERT")
+Endif
+
+SC5->(RestArea(_aAreaSC5))
+SC6->(RestArea(_aAreaSC6))
+RestArea(_aArea)
+
+Return(_lReturn)

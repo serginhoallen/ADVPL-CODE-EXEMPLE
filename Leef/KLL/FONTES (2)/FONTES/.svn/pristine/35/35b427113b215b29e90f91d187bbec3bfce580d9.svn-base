@@ -1,0 +1,30 @@
+#include 'protheus.ch'
+#include 'parmtype.ch'
+
+/*/{Protheus.doc} KLLGAT001
+Gatilho para Código de Produto - Se inicia com 91 ou 96 não controla endereço
+Outros produtos Controla
+
+@type function
+@author Rafael Scheibler
+@since 27/10/2020
+@version P12.1.25
+
+@return char
+/*/
+
+User function KLLGAT01()
+
+Local cRet := ""
+
+IF INCLUI .AND. "MATA010" $ FUNNAME()
+    IF SUBSTR(M->B1_COD,1,2) == "91" .OR. SUBSTR(M->B1_COD,1,2) == "96"
+        cRet := "N"
+    ELSE
+        cRet := "S"
+    ENDIF
+Else
+    Return
+ENDIF
+
+Return cRet

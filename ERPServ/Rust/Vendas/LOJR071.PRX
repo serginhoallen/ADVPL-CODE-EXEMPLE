@@ -1,0 +1,1027 @@
+#INCLUDE "PROTHEUS.CH"
+#INCLUDE "LOJR071.CH"
+#DEFINE LJ_MAXNUM	19			// BOPS 2135 - Data Width Error
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o	 ³ lojr071	³ Autor ³ Raul Capeleti 		³ Data ³ 21.12.94 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Mapa de Vendas 							                  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe e ³ lojr071(void)							                  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ Nao tem									                  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso		 ³ Generico 								                  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ ATUALIZACOES SOFRIDAS DESDE A CONSTRUCAO INICIAL. 				      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ PROGRAMADOR  ³ DATA   ³ BOPS ³	MOTIVO DA ALTERACAO					  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Function lojr071()
+LOCAL cDesc1 := STR0001  // Imprime a rela‡„o das vendas considerando os parametros solicitados :
+LOCAL cDesc2 := STR0002  // Por Data de Venda, por Vendedor, por Produto, por Tipo, por Grupo de
+LOCAL cDesc3 := STR0003  // Produtos e por Clientes.
+
+PRIVATE wnrel
+PRIVATE tamanho:="G"
+PRIVATE cString:="SF2"
+PRIVATE titulo
+PRIVATE nLastKey := 0
+
+// Zebrado / Administracao
+PRIVATE aReturn := { STR0004, 1, STR0005, 1, 2, 1, "",1 }
+PRIVATE nomeprog:="lojr071"
+PRIVATE cPerg	:="LJR071"
+
+// Relacao de Vendas
+titulo  := STR0006
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Verifica as perguntas selecionadas ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Pergunte("LJR071",.F.)
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Variaveis utilizadas para parametros ³
+//³ mv_par01  //	Data inicial		 ³
+//³ mv_par02  //	Data final			 ³
+//³ mv_par03  //	N. Vendedor inicial  ³
+//³ mv_par04  //	N. Vendedor Final    ³
+//³ mv_par05  //	Cod. Prod. Inicial   ³
+//³ mv_par06  //	Cod Prod. Final	     ³
+//³ mv_par07  //	Tipo de Prod. Inic.  ³
+//³ mv_par08  //	Tipo de Prod. Final  ³
+//³ mv_par09  //	Grupo  Prod. Inic.   ³
+//³ mv_par10  //	Grupo de Prod. Final ³
+//³ mv_par11  //	Cliente De			 ³
+//³ mv_par12  //	Cliente Ate 		 ³
+//³ mv_par15  //	Totaliza filiais	 ³
+//³ mv_par16  //	Inclui Devolucao	 ³
+//³ mv_par17  //	Da Filial       	 ³
+//³ mv_par18  //	Ate a Filial         ³
+//³ mv_par19  //	Analitico / Sintetic ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+wnrel := "lojr071"            //Nome Default do relatorio em Disco
+
+// Por Data  / Por Vendedor / Por Produto / Por Tipo
+// Por Grupo / Por Cliente
+aOrd	:= {STR0007,STR0008,STR0009,STR0010,STR0011,STR0012}
+wnrel := SetPrint(cString,wnrel,cPerg,@titulo,cDesc1,cDesc2,cDesc3,.F.,aOrd,,Tamanho,,.F.)
+
+If nLastKey == 27
+	Return
+End
+
+SetDefault(aReturn,cString)
+
+If nLastKey == 27
+	Return
+End
+
+RptStatus({|lEnd| LJR071Imp(@lEnd,wnRel,cString)},Titulo)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o	 ³ LjR071IMP³ Autor ³ Mario Angelo			  ³ Data ³ 08.05.96 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Impressao do Mapa de Vendas										  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso		 ³ Sigaloja 																  ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function LJR071Imp(lEnd,wnRel,cString)
+LOCAL Cbtxt,CbCont,cabec1
+LOCAL cabec2 := Replicate(" ", 220 )
+LOCAL cCond1
+LOCAL cCabec1,cCabec2,cCabec3,cCabec4,cCabec5,cCabec6
+LOCAL aCampos:={}
+LOCAL nOrdem:=0
+Local aTam := {}
+Local cIndex,cIndex1,cCondx
+Local nContador := 0
+Local cFilAtu
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Variaveis utilizadas para acumuladores de venda           ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Local nDescItem := 0
+Local nAcresItem:= 0
+Local nValorRec:= 0
+Local nValIcms:= 0
+
+Local nFilDescItem := 0
+Local nFilAcresItem:= 0
+Local nFilValorRec := 0
+Local nFilValIcms  := 0
+
+Local nGerDescItem := 0
+Local nGerAcresItem:= 0
+Local nGerValorRec := 0
+Local nGerValIcms  := 0
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Variaveis utilizadas para acumuladores de devolucao       ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Local nDDescItem := 0
+Local nDAcresItem:= 0
+Local nDValorRec := 0
+Local nDValIcms  := 0
+
+Local nDFilDescItem := 0
+Local nDFilAcresItem:= 0
+Local nDFilValorRec := 0
+Local nDFilValIcms  := 0
+
+Local nDGerDescItem := 0
+Local nDGerAcresItem:= 0
+Local nDGerValorRec := 0
+Local nDGerValIcms  := 0
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Variaveis utilizadas para Impressao do Cabecalho e Rodape ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Cbtxt 	:= ""
+cbcont	:= 0
+li 		:= 80
+m_pag 	:= 1
+
+cCabec1 := STR0014 // Data 	N.Fisc Ser Vend.	Nome Vend.	Client Nome Cliente		 Grupo Tipo Produto			 Descricao		  UN		Quantidade	  Valor Unitario	  Desconto Item	 Valor Recebido 		Valor Icms CP. Fi OL
+cCabec2 := STR0015 // Vended Nome Vend.	  Data	 N.Fisc Ser Client Nome Cliente		 Grupo Tipo Produto			 Descricao		  UN		Quantidade	  Valor Unitario	  Desconto Item	 Valor Recebido 		Valor Icms CP. Fi OL
+cCabec3 := STR0016 // Cod. Produto	  Descricao 			Data	  NF		Ser Vended Nome Vend.  Client Nome Cliente		Grupo Tipo UN		Quantidade	  Valor Unitario	  Desconto Item	 Valor Recebido 		Valor Icms CP. Fi OL
+cCabec4 := STR0017 // Tipo Cod. Produto	 Descricao			  Data	 NF	  Ser Vended Nome Vend.  Client Nome Cliente 	  Grupo UN		Quantidade	  Valor Unitario	  Desconto Item	 Valor Recebido 		Valor Icms CP. Fi OL
+cCabec5 := STR0018 // Grupo	 Data 	N.Fis  Ser Vended Nome Vend.	Client Nome Cliente		 Tipo Produto			 Descricao		  UN		Quantidade	  Valor Unitario	  Desconto Item	 Valor Recebido 		Valor Icms CP. Fi OL
+cCabec6 := STR0019 // Client Nome Cliente 	  Tipo	 Data 	NF 	 Ser Vended Nome Vend.	Grupo Produto			 Descricao		  UN		Quantidade	  Valor Unitario	  Desconto Item	 Valor Recebido 		Valor Icms CP. Fi OL
+
+nOrdem := aReturn[8]
+
+IF nOrdem = 1
+	cCond1:= "FILIAL+DTOS(DTEMI)+STATUS"
+	titulo+= STR0021	 //  - Por Data
+	cabec1:= cCabec1
+Elseif nOrdem = 2
+	cCond1:= "FILIAL+STATUS+VENDED"
+	titulo+= STR0022	 //  - Por Vendedor
+	cabec1:= cCabec2
+Elseif nOrdem = 3
+	cCond1:= "FILIAL+STATUS+PROD"
+	titulo+= STR0023	 //  - Por Produto
+	cabec1:= cCabec3
+Elseif nOrdem = 4
+	cCond1:= "FILIAL+TIPO+STATUS"
+	titulo+= STR0024	 //  - Por Tipo
+	cabec1:= cCabec4
+Elseif nOrdem = 5
+	cCond1:= "FILIAL+GRUPO+STATUS"
+	titulo+= STR0025	 //  - Por Grupo
+	cabec1:= cCabec5
+Elseif nOrdem = 6
+	cCond1:= "FILIAL+CLIENTE+STATUS"
+	titulo+= STR0026	 //  - Por Cliente
+	cabec1:= cCabec6
+Endif
+
+aTam:=TamSX3("F2_LOJA")
+AADD(aCampos,{"LOJA" ,"C",aTam[1],aTam[2]})
+aTam:=TamSX3("F2_EMISSAO")
+AADD(aCampos,{"DTEMI" ,"D",aTam[1],aTam[2]})
+aTam:=TamSX3("F2_DOC")
+AADD(aCampos,{"N_FISCAL" ,"C",aTam[1],aTam[2]})
+aTam:=TamSX3("F2_SERIE")
+AADD(aCampos,{"SERIE" ,"C",aTam[1],aTam[2]})
+aTam:=TamSX3("F2_VEND1")
+AADD(aCampos,{"VENDED" ,"C",aTam[1],aTam[2]})
+aTam:=TamSX3("A3_NREDUZ")
+AADD(aCampos,{"NOME" ,"C",aTam[1],aTam[2]})
+aTam:=TamSX3("F2_CLIENTE")
+AADD(aCampos,{"CLIENTE" ,"C",aTam[1],aTam[2]})
+aTam:=TamSX3("A1_NREDUZ")
+AADD(aCampos,{"NOM_CLI" ,"C",aTam[1],aTam[2]})
+aTam:=TamSX3("B1_TIPO")
+AADD(aCampos,{"TIPO" ,"C",aTam[1],aTam[2]})
+aTam:=TamSX3("D2_COD")
+AADD(aCampos,{"PROD" ,"C",aTam[1],aTam[2]})
+aTam:=TamSX3("B1_DESC")
+AADD(aCampos,{"DESCRI" ,"C",aTam[1],aTam[2]})
+aTam:=TamSX3("D2_QUANT")
+AADD(aCampos,{"QUANT" ,"N",aTam[1],aTam[2]})
+aTam:=TamSX3("D2_UM")
+AADD(aCampos,{"UNIDA" ,"C",aTam[1],aTam[2]})
+aTam:=TamSX3("D2_PRCVEN")
+AADD(aCampos,{"UNIT" ,"N",LJ_MAXNUM,aTam[2]})
+aTam:=TamSX3("D2_DESCON")
+AADD(aCampos,{"DESC" ,"N",LJ_MAXNUM,aTam[2]})
+aTam:=TamSX3("D2_TOTAL")
+AADD(aCampos,{"TOTAL" ,"N",LJ_MAXNUM,aTam[2]})
+aTam:=TamSX3("D2_VALICM")
+AADD(aCampos,{"ICMS" ,"N",LJ_MAXNUM,aTam[2]})
+aTam:=TamSX3("B1_GRUPO")
+AADD(aCampos,{"GRUPO" ,"C",aTam[1],aTam[2]})
+aTam:=TamSX3("F2_COND")
+AADD(aCampos,{"COND" ,"C",aTam[1],aTam[2]})
+aTam:=TamSX3("F2_FILIAL")
+AADD(aCampos,{"FILIAL" ,"C",aTam[1],aTam[2]})
+AADD(aCampos,{"STATUS" ,"C" ,1,0})
+//Acrescimo
+aTam:=TamSX3("D2_PRUNIT")
+AADD(aCampos,{"ACRES" ,"N",LJ_MAXNUM,aTam[2]})
+// Outra Loja
+AADD(aCampos,{"OL"    ,"C",1,0 } )
+
+cNomeArq:=CriaTrab(aCampos)
+
+dbUseArea( .T.,, cNomeArq, "TRB", if(.F. .OR. .F., !.F., NIL), .F. )
+cIndex	 := CriaTrab(nil,.f.)
+
+IndRegua("TRB",cIndex,cCond1,,,STR0028)
+dbClearIndex()
+
+cIndex1	 := CriaTrab(nil,.f.)
+cCondx	 :="SERIE+N_FISCAL+PROD+STATUS"
+IndRegua("TRB",cIndex1,cCondx,,,STR0028)
+dbClearIndex()
+
+dbSelectArea("TRB")
+dbSetIndex(cIndex+OrdBagExt())
+dbSetIndex(cIndex1+OrdBagExt())
+dbSetOrder(1)
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Monta IndRegua para SF2					   		   ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+dbSelectArea("SF2")
+cIndF2 := CriaTrab(nil,.f.)
+cChavF2:= IndexKey()
+IndRegua("SF2",cIndF2,cChavF2,,LR071CHEC(),STR0028)
+nIndF2 := RetIndex("SF2")
+dbSelectArea("SF2")
+#IFNDEF TOP
+	dbSetIndex(cIndF2+OrdBagExt())
+#ENDIF
+dbSetOrder(nIndF2+1)
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Verifica se totaliza as filiais  ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+If mv_par15 == 2
+	cFilDe := cFilAnt
+	cFilAte:= cFilAnt
+ELSE
+	cFilDe := mv_par17	// Todas as filiais
+	cFilAte:= mv_par18
+Endif
+
+dbSelectArea("SF2")
+dbSeek( cFilDe,.T. )
+
+While ( !Eof() .And. F2_FILIAL <= cFilAte )
+	
+	If SF2->F2_CLIENTE < mv_par11 .or. SF2->F2_CLIENTE > mv_par12
+		dbSkip()
+		Loop
+	Endif
+	
+	dbSelectArea("SD2")
+	dbSetOrder(3)
+	dbSeek(xFilial() + SF2->F2_DOC + SF2->F2_SERIE)
+	
+	While xFilial() == SD2->D2_FILIAL .and. ! Eof() .And. SF2->F2_DOC + SF2->F2_SERIE == SD2->D2_DOC + SD2->D2_SERIE
+		
+		SF4->(dbSeek ( xFilial("SF4") + SD2->D2_TES ))
+		IF SF4->F4_DUPLIC != "S"
+			dbSkip( )
+			Loop
+		Endif
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Verifica se as condicoes serao satisfeitas	  ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If SD2->D2_COD < mv_par05 .or. SD2->D2_COD > mv_par06
+			dbSkip()
+			Loop
+		EndIf
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Posiciona no produto						  ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		SB1->(dbSetOrder(1))
+		SB1->(dbSeek(xFilial("SB1") + SD2->D2_COD))
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Posiciona na Condicao de Pagto				  ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		SE4->(dbSetOrder(1))
+		SE4->(dbSeek(xFilial("SE4") + SF2->F2_COND))
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Posiciona no registro do vendedor			  ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		SA3->(dbSetOrder(1))
+		SA3->(dbSeek(xFilial("SA3") + SF2->F2_VEND1))
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Posiciona no registro do cliente			  ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		SA1->(dbSetOrder(1))
+		SA1->(dbSeek(xFilial() + SF2->F2_CLIENTE + SF2->F2_LOJA))
+		
+		If SB1-> B1_TIPO < mv_par07 .or. SB1-> B1_TIPO > mv_par08 .or. SB1-> B1_GRUPO< mv_par09 .or. SB1-> B1_GRUPO > mv_par10
+			dbSKIP()
+			Loop
+		EndIf
+		
+		GravaTrab()
+		dbSkip()
+	EndDo
+	dbSelectArea("SF2")
+	dbSkip()
+EndDo
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Verifica devolucoes de outra loja			     ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+If mv_par16 = 1
+	dbSelectArea("SF1")
+	dbSetOrder(1)
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Monta IndRegua para SF1				  			      ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	dbSelectArea("SF1")
+	cIndF1  := CriaTrab(nil,.f.)
+	cChavF1 := IndexKey()
+	IndRegua( "SF1", cIndF1, cChavF1, , lr071che2(), STR0028 )
+	nIndF1 := RetIndex("SF1")
+	dbSelectArea("SF1")
+	#IFNDEF TOP
+		dbSetIndex(cIndF1+OrdBagExt())
+	#ENDIF
+	dbSetOrder(nIndF1+1)
+	dbSeek( cFilDe ,.T.)
+	
+	While (! Eof() .And. F1_FILIAL <= cFilAte )
+		
+		dbSelectArea("SD1")
+		dbSetOrder(1)
+		dbSeek( xFilial() + SF1->F1_DOC + SF1->F1_SERIE)
+		
+		dbSelectArea("SA2")
+		dbSetOrder(1)
+		dbSeek(xFilial()+SF1->F1_FORNECE)
+		
+		dbSelectArea("SD1")
+		While SD1->( ! EoF() .and. xFilial() == D1_FILIAL .and. SF1->F1_DOC == D1_DOC .and. SF1->F1_SERIE == D1_SERIE)
+			
+			IF ! SD1->D1_TIPO == "D"
+				dbSkip()
+				Loop
+			EndIf
+			
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³ Verifica se as condicoes serao satisfeitas	  ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			If SD1->D1_COD < mv_par05 .or. SD1->D1_COD > mv_par06
+				dbSkip()
+				Loop
+			EndIf
+			
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³ Posiciona no produto								  ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			dbSelectarea("SB1")
+			dbSetOrder(1)
+			dbSeek(xFilial() + SD1->D1_COD)
+			
+			If SB1->B1_TIPO  < mv_par07 .or. SB1->B1_TIPO  > mv_par08 .or.;
+				SB1->B1_GRUPO < mv_par09 .or. SB1->B1_GRUPO > mv_par10
+				dbSelectArea("SD1")
+				dbSkip()
+				Loop
+			EndIf
+			
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³ Posiciona na Condicao de Pagto					  ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			dbSelectarea("SE4")
+			dbSetOrder(1)
+			dbSeek(xFilial() + SF1->F1_COND)
+			GravaTra2()
+			dbSelectArea("SD1")
+			dbSkip()
+		EndDo
+		dbSelectArea( "SF1" )
+		dbSkip()
+	EndDo
+EndIf
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Inicia a impressao do relatorio.				  ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+dbSelectArea("TRB")
+dbSetorder(1)
+dbGotop()
+
+SetRegua(RecCount())
+While !Eof()
+	
+	cFilAtu := TRB->FILIAL
+	
+	While !Eof() .and. FILIAL == cFilAtu
+		
+		cParam:=&cCond1
+		nContador := If( nOrdem # 3, 0, nContador )
+		
+		If Empty( Substr(cParam,1 + FWGETTAMFILIAL,4) )	 .And. nOrdem # 5 .And. nOrdem # 2		// Campo da quebra em branco
+			dbSkip()
+			Loop
+		Endif
+		
+		While &cCond1 = cParam .and. !Eof()
+			
+			IncRegua()
+			
+			IF lEnd
+				// CANCELADO PELO OPERADOR
+				@PROW()+1,001 PSAY STR0029
+				Exit
+			EndIf
+			
+			If li >= 58
+				cabec(titulo,cabec1,cabec2,nomeprog,tamanho,GetMv("MV_COMP"))
+			Endif
+			
+			If !Empty(TRB->STATUS)
+				nContador++
+			EndIf
+			
+			If nContador == 1
+				li++
+				@ li,080 PSay " *********************** Devolucoes *********************** "
+				li++
+			EndIf
+			
+			If !Empty(TRB->STATUS)
+				nDDescItem += DESC
+				nDAcresItem+= ACRES
+				nDValorRec += TOTAL
+				nDValIcms  +=ICMS
+			ELSE
+				nDescItem += DESC
+				nAcresItem+= ACRES
+				nValorRec += TOTAL
+				nValIcms  +=ICMS
+			EndIf
+			
+			If	mv_par19 == 1		// Analitico
+				Detalha(nOrdem)
+				li++
+			Endif
+			dbSkip()
+		EndDo
+		
+		If (nDescItem+nAcresItem+nValorRec+nValIcms) > 0
+			SubTot(nDescItem,nAcresItem,nValorRec,nValIcms,nOrdem,cParam)
+			nFilDescItem += nDescItem
+			nFilAcresItem+= nAcresItem
+			nFilValorRec += nValorRec
+			nFilValIcms  += nValIcms
+			nDescItem := 0
+			nAcresItem:= 0
+			nValorRec := 0
+			nValIcms  := 0
+		Endif
+		
+		If (nDDescItem+nDAcresItem+nDValorRec+nDValIcms) > 0
+			SubTotDev(nDDescItem,nDAcresItem,nDValorRec,nDValIcms,nOrdem,cParam)
+			nDFilDescItem += nDDescItem
+			nDFilAcresItem+= nDAcresItem
+			nDFilValorRec += nDValorRec
+			nDFilValIcms  += nDValIcms
+			nDDescItem := 0
+			nDAcresItem:= 0
+			nDValorRec := 0
+			nDValIcms  := 0
+		EndIf
+		li++
+	Enddo
+	
+	If mv_par15 == 1
+		ImpTotFil(nFilDescItem,nFilAcresItem,nFilValorRec,nFilValIcms,nDFilDescItem,nDFilAcresItem,nDFilValorRec,nDFilValIcms,cFilAtu)
+	Endif
+	
+	nGerDescItem += nFilDescItem
+	nGerAcresItem+= nFilAcresItem
+	nGerValorRec += nFilValorRec
+	nGerValIcms  += nFilValIcms
+	
+	nFilDescItem := 0
+	nFilAcresItem:= 0
+	nFilValorRec := 0
+	nFilValIcms  := 0
+	
+	nDGerDescItem += nDFilDescItem
+	nDGerAcresItem+= nDFilAcresItem
+	nDGerValorRec += nDFilValorRec
+	nDGerValIcms  += nDFilValIcms
+	
+	nDFilDescItem := 0
+	nDFilAcresItem:= 0
+	nDFilValorRec := 0
+	nDFilValIcms  := 0
+	
+	dbSelectArea("TRB")
+Enddo
+
+If li != 80
+	ImpTot(nGerDescItem,nGerAcresItem,nGerValorRec,nGerValIcms,nDGerDescItem,nDGerAcresItem,nDGerValorRec,nDGerValIcms)
+Endif
+
+Set Device To Screen
+
+dbSelectArea("TRB")
+dbCloseArea()
+Ferase( cNomeArq + GetDBExtension() )
+Ferase( cIndex  + OrdBagExt())
+Ferase( cIndex1 + OrdBagExt())
+
+RetIndex("SF2")
+RetIndex("SF1")
+
+If aReturn[5] = 1
+	Set Printer TO
+	dbCommitAll()
+	ourspool(wnrel)
+Endif
+MS_FLUSH()
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o	 ³Detalha	³ Autor ³ Raul C. Capeleti 	  ³ Data ³ 22.12.94 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Imprime a linha de detalhe do relatorio de acordo com	a	  ³±±
+±±³			 ³condicao de ordem														  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe	 ³Detalha(ExpN1)															  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³Ordem do Relatorio.													  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso		 ³ lojr071																	  ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function Detalha( nOrdem )
+if nOrdem = 1
+	/*/
+	Data		  N.Fisc Ser Vend.	Nome Vend.	 Client Nome Cliente 		Grupo Tipo Produto			Descricao		 UN	  Quantidade	 Valor Unitario	 Desconto Item 	Desc.Proproc.	  Valor Recebido		  Valor Icms CP. Fi
+	0123456789000123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789
+	0				1			 2 			3			 4 		  5			6			 7 		  8			9			 0 		  1			2			 3 		  4			5			 6 		  7			8			 9 		  0			1			 2 		  3
+	0																																	100																																 200
+	/*/
+	@ li,000 PSay DTEMI
+	@ li,011 PSay SubStr(N_FISCAL,1,TamSx3("F2_DOC")[1])
+	@ li,018 PSay SubStr(SERIE,1,3)
+	@ li,022 PSay SubStr(VENDED,1,6)
+	@ li,029 PSay Substr(NOME,1,11)
+	@ li,041 PSay Substr(CLIENTE,1,6)
+	@ li,048 PSay Substr(NOM_CLI,1,17)
+	@ li,066 PSay Substr(GRUPO,1,5)
+	@ li,072 PSay Substr(TIPO,1,4)
+	@ li,077 PSay Substr(PROD,1,15)
+	@ li,093 PSay Substr(DESCRI,1,15)
+elseif nOrdem =2
+	/*/
+	Vended Nome Vend.   Data		 N.Fisc Ser Client Nome Cliente		Grupo Tipo Produto			Descricao		 UN	  Quantidade	 Valor Unitario	 Desconto Item 	Desc.Proproc.	  Valor Recebido		  Valor Icms CP. Fi
+	0123456789012345678901234567890001234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789
+	0			 1 		  2			 3 			4		  5			6			 7 		  8			9			 0 		  1			2			 3 		  4			5			 6 		  7			8			 9 		  0			1			 2 		  3
+	0																																	100																																 200
+	/*/
+	@ li,000 PSay SubStr(VENDED,1,6)
+	@ li,007 PSay SubStr(NOME,1,11)
+	@ LI,019 PSay DTEMI
+	@ li,030 PSay SubStr(N_FISCAL,1,TamSx3("F2_DOC")[1])
+	@ li,037 PSay Substr(SERIE,1,3)
+	@ li,041 PSay Substr(CLIENTE,1,6)
+	@ li,048 PSay Substr(NOM_CLI,1,17)
+	@ li,066 PSay Substr(GRUPO,1,5)
+	@ li,073 PSay Substr(TIPO,1,4)
+	@ li,077 PSay Substr(PROD,1,15)
+	@ li,093 PSay Substr(DESCRI,1,15)
+elseif nOrdem = 3
+	/*/
+	Cod. Produto	 Descricao		  Data		 NF		Ser Vended Nome Vend.	Client Nome Cliente		  Grupo Tipo UN	  Quantidade	 Valor Unitario	 Desconto Item 	Desc.Proproc.	  Valor Recebido		  Valor Icms CP. Fi
+	0123456789012345678901234567890123456789000123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789
+	0			 1 		  2			3				4		  5			6			 7 		  8			9			 0 		  1			2			 3 		  4			5			 6 		  7			8			 9 		  0			1			 2 		  3
+	0																																	100																																 200
+	/*/
+	@ li,000 PSay SubStr(PROD,1,15)
+	@ li,016 PSay SubStr(DESCRI,1,15)
+	@ li,032 PSay DTEMI
+	@ li,043 PSay SubStr(N_FISCAL,1,TamSx3("F2_DOC")[1])
+	@ li,050 PSay Substr(SERIE,1,3)
+	@ li,054 PSay Substr(VENDED,1,6)
+	@ li,061 PSay Substr(NOME,1,11)
+	@ li,073 PSay Substr(CLIENTE,1,6)
+	@ li,080 PSay Substr(NOM_CLI,1,17)
+	@ li,098 PSay Substr(GRUPO,1,5)
+	@ li,104 PSay Substr(TIPO,1,4)
+Elseif nOrdem = 4
+	/*/
+	Tipo Cod. Produto 	Descricao		 Data 		NF   Ser Vended Nome Vend.   Client Nome Cliente		 Grupo UN	  Quantidade	 Valor Unitario	 Desconto Item 	Desc.Proproc.	  Valor Recebido		  Valor Icms CP. Fi
+	0123456789012345678901234567890123456789012345678900012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789
+	0			 1 		  2			3			 4 		  5			6			 7 		  8			9			 0 		  1			2			 3 		  4			5			 6 		  7			8			 9 		  0			1			 2 		  3
+	0																																	100																																 200
+	/*/
+	@ li,000 PSay SubStr(TIPO,1,4)
+	@ li,005 PSay SubStr(PROD,1,15)
+	@ li,021 PSay SubStr(DESCRI,1,15)
+	@ li,037 PSay DTEMI
+	@ li,048 PSay Substr(N_FISCAL,1,TamSx3("F2_DOC")[1])
+	@ li,055 PSay Substr(SERIE,1,3)
+	@ li,059 PSay Substr(VENDED,1,6)
+	@ li,066 PSay Substr(NOME,1,11)
+	@ li,078 PSay Substr(CLIENTE,1,6)
+	@ li,085 PSay Substr(NOM_CLI,1,17)
+	@ li,103 PSay Substr(GRUPO,1,5)
+elseif nOrdem = 5
+	/*/
+	Grupo Data		  N.Fis	Ser Vended Nome Vend.	 Client Nome Cliente 		Tipo Produto			Descricao		 UN	  Quantidade	 Valor Unitario	 Desconto Item 	Desc.Proproc.	  Valor Recebido		  Valor Icms CP. Fi
+	0123456789000123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789
+	0			 1 		  2			3			 4 		  5			6			 7 		  8			9			 0 		  1			2			 3 		  4			5			 6 		  7			8			 9 		  0			1			 2 		  3
+	0																																	100																																 200
+	/*/
+	@ li,000 PSay SubStr(GRUPO,1,5)
+	@ li,006 PSay DTEMI
+	@ li,017 PSay SubStr(N_FISCAL,1,TamSx3("F2_DOC")[1])
+	@ li,024 PSay SubStr(SERIE,1,3)
+	@ li,028 PSay Substr(VENDED,1,6)
+	@ li,035 PSay Substr(NOME,1,11)
+	@ li,047 PSay Substr(CLIENTE,1,6)
+	@ li,054 PSay Substr(NOM_CLI,1,17)
+	@ li,072 PSay Substr(TIPO,1,4)
+	@ li,077 PSay Substr(PROD,1,15)
+	@ li,093 PSay Substr(DESCRI,1,15)
+elseif nOrdem = 6
+	/*/
+	Client Nome Cliente		  Tipo Data 		NF   Ser Vended Nome Vend.   Grupo Produto			Descricao		 UN	  Quantidade	 Valor Unitario	 Desconto Item 	Desc.Proproc.	  Valor Recebido		  Valor Icms CP. Fi
+	0123456789012345678901234567890123456789000123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789
+	0			 1 		  2			3			 4 		  5			6			 7 		  8			9			 0 		  1			2			 3 		  4			5			 6 		  7			8			 9 		  0			1			 2 		  3
+	0																																	100																																 200
+	/*/
+	@ li,000 PSay SubStr(CLIENTE,1,6)
+	@ li,007 PSay SubStr(NOM_CLI,1,17)
+	@ li,025 PSay Substr(TIPO,1,4)
+	@ li,030 PSay DTEMI
+	@ li,041 PSay Substr(N_FISCAL,1,TamSx3("F2_DOC")[1])
+	@ li,048 PSay Substr(SERIE,1,3)
+	@ li,052 PSay Substr(VENDED,1,6)
+	@ li,059 PSay Substr(NOME,1,11)
+	@ li,071 PSay Substr(GRUPO,1,5)
+	@ li,077 PSay Substr(PROD,1,15)
+	@ li,093 PSay Substr(DESCRI,1,15)
+EndIf
+@ li,109 PSay Substr(UNIDA,1,2)
+@ li,112 PSay QUANT		Picture "@E 999,999.99"
+@ li,125 PSay UNIT		Picture "@E 9,999,999.99"
+@ li,138 PSay DESC		Picture "@E 999,999.99"
+@ li,150 PSay ACRES		Picture "@E 999,999.99"
+@ li,164 PSay TOTAL		Picture "@E 99,999,999,999.99"
+@ li,185 PSay ICMS		Picture "@E 999,999.99"
+@ li,199 PSay Substr(COND,1,3)
+@ li,203 PSay Substr(FILIAL,1,2)
+@ li,216 PSay OL
+return
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o	 ³Gravatrab ³ Autor ³ Raul C. Capeleti 	  ³ Data ³ 22.12.94 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Gravar no arquivo de trabalho os registros que atendam a	  ³±±
+±±³			 ³condicao de selecao													  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe e ³Gravatrab()																  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³Nao Tem																	  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso		 ³ lojr071.prg 															  ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+STATIC Function GravaTrab()
+LOCAL aArea := GetArea()
+
+RecLock("TRB",.T.)
+TRB->LOJA		:= SF2->F2_LOJA
+TRB->DTEMI		:= SF2->F2_EMISSAO
+TRB->N_FISCAL	:= SF2->F2_DOC
+TRB->SERIE		:= SF2->F2_SERIE
+TRB->VENDED 	:= SF2->F2_VEND1
+TRB->NOME		:= SA3->A3_NREDUZ
+TRB->CLIENTE	:= SF2->F2_CLIENTE
+TRB->NOM_CLI	:= SA1->A1_NREDUZ
+TRB->TIPO		:= SB1->B1_TIPO
+TRB->PROD		:= SD2->D2_DOC
+TRB->DESCRI 	:= SB1->B1_DESC
+TRB->QUANT		:= SD2->D2_QUANT
+TRB->UNIDA		:= SD2->D2_UM
+TRB->UNIT		:= IF(SD2->D2_PRUNIT==0,SD2->D2_PRCVEN,SD2->D2_PRUNIT) + (SD2->D2_VALIPI / SD2->D2_QUANT)
+TRB->DESC		:= SD2->D2_DESCON
+TRB->TOTAL		:= SD2->D2_TOTAL
+TRB->ICMS		:= SD2->D2_VALICM
+TRB->GRUPO		:= SB1->B1_GRUPO
+TRB->COND		:= SF2->F2_COND
+TRB->FILIAL 	:= SF2->F2_FILIAL
+TRB->ACRES		:= Max(SD2->D2_TOTAL - (Round(UNIT*QUANT,2)),0)
+TRB->STATUS 	:= ""
+MsUnlock()
+
+RestArea( aArea )
+
+Return
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o	 ³Gravatra2 ³ Autor ³ Gustavo Henrique 	    ³ Data ³ 05.10.00 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Gravar no arquivo de trabalho os registros que atendam a	  ³±±
+±±³			 ³condicao de selecao										  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe e ³Gravatra2()												  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³Nao Tem													  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso		 ³lojr071.prx 												  ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+STATIC Function GravaTra2( cLjFil )
+LOCAL aArea := GetArea()
+
+RecLock("TRB",.T.)
+TRB->LOJA		:= SF1->F1_LOJA
+TRB->DTEMI		:= SF1->F1_EMISSAO
+TRB->N_FISCAL	:= SF1->F1_DOC
+TRB->SERIE		:= SF1->F1_SERIE
+TRB->NOME		:= SA2->A2_NREDUZ
+TRB->CLIENTE	:= SF1->F1_FORNECE
+TRB->NOM_CLI	:= SA1->A1_NREDUZ
+TRB->TIPO		:= SB1->B1_TIPO
+TRB->PROD		:= SD1->D1_COD
+TRB->DESCRI 	:= SB1->B1_DESC
+TRB->QUANT		:= SD1->D1_QUANT
+TRB->UNIDA		:= SD1->D1_UM
+TRB->UNIT		:= SD1->D1_VUNIT + SD1->( D1_VALIPI / D1_QUANT )
+TRB->DESC		:= SD1->D1_VALDESC
+TRB->TOTAL		:= SD1->D1_TOTAL
+TRB->ICMS		:= SD1->D1_VALICM
+TRB->GRUPO		:= SD1->D1_GRUPO
+TRB->COND		:= SF1->F1_COND
+TRB->FILIAL 	:= SD1->D1_FILIAL
+TRB->ACRES		:= Max(SD1->D1_TOTAL - ( Round( UNIT * QUANT, 2 ) ),0)
+TRB->STATUS 	:= "D"
+TRB->OL			:= "S"
+MsUnlock()
+
+RestArea( aArea )
+Return
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o	 ³SubTotDev ³ Autor ³ Viviani 				  ³ Data ³ 16.06.99 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³IMPRIMIR SUBTOTAL DE DEVOLUCOES DO RELATORIO					  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe e ³ SubTot(ExpN1,ExpN2,ExpN3,ExpChar1,ExpChar2)					  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ 																			  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso		 ³ lojr071.prg 															  ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+STATIC Function SubTotDev(nDDescItem,nDAcresItem,nDValorRec,nDValIcms,nOrdem,cParam)
+Local aArea := GetArea()
+
+lj071Quebra( nOrdem, cParam )
+
+@li,138 PSay nDDescItem	 Picture "@E 999,999.99"
+@li,150 PSay nDAcresItem Picture "@E 999,999.99"
+@li,164 PSay nDValorRec  Picture "@E 99,999,999,999.99"
+@li,185 PSay nDValIcms   Picture "@E 999,999.99"
+
+li++
+
+RestArea( aArea )
+Return
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o	 ³  SubTot	³ Autor ³ Raul C. Capeleti 	    ³ Data ³ 26.12.94 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³IMPRIMIR SUBTOTAL DO RELATORIO 							  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe e ³ SubTot(ExpN1,ExpN2,ExpN3,ExpChar1,ExpChar2)				  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso		 ³ lojr071.prg 												  ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+STATIC Function SubTot(nDescItem,nAcresItem,nValorRec,nValIcms,nOrdem,cParam)
+
+Local aArea := GetArea()
+
+cParam:=Alltrim(cParam)
+
+lJ071Quebra(nOrdem,cParam)
+
+@ li,138 PSay nDescItem		Picture "@E 999,999.99"
+@ li,150 PSay nAcresItem    Picture "@E 999,999.99"
+@ li,164 PSay nValorRec     Picture "@E 99,999,999,999.99"
+@ li,185 PSay nValIcms      Picture "@E 999,999.99"
+li++
+
+RestArea(aArea)
+Return
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o	 ³  ImpTot	³ Autor ³ Raul C.Capeleti		  ³ Data ³ 26.12.94 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³IMPRIMIR TOTAL DO RELATORIO 										  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe e ³ ImpTot( ExpN1,ExpN2,ExpN3 )										  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso		 ³ lojr071.prg 															  ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+STATIC Function ImpTotFil(nFilDescItem,nFilAcresItem,nFilValorRec,nFilValIcms,nDFilDescItem,nDFilAcresItem,nDFilValorRec,nDFilValIcms,cFilAtu)
+
+LOCAL aArea := GetArea()
+
+dbSelectArea( "SM0")
+dbSetOrder(1)
+dbSeek(cEmpAnt + cFilAtu )
+
+li++
+// T O T A L	F I L I A L ---->
+@li,000 PSay STR0035 + TRB->FILIAL + " " + If(Empty(SM0->M0_NOMECOM),SM0->M0_NOME,SM0->M0_NOMECOM)
+@li,138 PSay nFilDescItem  -  nDFilDescItem   Picture "@E 999,999.99"
+@li,150 PSay nFilAcresItem -  nDFilAcresItem  Picture "@E 999,999.99"
+@li,164 PSay nFilValorRec  -  nDFilValorRec   Picture "@E 99,999,999,999.99"
+@li,185 PSay nFilValIcms   -  nDFilValIcms    Picture "@E 999,999.99"
+@li+1,00 PSay ""
+li++
+
+RestArea( aArea )
+Return
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o	 ³  ImpTot	³ Autor ³ Raul C.Capeleti		  ³ Data ³ 26.12.94 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³IMPRIMIR TOTAL DO RELATORIO 										  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe e ³ ImpTot( ExpN1,ExpN2,ExpN3 )										  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso		 ³ lojr071.prg 															  ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+STATIC Function ImpTot(nGerDescItem,nGerAcresItem,nGerValorRec,nGerValIcms,nDGerDescItem,nDGerAcresItem,nDGerValorRec,nDGerValIcms)
+
+li++
+@ li,000 PSay STR0031					// T O T A L	G E R A L ---->
+@ li,138 PSay nGerDescItem - nDGerDescItem	   Picture "@E 999,999.99"
+@ li,150 PSay nGerAcresItem- nDGerAcresItem   Picture "@E 999,999.99"
+@ li,164 PSay nGerValorRec - nDGerValorRec    Picture "@E 99,999,999,999.99"
+@ li,185 PSay nGerValIcms  - nDGerValIcms     Picture "@E 999,999.99"
+@ li+1,00 PSay ""
+
+Return
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o	 ³Lj071Quebr³ Autor ³ Raul C.Capeleti		  ³ Data ³ 11.11.00 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Imprime os dados do subtotal										  ³±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function lj071Quebra( nOrdem, cParam )
+
+li++
+If nOrdem = 1				// Data
+	// S U B - T O T A L	---->
+	@ li,000 PSay STR0030
+	@ li,026 Psay Substr(cParam,7 + FWGETTAMFILIAL,2)+"/"+Substr(cParam,5 + FWGETTAMFILIAL,2)+"/"+Substr(cParam,3 + FWGETTAMFILIAL,2)
+	
+Elseif nOrdem = 2			// Vendedor
+	// S U B - T O T A L	---->
+	dbSelectArea("SA3")
+	dbSeek(xFilial()+Substr(cParam,2 + FWGETTAMFILIAL,6))
+	@ li,000 PSay STR0030 + " "+Substr(cParam,2 + FWGETTAMFILIAL,6) +" - "+SA3->A3_NREDUZ
+	
+Elseif nOrdem = 4 .or. nOrdem = 5		// Grupo ou Tipo
+	dbSelectArea("SX5")
+	If nOrdem == 5		//Grupo
+		dbSeek(xFilial()+"03"+Alltrim(Substr(cParam,1 + FWGETTAMFILIAL,4)))
+		@ li,000 PSay STR0030 + " "+ Alltrim(Substr(cParam,1 + FWGETTAMFILIAL,4)) +If( ! Empty( SubStr(cParam,1 + FWGETTAMFILIAL,4) ),;
+		" - "+Capital(SX5->X5_DESCRI), "")
+	Else
+		dbSeek(xFilial()+"02"+Alltrim(Substr(cParam,1 + FWGETTAMFILIAL,2)))
+		@ li,000 PSay STR0030 + " "+ Alltrim(Substr(cParam,1 + FWGETTAMFILIAL,2)) +" - "+Capital(SX5->X5_DESCRI)
+	Endif
+Elseif nOrdem = 3								// Produto
+	// S U B - T O T A L	---->
+	dbSelectArea("SB1")
+	dbSeek(xFilial()+Substr(cParam,2 + FWGETTAMFILIAL,15))
+	@ li,000 PSay STR0030 + " "+ AllTrim(Substr(cParam,2 + FWGETTAMFILIAL,15)) +" - "+SB1->B1_DESC
+	
+Elseif nOrdem = 6							// Cliente
+	// S U B - T O T A L	---->
+	dbSelectArea("SA1")
+	dbSeek(xFilial()+Substr(cParam,1 + FWGETTAMFILIAL,6))
+	@ li,000 PSay STR0030 + " "+Substr(cParam,1 + FWGETTAMFILIAL,6) +" - "+SA1->A1_NREDUZ
+Endif
+Return
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o	 ³ Lr071Chec³ Autor ³ Pilar S Alabaladejo   ³ Data ³ 19/11/96 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Filtra os registros													  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe	 ³ Lr071Chec() 															  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso		 ³ Generico 																  ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function Lr071Chec()
+Local cString := 'F2_DOC<>"      ".And.'
+cString += 'DTOS(F2_EMISSAO)>="' + DTOS(mv_par01) + '".And.'
+cString += 'DTOS(F2_EMISSAO)<="'+DTOS(mv_par02)+'".And.'
+cString += 'F2_VEND1>="' + mv_par03+'".And.'
+cString += 'F2_VEND1<="' + mv_par04+'".And.'
+cString += 'F2_FILIAL>="'+mv_par17+'".And.'
+cString += 'F2_FILIAL<="'+mv_par18+'"'
+Return (cString)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o	 ³ Lr071Che2³ Autor ³ Gustavo Henrique      ³ Data ³ 05/10/00 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Filtra os registros										  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe	 ³ Lr071Che2() 												  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso		 ³ Generico 												  ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function Lr071Che2()
+
+Local cString := 'DTOS(F1_EMISSAO)>="' + DTOS(mv_par01) + '".And.'
+cString += 'DTOS(F1_EMISSAO)<="' + DTOS(mv_par02) + '".And.'
+cString += 'F1_FORNECE >="'+mv_par11+'".And.'
+cString += 'F1_FORNECE <="'+mv_par12+'".And.'
+cString += 'F1_FILIAL>="'+mv_par17+'".And.'
+cString += 'F1_FILIAL<="'+mv_par18+'"'
+Return (cString)

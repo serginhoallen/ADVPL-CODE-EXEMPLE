@@ -1,0 +1,40 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 16 "e:\protheus12\rdmake\vendas\cadad7.prw"
+Function U_CADAD7()
+
+
+
+
+
+Local cVldAlt := ".T."
+Local cVldExc := ".T."
+Local cFiltro  := " "
+Local cGrpGer  := "000001/000002/000003"
+Local cUser    := __cUserID
+
+Private cString := "AD7"
+
+cgrpvend := POSICIONE("SA3",7,XFILIAL("SA3")+cUser,"A3_GRPREP")
+
+ccodvend := POSICIONE("SA3",7,XFILIAL("SA3")+cUser,"A3_COD")
+
+dbSelectArea("AD7")
+dbSetOrder(1)
+
+If !cgrpvend$cGrpGer
+	cFiltro := 'AD7->AD7_VEND="'+ccodvend+'"'
+Else
+	cFiltro := 'AD7->AD7_VEND<>""'
+Endif
+
+
+
+if ( Empty(cFiltro) );    dbClearFilter(); else;    dbSetFilter({|| &cFiltro},cFiltro ); end
+
+AxCadastro(cString,"Cadastro de Agendas",cVldExc,cVldAlt)
+
+dbClearFilter()
+
+Return

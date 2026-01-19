@@ -1,0 +1,307 @@
+#INCLUDE "protheus.ch"
+Static   cVerba1 := "233"
+Static   cVerba2 := "233"
+
+/*
+##################################################################################
+##Programa    # ADTPROD         |Autor  | Adilson Silva      |Data | 08/03/2025 ##
+##################################################################################
+##Desc.       # Roteiros Para Cálculo dos Benefícios na Folha de Pagamento      ##
+##            #                                                                 ##
+##            #                                                                 ##
+##            #                                                                 ##
+##            #                                                                 ##
+##################################################################################
+##Uso         # MP12                                                            ##
+##################################################################################
+*/
+
+/*
+##################################################################################
+##Programa    # fDetCalAdi      |Autor  | Adilson Silva      |Data | 08/03/2025 ##
+##################################################################################
+##Desc.       # Determina se o Funcionário Terá o Cálculo do Adiantamento Para  ##
+##            # as Semanas 01 e 03 (Para Semana 02 Todos Serão Calculados)      ##
+##            #                                                                 ##
+##            # Roteiro:                                                        ##
+##            # ADI-00061-CALCULA SOMENTE ADIANTAMENTO INFORMADO-U_ADTINFO      ##
+##            # Após S_CHKPERC e Antes de S_DIASTRAB                            ##
+##            #                                                                 ##
+##################################################################################
+##Uso         # MP12                                                            ##
+##################################################################################
+*/
+
+User function fDetCalAdi()
+
+If fBuscaPd(cVerba1) <= 0 .And. cSemana == "01"
+   NoPrcReg()
+ElseIf fBuscaPd(cVerba2) <= 0 .And. cSemana == "03"
+   NoPrcReg()
+EndIf
+
+Return()
+
+/*
+##################################################################################
+##Programa    # ZeraAdt         |Autor  | Adilson Silva      |Data | 08/03/2025 ##
+##################################################################################
+##Desc.       # Zerar o Adiantamento Padrão Para o Cálculo das Semanas 01 e 03  ##
+##            # Somente os Funcionários Com Lançamentos Serão Calculados        ##
+##            #                                                                 ##
+##            # Roteiro:                                                        ##
+##            # ADI-00511-ZERAR ADIANTAMENTO PADRAO-U_ZADTPAD                   ##
+##            # Após S_BASEADT e Antes de S_ADTINF                              ##
+##            #                                                                 ##
+##################################################################################
+##Uso         # MP12                                                            ##
+##################################################################################
+*/
+
+User function ZeraAdt()
+
+If fBuscaPd(cVerba1) > 0 .And. cSemana == "01"
+   nBaseAdt := 0
+ElseIf fBuscaPd(cVerba2) > 0 .And. cSemana == "03"
+   nBaseAdt := 0
+EndIf
+
+Return()
+
+/*
+###################################################################################
+##Programa    # fAdtInform      |Autor  | Adilson Silva       |Data | 08/03/2025 ##
+###################################################################################
+##Desc.       # Controle Para Gerar as Bases do Imposto de Renda Para as Semanas ##
+##            # 02 e 03 (Quando o ADI é Fechado as Bases São Transferidas Para   ##
+##            #          o Roteiro FOL ou Para Tabela SRD)                       ##
+##            # Roteiro:                                                         ##
+##            # ADI-00011-CONTROLE P/ CALCULO ADIANTAMENTO 02 E 03-U_CHKADT      ##
+##            # Após S_CARGARCH e Antes de S_LTABELAS                            ##
+##            #                                                                  ##
+###################################################################################
+##Uso         # MP12                                                             ##
+###################################################################################
+*/
+
+User Function fAdtInform()
+
+Local aOldAtu   := GETAREA()
+Local aOldRgb   := RGB->(GETAREA())
+Local aOldSrd   := SRD->(GETAREA())
+Local cCalcAnt  := "  "
+Local cCalcAtu  := "  "
+Local cCalcFol  := "01"
+Local cRotFol   := "FOL"
+Local cRotAdi   := "ADI"
+Local cPdBasAnt := ""  // aCodFol[106,1]
+Local cPdIrAnt  := ""  // aCodFol[107,1]
+Local cPdBasAtu := ""  // aCodFol[010,1]
+Local cPdIrAtu  := ""  // aCodFol[009,1]
+Local cPdPagto  := ""
+Local lCalcula  := .T.
+Local nHoras    := 0
+Local nValor    := 0
+
+If Len(aCodFol) <= 0
+   FP_CodFol(@aCodFol,SRA->RA_FILIAL)
+EndIf
+cPdBasAnt := aCodFol[106,1]
+cPdIrAnt  := aCodFol[107,1]
+cPdBasAtu := aCodFol[010,1]
+cPdIrAtu  := aCodFol[009,1]
+
+RGB->(dbSetOrder( 5 ))  // RGB_FILIAL+RGB_PROCES+RGB_PERIOD+RGB_SEMANA+RGB_ROTEIR+RGB_MAT+RGB_PD+RGB_SEQ
+SRD->(dbSetOrder( 5 ))  // RD_FILIAL+RD_MAT+RD_PROCES+RD_ROTEIR+RD_PERIODO+RD_SEMANA+RD_PD
+
+If cSemana $ "02/03"
+   If cSemana == "02"
+      cCalcAnt := "01"
+      cCalcAtu := "02"
+      cPdPagto := cVerba1
+   ElseIf cSemana == "03"
+      cCalcAnt := "02"
+      cCalcAtu := "03"
+      cPdPagto := cVerba2
+   EndIf
+
+   // Verifica se Houve Lançamento da Verba a Pagar da Semana
+   lCalcula := cSemana == "02" .Or. RGB->(dbSeek( SRA->(RA_FILIAL + RA_PROCES) + cPeriodo + cCalcAtu + cRotAdi + SRA->RA_MAT + cPdPagto ))
+
+   If lCalcula
+      // Verifica se as Bases do IR do Mes Anterior Já Foram Processadas Para a Semana 02
+      If !RGB->(dbSeek( SRA->(RA_FILIAL + RA_PROCES) + cPeriodo + cCalcAtu + cRotAdi + SRA->RA_MAT + cPdBasAnt ))
+         // Verifica as Verbas de Base dos Adiantamentos Anteriores
+         // Se Não Recebeu Adiantamento as Bases Estão no Roteiro FOL
+         // Se Recebeu Deve Buscar as Bases do Acumulado e Incluir Com os Códigos das Verbas do Adiantamento
+
+         // Procura as Verbas de Base do IR do Mes Anterior na RGB
+         // Se Existirem Então Não Recebeu o 1o Adiantamento
+         // Neste Caso Deve Voltar as Verbas Para o Roteiro ADI Para a Semana Que Estiver Sendo Calculada
+         If RGB->(dbSeek( SRA->(RA_FILIAL + RA_PROCES) + cPeriodo + cCalcFol + cRotFol + SRA->RA_MAT + cPdBasAnt ))
+            RecLock("RGB",.F.)
+            RGB->RGB_ROTEIR := cRotAdi
+            RGB->RGB_SEMANA := cCalcAtu
+            MsUnlock()
+            If RGB->(dbSeek( SRA->(RA_FILIAL + RA_PROCES) + cPeriodo + cCalcFol + cRotFol + SRA->RA_MAT + cPdIrAnt ))
+               RecLock("RGB",.F.)
+               RGB->RGB_ROTEIR := cRotAdi
+               RGB->RGB_SEMANA := cCalcAtu
+               MsUnlock()
+            EndIf
+         Else
+            // Está no Acumulado (SRD)
+            // Neste Caso Deve Carregar a Base do Adiantamento e o IR do Cálculo 01
+            If SRD->(dbSeek( SRA->(RA_FILIAL + RA_MAT + RA_PROCES) + cRotAdi + cPeriodo + cCalcAnt + cPdBasAtu ))
+               nHoras := SRD->RD_HORAS
+               nValor := SRD->RD_VALOR
+               If nValor > 0
+                  U_fGravaRgb(SRA->RA_FILIAL,   ;  // 
+                              SRA->RA_MAT,      ;  // 
+                              cPdBasAnt,        ;  // 
+                              nValor,           ;  // 
+                              nHoras,           ;  //
+                              SRA->RA_CC,       ;  //
+                              "F",              ;  //
+                              cPeriodo,         ;  //
+                              cCalcAtu,         ;  //
+                              SRA->RA_PROCES,   ;  //
+                              cRotAdi,          ;  //
+                              Nil,              ;  //
+                              Nil,              ;  //
+                              Nil,              ;  //
+                              Nil               )  //
+               EndIf
+            EndIf
+            // Busca o IR Descontado no Cálculo 01
+            nHoras := 0
+            nValor := 0
+            If SRD->(dbSeek( SRA->(RA_FILIAL + RA_MAT + RA_PROCES) + cRotAdi + cPeriodo + cCalcAnt + cPdIrAtu ))
+               nHoras := SRD->RD_HORAS
+               nValor := SRD->RD_VALOR
+            EndIf
+            // Busca o IR Descontado do Mes Anterior
+            If SRD->(dbSeek( SRA->(RA_FILIAL + RA_MAT + RA_PROCES) + cRotAdi + cPeriodo + cCalcAnt + cPdIrAnt ))
+               nHoras := SRD->RD_HORAS
+               nValor += SRD->RD_VALOR
+            EndIf
+            If nValor > 0
+               U_fGravaRgb(SRA->RA_FILIAL,   ;  // 
+                           SRA->RA_MAT,      ;  // 
+                           cPdIrAnt,         ;  // 
+                           nValor,           ;  // 
+                           nHoras,           ;  //
+                           SRA->RA_CC,       ;  //
+                           "F",              ;  //
+                           cPeriodo,         ;  //
+                           cCalcAtu,         ;  //
+                           SRA->RA_PROCES,   ;  //
+                           cRotAdi,          ;  //
+                           Nil,              ;  //
+                           Nil,              ;  //
+                           Nil,              ;  //
+                           Nil               )  //
+            EndIf
+         EndIf
+      EndIf
+
+   EndIf
+
+EndIf
+
+RESTAREA( aOldSrd )
+RESTAREA( aOldRgb )
+RESTAREA( aOldAtu )
+
+Return
+
+/*
+###################################################################################
+##Programa    # fDelPdSrd       |Autor  | Adilson Silva       |Data | 08/03/2025 ##
+###################################################################################
+##Desc.       # Controle Para Excluir do Array aPd os Lançamentos dos            ##
+##            # Adiantamentos Anteriores Que Foram Carregados a Partir da Tabela ##
+##            # SRD (Estes Registros Não Poderão Ser Utilizados)                 ##
+##            #                                                                  ##
+##            # Roteiro:                                                         ##
+##            # ADI-00051-EXCLUI VERBAS GERADAS A PARTIR DA SRD-U_DELFSRD        ##
+##            # Após S_CARGAAPD e Antes de S_CHKPERC                             ##
+##            #                                                                  ##
+###################################################################################
+##Uso         # MP12                                                             ##
+###################################################################################
+*/
+
+User Function fDelPdSrd()
+
+Local nLen := Len(aPd)
+Local nX
+
+If cSemana $ "02/03"
+   For nX := 1 To nLen
+      If ValType(aPd[nX]) <> "U"
+         If aPd[nX,3] <> cSemana
+            aDel(aPd,nX)
+            nLen--
+            nX--
+         EndIf
+      EndIf
+   Next nX
+   aSize(aPd, nLen)
+EndIf
+
+Return
+
+/*
+###################################################################################
+##Programa    # fCtrLiqAdi      |Autor  | Adilson Silva       |Data | 08/03/2025 ##
+###################################################################################
+##Desc.       # Controle Para Liberar a Gravação do Liquido do Adiantamento      ##
+##            # Por Serem Informados, a Variável Val_Adto Está Chegando Zerada   ##
+##            # no Roteiro que Calcula e Grava o Liquido (Definido Valor = 1)    ##
+##            #                                                                  ##
+##            # Roteiro:                                                         ##
+##            # ADI-00631-CONTROLE PARA LIQUIDO DO ADIANTAMENTO-U_CTLIQADI       ##
+##            # Após S_GERAADT e Antes de S_ADILIQ                               ##
+##            #                                                                  ##
+###################################################################################
+##Uso         # MP12                                                             ##
+###################################################################################
+*/
+
+User Function fCtrLiqAdi()
+
+// Controle Para Habilitar a Gravação do Liquido
+If fBuscaPd(cVerba1+"/"+cVerba2) > 0
+   Val_Adto := 1
+EndIf
+
+Return
+
+/*
+###################################################################################
+##Programa    # fZIRCalc01      |Autor  | Adilson Silva       |Data | 08/03/2025 ##
+###################################################################################
+##Desc.       # Zerar o Valor do Imposto de Renda no Cálculo da Semana 01 Para o ##
+##            # Adiantamento Quinzenal                                           ##
+##            # O Imposto de Renda Somente Será Calculado nas Semanas 02 e 03    ##
+##            #                                                                  ##
+##            # Roteiro:                                                         ##
+##            # ADI-00611-EXCLUI DESCONTO DO IRRF NO ADI SEMANA 01-U_DELIRC01    ##
+##            # Após S_BASEIR e Antes de S_GRAVADEP                              ##
+##            #                                                                  ##
+###################################################################################
+##Uso         # MP12                                                             ##
+###################################################################################
+*/
+
+User Function fZIRCalc01()
+
+Local cPdIrAtu := aCodFol[009,1]
+
+// Controle Para Habilitar a Gravação do Liquido
+If cSemana == "01" .And. Abs(fBuscaPd(cPdIrAtu)) > 0
+   fDelPd(cPdIrAtu)
+EndIf
+
+Return

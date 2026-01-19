@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projectDescription>
+	<name>cpers</name>
+	<comment></comment>
+	<projects>
+	</projects>
+	<buildSpec>
+		<buildCommand>
+			<name>org.eclipse.dltk.core.scriptbuilder</name>
+			<arguments>
+			</arguments>
+		</buildCommand>
+		<buildCommand>
+			<name>XDR.builder</name>
+			<arguments>
+			</arguments>
+		</buildCommand>
+		<buildCommand>
+			<name>TOTVS.builder</name>
+			<arguments>
+			</arguments>
+		</buildCommand>
+	</buildSpec>
+	<natures>
+		<nature>com.totvs.tds.sdk.advpl.totvsnature</nature>
+		<nature>br.com.totvs.tds.TotvsNature</nature>
+	</natures>
+	<linkedResources>
+		<link>
+			<name>cpers p10/conversao11/FABXSIX.prw</name>
+			<type>1</type>
+			<location>C:/Microsiga/Protheus11_Prototipo/my projects/FABXSIX.prw</location>
+		</link>
+		<link>
+			<name>cpers p10/esocial/ATUESOC.PRW</name>
+			<type>1</type>
+			<location>C:/totvs/erp/Protheus11/my projects/ATUESOC.PRW</location>
+		</link>
+		<link>
+			<name>cpers p10/financeiro/CPEA001.prw</name>
+			<type>1</type>
+			<location>C:/Microsiga/Protheus11_Prototipo/my projects/CPEA001.prw</location>
+		</link>
+		<link>
+			<name>cpers p10/financeiro/F470GRVEF.PRW</name>
+			<type>1</type>
+			<location>C:/Microsiga/Protheus11_Prototipo/my projects/F470GRVEF.PRW</location>
+		</link>
+		<link>
+			<name>cpers p10/financeiro/UFINR470.PRX</name>
+			<type>1</type>
+			<location>C:/Microsiga/Protheus11_Prototipo/my projects/UFINR470.PRX</location>
+		</link>
+		<link>
+			<name>cpers p10/financeiro/ufinr470.ch</name>
+			<type>1</type>
+			<location>C:/Microsiga/Protheus11_Prototipo/my projects/ufinr470.ch</location>
+		</link>
+		<link>
+			<name>cpers p10/fontes/CPEIMP02.PRW</name>
+			<type>1</type>
+			<location>C:/Microsiga/Protheus11_Prototipo/my projects/CPEIMP02.PRW</location>
+		</link>
+		<link>
+			<name>cpers p10/gestao de pessoal/CPRS020.prw</name>
+			<type>1</type>
+			<location>C:/Microsiga/Protheus11_Prototipo/my projects/CPRS020.prw</location>
+		</link>
+		<link>
+			<name>cpers p10/gestao de pessoal/calcadt.prw</name>
+			<type>1</type>
+			<location>C:/Microsiga/Protheus11_Prototipo/my projects/calcadt.prw</location>
+		</link>
+		<link>
+			<name>cpers p10/gestao de pessoal/calcadtres.prw</name>
+			<type>1</type>
+			<location>C:/Microsiga/Protheus11_Prototipo/my projects/calcadtres.prw</location>
+		</link>
+		<link>
+			<name>cpers p10/gestao de pessoal/cprs010.prw</name>
+			<type>1</type>
+			<location>C:/Microsiga/Protheus11_Prototipo/my projects/cprs010.prw</location>
+		</link>
+		<link>
+			<name>cpers p10/gestao de pessoal/verfolha.prw</name>
+			<type>1</type>
+			<location>C:/Microsiga/Protheus11_Prototipo/my projects/verfolha.prw</location>
+		</link>
+		<link>
+			<name>cpers p10/ponto eletrônico/PONWORK.PRX</name>
+			<type>1</type>
+			<location>C:/Microsiga/Protheus11_Prototipo/my projects/PONWORK.PRX</location>
+		</link>
+		<link>
+			<name>cpers p10/portal rh/leinr.aph</name>
+			<type>1</type>
+			<location>C:/Microsiga/Protheus11_Prototipo/my projects/PORTAL CPERS/leinr.aph</location>
+		</link>
+		<link>
+			<name>cpers p10/portal rh/nr1.aph</name>
+			<type>1</type>
+			<location>C:/Microsiga/Protheus11_Prototipo/my projects/PORTAL CPERS/nr1.aph</location>
+		</link>
+		<link>
+			<name>cpers p10/portal rh/nr15.aph</name>
+			<type>1</type>
+			<location>C:/Microsiga/Protheus11_Prototipo/my projects/PORTAL CPERS/nr15.aph</location>
+		</link>
+		<link>
+			<name>cpers p10/portal rh/nr17.aph</name>
+			<type>1</type>
+			<location>C:/Microsiga/Protheus11_Prototipo/my projects/PORTAL CPERS/nr17.aph</location>
+		</link>
+		<link>
+			<name>cpers p10/portal rh/nr23.aph</name>
+			<type>1</type>
+			<location>C:/Microsiga/Protheus11_Prototipo/my projects/PORTAL CPERS/nr23.aph</location>
+		</link>
+		<link>
+			<name>cpers p10/portal rh/nr6.aph</name>
+			<type>1</type>
+			<location>C:/Microsiga/Protheus11_Prototipo/my projects/PORTAL CPERS/nr6.aph</location>
+		</link>
+		<link>
+			<name>cpers p10/portal rh/nr7.aph</name>
+			<type>1</type>
+			<location>C:/Microsiga/Protheus11_Prototipo/my projects/PORTAL CPERS/nr7.aph</location>
+		</link>
+		<link>
+			<name>cpers p10/portal rh/nr9.aph</name>
+			<type>1</type>
+			<location>C:/Microsiga/Protheus11_Prototipo/my projects/PORTAL CPERS/nr9.aph</location>
+		</link>
+	</linkedResources>
+</projectDescription>

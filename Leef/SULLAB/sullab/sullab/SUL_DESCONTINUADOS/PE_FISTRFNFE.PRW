@@ -1,0 +1,76 @@
+#INCLUDE "RWMAKE.CH"
+#Include "Topconn.ch"
+#include "protheus.ch"
+
+
+User Function FISTRFNFE()
+// MENU NO BROWSER DO SPEDNFE - EMITE SEFAZ
+aadd(aRotina,{'Confere NF-e ','U_CONF_NFE' , 0 , 3,0,NIL})
+Return Nil     
+ 
+
+
+User Function CONF_NFE()
+local oNewDialog
+local _nF2_VOLUME1 := 0.00
+local _nF2_ESPECI1 := ""
+local _nF2_PBRUTO := 0.00
+local _nF2_PLIQUI := 0.00
+local _nF2_TRANSP := ""
+local _nF2_NOTA   := ""
+local _nF2_MENNOTA:= ""
+Local _nF2_CHVNFE := ""
+local nopcao:=0
+local _VLEDICAO := .T. 
+nopcao:=0
+if len(alltrim(SF2->F2_CHVNFE))>0
+    MsgStop("Nota: "+ SF2->F2_DOC + " Serie: " + SF2->F2_SERIE + " já Transmitida !")
+    _VLEDICAO := .F. 
+endif
+_nF2_NOTA    := SF2->F2_DOC + " Serie: " + SF2->F2_SERIE
+_nF2_CHVNFE  := SF2->F2_CHVNFE
+_nF2_ESPECI1 := SF2->F2_ESPECI1
+_nF2_TRANSP  := SF2->F2_TRANSP
+_nF2_VOLUME1 := SF2->F2_VOLUME1
+_nF2_TRANSP  := SF2->F2_TRANSP
+_nF2_PBRUTO  := SF2->F2_PBRUTO
+_nF2_PLIQUI  := SF2->F2_PLIQUI
+_nF2_MENNOTA := FwNoAccent(SF2->F2_MENNOTA)
+_nF2_FRETE   := SF2->F2_FRETE
+_nF2_TPFRETE := SF2->F2_TPFRETE
+_nF2_COND   := SF2->F2_COND
+DEFINE MSDIALOG oNewDialog TITLE iif(_VLEDICAO,"AJUSTE NF-E ANTES DA TRANSMISSAO","VISUALIZAR")+" - NF-e : " + _nF2_NOTA + " " FROM 000, 000  TO 350, 600 COLORS 0, 16777215 PIXEL
+@ 010,010 SAY "Especie...:" OF oNewDialog PIXEL SIZE 060,007
+@ 010,070 MSGET _nF2_ESPECI1 PICTURE PesqPict("SF2","F2_ESPECI1") WHEN _VLEDICAO=.T. OF oNewDialog PIXEL SIZE 040,006
+@ 020,010 SAY "Volume....:" OF oNewDialog PIXEL SIZE 060,007
+@ 020,070 MSGET _nF2_VOLUME1 PICTURE PesqPict("SF2","F2_VOLUME1") WHEN _VLEDICAO=.T. OF oNewDialog PIXEL SIZE 040,006
+@ 030,010 SAY "Peso Bruto:" OF oNewDialog PIXEL SIZE 060,007
+@ 030,070 MSGET _nF2_PBRUTO PICTURE PesqPict("SF2","F2_PBRUTO")  WHEN _VLEDICAO=.T. OF oNewDialog PIXEL SIZE 040,006
+@ 040,010 SAY "Peso Liq..:" OF oNewDialog PIXEL SIZE 060,007
+@ 040,070 MSGET _nF2_PLIQUI PICTURE PesqPict("SF2","F2_PLIQUI")  WHEN _VLEDICAO=.T. OF oNewDialog PIXEL SIZE 040,006
+@ 050,010 SAY "Cond.Pagto: " + _nF2_COND OF oNewDialog PIXEL SIZE 060,007
+@ 060,010 SAY "FRETE     : " + TRANSFORM(_nF2_FRETE,PesqPict("SF2","F2_FRETE")) OF oNewDialog PIXEL SIZE 060,007
+@ 080,010 SAY "MENSAG.NOTA  :" OF oNewDialog PIXEL SIZE 120,007
+@ 080,070 MSGET _nF2_MENNOTA PICTURE PesqPict("SC5","C5_MENNOTA")  WHEN _VLEDICAO=.T.  OF oNewDialog PIXEL SIZE 190,006
+@ 090,010 SAY "Transp.    :" OF oNewDialog PIXEL SIZE 070,009
+@ 090,070 MSGET _nF2_TRANSP PICTURE PesqPict('SC5','C5_TRANSP')  WHEN _VLEDICAO=.T.  F3 CpoRetF3('C5_TRANSP','SA4') OF oNewDialog PIXEL SIZE 80,009 HASBUTTON 
+@ 100,010 SAY 'Tp.Frete   :'  OF oNewDialog PIXEL SIZE 060,009
+@ 100,070 MSGET _nF2_TPFRETE PICTURE PesqPict('SC5','C5_TPFRETE')  WHEN _VLEDICAO=.T.  OF oNewDialog PIXEL SIZE 040,006 
+@ 110,010 BUTTON "&Sair sem Gravar" SIZE 55 ,15 ACTION  oNewDialog:End() Of oNewDialog PIXEL
+@ 110,070 BUTTON "&Grava" SIZE 35 ,15 ACTION  (nopcao := 1, oNewDialog:End()) Of oNewDialog PIXEL
+ACTIVATE MSDIALOG oNewDialog CENTERED
+
+if nopcao =1 .and. _VLEDICAO 
+ RecLock("SF2",.F.)
+ SF2->F2_ESPECI1 := _nF2_ESPECI1
+ SF2->F2_VOLUME1 := _nF2_VOLUME1
+ SF2->F2_PBRUTO  := _nF2_PBRUTO
+ SF2->F2_PLIQUI  := _nF2_PLIQUI
+ SF2->F2_TPFRETE := _nF2_TPFRETE
+ SF2->F2_TRANSP  := _nF2_TRANSP 
+ SF2->F2_MENNOTA := _nF2_MENNOTA
+ MsUnlock("SF2")
+else
+ MsgStop("Saindo sem Alterar Nada na NF-e " + _nF2_NOTA )
+endif
+Return

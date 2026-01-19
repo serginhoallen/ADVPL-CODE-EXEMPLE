@@ -1,0 +1,16 @@
+/*para validar a entrada da nf no siga */
+
+If TRIM(M->CFORMUL) == "N" .AND. TRIM(M->CESPECIE) == "SPED"
+//    MsgStop("CHVNFE:"+PARAMIXB[1][13])
+    If Empty(PARAMIXB[1][13])
+               MSGSTOP("Favor informar o campo CHAVE NFE.")
+               lRet = .F.
+     else
+          If len(trim(PARAMIXB[1][13])) < 44
+               MSGSTOP("Favor informar o campo CHAVE NFE com 44 dígitos.")
+               lRet = .F.
+          Endif
+    end if
+EndIf
+
+Return (lRet) 

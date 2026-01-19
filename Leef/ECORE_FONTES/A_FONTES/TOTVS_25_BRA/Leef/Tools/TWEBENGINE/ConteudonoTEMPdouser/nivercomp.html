@@ -1,0 +1,86 @@
+    <script>
+        // [*Submit]
+        onClickSubmit = (e, form) => {
+            e.preventDefault()
+            
+            // Varre itens preenchidos
+            let elements = form.elements
+            let retToAdvpl = ""
+            for(let i = 0 ; i < elements.length ; i++){
+                let item = elements.item(i)
+                if (form.elements[i].type != "submit"){
+                    retToAdvpl += item.value
+                    // Se o proximo elemento for um submit nao insere o separador
+                    if (form.elements[i+1].type != "submit"){
+                        retToAdvpl += ","
+                    }
+                }
+            }
+            // Retorna informacoes do Form para o AdvPL
+            twebchannel.jsToAdvpl("<submit>", retToAdvpl)
+            form.reset()
+            document.getElementById("person").focus()
+            return false
+        }
+    </script>
+
+    <style>
+        /* [*CustomButton] */
+        .button {
+            padding: 10px; 
+            border-radius: 5px;
+            border: none;
+            color: #fff;
+            background-color: #007bff;
+            font-size: 14px;
+            width: 100px;
+            height: 40px; 
+        }
+        .button:hover{
+            background-color: #0069d9;
+        }
+        /* [*StyleSheet]*/
+        .divLine{
+            margin: 0;
+            margin-bottom: 2;
+            border-bottom-color: #ff0000;
+            border-bottom-style: dotted;
+            border-bottom-width: 1;
+        }
+    </style>
+
+    <script src="twebchannel.js"></script>
+    <script>
+        var niver_item
+        window.onload = function() {
+            niver_item = document.getElementById('niver-item');
+            // Fecha conexao entre o AdvPL e o JavaScript via WebSocket
+            twebchannel.connect( () => { console.log('Websocket Connected!'); } );
+            twebchannel.advplToJs = function(key, value) {
+                // ----------------------------------------------------------
+                // Insira aqui o tratamento para as mensagens vindas do AdvPL
+                // ----------------------------------------------------------
+                if (key === "<script>") {
+                    let tag = document.createElement('script');
+                    tag.setAttribute("type", "text/javascript");
+                    tag.innerText = value;
+                    document.getElementsByTagName("head")[0].appendChild(tag);
+                }
+                else if(key === "<niver-new>") {
+                    niver_item.innerHTML = value
+                }
+            }
+        };
+    </script>
+    <body>
+        <!--[*Form]-->
+        <form id="niverForm" onSubmit="return onClickSubmit(event, niverForm);" > 
+            <input type="text" id="person" value=" ">
+            <label for="person">Aniversariante</label>
+            
+            <input type="date" id="niver" value="2019-01-01">
+            <label for="niver">Niver</label>
+            <button class="button" id="btnSubmit">INSERIR</button> <!--[*CustomButton]-->
+        </form>
+        <div id="niver-item"/>
+    <body>

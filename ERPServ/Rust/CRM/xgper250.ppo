@@ -1,0 +1,620 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FIVEWIN.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Dialog.ch"
+#line 28 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Font.ch"
+#line 29 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PTMenu.ch"
+#line 31 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Print.ch"
+#line 33 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Colors.ch"
+#line 35 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Folder.ch"
+#line 37 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\msobject.ch"
+#line 38 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\VKey.ch"
+#line 42 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\WinApi.ch"
+#line 44 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCommand.ch"
+#line 47 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCSS.CH"
+#line 50 "PROTHEUS.CH"
+#line 3 "FIVEWIN.CH"
+#line 2 "e:\protheus12\rdmake\rh\xgper250.prx"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\GPER250.CH"
+#line 46 "e:\protheus12\rdmake\rh\xgper250.prx"
+Function U_XGPER250()
+LOCAL cDesc1  := "Relaçäo da Cesta Basica                                   "
+LOCAL cDesc2  := "Será impresso de acordo com os parametros solicitados pelo"
+LOCAL cDesc3  := "usuário."
+LOCAL cString := "SRA"
+LOCAL aOrd    := {"Centro de Custo","Matrícula","Nome","Centro de Custo + Nome"}
+
+
+
+
+Private aReturn  := {"Zebrado",1,"Administração",2,2,1,"",1 }
+Private NomeProg := "GPER250"
+Private aLinha   := {}
+Private nLastKey := 0
+Private cPerg    := "GPR250"
+
+
+
+
+Private aPosicao1 := {}
+Private aTotCc1   := {}
+Private aTotFil1  := {}
+Private aTotEmp1  := {}
+Private aInfo     := {}
+
+
+
+
+Private Titulo
+Private AT_PRG   := "GPER250"
+Private wCabec0  := 1
+Private wCabec1  := "FIL  C.CUSTO            MATRICULA  NOME                          CUSTO BENEFICIARIO  CUSTO EMPRESA  CUSTO TOTAL        VISTO"
+Private Contfl   := 1
+Private Li       := 0
+Private nTamanho := "M"
+
+
+
+
+pergunte("GPR250", .F. )
+
+cTit   :=" RELAÇÄO DA CESTA BASICA "
+Titulo :=" RELAÇÄO DA CESTA BASICA "
+wCabec1+=" "
+wCabec1+=" "
+
+
+
+
+wnrel:="GPER250"
+wnrel:=SetPrint(cString,wnrel,cPerg,cTit,cDesc1,cDesc2,cDesc3, .F. ,aOrd,,nTamanho)
+
+
+
+
+nOrdem     := aReturn[8]
+cFilDe     := mv_par01
+cFilAte    := mv_par02
+cCcDe      := mv_par03
+cCcAte     := mv_par04
+cMatDe     := mv_par05
+cMatAte    := mv_par06
+cNomeDe	   := mv_par07
+cNomeAte   := mv_par08
+lSalta     := If( mv_par09 == 1 , .T.  , .F.  )
+lAtualiza  := If( mv_par10 == 1 , .T.  , .F.  )
+dDpgto     := mv_par11
+nQualSal   := mv_par12
+cSituacao  := mv_par13
+cCategoria := mv_par14
+cSemana	   := mv_par15
+
+If nLastKey == 27
+	Return
+Endif
+
+SetDefault(aReturn,cString)
+
+If nLastKey == 27
+	Return
+Endif
+
+RptStatus({|lEnd| GR250Imp(@lEnd,wnRel,cString)},cTit)
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function GR250Imp(lEnd,WnRel,cString)
+
+
+
+LOCAL CbTxt
+LOCAL CbCont
+
+Local aBasica   := {}
+Local nCustFunc := 0
+Local nSalario  := 0
+Local nSalMes   := 0
+Local nSalDia   := 0
+Local nSalHora  := 0
+Local aOrdBag   := {}
+Local cArqMov   := cAliasMov := ""
+Local cMesArqRef:= StrZero(Month(dDataBase),2) + StrZero(Year(dDataBase),4)
+
+
+
+
+
+Local cAcessaSRA  := &( " { || " + ChkRH( "GPER250" , "SRA" , "2" ) + " } " )
+
+Private aCodFol   := {}
+Private aRoteiro  := {}
+
+
+
+
+If !OpenSrc( cMesArqRef, @cAliasMov, @aOrdBag, @cArqMov, dDataBase )
+	Return .f. 
+Endif
+
+dbSelectArea( "SRA" )
+If nOrdem == 1
+	dbSetOrder(2)
+ElseIf nOrdem == 2
+	dbSetOrder(1)
+ElseIf nOrdem == 3
+   dbSetOrder(3)
+ElseIf nOrdem == 4
+   dbSetOrder(8)
+Endif
+dbGoTop()
+
+If nOrdem == 1
+	dbSeek( cFilDe + cCcDe + cMatDe , .T.  )
+	cInicio := "SRA->RA_FILIAL + SRA->RA_CC + SRA->RA_MAT"
+	cFim    := cFilAte + cCcAte + cMatAte
+ElseIf nOrdem == 2
+	dbSeek( cFilDe + cMatDe , .T.  )
+	cInicio := "SRA->RA_FILIAL + SRA->RA_MAT"
+	cFim    := cFilAte + cMatAte
+ElseIf nOrdem == 3
+   dbSeek( cFilDe , .T.  )
+	cInicio := "SRA->RA_FILIAL"
+	cFim    := cFilAte
+ElseIf nOrdem == 4
+  	dbSeek( cFilDe + cCcDe + cNomeDe , .T.  )
+	cInicio := "SRA->RA_FILIAL + SRA->RA_CC + SRA->RA_NOME"
+	cFim    := cFilAte + cCcAte	+ cNomeAte
+Endif
+
+cFilialAnt := "  "
+cCcAnt     := Space(9)
+
+dbSelectArea( "SRA" )
+SetRegua(SRA->(RecCount()))
+
+While	!EOF() .And.  &cInicio <= cFim
+
+
+
+
+		IncRegua()
+
+		If lEnd
+			PrintOut(_PROW()+1,0,cCancel,,)
+			Exit
+		Endif
+
+		If SRA->RA_FILIAL # cFilialAnt
+
+
+			If !Fp_CodFol(@aCodFol,SRA->RA_FILIAL) .Or.  !CarBasica(@aBasica,SRA->RA_FILIAL) .Or.  !fInfo(@aInfo,SRA->RA_FILIAL)
+				Exit
+			Endif
+			dbSelectArea( "SRA" )
+			cFilialAnt := SRA->RA_FILIAL
+		Endif
+
+
+
+
+
+
+		If  (Sra->Ra_Mat < cMatDe) .Or.  (Sra->Ra_Mat > cMatAte) .Or.  (Sra->Ra_CC < cCcDe) .Or.  (Sra->Ra_CC > cCCAte) .Or.  (Sra->Ra_Nome < cNomeDe) .Or.  (Sra->Ra_Nome > cNomeAte)
+			fTestaTotal()
+			Loop
+		EndIf
+
+
+
+
+
+		IF !( SRA->RA_FILIAL $ fValidFil() ) .or.  !Eval( cAcessaSRA )
+	   		fTestaTotal()
+	   		Loop
+		EndIF
+
+
+
+
+		aPd := {}
+		If nQualSal # 2
+
+
+
+			fSalario(@nSalario,@nSalHora,@nSalDia,@nSalMes,"A")
+		Else
+			fSalInc(@nSalario,@nSalMes,@nSalHora,@nSalDia, .T. )
+		Endif
+
+
+
+
+		If SRA->RA_CESTAB # "S"
+			fTestaTotal()
+			Loop
+		Endif
+
+
+
+
+		If !( SRA->RA_SITFOLH $ cSituacao ) .OR.  !( SRA->RA_CATFUNC $ cCategoria )
+			fTestaTotal()
+			Loop
+		Endif
+
+
+
+
+
+
+		If ( cSemana = Space( 2 ) .And.  SRA->RA_TIPOPGT = "S" ) .Or.  ( cSemana # Space( 2 ) .And.  SRA->RA_TIPOPGT # "S" )
+			dbSkip()
+			Loop
+		Endif
+
+		nCustFunc := 0
+
+
+
+
+		If !Empty( cAliasMov )
+		    dbSelectArea( "SRC" )
+    		dbSetOrder( 1 )
+			DbSeek(SRA->RA_FILIAL + SRA->RA_MAT + aCodFol[156,1])
+			IF cSemana # "99" .And.  SRC->RC_SEMANA # cSemana
+				dbSkip()
+				Loop
+			Endif
+			nCustFunc := SRC->RC_VALOR
+			dbSelectArea( "SRA")
+			If nCustFunc = 0
+			   dbSkip()
+			   Loop
+			Endif
+		Else
+			If nSalMes >= aBasica[1,2] .And.  nSalMes <= aBasica[1,3]
+				nCustFunc := ( aBasica[1,1] * aBasica[1,4] ) / 100
+			ElseIf nSalMes >= aBasica[1,5] .And.  nSalMes <= aBasica[1,6]
+				nCustFunc := ( aBasica[1,1] * aBasica[1,7] ) / 100
+			ElseIf nSalMes >= aBasica[1,8] .And.  nSalMes <= aBasica[1,9]
+				nCustFunc := ( aBasica[1,1] * aBasica[1,10] ) / 100
+			ElseIf nSalMes >= aBasica[1,11] .And.  nSalMes <= aBasica[1,12]
+				nCustFunc := ( aBasica[1,1] * aBasica[1,13] ) / 100
+			ElseIf nSalMes >= aBasica[1,14] .And.  nSalMes <= aBasica[1,15]
+				nCustFunc := ( aBasica[1,1] * aBasica[1,16] ) / 100
+			Endif
+		Endif
+
+
+
+
+		aPosicao1:={}
+		Aadd(aPosicao1,{0,0,0,0})
+
+
+
+
+		nPos0 := nCustFunc
+		nPos1 := ( aBasica[1,1] - nCustFunc )
+		nPos2 := aBasica[1,1]
+		nPos3 := 1
+		Atualiza(@aPosicao1,1,nPos0,nPos1,nPos2,nPos3)
+
+
+
+
+		If lAtualiza
+			Begin Sequence; BeginTran()
+				If nCustFunc > 0
+					If aCodFol[156,1] # Space(3)
+						GravaSrc(SRA->RA_FILIAL,SRA->RA_MAT,aCodFol[156,1],dDpgto,SRA->RA_CC,cSemana,"V","G",0,nCustFunc,0)
+					EndIf
+				Endif
+				If ( aBasica[1,1] - nCustFunc ) > 0
+					If aCodFol[157,1] # Space(3)
+						GravaSrc(SRA->RA_FILIAL,SRA->RA_MAT,aCodFol[157,1],dDpgto,SRA->RA_CC,cSemana,"V","G",0,aBasica[1,1],0)
+					EndIf
+					If aCodFol[211,1] # Space(3)
+						GravaSrc(SRA->RA_FILIAL,SRA->RA_MAT,aCodFol[211,1],dDpgto,SRA->RA_CC,cSemana,"V","G",0,(aBasica[1,1]-nCustFunc),0)
+					EndIf
+				Endif
+			EndTran(); end
+		Endif
+
+
+
+
+		fAtuCont(@aToTCc1)
+		fAtuCont(@aTotFil1)
+		fAtuCont(@aTotEmp1)
+
+
+
+
+		fImpFun()
+		fTestaTotal()
+EndDo
+
+
+
+If !Empty( cAliasMov )
+	fFimArqMov( cAliasMov , aOrdBag , cArqMov )
+EndIf
+
+
+
+
+dbSelectArea( "SRA" )
+dbClearFilter()
+dbSetOrder(1)
+
+Set( 20, "SCREEN" )
+
+If aReturn[5] = 1
+	Set( 24, "" )
+	dbCommitAll()
+	ourspool(wnrel)
+Endif
+
+MS_FLUSH()
+
+
+Static Function CarBasica(aBasica,cFil)
+
+Local cAlias := Alias()
+Local nValCesta := 0
+Local nIniF1 := nFimF1 := nPerc1:= 0
+Local nIniF2 := nFimF2 := nPerc2:= 0
+Local nIniF3 := nFimF3 := nPerc3:= 0
+Local nIniF4 := nFimF4 := nPerc4:= 0
+Local nIniF5 := nFimF5 := nPerc5:= 0
+
+aBasica := {}
+
+dbSelectArea( "SRX" )
+If FPHIST82( SRA->RA_FILIAL , "35" , cFil + "1" )
+	nValCesta := Val(Substr(SRX->RX_TXT,01,11))
+	nIniF1    := Val(Substr(SRX->RX_TXT,12,11))
+	nFimF1    := Val(Substr(SRX->RX_TXT,23,11))
+	nPerc1    := Val(Substr(SRX->RX_TXT,34,07))
+	FPHIST82( SRA->RA_FILIAL , "35" , cFil + "2" )
+	nIniF2    := Val(Substr(SRX->RX_TXT,01,11))
+	nFimF2    := Val(Substr(SRX->RX_TXT,12,11))
+	nPerc2    := Val(Substr(SRX->RX_TXT,23,07))
+	nIniF3    := Val(Substr(SRX->RX_TXT,30,11))
+	nFimF3    := Val(Substr(SRX->RX_TXT,41,11))
+	nPerc3    := Val(Substr(SRX->RX_TXT,52,07))
+	FPHIST82( SRA->RA_FILIAL , "35" , cFil + "3" )
+	nIniF4    := Val(Substr(SRX->RX_TXT,01,11))
+	nFimF4    := Val(Substr(SRX->RX_TXT,12,11))
+	nPerc4    := Val(Substr(SRX->RX_TXT,23,07))
+	nIniF5    := Val(Substr(SRX->RX_TXT,30,11))
+	nFimF5    := Val(Substr(SRX->RX_TXT,41,11))
+	nPerc5    := Val(Substr(SRX->RX_TXT,52,07))
+ElseIf FPHIST82( SRA->RA_FILIAL , "35" , "  1" )
+	nValCesta := Val(Substr(SRX->RX_TXT,01,11))
+	nIniF1    := Val(Substr(SRX->RX_TXT,12,11))
+	nFimF1    := Val(Substr(SRX->RX_TXT,23,11))
+	nPerc1    := Val(Substr(SRX->RX_TXT,34,07))
+	dbSkip( 1 )
+	FPHIST82( SRA->RA_FILIAL , "35" , "  2" )
+	nIniF2    := Val(Substr(SRX->RX_TXT,01,11))
+	nFimF2    := Val(Substr(SRX->RX_TXT,12,11))
+	nPerc2    := Val(Substr(SRX->RX_TXT,23,07))
+	nIniF3    := Val(Substr(SRX->RX_TXT,30,11))
+	nFimF3    := Val(Substr(SRX->RX_TXT,41,11))
+	nPerc3    := Val(Substr(SRX->RX_TXT,52,07))
+	FPHIST82( SRA->RA_FILIAL , "35" , "  3" )
+	nIniF4    := Val(Substr(SRX->RX_TXT,01,11))
+	nFimF4    := Val(Substr(SRX->RX_TXT,12,11))
+	nPerc4    := Val(Substr(SRX->RX_TXT,23,07))
+	nIniF5    := Val(Substr(SRX->RX_TXT,30,11))
+	nFimF5    := Val(Substr(SRX->RX_TXT,41,11))
+	nPerc5    := Val(Substr(SRX->RX_TXT,52,07))
+Else
+	Set( 20, "SCREEN" )
+	HELP(" ",1,"GR250CESTA")
+	dbSelectArea( cAlias )
+	Return ( .F.  )
+Endif
+
+Aadd(aBasica,{nValCesta,nIniF1,nFimF1,nPerc1,nIniF2,nFimF2,nPerc2,nIniF3,nFimF3,nPerc3,nIniF4,nFimF4,nPerc4,nIniF5,nFimF5,nPerc5})
+
+dbSelectArea( cAlias )
+Return ( .T.  )
+
+
+Static Function Atualiza(aMatriz,nElem,nPos0,nPos1,nPos2,nPos3)
+
+aMatriz[nElem,1] := nPos0
+aMatriz[nElem,2] := nPos1
+aMatriz[nElem,3] := nPos2
+aMatriz[nElem,4] := nPos3
+
+Return Nil
+
+
+Static Function fTestaTotal
+
+dbSelectArea( "SRA" )
+cFilialAnt := SRA->RA_FILIAL
+cCcAnt     := SRA->RA_CC
+dbSkip()
+
+If Eof() .Or.  &cInicio > cFim
+	fImpCc()
+	fImpFil()
+	fImpEmp()
+Elseif cFilialAnt # SRA->RA_FILIAL
+	fImpCc()
+	fImpFil()
+Elseif cCcAnt # SRA->RA_CC
+	fImpCc()
+Endif
+
+Return Nil
+
+
+Static Function fImpFun()
+
+
+cDet := " "+SRA->RA_FILIAL+"  "+SUBS(SRA->RA_CC+SPACE(20),1,20)+"  "+SRA->RA_MAT+"  "+Left(SRA->RA_NOME,30)+"  "
+cDet += TRANSFORM(aPosicao1[1,1],"@E 9,999,999.99")+"  "+TRANSFORM(aPosicao1[1,3]-aPosicao1[1,1],"@E 9,999,999.99")+"  "
+cDet += TRANSFORM(aPosicao1[1,3],"@E 9,999,999.99")+"   "+REPLICATE("_",22)
+Impr(cDet,"C")
+cDet := " "
+Impr(cDet,"C")
+
+Return Nil
+
+
+Static Function fImpCc()
+
+Local lRetu1 := .T. 
+
+If Len(aTotCc1) == 0 .Or.  nOrdem # 1 .And.  nOrdem # 4
+	Return Nil
+Endif
+
+Impr("","C")
+cDet := "FILIAL: "+cFilialAnt+" CCTO: "+SUBS(cCcAnt+SPACE(20),1,20)+" - "+DescCc(cCcAnt,cFilialAnt)
+cDet += Space(7)+"CUSTO BENEF.    CUSTO EMPRESA      CUSTO TOTAL  CESTA BASICA"
+Impr(cDet,"C")
+
+lRetu1 := fImpComp(aTotCc1,1)
+
+aTotCc1 :={}
+
+cDet := Repl("=",132)
+Impr(cDet,"C")
+
+
+
+
+If lSalta
+	Impr("","P")
+Endif
+
+Return Nil
+
+
+Static Function fImpFil()
+
+Local lRetu1 := .T. 
+Local cDescFil
+
+If Len(aTotFil1) == 0
+	Return Nil
+Endif
+
+cDescFil := aInfo[1] + Space(23)
+cDet     := "FILIAL: "+cFilialAnt+" - "+cDescFil
+cDet     += Space(16)+"CUSTO BENEF.    CUSTO EMPRESA      CUSTO TOTAL  CESTA BASICA"
+Impr(cDet,"C")
+Impr("","C")
+
+lRetu1 := fImpComp(aTotFil1,1)
+
+aTotFil1 :={}
+
+cDet := Repl("#",132)
+Impr(cDet,"C")
+Impr("","P")
+
+Return Nil
+
+
+Static Function fImpEmp()
+
+Local lRetu1 := .T. 
+
+If Len(aTotEmp1) == 0
+	Return Nil
+Endif
+
+cDet := "Empresa: "+aInfo[3]
+cDet += Space(19)+"CUSTO BENEF.    CUSTO EMPRESA      CUSTO TOTAL  CESTA BASICA"
+Impr(cDet,"C")
+Impr("","C")
+
+lRetu1 := fImpComp(aTotEmp1,1)
+
+aTotEmp1 :={}
+
+Impr("","F")
+
+Return Nil
+
+
+Static Function fImpComp(aPosicao,nLugar)
+
+
+
+
+
+Local nResImp := 0
+Local nPos    := 0
+Local cCab1 , cCab2
+
+
+
+
+nPos := 1
+AeVal(aPosicao,{ |X| nResImp += ( X[1] + X[2] + X[3] ) })
+
+
+
+
+If nResImp > 0
+	cDet := Space(64) + TRANSFORM(aPosicao[nPos,1],"@E 999,999,999.99")
+	cDet += Space(03) + TRANSFORM(aPosicao[nPos,2],"@E 999,999,999.99")
+	cDet += Space(02) + TRANSFORM(aPosicao[nPos,3],"@E 999,999,999.99")
+	cDet += Space(05) + TRANSFORM(aPosicao[nPos,4],"@E 9999999")
+	Impr(cDet,"C")
+	Return ( .T.  )
+Else
+	Return ( .F.  )
+Endif
+
+
+Static Function fAtuCont(aArray1)
+
+Local x := 0
+Local z := 1
+
+If Len(aArray1) > 0
+	For x:= 1 To 4
+		aArray1[z,x] += aPosicao1[z,x]
+	Next
+Else
+	aArray1 := Aclone(aPosicao1)
+Endif
+
+Return Nil

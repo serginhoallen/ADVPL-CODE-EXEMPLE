@@ -1,0 +1,28 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Function U_MC010CUS()
+
+Local _nCustoAtual
+_nCustoAtual := ParamIxb[2]
+
+
+
+
+
+If (SB1->B1_PRCMRC == "S")
+  _nCustoAtual := SB1->B1_VLRMRC
+EndIf
+
+Return(_nCustoAtual)

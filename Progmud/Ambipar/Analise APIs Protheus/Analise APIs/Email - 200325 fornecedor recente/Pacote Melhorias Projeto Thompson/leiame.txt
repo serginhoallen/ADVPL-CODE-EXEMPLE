@@ -1,0 +1,3 @@
+1. Aplicar patch Patch_melhorias_thompson.ptm
+2. Rodar compatibilizador U_UPGRABAS
+3. Criar job para rodar programa AMBCOA01 para filial 32001

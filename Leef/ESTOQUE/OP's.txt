@@ -1,0 +1,14 @@
+Excluir:
+
+As OP's quando são iniciadas, geram movimentos na SH6 e na SD3
+
+para excluir OP's sem custos na MATA650 (Ordem de Produção)
+
+deve se excluir os movimentos na SH6 e SD3
+
+
+Consulta:
+
+SH6 – Movimentação da Produção
+SC2 - Ordens de Produção 
+SD3 – Movimentações Internas

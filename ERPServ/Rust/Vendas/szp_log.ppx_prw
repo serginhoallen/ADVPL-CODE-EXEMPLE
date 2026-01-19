@@ -1,0 +1,29 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\RWMAKE.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "RWMAKE.CH"
+#line 16 "e:\protheus12\rdmake\crm\szp_log.prw"
+Function U_SZP_LOG()
+
+
+
+
+
+lret := .t. 
+
+
+
+	DbSelectArea("SZP")
+If Reclock("SZP", .f. )
+
+	_FIELD->SZP->ZP_USER := SUBSTR(CUSUARIO,7,15)
+	_FIELD->SZP->ZP_DATAALT := DDATABASE
+	_FIELD->SZP->ZP_HORAALT := TIME()
+	MsUnlock()
+Endif
+
+
+
+
+
+
+Return lret

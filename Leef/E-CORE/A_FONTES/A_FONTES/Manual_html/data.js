@@ -1,0 +1,3 @@
+
+		let dataProject = {"projectName":"","tree":{"name":"raiz","files":[{"file":"PE_M460COND.PRW","uniqueName":"PE_M460COND.PRW"}],"paths":[]},"files":[{"fileName":"PE_M460COND.PRW","functionList":[{"functionName":"M460COND","author":"Douglas Bittencourt\r","description":"Rtona para posicionar a data iniciar para calculo das condições de pagamento evitando assim o dDatabase (chamado 60795)","example":[],"history":[],"link":[],"param":[],"return":[{"type":"variant","description":"Retorna data atual do Computador"}],"since":"6/23/2022\r","type":"function\r","version":"1.0\r"}]}]}
+		

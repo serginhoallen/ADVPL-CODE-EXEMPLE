@@ -1,0 +1,459 @@
+unit Relata;
+
+interface
+
+uses
+  Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
+  Dialogs, ComCtrls, StdCtrls, ExtCtrls, Buttons,DB, ADODB, DBTables,IniFiles,Printers;
+
+type
+  TfrmRelata = class(TForm)
+    grpData: TGroupBox;
+    data2: TDateTimePicker;
+    data1: TDateTimePicker;
+    grpCliente: TGroupBox;
+    edtClienteCodigo: TEdit;
+    edtClienteNome: TEdit;
+    grpProprietario: TGroupBox;
+    edtProprietarioCodigo: TEdit;
+    edtProprietarioNome: TEdit;
+    grpProduto: TGroupBox;
+    edtProdutoCodigo: TEdit;
+    edtProdutoNome: TEdit;
+    btRelatorio: TBitBtn;
+    StaticText1: TStaticText;
+    StaticText2: TStaticText;
+    cbRelatorio: TRadioGroup;
+    GroupBox3: TGroupBox;
+    edtCavalo: TEdit;
+    StaticText3: TStaticText;
+    btLimpar: TBitBtn;
+    rdgEmp: TRadioGroup;
+    rdgHora: TRadioGroup;
+    rdgOrdem: TRadioGroup;
+    chkCancel: TCheckBox;
+    procedure FormKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure BuscaProprietario;
+    procedure BuscaFornecedor;
+    procedure BuscaCliente;
+    procedure BuscaProduto;
+    procedure edtProdutoCodigoExit(Sender: TObject);
+    procedure edtClienteCodigoExit(Sender: TObject);
+    procedure edtProprietarioCodigoExit(Sender: TObject);
+    procedure FormKeyPress(Sender: TObject; var Key: Char);
+    procedure btRelatorioClick(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
+    procedure btLimparClick(Sender: TObject);
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  frmRelata: TfrmRelata;
+
+implementation
+
+uses MDI_balanca, busca, dados, QREPORT1;
+
+{$R *.dfm}
+
+procedure TfrmRelata.FormKeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  if VK_ESCAPE=key then MDI.mostramenu;
+end;
+
+
+// BUSCA PRODUTO  OK
+procedure TfrmRelata.BuscaProduto;
+begin
+ 
+  if ((trim(edtProdutoCodigo.text)='') or (trim(edtProdutoCodigo.text)='0')) then
+    exit;
+
+  with dados.DataModulo do begin
+    sqlAux.Close;
+    sqlAux.SQL.Clear;
+    sqlAux.SQL.Add(' select B1_COD, B1_DESC FROM SB1010');
+    sqlAux.SQL.Add(' WHERE B1_COD='+#39+trim(edtProdutoCodigo.text)+#39+' AND D_E_L_E_T_<>'+#39+'*'+#39);
+    sqlAux.ExecSQL;
+    sqlAux.open;
+
+    if (sqlAux.recordcount>0) then begin
+      edtProdutoNome.Text:=trim(sqlAux.fieldbyname('B1_DESC').asstring);
+      btRelatorio.setfocus;
+      end
+    else begin
+      sqlBusca.Close;
+      sqlBusca.SQL.Clear;
+      sqlBusca.SQL.Add(' select B1_COD AS "CODIGO", B1_DESC "DESCRICAO" FROM SB1010');
+      sqlBusca.SQL.Add(' WHERE D_E_L_E_T_<>'#39+'*'+#39+ ' ORDER BY B1_DESC');
+      sqlBusca.ExecSQL;
+      sqlBusca.open;
+      sqlBusca.Locate('DESCRICAO',trim(edtProdutoCodigo.Text), [loCaseInsensitive, loPartialKey]);
+
+      POP_BUSCA.dbgBusca.Columns[0].Width:=100; //CODIGO
+      POP_BUSCA.dbgBusca.Columns[1].Width:=450; //DESCRICAO
+
+      pop_busca.ShowModal;
+      if (pop_busca.retorno) then begin
+        edtProdutoCodigo.Text:=trim(sqlBusca.fieldbyname('CODIGO').asstring);
+        edtProdutoNome.Text:=trim(sqlBusca.fieldbyname('DESCRICAO').asstring);
+        btRelatorio.setfocus;
+        end
+      else begin
+        edtProdutoCodigo.Text:='0';
+        edtProdutoNome.clear;
+        edtProdutoCodigo.setfocus;
+      end;
+    end;
+  end;
+end;
+
+ // BUSCA PROPRIETARIO/TRANSPORTADOR  ok
+procedure TfrmRelata.BuscaProprietario;
+begin
+  if ((trim(edtProprietarioCodigo.text)='') OR (trim(edtProprietarioCodigo.text)='0'))then
+    exit;
+
+  with dados.DataModulo do begin
+    sqlAux.Close;
+    sqlAux.SQL.Clear;
+    sqlAux.SQL.Add(' select A2_COD, A2_NOME FROM SA2010');
+    sqlAux.SQL.Add(' WHERE A2_COD='+#39+trim(edtProprietarioCodigo.text)+#39+' AND D_E_L_E_T_<>'+#39+'*'+#39);
+    sqlAux.open;
+
+    if (sqlAux.RecordCount>0) then begin
+      edtProprietarioNome.Text:=trim(sqlAux.fieldbyname('A2_NOME').asstring);
+      if (edtClienteCodigo.CanFocus) then edtClienteCodigo.setfocus;
+      end
+    else begin
+      sqlBusca.Close;
+      sqlBusca.SQL.Clear;
+      sqlBusca.SQL.Add(' select A2_COD AS "CODIGO", A2_NOME AS "NOME", A2_MUN AS "CIDADE" , A2_CGC AS "CGC", A2_INSCR AS "INSCR" FROM SA2010');
+      sqlBusca.SQL.Add(' WHERE  A2_COD<>'+#39+#39+' AND A2_NOME<>'+#39+#39);
+      sqlBusca.SQL.Add(' AND SA2010.D_E_L_E_T_<>'+#39+'*'+#39);
+
+      if (strtointdef(trim(edtProprietarioCodigo.Text),-5)=-5) then
+        sqlBusca.SQL.Add(' ORDER BY A2_NOME')
+      else
+        sqlBusca.SQL.Add(' ORDER BY A2_CGC');
+
+      sqlBusca.ExecSQL;
+      sqlBusca.open;
+
+      if (strtointdef(trim(edtProprietarioCodigo.Text),-5)=-5) then
+         sqlBusca.Locate('NOME',trim(edtProprietarioCodigo.Text), [loCaseInsensitive, loPartialKey])
+      else
+         sqlBusca.Locate('CGC',trim(edtProprietarioCodigo.Text), [loCaseInsensitive, loPartialKey]);
+
+      POP_BUSCA.dbgBusca.Columns[0].Width:=100; //CODIGO
+      POP_BUSCA.dbgBusca.Columns[1].Width:=350; //CNOME
+      POP_BUSCA.dbgBusca.Columns[2].Width:=200; //CIDADE
+      POP_BUSCA.dbgBusca.Columns[3].Width:=175; //CGC
+      POP_BUSCA.dbgBusca.Columns[4].Width:=175; //INSCR
+
+      pop_busca.ShowModal;
+
+      if (pop_busca.retorno) then begin
+        edtProprietarioCodigo.Text:=trim(sqlBusca.fieldbyname('CODIGO').asstring);
+        edtProprietarioNome.Text:=trim(sqlBusca.fieldbyname('NOME').asstring);
+        edtClienteCodigo.setfocus;
+        end
+      else begin
+        edtProprietarioCodigo.Text:='0';
+        edtProprietarioCodigo.setfocus;
+      end;
+    end;
+  end;
+end;
+
+
+//BUSCA FORNECEDOR   ok
+procedure TfrmRelata.BuscaFornecedor;
+begin
+ if ((trim(edtClienteCodigo.text)='') or (trim(edtClienteCodigo.text)='0')) then
+    exit;
+
+  with dados.DataModulo do begin
+    sqlAux.Close;
+    sqlAux.SQL.Clear;
+    sqlAux.SQL.Add(' select A2_COD, A2_NOME FROM SA2010');
+    sqlAux.SQL.Add(' WHERE A2_COD='+#39+trim(edtClienteCodigo.text)+#39+' AND D_E_L_E_T_<>'+#39+'*'+#39);
+    sqlAux.ExecSQL;
+    sqlAux.open;
+
+    if (sqlAux.recordcount>0) then begin
+      edtClienteNome.Text:=trim(sqlAux.fieldbyname('A2_NOME').asstring);
+      edtProdutoCodigo.setfocus;
+      end
+    else begin
+      sqlBusca.Close;
+      sqlBusca.SQL.Clear;
+      sqlBusca.SQL.Add(' select A2_COD AS "CODIGO", A2_NOME AS "NOME", A2_MUN  AS "CIDADE" , A2_CGC AS "CGC", A2_INSCR AS "INSCR" FROM SA2010');
+      sqlBusca.SQL.Add(' WHERE D_E_L_E_T_<>'+#39+'*'+#39+ ' AND A2_NOME<>'+#39+#39+' AND A2_COD<>'+#39+#39);
+      sqlBusca.ExecSQL;
+      sqlBusca.open;
+
+      if (strtointdef(trim(edtClienteCodigo.text),-5)=-5) then
+        sqlBusca.SQL.Add(' ORDER BY A2_NOME')
+      else
+        sqlBusca.SQL.Add(' ORDER BY A2_CGC');
+
+      sqlBusca.ExecSQL;
+      sqlBusca.open;
+
+      if (strtointdef(trim(edtClienteCodigo.text),-5)=-5) then
+        sqlBusca.Locate('NOME',trim(edtClienteCodigo.text), [loCaseInsensitive, loPartialKey])
+      else
+        sqlBusca.Locate('CGC',trim(edtClienteCodigo.text), [loCaseInsensitive, loPartialKey]);
+
+      POP_BUSCA.dbgBusca.Columns[0].Width:=100; //CODIGO
+      POP_BUSCA.dbgBusca.Columns[1].Width:=350; //NOME
+      POP_BUSCA.dbgBusca.Columns[2].Width:=200; //CIDADE
+      POP_BUSCA.dbgBusca.Columns[3].Width:=175; //CGC
+      POP_BUSCA.dbgBusca.Columns[4].Width:=175; //INSCR
+
+      pop_busca.ShowModal;
+      if (pop_busca.retorno) then begin
+        edtClienteCodigo.Text:=trim(sqlBusca.fieldbyname('CODIGO').asstring);
+        edtClienteNome.Text:=trim(sqlBusca.fieldbyname('NOME').asstring);
+        edtProdutoCodigo.setfocus;
+        end
+      else begin
+        edtClienteCodigo.Text:='0';
+        edtClienteNome.clear;
+        edtClienteCodigo.setfocus;
+      end;
+    end;
+  end;
+
+end;
+
+//BUSCA CLIENTE    ok
+procedure TfrmRelata.BuscaCliente;
+begin
+  if ((trim(edtClienteCodigo.text)='') or (trim(edtClienteCodigo.text)='0')) then
+    exit;
+
+  with dados.DataModulo do begin
+    sqlAux.Close;
+    sqlAux.SQL.Clear;
+    sqlAux.SQL.Add(' select A1_COD, A1_NOME FROM SA1010');
+    sqlAux.SQL.Add(' WHERE A1_COD='+#39+trim(edtClienteCodigo.text)+#39+' AND D_E_L_E_T_<>'+#39+'*'+#39);
+    sqlAux.ExecSQL;
+    sqlAux.open;
+
+    if (sqlAux.recordcount>0) then begin
+      edtClienteNome.Text:=trim(sqlAux.fieldbyname('A1_NOME').asstring);
+      if (edtProdutoCodigo.CanFocus) then edtProdutoCodigo.setfocus;
+      end
+    else begin
+      sqlBusca.Close;
+      sqlBusca.SQL.Clear;
+      sqlBusca.SQL.Add(' select A1_COD AS "CODIGO", A1_NOME AS "NOME", A1_MUN  AS "CIDADE" , A1_CGC AS "CGC", A1_INSCR AS "INSCR" FROM SA1010');
+      sqlBusca.SQL.Add(' WHERE D_E_L_E_T_<>'+#39+'*'+#39+ ' AND A1_NOME<>'+#39+#39+' AND A1_COD<>'+#39+#39);
+      sqlBusca.ExecSQL;
+      sqlBusca.open;
+
+      if (strtointdef(trim(edtClienteCodigo.text),-5)=-5) then
+        sqlBusca.SQL.Add(' ORDER BY A1_NOME')
+      else
+        sqlBusca.SQL.Add(' ORDER BY A1_CGC');
+
+      sqlBusca.ExecSQL;
+      sqlBusca.open;
+
+      if (strtointdef(trim(edtClienteCodigo.text),-5)=-5) then
+        sqlBusca.Locate('NOME',trim(edtClienteCodigo.text), [loCaseInsensitive, loPartialKey])
+      else
+        sqlBusca.Locate('CGC',trim(edtClienteCodigo.text), [loCaseInsensitive, loPartialKey]);
+
+      POP_BUSCA.dbgBusca.Columns[0].Width:=100; //CODIGO
+      POP_BUSCA.dbgBusca.Columns[1].Width:=350; //NOME
+      POP_BUSCA.dbgBusca.Columns[2].Width:=200; //CIDADE
+      POP_BUSCA.dbgBusca.Columns[3].Width:=175; //CGC
+      POP_BUSCA.dbgBusca.Columns[4].Width:=175; //INSCR
+
+      pop_busca.ShowModal;
+      if (pop_busca.retorno) then begin
+        edtClienteCodigo.Text:=trim(sqlBusca.fieldbyname('CODIGO').asstring);
+        edtClienteNome.Text:=trim(sqlBusca.fieldbyname('NOME').asstring);
+        edtProdutoCodigo.setfocus;
+        end
+      else begin
+        edtClienteCodigo.Text:='0';
+        edtClienteNome.clear;
+        edtClienteCodigo.setfocus;
+      end;
+    end;
+  end;
+end;
+
+procedure TfrmRelata.edtProdutoCodigoExit(Sender: TObject);
+begin
+  BuscaProduto;
+end;
+
+procedure TfrmRelata.edtClienteCodigoExit(Sender: TObject);
+begin
+  if (cbRelatorio.Buttons[1].Checked) then
+    BuscaCliente
+  else if (cbRelatorio.Buttons[0].Checked) then
+    BuscaFornecedor;
+end;
+
+procedure TfrmRelata.edtProprietarioCodigoExit(Sender: TObject);
+begin
+  BuscaProprietario;
+end;
+
+procedure TfrmRelata.FormKeyPress(Sender: TObject; var Key: Char);
+begin
+  if key=#13 then  begin
+    Perform (CM_DialogKey, VK_TAB, 0);
+    key:=#0;
+  end;
+end;
+
+procedure TfrmRelata.btRelatorioClick(Sender: TObject);
+var
+ condicao:string;
+begin
+  condicao:='SELECT * FROM ZBB010 WHERE D_E_L_E_T_<>'+#39+'*'+#39;
+
+if (chkCancel.Checked=true) then begin
+    QuickReport1.AdoQr.Close;
+    QuickReport1.AdoQr.SQL.Clear;
+    condicao:=condicao+' AND ZBB_CANCEL=9';  // SOMENTE OS CANCELADOS.
+    condicao:=condicao+' AND ZBB_DATAEN>='+#39+FormatDateTime('YYYYMMDD',data1.Date)+#39;
+    condicao:=condicao+' AND ZBB_DATAEN<='+#39+FormatDateTime('YYYYMMDD',data2.Date)+#39;
+    QuickReport1.AdoQr.SQL.Add(condicao +' ORDER BY ZBB_DSFORN, ZBB_TCK');
+    QuickReport1.QRGroup1.Expression  :='AdoQr.ZBB_DSFORN';
+    QuickReport1.QRDBText12.DataField :='ZBB_CDFORN';
+    QuickReport1.QRDBText3.DataField  :='ZBB_DSFORN';
+    QuickReport1.AdoQr.Open;
+    QuickReport1.QRLabel21.Caption:='CANCELADOS';
+    QuickReport1.QRLabel22.Caption:=FormatDateTime('dd/mm/yy',Data1.Date);
+    QuickReport1.QRLabel23.Caption:=FormatDateTime('dd/mm/yy',Data2.Date);
+    QuickReport1.QRLabel24.Caption:='TODAS';
+end
+  else
+  begin
+    if cbRelatorio.ItemIndex=2 then begin
+      //PATIO
+      condicao:=condicao+' AND ZBB_DATASA='+#39+''+#39;
+      QuickReport1.QRLabel3.Caption:='Dt Ent';
+      end
+    else begin
+      // PERIODO DATA
+      // PERIODO HORA
+      QuickReport1.QRLabel3.Caption:='Dt Sai';
+      if rdgHora.ItemIndex=0 then begin
+        condicao:=condicao+' AND ZBB_DATASA>='+#39+FormatDateTime('YYYYMMDD',data1.Date)+#39;
+        condicao:=condicao+' AND ZBB_DATASA<='+#39+FormatDateTime('YYYYMMDD',data2.Date)+#39;
+        end
+      else begin
+        condicao:=condicao+' AND (ZBB_DATASA+ZBB_HORASA>='+QUOTEDSTR(FormatDateTime('YYYYMMDD',data1.Date)+'07:30')+')';
+        condicao:=condicao+' AND (ZBB_DATASA+ZBB_HORASA<='+QUOTEDSTR(FormatDateTime('YYYYMMDD',data2.Date)+'07:29')+')';
+        QuickReport1.QRLabel32.Caption:='07:30 de';
+        QuickReport1.QRLabel33.Caption:='07:29 de';
+      end;
+    end;
+
+    condicao:=condicao+' AND ZBB_CANCEL<9';  // NÃO TRAZ OS CANCELADOS.
+
+    //RECEBIMENTO
+    if cbRelatorio.ItemIndex=0 then
+      condicao:=condicao+' AND ZBB_PESOEN>ZBB_PESOSA AND ZBB_PESOSA>0'
+    else if cbRelatorio.ItemIndex=1 then
+      condicao:=condicao+' AND ZBB_PESOEN<ZBB_PESOSA ';
+
+    //PLACA
+    if (trim(edtCavalo.Text)<>'') then begin
+       condicao:=condicao+' AND ZBB_PLACAV='+#39+trim(edtCavalo.Text)+#39;
+       QuickReport1.QRLabel29.Caption:=edtCavalo.Text;
+    end;
+
+    //PRODUTO
+    if (trim(edtProdutoCodigo.Text)<>'') then begin
+      if (trim(edtProdutoCodigo.Text)='0') then
+        condicao:=condicao+' AND ZBB_DSPROD LIKE '+ quotedstr('%'+trim(edtProdutoNome.Text)+'%')
+    else
+      condicao:=condicao+' AND ZBB_CDPROD='+#39+trim(edtProdutoCodigo.Text)+#39;
+      QuickReport1.QRLabel26.Caption:=edtProdutoCodigo.Text+'-'+edtProdutoNome.Text;
+    end;
+
+    //PROPRIETARIO
+    if (trim(edtProprietarioCodigo.Text)<>'') then begin
+      if (trim(edtProprietarioCodigo.Text)='0') then
+        condicao:=condicao+' AND ZBB_DSTRAN LIKE '+ quotedstr(trim(edtProprietarioNome.Text)+'%')
+      else
+        condicao:=condicao+' AND ZBB_CDTRAN='+#39+trim(edtProprietarioCodigo.Text)+#39;
+      QuickReport1.QRLabel30.Caption:=edtProprietarioCodigo.Text+'-'+edtProprietarioNome.Text;
+    end;
+
+    //FORNECEDOR
+    if (trim(edtClienteCodigo.Text)<>'') then begin
+      if (trim(edtClienteCodigo.Text)='0') then
+        condicao:=condicao+' AND ZBB_DSFORN LIKE'+ quotedstr(trim(edtClienteNome.Text)+'%')
+      else
+        condicao:=condicao+' AND ZBB_CDFORN='+#39+trim(edtClienteCodigo.Text)+#39;
+      QuickReport1.QRLabel25.Caption:=edtClienteCodigo.Text+'-'+edtClienteNome.Text;
+    end;
+
+    if copy(rdgEmp.Items[rdgEmp.ItemIndex],1,2)<>'99' then begin
+      condicao:=condicao+' AND ZBB_FILIAL='+quotedstr(copy(rdgEmp.Items[rdgEmp.ItemIndex],1,2));
+      QuickReport1.QRLabel24.Caption:=rdgEmp.Items[rdgEmp.ItemIndex];
+    end;
+
+    QuickReport1.AdoQr.Close;
+    QuickReport1.AdoQr.SQL.Clear;
+    QuickReport1.QRGroup1.Expression:='AdoQr.ZBB_DSPROD';
+
+    if rdgOrdem.ItemIndex=0 then
+      QuickReport1.AdoQr.SQL.Add(condicao +' ORDER BY ZBB_DSPROD, ZBB_TCK')
+    else if rdgOrdem.ItemIndex=1 then
+      QuickReport1.AdoQr.SQL.Add(condicao +' ORDER BY ZBB_DSPROD, ZBB_DSFORN')
+    else begin
+      QuickReport1.AdoQr.SQL.Add(condicao +' ORDER BY ZBB_DSFORN, ZBB_TCK');
+      QuickReport1.QRGroup1.Expression  :='AdoQr.ZBB_DSFORN';
+      QuickReport1.QRDBText12.DataField :='ZBB_CDFORN';
+      QuickReport1.QRDBText3.DataField  :='ZBB_DSFORN';
+    end;
+     QuickReport1.AdoQr.Open;
+     QuickReport1.QRLabel21.Caption:=cbRelatorio.Items[cbRelatorio.itemIndex];
+     QuickReport1.QRLabel22.Caption:=FormatDateTime('dd/mm/yy',Data1.Date);
+     QuickReport1.QRLabel23.Caption:=FormatDateTime('dd/mm/yy',Data2.Date);
+end;
+    QuickReport1.Prepare;
+    QuickReport1.Preview;
+  //  QuickReport1.AdoQr.Close;
+end;
+
+procedure TfrmRelata.FormCreate(Sender: TObject);
+begin
+  TOP:=0;
+  LEFT:=0;
+  data1.Date:=date;
+  data2.Date:=date;
+end;
+
+procedure TfrmRelata.btLimparClick(Sender: TObject);
+begin
+  edtcavalo.Clear;
+  edtClientecodigo.Clear;
+  edtClientenome.Clear;
+  edtProprietariocodigo.Clear;
+  edtProprietarionome.Clear;
+  edtProdutocodigo.Clear;
+  edtProdutonome.Clear;
+  chkCancel.Checked:=false;
+end;
+
+end.
+
+

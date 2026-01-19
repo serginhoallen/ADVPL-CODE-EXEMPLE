@@ -1,0 +1,18 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\RWMAKE.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "RWMAKE.CH"
+#line 16 "e:\protheus12\rdmake\vendas\obsprop.prw"
+Function U_ObsProp
+
+
+
+
+Local _Texto    := ""
+
+_Texto := oemtoansi("As quantidades informadas foram ESTIMADAS pelo rendimento teórico, baseadas nas informações dos Boletins Técnicos. Essas quantidades podem variar para mais ou para menos, de acordo com as condições do substrato, possíveis perdas do produto durante a preparação, desperdícios, condições climáticas, geometria das peças e equipamentos, perfil de rugosidade, o método de aplicação adotado e a habilidade dos aplicadores; não representando compromisso ou responsabilidade intrínseca da RESINAR.")
+
+
+
+
+
+Return(_Texto)

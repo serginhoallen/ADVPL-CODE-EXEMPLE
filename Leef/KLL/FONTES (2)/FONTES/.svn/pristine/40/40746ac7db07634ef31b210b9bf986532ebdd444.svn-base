@@ -1,0 +1,198 @@
+#include 'protheus.ch'
+#include 'parmtype.ch'
+#INCLUDE "TOTVS.CH"
+#INCLUDE "TOPCONN.CH"
+#INCLUDE "TBICONN.CH"
+#INCLUDE "PARMTYPE.CH"
+#INCLUDE "FILEIO.CH"
+#INCLUDE "FWCOMMAND.CH"
+
+/*/{Protheus.doc} KLLBI005
+OPS FIRMES
+
+@type function
+@author Rafael Scheibler
+@since 09/01/2021
+@version P12.1.25
+
+@return char
+/*/
+
+User function KLLBI005()
+
+Local cPerg     := PadR("KLLBI005",10)
+
+Private nTotalReg := 0
+Private aDados      := {}
+Private cMailAdd    := ""
+
+If Pergunte(cPerg,.T.)
+    Processa({|| xProcApo()}, "Carregando dados ... " )
+ENDIF
+
+Return
+
+//Processamento 
+Static Function xProcApo()
+
+Local cquery := ""
+Private cAlias  := GetNextAlias()
+
+cQuery := "SELECT DISTINCT H6_OP AS OP,A.H6_PRODUTO AS PRODUTO,OP.C2_EMISSAO AS EMISSAO,OP.C2_QUJE + OP.C2_PERDA QTDEPROD, "
+cQuery += "(CASE "
+cQuery += "  WHEN OP.C2_DATRF <> ' ' THEN OP.C2_DATRF "
+cQuery += "  ELSE H6_DTAPONT "
+cQuery += "  END) AS DTAPONT, "
+
+cQuery += "CASE "
+cQuery += "  WHEN H6_RECURSO LIKE '1%'  THEN 'SOLDA' "
+cQuery += "  WHEN H6_RECURSO LIKE '20%' THEN 'CORTE' "
+cQuery += "  WHEN H6_RECURSO LIKE '21%' THEN 'CORTE' "
+cQuery += "  WHEN H6_RECURSO LIKE '28%' THEN 'CORTE' "
+cQuery += "  WHEN H6_RECURSO LIKE '24%' THEN 'USINAGEM' "
+cQuery += "  WHEN H6_RECURSO LIKE '25%' THEN 'SOLDA VIGA' "
+cQuery += "  WHEN H6_RECURSO LIKE '26%' THEN 'DOBRA' "
+cQuery += "  WHEN H6_RECURSO LIKE '4%'  THEN 'MONTAGEM' "
+cQuery += "  WHEN H6_RECURSO LIKE '5%'  THEN 'USINAGEM' "
+cQuery += "  WHEN H6_RECURSO LIKE '60%' THEN 'PINTURA' "
+cQuery += "  WHEN H6_RECURSO LIKE '61%' THEN 'PINTURA' "
+cQuery += "  WHEN H6_RECURSO LIKE '62%' THEN 'PINTURA' "
+cQuery += "  WHEN H6_RECURSO LIKE '64%' THEN 'DOBRA' "
+cQuery += "  WHEN H6_RECURSO LIKE '7%'  THEN 'DOBRA' "
+cQuery += "  WHEN H6_RECURSO LIKE '8%'  THEN 'PINTURA' "
+cQuery += "  WHEN H6_RECURSO LIKE '90%' THEN 'SERVICO EXTERNO' "
+cQuery += "  WHEN H6_RECURSO LIKE '93%' THEN 'EXPEDICAO' "
+cQuery += "  WHEN H6_RECURSO LIKE '95%' THEN 'FERRAMENTARIA' "
+cQuery += "  ELSE 'NAO CLASSIFICADO' "
+cQuery += "END AS RECURSO "
+     
+cQuery += "FROM "+RetSqlName("SC2")+" OP "
+cQuery += "LEFT OUTER JOIN "+RetSqlName("SH6")+" A ON OP.C2_NUM||OP.C2_ITEM||OP.C2_SEQUEN = A.H6_OP "
+
+cQuery += "WHERE OP.C2_QUJE <> '0' AND OP.D_E_L_E_T_ <> '*' AND A.D_E_L_E_T_ <> '*' "
+
+//DATA INICIAL
+cQuery += "AND (CASE "
+cQuery += "     WHEN OP.C2_DATRF <> ' ' THEN OP.C2_DATRF "
+cQuery += "     ELSE H6_DTAPONT "
+cQuery += "     END) >= '"+DTOS(MV_PAR01)+"' "
+
+//DATA FINAL
+cQuery += "AND (CASE "
+cQuery += "     WHEN OP.C2_DATRF <> ' ' THEN OP.C2_DATRF "
+cQuery += "     ELSE H6_DTAPONT "
+cQuery += "     END) <= '"+DTOS(MV_PAR02)+"' "
+
+//ENTRE OPS
+cQuery += "AND A.H6_OP >= '"+MV_PAR03+"' AND A.H6_OP <= '"+MV_PAR04+"' "
+
+//ENTRE RECURSOS
+cQuery += "AND A.H6_RECURSO >= '"+MV_PAR05+"' AND A.H6_RECURSO <= '"+MV_PAR06+"' "
+
+//ENTRE RECURSOS
+
+cQuery += "ORDER BY (CASE  WHEN OP.C2_DATRF <> ' ' THEN OP.C2_DATRF  ELSE H6_DTAPONT  END), H6_OP "
+
+DbUseArea( .T., "TOPCONN", TcGenQry( Nil, Nil, cQuery ), cAlias , .F., .F. )
+
+DBSelectArea(cAlias)
+(cAlias)->(DBGotop())
+
+nTotalReg := Contar(cAlias, "!EOF()")
+(cAlias)->(DBGoTop())
+ProcRegua(nTotalReg)
+
+IF !(cAlias)->(eof()) .and. nTotalReg <= 1048576
+    ExpExcel()
+elseif !(cAlias)->(eof()) .and. nTotalReg > 1048576
+    MsgAlert("Consulta excede o número máximo de linhas do Excel!","PROCESSO ABORTADO")
+elseif (cAlias)->(eof())
+    MsgAlert("Não há dados para exibir.","A T E N Ç Ã O")
+ENDIF
+
+(cAlias)->(DBCloseArea())
+
+Return
+
+
+//Rotina para exportar para Excel
+Static Function ExpExcel()
+
+Local cArquivo  := CriaTrab(NIL,.F.)+".xml"
+Local cPath     := GetTempPath()
+Local cEmissao := "De " + dTOC(MV_PAR01) + " ate " + dTOC(MV_PAR02) //DTOC(DATE()) + " - " + TIME()
+
+Local oExcel
+Local oExcelApp
+
+Private cArqAnexo := ""
+
+aColunas := {}
+aLocais := {} 
+oBrush1 := TBrush():New(, RGB(193,205,205))
+ 
+// Verifica se o Excel está instalado na máquina
+If !ApOleClient("MSExcel")
+    MsgAlert("Microsoft Excel não instalado!")
+    Return
+EndIf
+
+oExcel  := FWMSExcel():New()
+cAba    := "QTDE"
+cTabela := "QUANTIDADE PRODUZIDA - " + cEmissao
+
+// Criação de nova aba 
+oExcel:AddworkSheet(cAba)
+
+// Criação de tabela
+oExcel:AddTable (cAba,cTabela)
+
+//OP,PRODUTO,EMISSAO,ENTREGA,QUANTIDADE,SETOR,STATUS,TIPOOP,BASECALC,AUTOR
+
+// Criação de colunas 
+oExcel:AddColumn(cAba,cTabela,"OP"         ,1,1,.F.) 
+oExcel:AddColumn(cAba,cTabela,"PRODUTO"    ,1,1,.F.)
+oExcel:AddColumn(cAba,cTabela,"EMISSAO"    ,1,1,.F.)
+
+oExcel:AddColumn(cAba,cTabela,"QTDE PRODUZIDA"   ,3,2,.F.) 
+
+oExcel:AddColumn(cAba,cTabela,"DATA APONTAMENTO"       ,1,1,.F.)
+oExcel:AddColumn(cAba,cTabela,"MES"           ,1,1,.F.)
+oExcel:AddColumn(cAba,cTabela,"GRUPO RECURSO" ,1,1,.F.)
+
+DBSelectArea(cAlias)
+(cAlias)->(DBGotop())
+
+nCount := 0
+
+While (cAlias)->(!eof())
+
+    nCount ++
+
+    IncProc("Atualizando registro ... " + cvaltochar(nCount) + " de " + cvaltochar(nTotalReg))
+ 
+    // Criação de Linhas 
+    oExcel:AddRow(cAba,cTabela, { (cAlias)->OP,;
+                                  (cAlias)->PRODUTO,; 
+                                  STOD((cAlias)->EMISSAO),;
+                                  (cAlias)->QTDEPROD,; 
+                                  STOD((cAlias)->DTAPONT),;
+                                  UPPER(MES(STOD((cAlias)->DTAPONT))),;
+                                  (cAlias)->RECURSO })
+    (cAlias)->(DBSkip())
+Enddo
+
+If !Empty(oExcel:aWorkSheet)
+
+    oExcel:Activate()
+    oExcel:GetXMLFile(cArquivo)
+
+    CpyS2T("\SYSTEM\"+cArquivo, cPath)
+    
+    oExcelApp := MsExcel():New()
+    oExcelApp:WorkBooks:Open(cPath+cArquivo) // Abre a planilha
+    oExcelApp:SetVisible(.T.)
+
+EndIf
+
+Return

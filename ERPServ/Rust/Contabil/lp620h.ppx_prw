@@ -1,0 +1,130 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 14 "e:\protheus12\rdmake\lancamentos\lp620h.prw"
+Function U_LP620H()
+
+     _cHist := ""
+     _cSeq  := SI5->I5_SEQUENC
+
+     dbSelectArea("SI8")
+     dbGotop()
+
+     do case
+        case SI5->I5_CODIGO == "620"
+             do case
+                case _cSeq == "01"
+                     if ALLTRIM(SC5->C5_RR_TM) == "Z"
+                        dbSeek(xFilial("SI8")+"054")
+                     elseif ALLTRIM(SC5->C5_RR_TM) == "7"
+                        dbSeek(xFilial("SI8")+"081")
+                     else
+                        dbSeek(xFilial("SI8")+"051")
+                     endif
+                     _cHist := ALLTRIM(SI8->I8_DESC) + " " + SD2->D2_DOC + " " + SA1->A1_NREDUZ
+                case _cSeq == "02"
+                     if ALLTRIM(SC5->C5_RR_TM) == "Z"
+                        dbSeek(xFilial("SI8")+"084")
+                     elseif ALLTRIM(SC5->C5_RR_TM) == "7"
+                        dbSeek(xFilial("SI8")+"082")
+                     else
+                        dbSeek(xFilial("SI8")+"077")
+                     endif
+                     _cHist := ALLTRIM(SI8->I8_DESC) + " " + SD2->D2_DOC + " " + SA1->A1_NREDUZ
+                case _cSeq == "03"
+                     if ALLTRIM(SC5->C5_RR_TM) == "Z"
+                        dbSeek(xFilial("SI8")+"085")
+                     elseif ALLTRIM(SC5->C5_RR_TM) == "7"
+                        dbSeek(xFilial("SI8")+"083")
+                     else
+                        dbSeek(xFilial("SI8")+"078")
+                     endif
+                     _cHist := ALLTRIM(SI8->I8_DESC) + " " + SD2->D2_DOC + " " + SA1->A1_NREDUZ
+                case _cSeq == "04"
+                     if ALLTRIM(SC5->C5_RR_TM) == "Z"
+                        dbSeek(xFilial("SI8")+"054")
+                     elseif ALLTRIM(SC5->C5_RR_TM) == "7"
+                        dbSeek(xFilial("SI8")+"081")
+                     else
+                        dbSeek(xFilial("SI8")+"051")
+                     endif
+                     _cHist := ALLTRIM(SI8->I8_DESC) + " " + SD2->D2_DOC + " " + SA1->A1_NREDUZ
+                case _cSeq == "05"
+                     if ALLTRIM(SC5->C5_RR_TM) == "Z"
+                        dbSeek(xFilial("SI8")+"084")
+                     elseif ALLTRIM(SC5->C5_RR_TM) == "7"
+                        dbSeek(xFilial("SI8")+"082")
+                     else
+                        dbSeek(xFilial("SI8")+"077")
+                     endif
+                     _cHist := ALLTRIM(SI8->I8_DESC) + " " + SD2->D2_DOC + " " + SA1->A1_NREDUZ
+                case _cSeq == "06"
+                     if ALLTRIM(SC5->C5_RR_TM) == "Z"
+                        dbSeek(xFilial("SI8")+"085")
+                     elseif ALLTRIM(SC5->C5_RR_TM) == "7"
+                        dbSeek(xFilial("SI8")+"083")
+                     else
+                        dbSeek(xFilial("SI8")+"078")
+                     endif
+                     _cHist := ALLTRIM(SI8->I8_DESC) + " " + SD2->D2_DOC + " " + SA1->A1_NREDUZ
+             endcase
+        case SI5->I5_CODIGO == "635"
+             do case
+                case _cSeq == "01"
+                     if ALLTRIM(SC5->C5_RR_TM) == "Z"
+                        dbSeek(xFilial("SI8")+"054")
+                     elseif ALLTRIM(SC5->C5_RR_TM) == "7"
+                        dbSeek(xFilial("SI8")+"081")
+                     else
+                        dbSeek(xFilial("SI8")+"051")
+                     endif
+                     _cHist := "ESTORNO "+ALLTRIM(SI8->I8_DESC) + " " + SD2->D2_DOC + " " + SA1->A1_NREDUZ
+                case _cSeq == "02"
+                     if ALLTRIM(SC5->C5_RR_TM) == "Z"
+                        dbSeek(xFilial("SI8")+"084")
+                     elseif ALLTRIM(SC5->C5_RR_TM) == "7"
+                        dbSeek(xFilial("SI8")+"082")
+                     else
+                        dbSeek(xFilial("SI8")+"077")
+                     endif
+                     _cHist := "ESTORNO "+ALLTRIM(SI8->I8_DESC) + " " + SD2->D2_DOC + " " + SA1->A1_NREDUZ
+                case _cSeq == "03"
+                     if ALLTRIM(SC5->C5_RR_TM) == "Z"
+                        dbSeek(xFilial("SI8")+"085")
+                     elseif ALLTRIM(SC5->C5_RR_TM) == "7"
+                        dbSeek(xFilial("SI8")+"083")
+                     else
+                        dbSeek(xFilial("SI8")+"078")
+                     endif
+                     _cHist := "ESTORNO "+ALLTRIM(SI8->I8_DESC) + " " + SD2->D2_DOC + " " + SA1->A1_NREDUZ
+                case _cSeq == "04"
+                     if ALLTRIM(SC5->C5_RR_TM) == "Z"
+                        dbSeek(xFilial("SI8")+"054")
+                     elseif ALLTRIM(SC5->C5_RR_TM) == "7"
+                        dbSeek(xFilial("SI8")+"081")
+                     else
+                        dbSeek(xFilial("SI8")+"051")
+                     endif
+                     _cHist := "ESTORNO "+ALLTRIM(SI8->I8_DESC) + " " + SD2->D2_DOC + " " + SA1->A1_NREDUZ
+                case _cSeq == "05"
+                     if ALLTRIM(SC5->C5_RR_TM) == "Z"
+                        dbSeek(xFilial("SI8")+"084")
+                     elseif ALLTRIM(SC5->C5_RR_TM) == "7"
+                        dbSeek(xFilial("SI8")+"082")
+                     else
+                        dbSeek(xFilial("SI8")+"077")
+                     endif
+                     _cHist := "ESTORNO "+ALLTRIM(SI8->I8_DESC) + " " + SD2->D2_DOC + " " + SA1->A1_NREDUZ
+                case _cSeq == "06"
+                     if ALLTRIM(SC5->C5_RR_TM) == "Z"
+                        dbSeek(xFilial("SI8")+"085")
+                     elseif ALLTRIM(SC5->C5_RR_TM) == "7"
+                        dbSeek(xFilial("SI8")+"083")
+                     else
+                        dbSeek(xFilial("SI8")+"078")
+                     endif
+                     _cHist := "ESTORNO "+ALLTRIM(SI8->I8_DESC) + " " + SD2->D2_DOC + " " + SA1->A1_NREDUZ
+             endcase
+     endcase
+
+Return(_cHist)

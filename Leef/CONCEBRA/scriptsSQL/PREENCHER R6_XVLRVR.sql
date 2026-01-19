@@ -1,0 +1,22 @@
+
+
+
+	SELECT * FROM totvs_producao.dbo.SR6010 WHERE D_E_L_E_T_ <> '*'
+			AND R6_XVLRVR > 0
+
+	
+
+	UPDATE SR6010 SET R6_XVLRVR = HML.R6_XVLRVR
+	FROM totvs_producao.dbo.SR6010 OFC
+	INNER JOIN totvs_homologacao_rh.dbo.SR6010 HML 
+		ON HML.R6_FILIAL = OFC.R6_FILIAL
+			AND HML.R6_TURNO = OFC.R6_TURNO
+			AND HML.D_E_L_E_T_ = OFC.D_E_L_E_T_
+	WHERE OFC.D_E_L_E_T_ <> '*'
+			AND HML.R6_XVLRVR > 0
+
+
+
+
+
+

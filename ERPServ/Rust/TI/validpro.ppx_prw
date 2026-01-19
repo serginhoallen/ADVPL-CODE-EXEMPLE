@@ -1,0 +1,45 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 19 "e:\protheus12\rdmake\utilidade\validpro.prw"
+Function U_VALIDPRO()
+LOCAL _lRet := .T. 
+LOCAL _cVer
+
+
+
+
+
+If cEmpAnt <> "05"
+	IF LEN(ALLTRIM(&__READVAR)) < 9 .OR.  LEN(ALLTRIM(&__READVAR)) > 11
+		_LRET:= .F. 
+		IW_MsgBox("Código fora do padrão, por favor, corrija!!!","A T E N C A O","ALERT")
+	ELSE
+		FOR P := 1 TO LEN(ALLTRIM(&__READVAR))
+			IF CVALTOCHAR(P)$("1/2/4/5/7/8/9")
+				IF SUBSTR(&__readvar,P,1) $ ("0123456789")
+					_LRET := .T. 
+				ELSE
+					_LRET := .F. 
+				ENDIF
+			ELSEIF CVALTOCHAR(P)$("3/6")
+				IF SUBSTR(&__readvar,P,1) <> "."
+					_LRET := .F. 
+				ENDIF
+			ELSEIF CVALTOCHAR(P)$("10/11")
+				IF SUBSTR(&__readvar,P,1) $ ("ABCDEFGHIJKLMNOPQRSTUVXZ")
+					_LRET := .T. 
+				ELSE
+					_LRET := .F. 
+				ENDIF
+			ENDIF
+			IF _lRET = .F. 
+				IW_MsgBox("Código fora do padrão, por favor, corrija!!!","A T E N C A O","ALERT")
+				EXIT
+			ELSE
+				M->B1_DTCAD = DATE()
+			ENDIF
+		next
+	ENDIF
+EndIf
+Return(_lRet)

@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<BorlandProject>
+	<Transactions>
+    <Transaction>2013/04/17 16:19:18.000.658,=T:\CPD\FONTES\httec\htlabor\Unit1.pas</Transaction>
+    <Transaction>2013/04/17 16:22:52.000.332,T:\CPD\FONTES\httec\htlabor\uLogin.pas=T:\CPD\FONTES\httec\htlabor\Unit1.pas</Transaction>
+    <Transaction>2013/04/17 16:22:52.000.332,T:\CPD\FONTES\httec\htlabor\uLogin.dfm=T:\CPD\FONTES\httec\htlabor\Unit1.dfm</Transaction>
+    <Transaction>2013/04/17 16:24:27.000.181,=T:\CPD\FONTES\httec\htlabor\Login.pas</Transaction>
+    <Transaction>2014/12/31 11:00:20.000.385,T:\CPD\FONTES\httec\htlabor\Login.pas=</Transaction>
+    <Transaction>2014/12/31 11:00:31.000.521,=T:\CPD\FONTES\httec\HTSENHA\uSenha.pas</Transaction>
+    <Transaction>2015/01/02 16:55:00.000.921,T:\CPD\FONTES\httec\HTSENHA\uSenha.pas=</Transaction>
+    <Transaction>2015/01/02 16:55:09.000.786,=T:\CPD\FONTES\httec\HTLIB\uSenha.pas</Transaction>
+    <Transaction>2017/05/31 16:19:52.000.659,=T:\DES\FONTES\httec\HT004Labor\Unit1.pas</Transaction>
+    <Transaction>2017/05/31 16:50:09.000.770,=T:\DES\FONTES\httec\HT004Labor\Unit1.pas</Transaction>
+    <Transaction>2017/05/31 16:52:44.000.926,T:\DES\FONTES\httec\HT004Labor\uOp.dfm=T:\DES\FONTES\httec\HT004Labor\Unit1.dfm</Transaction>
+    <Transaction>2017/05/31 16:52:44.000.926,T:\DES\FONTES\httec\HT004Labor\uOp.pas=T:\DES\FONTES\httec\HT004Labor\Unit1.pas</Transaction>
+    <Transaction>2017/06/02 16:11:55.000.267,T:\DES\FONTES\httec\HT004Labor\uOp.pas=</Transaction>
+    <Transaction>2017/06/02 16:21:49.000.087,=T:\DES\FONTES\httec\HT004Labor\uOp.pas</Transaction>
+    <Transaction>2017/07/18 14:24:47.000.386,T:\DES\FONTES\httec\HT004Labor\uOp.pas=</Transaction>
+    <Transaction>2017/07/18 14:25:09.000.934,=T:\DES\FONTES\httec\HT004Labor\uOp.pas</Transaction>
+    <Transaction>2020/01/23 10:59:53.206,T:\DES\FONTES\httec\HT004Labor2020 - 20200123\htlabor.dproj=T:\DES\FONTES\httec\HT004Labor2020 - 20200123\htlabor.dproj</Transaction>
+    <Transaction>2020/01/23 11:00:13.850,T:\DES\FONTES\httec\HT004Labor2020 - 20200123\htlabor2020.dproj=T:\DES\FONTES\httec\HT004Labor2020 - 20200123\htlabor.dproj</Transaction>
+  </Transactions>
+</BorlandProject>

@@ -1,0 +1,35 @@
+#include 'protheus.ch'
+#include 'parmtype.ch'
+
+/*/{Protheus.doc} MT250TOK
+Ponto de Entrada não permitir apontamento via MATA250
+quando produto tiver operações (SG2)
+
+@type function
+@author Rafael Scheibler
+@since 03/05/2019
+@version P12.1.17
+
+@return null
+/*/
+
+user function MT250TOK()
+
+Local lRet := .f.
+Local _aArea	:= GetArea()
+
+if LOWER(ALLTRIM(CUSERNAME)) == LOWER("felipemachado")
+	Return .t.
+endif
+
+DBSelectArea("SG2")
+DBSetOrder(1) //G2_FILIAL+G2_PRODUTO+G2_CODIGO+G2_OPERAC
+    IF DBSEEK(xFilial("SG2")+M->D3_COD) 
+    	Alert("N?o ? poss?vel apontar via MATA250. Produto com roteiro!")
+    ELSE
+    	lRet := .t.
+    ENDIF
+
+RestArea(_aArea)
+
+return lret

@@ -1,0 +1,12 @@
+
+SD3 deletar e recuperar
+SH6 deletar e recuperar
+
+SD4 -> deletar 
+SD5 -> deletar 
+SC2 -> QUJE limpar
+
+
+Saldos gastos na OP não são recuperaveis 
+
+ou você exclui a op, ou você termina produção ou, exclui e invetaria ja o produzido

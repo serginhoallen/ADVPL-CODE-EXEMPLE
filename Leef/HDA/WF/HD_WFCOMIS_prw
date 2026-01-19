@@ -1,0 +1,161 @@
+#include "protheus.ch"
+#include "tbiconn.ch"
+
+#DEFINE ENTER CHR(13)+CHR(10)
+
+User Function HD_WFCOMIS()
+
+	PREPARE ENVIRONMENT EMPRESA '01' FILIAL '0102' TABLES 'SC5, SC6'
+
+	Private _sMsg   := ""
+	Private _sQuery := ""
+	Private dtini	:= DToS(FirstDate(Date())) //alltrim(str(YEAR(DATE()-30)))+PADL(Alltrim(str(MONTH(DATE()-30))),2,"0")+'20'
+	Private dtfim	:= DToS(LastDay(Date()))  //alltrim(str(YEAR(DATE())))+PADL(Alltrim(str(MONTH(DATE()))),2,"0")+'19'
+	
+	//PutMv("MV_WFCOMIS", date())
+
+	DbSelectArea("SA3")
+	DbSetOrder(1)
+	DbSeek(xFilial("SA3")+"000010")
+	//DbGoTop()
+
+	While !EOF() .and. SA3->A3_COD == "000010"
+
+
+		conout("Vend: " + SA3->A3_COD)
+		//PERFIL
+		_sQuery := "SELECT E3_FILIAL,E3_BASE, E3_COMIS, E3_VEND, E3_PORC, A3_NREDUZ, E3_PREFIXO,E3_NUM, E3_PARCELA,E3_TIPO,E3_CODCLI,E3_LOJA,E3_AJUSTE,E3_BAIEMI,E3_EMISSAO,E3_DATA, E3_PEDIDO " + ENTER
+		_sQuery += " FROM SE3010 SE3 LEFT JOIN SA3010 SA3 ON A3_COD = E3_VEND " + ENTER
+		_sQuery += "  AND SA3.D_E_L_E_T_ = '' " + ENTER
+		_sQuery += " WHERE SE3.D_E_L_E_T_ = '' " + ENTER  
+		_sQuery += "   AND E3_EMISSAO BETWEEN '" + dtini + "' AND '" + dtfim + "' " + ENTER
+		_sQuery += "   AND E3_VEND = '" + SA3->A3_COD + "' " + ENTER
+		//_sQuery += "   AND E3_VEND = '" + AllTrim(SA3->A3_COD) + "' " + ENTER
+		_sQuery += " ORDER BY E3_FILIAL,E3_VEND,E3_CODCLI,E3_LOJA,E3_PREFIXO,E3_NUM,E3_PARCELA "
+
+		DbUseArea(.T., "TOPCONN", TCGenQry(,,_sQuery), "_SE3", .F., .T.)
+
+		DBSelectArea("_SE3")
+		dbgotop()
+
+		_totcom := 0
+		_totbas := 0
+		_totGer := 0
+
+
+		if  !empty(_SE3->E3_FILIAL) //se não achar nenhum título, não envia workflow...
+
+			_sMsg := 'Datas: entre ' + DtoC(sToD(dtini)) + ' e ' + DtoC(sToD(dtfim)) + ' !' 
+			_sMsg += chr (13) + chr (10)
+			_sMsg += chr (13) + chr (10)
+			_sMsg += '<table border="1" width="100%" id="table9">'
+			_sMsg += '	<tr>'
+			_sMsg += '		<td width="05%"><b>Prefixo</b></td>'
+			_sMsg += '		<td width="10%"><b>Título</b></td>'
+			_sMsg += '		<td width="05%"><b>Parcela</b></td>'
+			_sMsg += '		<td width="30%"><b>Cliente</b></td>'
+			_sMsg += '		<td width="10%"><b>Data Comis.</b></td>'
+			_sMsg += '		<td width="05%"><b>Vencimento</b></td>'
+			_sMsg += '		<td width="05%"><b>Data Baixa</b></td>'
+			_sMsg += '		<td width="15%"><b>Data Pagto.</b></td>'
+			_sMsg += '		<td width="15%"><b>Pedido</b></td>'
+			_sMsg += '		<td width="15%"><b>Valor Título</b></td>'
+			_sMsg += '		<td width="15%"><b>Valor Base</b></td>'
+			_sMsg += '		<td width="15%"><b>Comissao (%)</b></td>'
+			_sMsg += '		<td width="15%"><b>Valor Comissao</b></td>'
+			_sMsg += '		<td width="15%"><b>Tipo</b></td>'
+			_sMsg += '	</tr>'
+			_sMsg += '<p>HDA</p>'
+
+			While !Eof()
+				_nomeCli := posicione("SA1", 1, xFilial("SA1") + _SE3->E3_CODCLI + _SE3->E3_LOJA, "A1_NOME")
+
+				_sMsg += '</font><font size="3">'
+				_sMsg += '		</font> </h2>'
+				_sMsg += '      <p align="left"><font face="Verdana" size="2">'
+				_sMsg += '	<tr>'
+				_sMsg += '		<td>' + _SE3->E3_PREFIXO + '</td>'
+				_sMsg += '		<td>' + _SE3->E3_NUM + '</td>'
+				_sMsg += '		<td>' + iif(empty(_SE3->E3_PARCELA),"_",_SE3->E3_PARCELA) + '</td>'
+				_sMsg += '		<td>' + alltrim(_nomeCli) + " - " + alltrim(_SE3->E3_CODCLI) + "/" + alltrim(_SE3->E3_LOJA) + '</td>'
+				_sMsg += '		<td>' + Substr(_SE3->E3_EMISSAO,7,2)+"/"+Substr(_SE3->E3_EMISSAO,5,2)+"/"+Substr(_SE3->E3_EMISSAO,1,4) + '</td>'
+
+				_dtvenc := posicione("SE1", 1, xFilial("SE3") + _SE3->E3_PREFIXO + _SE3->E3_NUM + _SE3->E3_PARCELA, "E1_VENCREA")
+				_sMsg += '		<td>' + dtoc(_dtvenc) + '</td>'
+
+				_dtbaixa := posicione("SE1", 1, xFilial("SE3") + _SE3->E3_PREFIXO + _SE3->E3_NUM + _SE3->E3_PARCELA, "E1_BAIXA")
+				_sMsg += '		<td>' + dtoc(_dtbaixa) + '</td>'
+
+				_sMsg += '		<td>' + Substr(_SE3->E3_DATA,7,2)+"/"+Substr(_SE3->E3_DATA,5,2)+"/"+Substr(_SE3->E3_DATA,1,4) + '</td>'
+				_sMsg += '		<td>' + _SE3->E3_PEDIDO + '</td>'
+				
+				_valtit := posicione("SE1", 1, xFilial("SE3") + _SE3->E3_PREFIXO + _SE3->E3_NUM + _SE3->E3_PARCELA+"NF", "E1_VALOR")  //20141124 - ACRESCENTADO TIPO NF
+				_sMsg += '		<td>' + transform(_valtit,"@E 999,999.99") + '</td>'
+
+				_sMsg += '		<td>' + Transform(_SE3->E3_BASE,"@E 999,999.99") + '</td>'
+				_sMsg += '		<td>' + Transform(_SE3->E3_PORC,"@E 999,999.99") + '</td>'
+				_sMsg += '		<td>' + Transform(_SE3->E3_COMIS,"@E 999,999.99") + '</td>'
+				_sMsg += '		<td>' + _SE3->E3_BAIEMI + '</td>'
+				_sMsg += '	</tr>'
+          								                                                        
+				_totcom := _totcom + _SE3->E3_COMIS
+				_totbas := _totbas + _SE3->E3_BASE
+
+				DBSelectArea("_SE3")
+				dbskip()
+			enddo
+
+			DBSelectArea("_SE3")
+			dbclosearea()
+
+			_sMsg += '	<tr>'
+			_sMsg += '		<td>' + "-"  + '</td>'
+			_sMsg += '		<td>' + "-"  + '</td>'
+			_sMsg += '		<td>' + "-"  + '</td>'
+			_sMsg += '		<td>' + "-"  + '</td>'
+			_sMsg += '		<td>' + "-"  + '</td>'
+			_sMsg += '		<td>' + "-"  + '</td>'
+			_sMsg += '		<td>' + "-"  + '</td>'
+			_sMsg += '		<td>' + "-"  + '</td>'
+			_sMsg += '		<td>' + "-"  + '</td>'
+			_sMsg += '		<td>' + "-"  + '</td>'
+			_sMsg += '		<td>' + "-"  + '</td>'
+			_sMsg += '		<td>' + "Total da Base: "  + '</td>'
+			_sMsg += '		<td>' + transform (_totbas, "@E 999,999,999.99")  + '</td>' 								// total base
+			_sMsg += '		<td>' + "Total de Comissão: "  + '</td>'
+			_sMsg += '		<td>' + transform (_totcom, "@E 999,999,999.99")  + '</td>' 								// total comissao
+			_sMsg += '		<td>' + "-"  + '</td>'
+			_sMsg += '	</tr>'
+
+			_sMsg += '</table>'
+
+			//20141020
+			_totger += _totcom
+
+		else
+			DBSelectArea("_SE3")
+			dbclosearea()
+		endif	
+
+		CONOUT(_sMsg)
+		if !empty(alltrim(_sMsg))
+
+			CONOUT("AQUI")
+			_sMsg += '		 <p> ' + "Total GERAL: "  + '</p>'
+			_sMsg += '		 <p> ' + transform (_totGer, "@E 999,999,999.99")  + '</p>' // total comissao
+
+			_cCabec := "COMISSAO DO VENDEDOR " + alltrim(SA3->A3_COD) +" - "+ alltrim(SA3->A3_NREDUZ) +" !"
+			//_Cor := "#FF0000" 
+			_Cor := "#0083C2"
+			//U_SendMail ("marco.aurelio@dwtti.com.br", "Comissão", _sMsg)
+	       	u_SndMail2 ("marco.aurelio@dwtti.com.br", "Comissao", _sMsg, "", "",_cCabec, _Cor)
+			_sMsg:= " " 
+			CONOUT("ACABOU")
+		endif
+
+		dbselectarea("SA3")
+		dbskip()		
+	enddo 
+
+	RESET ENVIRONMENT
+Return

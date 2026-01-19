@@ -1,0 +1,19 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 14 "e:\protheus12\rdmake\lancamentos\lp510h.prw"
+Function U_LP510H()
+
+     _cHist := ""
+     _cSeq  := SI5->I5_SEQUENC
+
+     dbSelectArea("SI8")
+     dbGotop()
+
+     do case
+        case SI5->I5_CODIGO == "510"
+             dbSeek(xFilial("SI8")+"123")
+             _cHist := ALLTRIM(SI8->I8_DESC) + " " + SE2->E2_NUM + " " + SA2->A2_NREDUZ
+     endcase
+
+Return(_cHist)

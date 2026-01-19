@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<launchConfiguration type="AdvPL.launchType">
+<stringAttribute key="ADVPLInternalServer" value="FALSE"/>
+<stringAttribute key="ADVPLParameters" value="SIGAFIN"/>
+<stringAttribute key="ADVPLProfile" value="TRUE"/>
+<stringAttribute key="ADVPLRemoteDirectory" value="X:\Protheus11\bin\smartclient\Smartclient.exe"/>
+<stringAttribute key="ADVPLRemoteParameters" value="-M"/>
+<stringAttribute key="ADVPLStartProgram" value="SIGAADV"/>
+<booleanAttribute key="coverage.hascoverage" value="false"/>
+<listAttribute key="coverage.listsourcecoverage"/>
+</launchConfiguration>

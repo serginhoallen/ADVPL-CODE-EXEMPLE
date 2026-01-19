@@ -1,0 +1,18 @@
+#include 'protheus.ch'
+#include 'parmtype.ch'
+
+/*/{Protheus.doc} D0GKLL
+Função para ajustar problema causado pelo parâmetro MV_WMSBLQE
+- cria registro na tabela D0G e duplica quantidade a endereçar
+
+@type function
+@author Rafael Scheibler
+@since 25/03/2021
+@version P12.1.25
+
+@return null
+/*/
+User Function xCTBA270
+
+    
+Return 

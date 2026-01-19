@@ -1,0 +1,133 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 2 "e:\protheus12\rdmake\ti\ajustsrz.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Topconn.ch"
+#line 17 "e:\protheus12\rdmake\ti\ajustsrz.prw"
+Function U_AJUSTSRZ()
+
+Private _aAreaOld := GetArea()
+
+oDlg1 := MSDialog():New(96, 42, 343, 505, OemToAnsi(oemtoansi("Ajuste da tabela SRZ")),,,,,,,,, .t. ,,,)
+ TGroup():New(08,10,94,222,OemToAnsi(),, , , .t. )
+ IW_Say(21,14,"Este programa tem como objetivo o ajuste da tabela SRZ",,,,200,15 )
+ IW_Say(30,14,"eliminando duplicidades",,,,200,15 )
+ IW_Say(39,14,"RUST/RESINAR",,,,200,15 )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ SButton():New(101, 135, 1,{|| Processa({||Processo( .T. )})},,)
+ SButton():New(101, 165, 2,{|| Processa({||Processo( .F. )})},,)
+oDlg1:Activate(,,,.T.,, ,)
+
+RestArea(_aAreaOld)
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function Processo(vlValor)
+
+IF vlValor == .T. 
+
+oDlg1	:End()
+
+	dbUseArea(.T.,,"\TEMP\SRZ011.DBF" ,"SRZ1" , if(.T. .or. .F., !.F., NIL),.F. )
+	IF neterr() == .T. 
+		Alert("Nao foi possivel abrir o arquivo SRZ011.DBF !!!")
+		Return (nil)
+	Endif
+	dbCreateIndex("\TEMP\SRZ1" ,"RZ_FILIAL+RZ_CC+RZ_MAT+RZ_PD+RZ_TPC+RZ_TIPO",{||  RZ_FILIAL+RZ_CC+RZ_MAT+RZ_PD+RZ_TPC+RZ_TIPO}, if(.F., .t. , NIL ) )
+
+	dbUseArea(.T.,,"\TEMP\SRZ010.DBF" ,"SRZ" , if(.T. .or. .F., !.F., NIL),.F. )
+	IF neterr() == .T. 
+		Alert("Nao foi possivel abrir o arquivo SRZ010.DBF !!!")
+		Return (nil)
+	Endif
+	dbCreateIndex("\TEMP\SRZ" ,"RZ_FILIAL+RZ_CC+RZ_MAT+RZ_PD+RZ_TPC+RZ_TIPO",{||  RZ_FILIAL+RZ_CC+RZ_MAT+RZ_PD+RZ_TPC+RZ_TIPO}, if(.F., .t. , NIL ) )
+
+	dbSelectArea("SRZ1")
+
+
+
+
+
+
+
+
+
+
+	ProcRegua(SRZ1->(RecCount()))
+
+	While !SRZ1->(eof())
+
+
+		IncProc("Importando registros...")
+		_RZ_FILIAL  := SRZ1->RZ_FILIAL
+		_RZ_CC      := SRZ1->RZ_CC
+		_RZ_PD      := SRZ1->RZ_PD
+		_RZ_HRS     := SRZ1->RZ_HRS
+		_RZ_VAL     := SRZ1->RZ_VAL
+		_RZ_OCORREN := SRZ1->RZ_OCORREN
+		_RZ_TIPO    := SRZ1->RZ_TIPO
+		_RZ_TPC     := SRZ1->RZ_TPC
+		_RZ_MAT     := SRZ1->RZ_MAT
+
+
+
+		dbSelectArea("SRZ")
+		If !dbseek(_RZ_FILIAL,_RZ_CC,_RZ_MAT,_RZ_PD,_RZ_TPC,_RZ_TIPO, .t. )
+			If RecLock("SRZ", .T. )
+				SRZ->RZ_FILIAL  := _RZ_FILIAL
+				SRZ->RZ_CC	    := _RZ_CC
+				SRZ->RZ_PD	    := _RZ_PD
+				SRZ->RZ_HRS     := _RZ_HRS
+				SRZ->RZ_VAL     := _RZ_VAL
+				SRZ->RZ_OCORREN := _RZ_OCORREN
+				SRZ->RZ_TIPO    := _RZ_TIPO
+				SRZ->RZ_TPC     := _RZ_TPC
+				SRZ->RZ_MAT     := _RZ_MAT
+				MsUnlock()
+        	Endif
+		Endif
+
+		dbSelectArea("SRZ1")
+		SRZ1->(DbSkip())
+
+	End
+Else
+
+oDlg1	:End()
+
+Endif
+
+SRZ->(DbCloseArea())
+SRZ1->(DbCloseArea())
+
+
+
+
+Return

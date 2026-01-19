@@ -1,0 +1,15 @@
+Release: 28/04/2021
+
+    Fontes envolvidos
+    
+        FATZENVIA.PRW 
+            C:\_SOSYS\ZENVIA\FONTES\zenvia\PDF com Senha\FatZenvia.prw
+        
+        AMATR968.PRW        
+        C:\_SOSYS\ZENVIA\FONTES\zenvia\PDF com Senha\AMATR968.PRW
+
+    *** Nota: Ajustado a impressão da nova Logomarca da Zenvia.
+    
+
+
+

@@ -1,0 +1,338 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 2 "e:\protheus12\rdmake\contabil\rust0010.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\TOPCONN.CH"
+#line 21 "e:\protheus12\rdmake\contabil\rust0010.prw"
+Function U_RU0010()
+
+Local   cDesc1      := "Este programa tem como objetivo imprimir o relatorio "
+Local   cDesc2      := "de Desoneração da folha de pagamento."
+Local   cDesc3      := ""
+Local   titulo      := ""
+Local   nLin        := 80
+LOCAL   cCab1       := ""
+local   cCab2       := cTitu  := ""
+
+Private Cabec1      := ""
+Private Cabec2      := ""
+Private nTipo       := 18
+Private aReturn     := {"Zebrado", 1, "Administracao", 2, 2, 1, "", 1}
+Private nomeprog    := "RU0010"
+Private cPerg       := "RU0010"
+Private wnrel       := ""
+Private cString     := "SFT"
+Private nLastKey    := 0
+Private cbTxt       := "Registro(s) lido(s)"
+Private nCont       := 01
+Private m_pag       := 01
+private aOrd        := {}
+
+ValidPerg()
+Pergunte(cPerg, .F. )
+
+Private limite      := 132
+Private tamanho     := "M"
+
+
+
+
+
+
+
+
+
+
+
+If mv_par05 = 1
+
+
+	cCab1 := oemtoansi("DATA EMISSAO         NCM     DOC-SERIE          VALOR            IPI        SUBTRIB       REC.BRUTA")
+	cCab2 := ""
+
+	ctitu := "DESONERAÇÃO DA FOLHA - Analitico"
+
+ELSE
+	cCab1 := "Periodo: "+substr(dtos(mv_par01),7,2) + "/" +substr(dtos(mv_par01),5,2) + "/" + substr(dtos(mv_par01),1,4)+" a " + substr(dtos(mv_par02),7,2) + "/" +substr(dtos(mv_par02),5,2) + "/" + substr(dtos(mv_par02),1,4)
+    cCab2 := oemtoansi("        NCM           VALOR            IPI        SUBTRIB         REC.BRUTA")
+	cTitu := "DESONERAÇÃO DA FOLHA - Analitico"
+
+ENDIF
+
+Cabec1 := cCab1
+Cabec2 := cCab2
+titulo := cTitu
+
+
+
+
+wnrel := SetPrint(cString,NomeProg,cperg,@titulo,cDesc1,cDesc2,cDesc3, .T. ,aOrd, .T. ,Tamanho,, .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+If nLastKey == 27
+	Return
+Endif
+
+SetDefault(aReturn,cString)
+
+
+
+
+nTipo := Iif(aReturn[4] == 1, 15, 18)
+
+
+
+
+
+If nLastKey == 27
+	Return
+Endif
+
+
+
+
+
+RptStatus({|lEnd| R10RunReport(Cabec1,Cabec2,Titulo,nLin,@lEnd) }, "Aguarde...", "Imprimindo os dados...", .T. )
+
+Return Nil
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function R10RunReport(Cabec1,Cabec2,Titulo,nLin,lEnd)
+
+Local nOrdem    := 0
+Local _cQry     := ""
+Local _cQry1    := ""
+LOCAL _cFilial  := SM0->M0_CODFIL
+local _nTotal   := 0
+Local _nTVLNF   := _nTIPI  := _nTICMR := 0
+
+
+
+
+
+
+_cQry := "DROP VIEW xDES"
+TCSQLExec(_cQry)
+
+
+
+_cQry := "CREATE VIEW xDES(DT_EMISSAO, NCM, NF,SERIE, TES, CFOP, VLNF, IPI, ICMRET, RECBRUTA) AS "
+_cQry += "SELECT FT_EMISSAO DT_EMISSAO, FT_POSIPI NCM, FT_NFISCAL, FT_SERIE, D2_TES, D2_CF, FT_VALCONT, "
+_cQry += "       FT_VALIPI IPI, FT_ICMSRET ICMRET, (FT_VALCONT - FT_VALIPI - FT_ICMSRET) RECBRUTA "
+_cQry += "FROM " + retsqlname("SFT") + " FT, " + retsqlname("SD2") + " D2 "
+_cQry += "WHERE  FT_EMISSAO BETWEEN '" + DTOS(MV_PAR01) + "' AND '" + DTOS(MV_PAR02) + "' AND "
+_cQry += "       FT_DTCANC = '' AND FT_FILIAL = D2_FILIAL AND "
+_cQry += "       FT_NFISCAL = D2_DOC AND FT_SERIE = D2_SERIE AND "
+_cQry += "       FT_PRODUTO = D2_COD AND FT_ITEM = D2_ITEM AND "
+_cQry += "       FT_POSIPI BETWEEN '" + MV_PAR03 + " ' AND '" + MV_PAR04 + "' AND "
+_cQry += "       FT.D_E_L_E_T_ <> '*' AND D2.D_E_L_E_T_ <> '*' "
+
+TCSQLExec(_cQry)
+
+
+
+IF MV_PAR05 = 1
+	_cQry1 := "SELECT DT_EMISSAO, NCM, NF, SERIE, VLNF, IPI, ICMRET, RECBRUTA "
+	_cQry1 += "FROM xDES, " + retsqlname("SF4")
+	If SM0->M0_CODIGO <> "04"
+	   _cQry1 += " WHERE TES = F4_CODIGO AND F4_DUPLIC = 'S' AND F4_FILIAL = '01' AND (CFOP <> '5201' AND CFOP <> '6201') "
+    ELSE
+       _cQry1 += " WHERE TES = F4_CODIGO AND F4_DUPLIC = 'S' AND F4_FILIAL = ' ' AND (CFOP <> '5201' AND CFOP <> '6201') "
+    ENDIF
+	_cQry1 += "ORDER BY NF "
+
+ELSE
+	_cQry1 := "SELECT NCM, SUM(VLNF) VLNF, SUM(IPI) IPI, SUM(ICMRET) ICMRET, SUM(RECBRUTA) RECBRUTA "
+	_cQry1 += "FROM xDES, " + retsqlname("SF4")
+	If SM0->M0_CODIGO <> "04"
+	   _cQry1 += " WHERE TES = F4_CODIGO AND F4_DUPLIC = 'S' AND F4_FILIAL = '01' AND (CFOP <> '5201' AND CFOP <> '6201')"
+	  ELSE
+       _cQry1 += " WHERE TES = F4_CODIGO AND F4_DUPLIC = 'S' AND F4_FILIAL = '  ' AND (CFOP <> '5201' AND CFOP <> '6201')"
+    ENDIF
+	_cQry1 += "GROUP BY NCM"
+ENDIF
+
+dbUseArea( .T. , "TOPCONN", TcGenQry(,,_cQry1), "DESx", .F. , .T. )
+dbEval( { || nCont := nCont + 1 })
+SetRegua(nCont)
+
+
+
+DESx->(dbGotop())
+
+
+
+While !Eof()
+
+
+
+	If lEnd
+		PrintOut(nLin,00,"*** CANCELADO PELO OPERADOR ***",)
+		Exit
+	Endif
+
+	IF MV_PAR05 = 1
+		_dDATA      := DESx->DT_EMISSAO
+		_cNCM       := DESx->NCM
+		_cNF     	:= DESx->NF
+		_cSERIE  	:= DESx->SERIE
+		_nVLNF  	:= DESx->VLNF
+		_nIPI   	:= DESx->IPI
+		_nICMRET   	:= DESx->ICMRET
+		_nRECBRUTA 	:= DESx->RECBRUTA
+	ELSE
+		_cNCM       := DESx->NCM
+		_nVLNF  	:= DESx->VLNF
+		_nIPI   	:= DESx->IPI
+		_nICMRET   	:= DESx->ICMRET
+		_nRECBRUTA 	:= DESx->RECBRUTA
+
+	ENDIF
+
+
+
+
+
+	IF nLin > 70
+		Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+		nLin := 9
+	Endif
+
+	IF MV_PAR05 = 1
+		PrintOut(nLin,003,SUBSTR(_dDATA,7,2)+"/"+SUBSTR(_dDATA,5,2)+"/"+SUBSTR(_dDATA,3,2),)
+		PrintOut(nLin,016,_cNCM,"XXXXXXXXX")
+		PrintOut(NLIN,027,_cNF+"-"+_cSERIE,)
+		PrintOut(NLIN,041,_nVLNF,"@E 9,999,999.99")
+		PrintOut(nLin,056,_nIPI,"@E 9,999,999.99")
+		PrintOut(nLin,071,_nICMRET,"@E 9,999,999.99")
+		PrintOut(nLin,087,_nRECBRUTA,"@E 9,999,999.99")
+	    _nTVLNF := _nTVLNF + _nVLNF
+	    _nTIPI  := _nTIPI  + _nIPI
+	    _nTICMR := _nTICMR + _nICMRET
+		_nTotal := _ntotal + _nRECBRUTA
+		nLin++
+	ELSE
+		PrintOut(NLIN,003,_cNCM,"XXXXXXXXX")
+		PrintOut(NLIN,015,_nVLNF,"@E 9,999,999.99")
+		PrintOut(nLin,030,_nIPI,"@E 9,999,999.99")
+		PrintOut(nLin,045,_nICMRET,"@E 9,999,999.99")
+		PrintOut(nLin,063,_nRECBRUTA,"@E 9,999,999.99")
+		_nTVLNF := _nTVLNF + _nVLNF
+	    _nTIPI  := _nTIPI  + _nIPI
+	    _nTICMR := _nTICMR + _nICMRET
+		_nTotal := _ntotal + _nRECBRUTA
+		nLin++
+	ENDIF
+
+	dbskip()
+
+ENDDO
+
+
+If nLin+9 > 75
+	Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+	nLin := 9
+	PrintOut(nlin,000,replicate("_",132),)
+	nlin++
+Endif
+
+IF MV_PAR05 = 1
+	PrintOut(nlin,010,"Total Geral   ---------------------------------------------------------------------------",)
+	nlin++
+	PrintOut(NLIN,041,_nTVLNF,"@E 9,999,999.99")
+  	PrintOut(nLin,056,_nTIPI,"@E 9,999,999.99")
+  	PrintOut(nLin,071,_nTICMR,"@E 9,999,999.99")
+ 	PrintOut(nLin,086,_nTotal,"@E 99,999,999.99")
+ELSE
+	PrintOut(nlin,005,"Total Geral   --------------------------------------------------------",)
+	nlin++
+	PrintOut(NLIN,015,_nTVLNF,"@E 9,999,999.99")
+	PrintOut(nLin,030,_nTIPI,"@E 9,999,999.99")
+	PrintOut(nLin,045,_nTICMR,"@E 9,999,999.99")
+	PrintOut(nLin,062,_nTotal,"@E 99,999,999.99")
+ENDIF
+
+
+
+
+
+Set( 20, "SCREEN" )
+
+
+
+
+If aReturn[5]==1
+	dbCommitAll()
+	Set( 24, "" )
+	OurSpool(wnrel)
+Endif
+FT_PFLUSH()
+MS_FLUSH()
+
+_cQry := "DROP VIEW xDES"
+
+TCSQLExec(_cQry)
+DBCLOSEAREA( "DESx" )
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+STATIC FUNCTION VALIDPERG()
+
+Local aArea := GetArea()
+
+PutSx1(cPerg,"01","DATA de:   " 	," "," ","mv_ch1","D",15,0,0,"G","naovazio()",""   ,"","","mv_par01",""			,""			,""			,"",""			,""			,""			,"","","","","","","","","",{"Informe Periodo Inicial"}    ,"","","")
+PutSx1(cPerg,"02","DATA até:  " 	," "," ","mv_ch2","D",15,0,0,"G","naovazio()",""   ,"","","mv_par02",""			,""			,""			,"",""			,""			,""			,"","","","","","","","","",{"Informe Periodo Final"}      ,"","","")
+PutSx1(cPerg,"03","NCM de     " 	," "," ","mv_ch3","C",09,0,0,"G",""          ,"XXX","","","mv_par03",""			,""			,""			,"",""			,""			,""			,"","","","","","","","","",{"Informe a ONU"}   	       ,"","","")
+PutSx1(cPerg,"04","NCM até    " 	," "," ","mv_ch4","C",09,0,0,"G",""          ,"XXX","","","mv_par04",""			,""			,""			,"",""			,""			,""			,"","","","","","","","","",{"Informe a ONU"}   	       ,"","","")
+PutSx1(cPerg,"05","TIPO RELATÓRIO:" ," "," ","mv_ch5","N",01,0,01,"C",""         ,"X","","","mv_par05","Analitico","Analitico","Analitico","","Sintetico" ,"Sintetico","Sintetico","","","","","","","","","",{"Informe o tipo de Relatório"},"","","")
+
+RestArea(aArea)
+RETURN

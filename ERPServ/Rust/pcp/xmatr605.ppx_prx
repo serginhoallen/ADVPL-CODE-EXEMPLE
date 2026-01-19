@@ -1,0 +1,773 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FIVEWIN.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Dialog.ch"
+#line 28 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Font.ch"
+#line 29 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PTMenu.ch"
+#line 31 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Print.ch"
+#line 33 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Colors.ch"
+#line 35 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Folder.ch"
+#line 37 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\msobject.ch"
+#line 38 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\VKey.ch"
+#line 42 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\WinApi.ch"
+#line 44 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCommand.ch"
+#line 47 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCSS.CH"
+#line 50 "PROTHEUS.CH"
+#line 3 "FIVEWIN.CH"
+#line 2 "e:\protheus12\rdmake\vendas\xmatr605.prx"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\MATR605.CH"
+#line 15 "e:\protheus12\rdmake\vendas\xmatr605.prx"
+Function U_XMATR605()
+
+Local oReport
+Local aAreaSCK  := SCK->(GetArea())
+
+Private lFirst := .T. 
+
+If FindFunction("TRepInUse") .And.  TRepInUse()
+
+	oReport := ReportDef()
+	oReport:PrintDialog()
+Else
+	MATR605R3()
+EndIf
+
+RestArea(aAreaSCK)
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function ReportDef()
+
+Local oReport
+Local oOrcVendas
+
+
+	Local cAliasSCK := cAliasSCJ := GetNextAlias()
+
+
+
+
+
+Local aOrd		:= {FWI18NLang("MATR605","STR0027",27),FWI18NLang("MATR605","STR0028",28),FWI18NLang("MATR605","STR0029",29)}
+
+
+
+
+
+
+
+
+
+
+
+
+
+oReport := TReport():New("MATR605",FWI18NLang("MATR605","STR0024",24),"MTR605", {|oReport| ReportPrint(oReport,cAliasSCK,cAliasSCJ,oOrcVendas)},FWI18NLang("MATR605","STR0025",25) + " " + FWI18NLang("MATR605","STR0026",26))
+oReport:SetLandscape( .T. )
+oReport:SetTotalInLine( .F. )
+
+Pergunte(oReport:uParam, .F. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+oOrcVendas := TRSection():New(oReport,FWI18NLang("MATR605","STR0038",38),{"SCK","SCJ","SCL","SA1","SB1"},aOrd,,)
+oOrcVendas:SetTotalInLine( .F. )
+TRCell():New(oOrcVendas,"CK_NUM"			,"SCK",FWI18NLang("MATR605","STR0030",30)						,						,				,,{|| (cAliasSCK)->CK_NUM + "-" + (cAliasSCK)->CK_ITEM })
+TRCell():New(oOrcVendas,"CK_CLIENTE"	,"SCK",RetTitle("CK_CLIENTE")	,						,09							,,{|| (cAliasSCK)->CK_CLIENTE + "-" + (cAliasSCK)->CK_LOJA })
+TRCell():New(oOrcVendas,"A1_NOME"		,"SA1",RetTitle("A1_NOME")		,PesqPict("SA1","A1_NOME")		,TamSX3("A1_NOME")[1]		,,{|| SA1->A1_NOME })
+TRCell():New(oOrcVendas,"CK_PRODUTO"	,"SCK",RetTitle("CK_PRODUTO")	,PesqPict("SCK","CK_PRODUTO")	,TamSX3("CK_PRODUTO")[1]	,,{|| (cAliasSCK)->CK_PRODUTO })
+TRCell():New(oOrcVendas,"B1_DESC"		,"SB1",RetTitle("B1_DESC")		,PesqPict("SB1","B1_DESC")		,TamSX3("B1_DESC")[1]		,,{|| SB1->B1_DESC })
+TRCell():New(oOrcVendas,"CK_QTDVEN"		,"SCK",RetTitle("CK_QTDVEN")	,PesqPict("SCK","CK_QTDVEN")	,TamSX3("CK_QTDVEN")[1]		,,{|| (cAliasSCK)->CK_QTDVEN })
+TRCell():New(oOrcVendas,"CK_PRCVEN"		,"SCK",RetTitle("CK_PRCVEN")	,PesqPict("SCK","CK_PRCVEN")	,TamSX3("CK_PRCVEN")[1]		,,{|| xMoeda((cAliasSCK)->CK_PRCVEN,SCJ->CJ_MOEDA,MV_PAR13,SCJ->CJ_EMISSAO) })
+TRCell():New(oOrcVendas,"CK_VALOR"		,"SCK",RetTitle("CK_VALOR")	    ,PesqPict("SCK","CK_VALOR")  	,TamSX3("CK_VALOR")[1]		,,{|| xMoeda((cAliasSCK)->CK_VALOR,SCJ->CJ_MOEDA,MV_PAR13,SCJ->CJ_EMISSAO) })
+TRCell():New(oOrcVendas,"CL_PRODUTO"	,"SCL",FWI18NLang("MATR605","STR0031",31)					,PesqPict("SCL","CL_PRODUTO")	,TamSX3("CL_PRODUTO")[1]	,,{|| SCL->CL_PRODUTO })
+TRCell():New(oOrcVendas,"CL_DESCRI"		,"SCL",FWI18NLang("MATR605","STR0032",32)					,PesqPict("SCL","CL_DESCRI")	,TamSX3("CL_DESCRI")[1]		,,{|| SCL->CL_DESCRI })
+TRCell():New(oOrcVendas,"CL_QUANT"		,"SCL",FWI18NLang("MATR605","STR0039",39)   				,PesqPict("SCL","CL_QUANT") 	,TamSX3("CL_QUANT")[1]		,,{|| SCL->CL_QUANT })
+TRCell():New(oOrcVendas,"CL_TOTAL"		,"SCL",FWI18NLang("MATR605","STR0033",33)              	,PesqPict("SCK","CK_VALOR")	    ,TamSX3("CK_VALOR")[1]		,,{|| SCL->CL_QUANT * (cAliasSCK)->CK_QTDVEN })
+TRCell():New(oOrcVendas,"CJ_STATUS"		,"SCJ",RetTitle("CJ_STATUS")	,PesqPict("SCJ","CJ_STATUS")	,TamSX3("CJ_STATUS")[1]		,,{|| (cAliasSCJ)->CJ_STATUS })
+
+TRFunction():New(oOrcVendas:Cell("CK_QTDVEN") ,,"SUM",,,,{|| IIf(	lFirst,(cAliasSCK)->CK_QTDVEN,0) }, .T. , .T. ,)
+TRFunction():New(oOrcVendas:Cell("CK_PRCVEN") ,,"SUM",,,,{|| IIf(	lFirst,xMoeda((cAliasSCK)->CK_PRCVEN,SCJ->CJ_MOEDA,MV_PAR13,SCJ->CJ_EMISSAO),0) }, .T. , .T. ,)
+TRFunction():New(oOrcVendas:Cell("CK_VALOR")  ,,"SUM",,,,{|| IIf(	lFirst,xMoeda((cAliasSCK)->CK_VALOR,SCJ->CJ_MOEDA,MV_PAR13,SCJ->CJ_EMISSAO),0) }, .T. , .T. ,)
+
+Return(oReport)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function ReportPrint(oReport,cAliasSCK,cAliasSCJ,oOrcVendas)
+
+Local lQuery 	:= .F. 
+Local cOrder	:= ""
+Local cQuebra 	:= ""
+Local cTotalText:= ""
+
+
+
+
+
+
+
+MakeSqlExpr(oReport:uParam)
+
+If mv_par11 == 1
+   TRFunction():New(oOrcVendas:Cell("CL_TOTAL") ,,"SUM",,,,, .T. , .T. ,)
+EndIf
+
+
+
+
+If oReport:Section(1):GetOrder() == 1
+
+	cOrder := "%CK_NUM,CK_ITEM%"
+	cTotalText:= FWI18NLang("MATR605","STR0036",36)
+ElseIf oReport:Section(1):GetOrder() == 2
+
+	cOrder := "%CK_CLIENTE,CK_LOJA,CK_NUM,CK_ITEM%"
+	cTotalText:= FWI18NLang("MATR605","STR0034",34)
+Else
+
+	cOrder := "%CK_PRODUTO,CK_NUM,CK_ITEM%"
+	cTotalText:= FWI18NLang("MATR605","STR0037",37)
+EndIf
+
+
+
+
+
+	lQuery := .T. 
+
+	oReport:Section(1):BeginQuery()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+__execSql(cAliasSCK," SELECT CJ_FILIAL, CJ_CLIENTE, CJ_LOJA, CJ_EMISSAO, CJ_NUM, CJ_STATUS, CK_FILIAL, CK_NUM, CK_PRODUTO, CK_ITEM, CK_CLIENTE, CK_LOJA, CK_QTDVEN, CK_PRCVEN, CK_VALOR FROM  "+RetSqlName('SCJ')+" SCJ,  "+RetSqlName('SCK')+" SCK WHERE SCJ.CJ_FILIAL =  '" +xFilial('SCJ')+"'  AND SCJ.CJ_CLIENTE >=  "+___SQLGetValue(MV_PAR01)+" AND SCJ.CJ_CLIENTE <=  "+___SQLGetValue(MV_PAR02)+" AND SCJ.CJ_EMISSAO >=  "+___SQLGetValue(DTOS(MV_PAR03))+" AND SCJ.CJ_EMISSAO <=  "+___SQLGetValue(DTOS(MV_PAR04))+" AND SCJ.CJ_NUM >=  "+___SQLGetValue(MV_PAR05)+" AND SCJ.CJ_NUM <=  "+___SQLGetValue(MV_PAR06)+" AND SCJ.D_E_L_E_T_= ' ' AND SCK.CK_FILIAL =  '" +xFilial('SCK')+"'  AND SCK.CK_PRODUTO >=  "+___SQLGetValue(MV_PAR07)+" AND SCK.CK_PRODUTO <=  "+___SQLGetValue(MV_PAR08)+" AND SCK.CK_NUM = SCJ.CJ_NUM AND SCK.D_E_L_E_T_= ' ' ORDER BY  "+___SQLGetValue(CORDER),{},.F.)
+		oReport:Section(1):EndQuery()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TRPosition():New(oReport:Section(1),"SA1",1,{|| xFilial("SA1") + (cAliasSCK)->CK_CLIENTE + (cAliasSCK)->CK_LOJA})
+TRPosition():New(oReport:Section(1),"SB1",1,{|| xFilial("SB1") + (cAliasSCK)->CK_PRODUTO})
+
+
+
+
+oReport:Section(1):Init()
+oReport:SetMeter((cAliasSCK)->(LastRec()))
+dbSelectArea(cAliasSCK)
+While !oReport:Cancel() .And.  !(cAliasSCK)->(Eof())
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	If (mv_par12 == 2 .And.  (cAliasSCJ)->CJ_STATUS <> "A") .Or.  (mv_par12 == 3 .And.  (cAliasSCJ)->CJ_STATUS <> "B") .Or.  (mv_par12 == 4 .And.  (cAliasSCJ)->CJ_STATUS <> "C")
+		dbSelectArea(cAliasSCK)
+		dbSkip()
+		If oReport:Section(1):GetOrder() <> 1
+			C605Quebra(oReport,cQuebra,cAliasSCK,cTotalText)
+		EndIf
+		Loop
+	EndIf
+	If mv_par11 == 1
+		dbSelectArea("SCL")
+		dbSetOrder(1)
+		dbSeek(xFilial("SCL") + (cAliasSCK)->CK_NUM + (cAliasSCK)->CK_ITEM)
+		If Found()
+		   	lFirst := .T. 
+			While !Eof() .And.  CL_FILIAL == xFilial("SCL") .And.  (cAliasSCK)->CK_NUM == CL_NUM .And.  (cAliasSCK)->CK_ITEM == CL_ITEMORC
+
+				If CL_PRODUTO < mv_par09 .Or.  CL_PRODUTO > mv_par10
+					dbSkip()
+					Loop
+				EndIf
+
+				If lFirst
+					oReport:Section(1):Cell("CK_NUM"		):Show()
+					oReport:Section(1):Cell("CK_CLIENTE"	):Show()
+					oReport:Section(1):Cell("A1_NOME"		):Show()
+					oReport:Section(1):Cell("CK_PRODUTO"	):Show()
+					oReport:Section(1):Cell("B1_DESC"		):Show()
+					oReport:Section(1):Cell("CK_QTDVEN"		):Show()
+					oReport:Section(1):Cell("CK_PRCVEN"		):Show()
+					oReport:Section(1):Cell("CK_VALOR"		):Show()
+					oReport:Section(1):Cell("CL_PRODUTO"	):Show()
+					oReport:Section(1):Cell("CL_DESCRI"		):Show()
+					oReport:Section(1):Cell("CL_QUANT"		):Show()
+					oReport:Section(1):Cell("CL_TOTAL"		):Show()
+				Else
+ 					oReport:Section(1):Cell("CK_NUM"		):Hide()
+					oReport:Section(1):Cell("CK_CLIENTE"	):Hide()
+					oReport:Section(1):Cell("A1_NOME"		):Hide()
+					oReport:Section(1):Cell("CK_PRODUTO"	):Hide()
+					oReport:Section(1):Cell("B1_DESC"		):Hide()
+					oReport:Section(1):Cell("CK_QTDVEN"		):Hide()
+					oReport:Section(1):Cell("CK_PRCVEN"		):Hide()
+					oReport:Section(1):Cell("CK_VALOR"		):Hide()
+					oReport:Section(1):Cell("CL_PRODUTO"	):Show()
+					oReport:Section(1):Cell("CL_DESCRI"		):Show()
+					oReport:Section(1):Cell("CL_QUANT"		):Show()
+					oReport:Section(1):Cell("CL_TOTAL"		):Show()
+				EndIf
+				oReport:Section(1):PrintLine()
+
+				If lFirst
+				   lFirst := .F. 
+				EndIf
+
+			   dbSelectArea("SCL")
+			   dbSkip()
+			EndDo
+		Else
+
+			oReport:Section(1):Cell("CK_NUM"		):Show()
+			oReport:Section(1):Cell("CK_CLIENTE"	):Show()
+			oReport:Section(1):Cell("A1_NOME"		):Show()
+			oReport:Section(1):Cell("CK_PRODUTO"	):Show()
+			oReport:Section(1):Cell("B1_DESC"		):Show()
+			oReport:Section(1):Cell("CK_QTDVEN"		):Show()
+			oReport:Section(1):Cell("CK_PRCVEN"		):Show()
+			oReport:Section(1):Cell("CK_VALOR"		):Show()
+			oReport:Section(1):Cell("CL_PRODUTO"	):Show()
+			oReport:Section(1):Cell("CL_DESCRI"		):Show()
+			oReport:Section(1):Cell("CL_QUANT"		):Show()
+			oReport:Section(1):Cell("CL_TOTAL"		):Show()
+
+			oReport:Section(1):PrintLine()
+		EndIf
+	Else
+		oReport:Section(1):Cell("CK_NUM"):Show()
+		oReport:Section(1):Cell("CK_CLIENTE"):Show()
+		oReport:Section(1):Cell("A1_NOME"):Show()
+		oReport:Section(1):Cell("CK_PRODUTO"):Show()
+		oReport:Section(1):Cell("B1_DESC"):Show()
+		oReport:Section(1):Cell("CK_QTDVEN"):Show()
+		oReport:Section(1):Cell("CK_PRCVEN"):Show()
+		oReport:Section(1):Cell("CK_VALOR"):Show()
+		oReport:Section(1):Cell("CL_PRODUTO"):Hide()
+		oReport:Section(1):Cell("CL_DESCRI"):Hide()
+		oReport:Section(1):Cell("CL_QUANT"):Hide()
+		oReport:Section(1):Cell("CL_TOTAL"):Hide()
+		oReport:Section(1):PrintLine()
+	EndIf
+
+
+	If oReport:Section(1):GetOrder() == 1
+		cQuebra := (cAliasSCK)->CK_NUM
+	ElseIf oReport:Section(1):GetOrder() == 2
+		cQuebra := (cAliasSCK)->CK_CLIENTE+(cAliasSCK)->CK_LOJA
+	Else
+		cQuebra := (cAliasSCK)->CK_PRODUTO
+	EndIf
+
+	dbSelectArea(cAliasSCK)
+	dbSkip()
+
+
+
+
+	If (oReport:Section(1):GetOrder() == 1 .And.  cQuebra <> (cAliasSCK)->CK_NUM) .Or.  (oReport:Section(1):GetOrder() == 2 .And.  cQuebra <> (cAliasSCK)->CK_CLIENTE+(cAliasSCK)->CK_LOJA) .Or.  (oReport:Section(1):GetOrder() == 3 .And.  cQuebra <> (cAliasSCK)->CK_PRODUTO)
+
+		oReport:Section(1):SetTotalText(cTotalText)
+		oReport:Section(1):Finish()
+		oReport:Section(1):Init()
+
+	EndIf
+	oReport:IncMeter()
+
+EndDo
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function C605Quebra(oReport,cQuebra,cAliasSCK,cTotalText)
+
+
+
+
+If (oReport:Section(1):GetOrder() == 1 .And.  cQuebra <> (cAliasSCK)->CK_NUM) .Or.  (oReport:Section(1):GetOrder() == 2 .And.  cQuebra <> (cAliasSCK)->CK_CLIENTE+(cAliasSCK)->CK_LOJA) .Or.  (oReport:Section(1):GetOrder() == 3 .And.  cQuebra <> (cAliasSCK)->CK_PRODUTO)
+
+	oReport:Section(1):SetTotalText(cTotalText)
+	oReport:Section(1):Finish()
+	oReport:Section(1):Init()
+EndIf
+
+If oReport:Section(1):GetOrder() == 1
+	cQuebra := (cAliasSCK)->CK_NUM
+ElseIf oReport:Section(1):GetOrder() == 2
+	cQuebra := (cAliasSCK)->CK_CLIENTE+(cAliasSCK)->CK_LOJA
+Else
+	cQuebra := (cAliasSCK)->CK_PRODUTO
+EndIf
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function MATR605R3()
+
+Local wnrel
+Private cString := "SCJ"
+Private Limite  := 220
+Private Titulo  := OemToAnsi(FWI18NLang("MATR605","STR0001",1))
+PRIVATE cDesc1  := OemToAnsi(FWI18NLang("MATR605","STR0002",2))
+PRIVATE cDesc2  := OemToAnsi(FWI18NLang("MATR605","STR0003",3))
+PRIVATE cDesc3  := OemToAnsi("")
+
+PRIVATE Tamanho  := "G"
+PRIVATE aOrdem   := {FWI18NLang("MATR605","STR0004",4),FWI18NLang("MATR605","STR0005",5),FWI18NLang("MATR605","STR0006",6)}
+PRIVATE cPerg    := "MTR605"
+PRIVATE aReturn  := { FWI18NLang("MATR605","STR0007",7),1,FWI18NLang("MATR605","STR0008",8), 1, 2, 1, "",1 }
+PRIVATE nomeprog := "MATR605"
+PRIVATE nLastKey := 0
+
+m_pag := 01
+wnrel := "MATR605"
+
+
+
+pergunte("MTR605", .F. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+wnrel:=SetPrint(cString,wnrel,cPerg,@Titulo,cDesc1,cDesc2,cDesc3, .F. ,aOrdem, .F. ,Tamanho)
+If nLastKey = 27
+	dbSelectArea(cString)
+	dbClearFilter()
+	Return
+Endif
+
+SetDefault(aReturn,cString)
+If nLastKey = 27
+	dbSelectArea(cString)
+	dbClearFilter()
+	Return
+Endif
+
+RptStatus({|lEnd| C605Imp(@lEnd,wnRel,cString)})
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function C605Imp(lEnd,wnRel,cString)
+Local nCntFor    := 0
+Local lImprimiu  := .F. 
+Local cCabec1    := ""
+Local cCabec2    := ""
+Local cbCont     := 0
+Local Li         := 80
+Local aSituaca   := { FWI18NLang("MATR605","STR0009",9),FWI18NLang("MATR605","STR0010",10),FWI18NLang("MATR605","STR0011",11),FWI18NLang("MATR605","STR0022",22), FWI18NLang("MATR605","STR0023",23) }
+Local aComponent := {}
+Local aTotal     := { {  0 , 0 , 0 ,0 } ,{  0 , 0 , 0 ,0 } }
+Local aQuebra    := { Nil }
+Local bQuebra    := bCond := {|| Nil }
+Local aTamSXG    := TamSXG("001")
+Local aTamSXG2   := TamSXG("002")
+Local aCoord, aTam
+
+
+
+
+
+Titulo  += " ( "+FWI18NLang("MATR605","STR0014",14)+aOrdem[aReturn[8]]+")" + " - " + GetMv( "MV_MOEDA" + Str(MV_PAR13, 1))
+If (aTamSXG[1] == aTamSXG[3]) .And.  (aTamSXG2[1] == aTamSXG2[3])
+	cCabec1 := FWI18NLang("MATR605","STR0012",12)
+	cCabec2 := FWI18NLang("MATR605","STR0013",13)
+
+
+
+	aCoord  := {00, 10, 20, 51, 67, 98, 109, 121, 136, 152, 183, 197, 212}
+	aTam    := {30, 30, 30}
+Else
+	cCabec1 := FWI18NLang("MATR605","STR0020",20)
+	cCabec2 := FWI18NLang("MATR605","STR0021",21)
+
+
+
+	aCoord  := {00, 10, 36, 61, 77, 103, 114, 126, 141, 157, 183, 197, 212}
+	aTam    := {24, 25, 25}
+EndIf
+dbSelectArea("SCK")
+SetRegua(RecCount())
+
+Do Case
+	Case aReturn[8] == 1
+		dbSetOrder(1)
+		dbSeek(xFilial()+MV_PAR05, .T. )
+
+
+		bCond := {||!Eof() .And.  xFilial("SCK") == SCK->CK_FILIAL .And.  SCK->CK_NUM >= MV_PAR05 .And.  SCK->CK_NUM <= MV_PAR06 }
+		bQuebra := {|| SCK->CK_NUM }
+	Case aReturn[8] == 2
+		dbSetOrder(2)
+		dbSeek(xFilial()+MV_PAR01, .T. )
+
+
+		bCond := {||!Eof() .And.  xFilial("SCK") == SCK->CK_FILIAL .And.  SCK->CK_CLIENTE >= MV_PAR01 .And.  SCK->CK_CLIENTE <= MV_PAR02 }
+		bQuebra := {||SCK->CK_CLIENTE+SCK->CK_LOJA }
+	Case aReturn[8] == 3
+		dbSetOrder(3)
+		dbSeek(xFilial()+MV_PAR07, .T. )
+
+
+		bCond := {||!Eof() .And.  xFilial("SCK") == SCK->CK_FILIAL .And.  SCK->CK_PRODUTO >= MV_PAR07 .And.  SCK->CK_PRODUTO <= MV_PAR08 }
+		bQuebra := {|| SCK->CK_PRODUTO }
+EndCase
+
+While ( Eval(bCond) )
+	If lEnd
+		PrintOut(_PROW()+1,001,FWI18NLang("MATR605","STR0015",15),,)
+		Exit
+	EndIf
+
+
+
+	dbSelectArea("SCJ")
+	dbSetOrder(1)
+	dbSeek(xFilial()+SCK->CK_NUM)
+
+
+
+
+
+
+
+	If (  SCK->CK_CLIENTE >= MV_PAR01 .And.  SCK->CK_CLIENTE <= MV_PAR02 .And.  SCJ->CJ_EMISSAO >= MV_PAR03 .And.  SCJ->CJ_EMISSAO <= MV_PAR04 .And.  SCK->CK_NUM     >= MV_PAR05 .And.  SCK->CK_NUM     <= MV_PAR06 .And.  SCK->CK_PRODUTO >= MV_PAR07 .And.  SCK->CK_PRODUTO <= MV_PAR08 .And.  If(MV_PAR12 == 2,SCJ->CJ_STATUS=="A", .T. ) .And.  If(MV_PAR12 == 3,SCJ->CJ_STATUS=="B", .T. ) .And.  If(MV_PAR12 == 4,SCJ->CJ_STATUS=="C", .T. ) )
+
+		lImprimiu := .T. 
+		If ( MV_PAR11 == 1 )
+			aComponent := {}
+			dbSelectArea("SCL")
+			dbSetOrder(1)
+			dbSeek(xFilial()+SCK->CK_NUM+SCK->CK_ITEM, .T. )
+
+
+
+			While (  !Eof() .And.  xFilial("SCL") == SCL->CL_FILIAL .And.  SCL->CL_NUM     == SCK->CK_NUM .And.  SCL->CL_ITEMORC == SCK->CK_ITEM )
+
+				If (  SCL->CL_PRODUTO >= MV_PAR09 .And.  SCL->CL_PRODUTO <= MV_PAR10 )
+
+
+
+					aadd(aComponent,{ SCL->CL_PRODUTO , SubStr(SCL->CL_DESCRI,1,30), SCL->CL_QUANT , SCL->CL_QUANT * SCK->CK_QTDVEN })
+
+
+
+					For nCntFor := 1 To Len(aTotal)
+						aTotal[nCntFor,4] += (SCL->CL_QUANT*SCK->CK_QTDVEN)
+					Next
+				EndIf
+				dbSelectArea("SCL")
+				dbSkip()
+			EndDo
+		EndIf
+		If ( li > 56 )
+			li := cabec(Titulo,cCabec1,cCabec2,nomeprog,Tamanho,15)
+			li++
+		Endif
+		If ( aQuebra[1] <> Eval(bQuebra) )
+			aQuebra[1] := Eval(bQuebra)
+		EndIf
+		dbSelectArea("SA1")
+		dbSetOrder(1)
+		dbSeek(xFilial("SA1")+SCK->CK_CLIENTE+SCK->CK_LOJA)
+
+		dbSelectArea("SB1")
+		dbSetOrder(1)
+		dbSeek(xFilial("SB1")+SCK->CK_PRODUTO)
+
+		PrintOut(li,aCoord[1],SCK->CK_NUM+"-"+SCK->CK_ITEM,,)
+		If empty(SCJ->CJ_PROSPE)
+			PrintOut(li,aCoord[2],SCK->CK_CLIENTE+"-"+SCK->CK_LOJA,,)
+			PrintOut(li,aCoord[3],Left(SA1->A1_NOME,aTam[1]),,)
+		Else
+			PrintOut(li,aCoord[2],SCJ->CJ_PROSPE+"-"+SCJ->CJ_LOJPRO,,)
+			PrintOut(li,aCoord[3],Left(SUS->US_NOME,aTam[1]),,)
+		Endif
+		PrintOut(li,aCoord[4],SCK->CK_PRODUTO,,)
+		PrintOut(li,aCoord[5],Left(SB1->B1_DESC,aTam[2]),,)
+		PrintOut(li,aCoord[6],SCK->CK_QTDVEN,TM(SCK->CK_PRCVEN,10,2),)
+		PrintOut(li,aCoord[7],xMoeda(SCK->CK_PRCVEN,SCJ->CJ_MOEDA,MV_PAR13,SCJ->CJ_EMISSAO),TM(SCK->CK_PRCVEN,11,2),)
+		PrintOut(li,aCoord[8],xMoeda(SCK->CK_VALOR,SCJ->CJ_MOEDA,MV_PAR13,SCJ->CJ_EMISSAO),TM(SCK->CK_VALOR,14,2),)
+
+
+
+
+		For nCntFor := 1 To Len(aTotal)
+			aTotal[nCntFor,1] += SCK->CK_QTDVEN
+			aTotal[nCntFor,2] +=xMoeda(SCK->CK_PRCVEN,SCJ->CJ_MOEDA,MV_PAR13,SCJ->CJ_EMISSAO)
+			aTotal[nCntFor,3] +=xMoeda(SCK->CK_VALOR,SCJ->CJ_MOEDA, MV_PAR13,SCJ->CJ_EMISSAO)
+		Next
+		For nCntFor := 1 To Len(aComponent)
+			PrintOut(li,aCoord[9],aComponent[nCntFor,1],,)
+			PrintOut(li,aCoord[10],Left(aComponent[nCntFor,2],aTam[3]),,)
+			PrintOut(li,aCoord[11],aComponent[nCntFor,3],TM(aComponent[nCntFor,3],13,2),)
+			PrintOut(li,aCoord[12],aComponent[nCntFor,4],TM(aComponent[nCntFor,4],14,2),)
+			If ( nCntFor == 1 )
+				PrintOut(li,aCoord[13],aSituaca[Asc(SCJ->CJ_STATUS)-64],,)
+			EndIf
+			li++
+			If ( li > 56 )
+				li := cabec(Titulo,cCabec1,cCabec2,nomeprog,Tamanho,15)
+				li++
+			Endif
+		Next
+		If ( Len(aComponent) == 0 )
+			PrintOut(li,aCoord[13],aSituaca[Asc(SCJ->CJ_STATUS)-64],,)
+			li++
+		EndIf
+	EndIf
+	dbSelectArea("SCK")
+	dbSkip()
+	IncRegua()
+	If ( aQuebra[1] <> Eval(bQuebra) .And.  aTotal[2,1] > 0 )
+		li++
+		If ( aReturn[8] == 1 )
+			PrintOut(li,000,FWI18NLang("MATR605","STR0016",16),,)
+		EndIf
+		If ( aReturn[8] == 2 )
+			PrintOut(li,000,FWI18NLang("MATR605","STR0017",17),,)
+		EndIf
+		If ( aReturn[8] == 3 )
+			PrintOut(li,000,FWI18NLang("MATR605","STR0018",18),,)
+		EndIf
+		PrintOut(li,aCoord[6],aTotal[2,1],TM(aTotal[2,1],10,2),)
+		PrintOut(li,aCoord[7],aTotal[2,2],TM(aTotal[2,2],11,2),)
+		PrintOut(li,aCoord[8],aTotal[2,3],TM(aTotal[2,3],14,2),)
+		If ( MV_PAR11 == 1 )
+			PrintOut(li,aCoord[12],aTotal[2,4],TM(aTotal[2,4],14,2),)
+		EndIf
+		li++
+		PrintOut(li,000,Repl("-",Limite),,)
+		li++
+		aTotal[2,1] := 0
+		aTotal[2,2] := 0
+		aTotal[2,3] := 0
+		aTotal[2,4] := 0
+	EndIf
+EndDo
+If lImprimiu
+	li+=2
+	PrintOut(li,000,FWI18NLang("MATR605","STR0019",19),,)
+	PrintOut(li,aCoord[6],aTotal[1,1],TM(aTotal[1,1],10,2),)
+	PrintOut(li,aCoord[7],aTotal[1,2],TM(aTotal[1,2],11,2),)
+	PrintOut(li,aCoord[8],aTotal[1,3],TM(aTotal[1,3],14,2),)
+	If ( MV_PAR11 == 1 )
+		PrintOut(li,aCoord[12],aTotal[1,4],TM(aTotal[1,4],14,2),)
+	EndIf
+	Roda(CbCont,"",Tamanho)
+EndIf
+
+If ( aReturn[5] = 1 )
+	Set( 24, "" )
+	dbCommitAll()
+	OurSpool(wnrel)
+Endif
+MS_FLUSH()
+Return( .T. )

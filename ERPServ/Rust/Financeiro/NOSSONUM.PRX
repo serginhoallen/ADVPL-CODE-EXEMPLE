@@ -1,0 +1,61 @@
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ Nossonum ³ Autor ³ GEORGE S RODRIGUES    ³ Data ³ 23/08/16 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Gera a função NossoNum() + o digito de controle. Este códi-³±±
+±±³          ³ go gerado, ser  gravado no E1_NUMBCO e no arquivo TXT.     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ Genérico                                                   ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+STATIC FUNCTION NOSSONUM()
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Função para gerar NossoNum()                                 ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+cNumero:=Alltrim(Str(Val(SEE->EE_FAXATU)))
+If Empty(SE1->E1_NUMBCO)
+	RecLock("SE1",.f.)
+	SE1->E1_NUMBCO := cNumero
+	MsUnlock()
+	dbSelectArea("SEE")
+	RecLock("SEE",.f.)
+	SEE->EE_FAXATU := Alltrim(Str(Val(cNumero)+1,Len(SEE->EE_FAXATU)))
+	MsUnlock()
+	dbSelectArea("SE1")
+EndIf
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Função para gerar Digito de Controle                         ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+nResult:= 0
+nSoma  := 0
+cDc    := ""
+i      := 0
+//nTam   :=Len(Alltrim(SE1->E1_NUMBCO))
+nTam   := 9
+nDc    := 0
+For i  := nTam To 1 Step -1
+	nSoma   := Val(Substr(SE1->E1_NUMBCO,i,1))*nTam
+	nResult := nResult + nSoma
+	nTam    := nTam - 1
+Next i 
+
+nDC := MOD(nResult,11)
+
+IF nDc > 9
+	cDig := "0"
+Else
+	cDig := STR(nDc,1)
+EndIF
+
+Nossonum := Alltrim(SE1->E1_NUMBCO) + Alltrim(cDig)
+
+DbSelectArea("SE1")
+RecLock("SE1",.F.)
+SE1->E1_NUMBCO := Nossonum
+MsUnlock()
+
+Return(SE1->E1_NUMBCO)

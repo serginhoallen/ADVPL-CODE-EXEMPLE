@@ -1,0 +1,133 @@
+#Include "TOTVS.ch"
+#Include "PROTHEUS.CH"
+#Include "TBICONN.ch"
+#Include "TBICODE.ch"
+#INCLUDE "APVT100.CH"
+
+
+/*/{Protheus.doc} KLLE015
+//Rotina para impressao etiquetas de producao
+@author Celso Rene
+@since 06/07/2019
+@version 1.0
+@type function
+/*/
+User Function KLLE015()
+
+Local   cPrdCli    := ""
+Local   cLogo      := ""
+Local _lGranel	   := .F.
+Private cPerg      := "KLLE015"+SPACE(3)
+Private cPedLib    := ""
+
+    if !Pergunte(cPerg,.T.)
+    	Return()
+    endif
+
+    dbSelectARea("SC2")
+    dbSetOrder(1)
+    if dbSeek(xFilial("SC2") + mv_par01 )
+
+        _lGranel :=  U_xGranel(SC2->C2_PRODUTO) //Verifica se produto é granel
+
+        //Quantidade a ser impresso
+        _nQtdePrn:= iif(_lGranel == .T. , 1 * mv_par02 , SC2->C2_QUJE * 1)
+
+        dbSelectARea("SB1")
+        dbSetOrder(1)
+        dbSeek(xFilial("SB1") + SC2->C2_PRODUTO)
+
+        //0="NORMAL";1=GERENICO,2=GEN.CLIENTE;3=OUTROS;=4=SCANIA/MAN
+
+        //etiqueta 70/45
+        if ( Empty(SB1->B1_XPCPTE) .or. SB1->B1_XPCPTE == "0" )
+            do case
+                
+                //NORMAL - IMPRIME MV_PAR02 - pois não gera registro na CB0
+                case ( EMPTY(SB1->B1_XPCPETI) .or. SB1->B1_XPCPETI == "0") 
+                    u_KLLE010A(SC2->C2_NUM+SC2->C2_ITEM+SC2->C2_SEQUEN , SC2->C2_PRODUTO, "" , SC2->C2_QUJE , MV_PAR02  , _lGranel )
+               
+                //impressao generico
+                case ( SB1->B1_XPCPETI == "1" ) 
+
+                    //Verificação Produto Cliente
+                    if (! Empty(SC2->C2_PEDIDO) )
+                        cPrdCli := U_xProdCli(SC2->C2_PRODUTO,SC2->C2_PEDIDO)
+                    endif
+                    
+                    u_KLLE011A(SC2->C2_NUM+SC2->C2_ITEM+SC2->C2_SEQUEN , SC2->C2_PRODUTO, cPrdCli , "" , SC2->C2_QUJE, SC2->C2_LOCAL, .T. , _nQtdePrn  , _lGranel)
+                
+                //impressa generico com cliente
+                case ( SB1->B1_XPCPETI == "2" ) 
+                    if (! Empty(SC2->C2_PEDIDO) )
+                        cPrdCli := U_xProdCli(SC2->C2_PRODUTO,SC2->C2_PEDIDO)
+                    endif
+                    
+                    u_KLLE012A(SC2->C2_NUM+SC2->C2_ITEM+SC2->C2_SEQUEN , SC2->C2_PRODUTO, cPrdCli , "" , SC2->C2_QUJE, SC2->C2_LOCAL, .T. , _nQtdePrn , _lGranel)
+                
+                //impressao ouros
+                case ( SB1->B1_XPCPETI == "3" .or. SB1->B1_XPCPETI == "4" ) 
+                    if (! Empty(SC2->C2_PEDIDO) )
+                        cPrdCli := U_xProdCli(SC2->C2_PRODUTO,SC2->C2_PEDIDO)
+                    else
+                        cPrdCli := U_xPrdCli2(SC2->C2_PRODUTO,SB1->B1_XPCPCLI) //OP não tem Pedido
+                    endif
+                    cLogo    := U_xLogoC() //U_xBuscalogo(1)
+
+                    if "librelato" $ cLogo .and. empty(SC2->C2_PEDIDO)
+                        cPedLib := BoxPLib(SC2->C2_OBS)
+                        if !empty(cPedLib)
+                            u_KLLE013A(SC2->C2_NUM+SC2->C2_ITEM+SC2->C2_SEQUEN , SC2->C2_PRODUTO, cPrdCli , "" , SC2->C2_QUJE, SC2->C2_LOCAL, cLogo , .T. , mv_par02 , _lGranel) //mv_par2
+                        endif
+                    else
+                        u_KLLE013A(SC2->C2_NUM+SC2->C2_ITEM+SC2->C2_SEQUEN , SC2->C2_PRODUTO, cPrdCli , "" , SC2->C2_QUJE, SC2->C2_LOCAL, cLogo , .T. , mv_par02 , _lGranel) //mv_par2
+                    endif 
+
+            end case
+            
+        else //etiqueta 40/30
+            if (! Empty(SC2->C2_PEDIDO) )
+                cPrdCli := U_xProdCli(SC2->C2_PRODUTO,SC2->C2_PEDIDO)
+            else
+                cPrdCli := U_xPrdCli2(SC2->C2_PRODUTO,SB1->B1_XPCPCLI) //OP não tem Pedido
+            endif
+            cLogo := U_xLogoC() //U_xBuscalogo(2)
+            u_KLLE014A(SC2->C2_NUM+SC2->C2_ITEM+SC2->C2_SEQUEN , SC2->C2_PRODUTO, cPrdCli , "" , SC2->C2_QUJE , cLogo , mv_par02  )  //mv_par02
+        endif
+    else
+        MsgAlert("Conforme parâmetros informados não foram encontrados registros!","# Não encontrado O.P.")
+    endif
+
+Return()
+
+
+//Função para Digitação do Pedido para Librelato
+Static Function BoxPLib(cObserva)
+
+Local oError := ErrorBlock({|e|ChecErro(e)}) //Para exibir um erro mais amigável
+Local cRetorno := ""
+
+Local lEncontrou := .f.
+Local cRet := ""
+
+    While !lEncontrou
+
+        cRetorno := alltrim(FWInputBox("Informe o Pedido: ", ""))
+        lEncontrou := cRetorno $ alltrim(cObserva)
+
+        if !lEncontrou
+            MsgAlert("O pedido digitado não está correto. Verifique a OP!","A T E N Ç Ã O")
+        else
+            cRet := alltrim(cRetorno)
+        ENDIF
+
+        IF !lEncontrou .and. MsgYesNO("Deseja sair sem imprimir?")
+            cRet := ""
+            Exit
+        ENDIF
+
+    EndDo
+
+ErrorBlock(oError)
+
+Return cRet

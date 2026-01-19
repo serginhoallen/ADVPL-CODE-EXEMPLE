@@ -1,0 +1,40 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 16 "e:\protheus12\rdmake\vendas\cadad8.prw"
+Function U_CADAD8()
+
+
+
+
+
+Local cVldAlt := ".T."
+Local cVldExc := ".T."
+Local cFiltro  := " "
+Local cGrpGer  := "000001/000002/000003"
+Local cUser    := __cUserID
+
+Private cString := "AD8"
+
+cgrpvend := POSICIONE("SA3",7,XFILIAL("SA3")+cUser,"A3_GRPREP")
+
+ccodvend := POSICIONE("SA3",7,XFILIAL("SA3")+cUser,"A3_COD")
+
+dbSelectArea("AD8")
+dbSetOrder(1)
+
+If !cgrpvend$cGrpGer
+	cFiltro := 'AD8->AD8_CODUSR="'+cUser+'"'
+Else
+	cFiltro := 'AD8->AD8_CODUSR<>""'
+Endif
+
+
+
+if ( Empty(cFiltro) );    dbClearFilter(); else;    dbSetFilter({|| &cFiltro},cFiltro ); end
+
+AxCadastro(cString,"Cadastro de Tarefas",cVldExc,cVldAlt)
+
+dbClearFilter()
+
+Return

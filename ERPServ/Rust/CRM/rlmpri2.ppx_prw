@@ -1,0 +1,321 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\RwMake.Ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "RwMake.Ch"
+#line 2 "e:\protheus12\rdmake\compras\rlmpri2.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\topconn.ch"
+#line 21 "e:\protheus12\rdmake\compras\rlmpri2.prw"
+Function U_RLMPRI2()
+
+
+
+LOCAL wnrel
+LOCAL Tamanho  := "G"
+LOCAL cDesc1   := "Este relatorio imprime Analise de Compras Matéria Prima "
+LOCAL cDesc2   := "Mediante os Parametros escolhidos pelo operador"
+LOCAL cDesc3   := ""
+
+
+
+PRIVATE nomeprog := "RLMPRI2"
+PRIVATE aReturn := { OemToAnsi("Zebrado"), 1,OemToAnsi("Administracao"), 1, 2, 1, "",1 }
+PRIVATE nLastKey := 0
+private aOrd        := {}
+PRIVATE _TotalKg 	:= _TotalKg2	:= 0
+PRIVATE _TotalL 	:= _TotalL2 	:= 0
+PRIVATE _Total 		:= _Total2 		:= 0
+PRIVATE _IPI 		:= _IPI2 		:= 0
+PRIVATE _ICM 		:= _ICM2 		:= 0
+PRIVATE _tBruto 	:= _tBruto2 	:= 0
+PRIVATE _cCodPro    := ""
+
+cString := "SC7"
+
+
+
+
+
+totn3vorig1 := totn3vrdacm1 := totn3amplia1:= 0
+
+PRIVATE li := 80 ,m_pag := 1
+PRIVATE cPerg	:= "RLMPRI"
+
+AjustaSx1()
+If ! Pergunte(cPerg, .T. )
+	Return
+Endif
+
+IF MV_PAR09 = 1
+	PRIVATE titulo   := "Analise de Compras Matéria Prima (Analitico) "
+	IF MV_PAR10 = 1
+	   	TITULO := TITULO + "- Fornecedor"
+	ELSE
+		TITULO := TITULO + "- Produto"
+	ENDIF
+ELSE
+	PRIVATE titulo   := "Analise de Compras Matéria Prima (Sintetico) "
+	IF MV_PAR10 = 1
+	   	TITULO := TITULO + "- Fornecedor"
+	ELSE
+		TITULO := TITULO + "- Produto"
+	ENDIF
+ENDIF
+
+
+
+wnrel := SetPrint(cString,NomeProg,cPerg,@titulo,cDesc1,cDesc2,cDesc3, .T. ,aOrd, .F. ,Tamanho,, .T. )
+
+If nLastKey = 27
+	dbClearFilter()
+	Return
+Endif
+
+SetDefault(aReturn,cString)
+
+If nLastKey = 27
+	dbClearFilter()
+	Return
+Endif
+
+RptStatus({|lEnd| R440Imp(@lEnd,tamanho,wnrel,cString)},Titulo)
+
+Return .T. 
+
+
+Static Function R440Imp(lEnd,tamanho,wnrel,cString)
+LOCAL nCntImpr := 0
+LOCAL cRodaTxt := ""
+LOCAL nTipo    := 0
+LOCAL cabec1,cabec2,cabec3
+LOCAL cQUERY := cALIASTOP := ""
+LOCAL _nLCCALC := 0
+
+
+
+
+nTipo  := IIF(aReturn[4]==1,15,18)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	cabec1 := "Emissão de:  "+dtoc(mv_par03)+ " até: "+dtoc(mv_par04)+ "    Entrega de:  "+dtoc(mv_par05)+ " até: "+dtoc(mv_par06)+ "      Produto de:  "+(mv_par01)+ "  até:  " +(mv_par02)+"          Fornecedor de:  "+(mv_par07)+ "  até:  " +(mv_par08)
+
+
+IF MV_PAR09 = 1
+	cabec2 := "Ano/Mês   Forn      Nome                                     Produto          Descrição                           UM        Quant            Preço     Tot C/ICM          IPI             ICM              Tot + IPI"
+ELSE
+	cabec2 := "          Forn      Nome                                     Produto          Descrição                           UM        Quant            Preço     Tot C/ICM          IPI             ICM              Tot + IPI"
+ENDIF
+cAliasTop1 := GetNextAlias()
+IF MV_PAR09 = 1
+	cQuery1 := "SELECT SUBSTRING(C7_EMISSAO,1,6) AS C7_EMISSAO,C7_FORNECE,MAX(A2_NOME) AS A2_NOME,C7_PRODUTO,MAX(C7_DESCRI) AS C7_DESCRI,C7_UM, "
+ELSE
+	cQuery1 := "SELECT C7_FORNECE,MAX(A2_NOME) AS A2_NOME,C7_PRODUTO,MAX(C7_DESCRI) AS C7_DESCRI,C7_UM, "
+ENDIF
+cQuery1 += "SUM(C7_QUANT) AS C7_QUANT,(SUM(C7_TOTAL) / SUM(C7_QUANT)) AS C7_PRECO,SUM(C7_TOTAL) AS C7_TOTAL,SUM(C7_VALIPI) AS C7_VALIPI, "
+cQuery1 += "SUM(C7_VALICM) AS C7_VALICM,SUM(C7_TOTAL + C7_VALIPI) AS C7_BRUTO "
+cQuery1 += "FROM " + retsqlname("SA2")
+cQuery1 += " INNER JOIN "+retsqlname("SC7")+" ON A2_COD = C7_FORNECE AND A2_LOJA = C7_LOJA "
+cQuery1 += "WHERE " +retsqlname("SA2")+".D_E_L_E_T_ <> '*' AND " +retsqlname("SC7")+".D_E_L_E_T_ <> '*' "
+
+IF !EMPTY(MV_PAR03) .AND.  !EMPTY(MV_PAR04) .AND.  !EMPTY(MV_PAR05) .AND.  !EMPTY(MV_PAR06)
+	cQuery1 += "AND C7_EMISSAO BETWEEN '"+DTOS(MV_PAR03)+"'AND '"+DTOS(MV_PAR04)+"' "
+	cQuery1 += "AND C7_DATPRF BETWEEN '"+DTOS(MV_PAR05)+"'AND '"+DTOS(MV_PAR06)+"' "
+
+ELSEIF !EMPTY(MV_PAR03) .AND.  !EMPTY(MV_PAR04) .AND.  EMPTY(MV_PAR05) .AND.  EMPTY(MV_PAR06)
+	cQuery1 += "AND C7_EMISSAO BETWEEN '"+DTOS(MV_PAR03)+"'AND '"+DTOS(MV_PAR04)+"' "
+
+ELSEIF EMPTY(MV_PAR03) .AND.  EMPTY(MV_PAR04) .AND.  !EMPTY(MV_PAR05) .AND.  !EMPTY(MV_PAR06)
+	cQuery1 += "AND C7_DATPRF BETWEEN '"+DTOS(MV_PAR05)+"'AND '"+DTOS(MV_PAR06)+"' "
+
+ENDIF
+
+cQuery1 += "AND C7_PRODUTO >= '"+(MV_PAR01)+"' AND C7_PRODUTO <= '"+(MV_PAR02)+"' "
+
+IF SM0->M0_CODIGO <> "04"
+  cQuery1 += "AND A2_FILIAL = '01' "
+ENDIF
+
+cQuery1 += "AND C7_FORNECE >= '"+(MV_PAR07)+"' AND C7_FORNECE <= '"+(MV_PAR08)+"' "
+
+IF MV_PAR09 = 1
+	cQuery1 += "GROUP BY SUBSTRING(C7_EMISSAO,1,6),C7_FORNECE,C7_PRODUTO,C7_UM "
+	IF MV_PAR10 = 1
+		cQuery1 += "ORDER BY A2_NOME,C7_DESCRI "
+	ELSE
+		cQuery1 += "ORDER BY C7_PRODUTO,SUBSTRING(C7_EMISSAO,1,6)DESC,C7_FORNECE,C7_UM "
+	ENDIF
+ELSE
+	cQuery1 += "GROUP BY C7_FORNECE,C7_PRODUTO,C7_UM "
+	IF MV_PAR10 = 1
+		cQuery1 += "ORDER BY A2_NOME,C7_DESCRI "
+	ELSE
+		cQuery1 += "ORDER BY C7_PRODUTO,C7_FORNECE,C7_UM "
+	ENDIF
+ENDIF
+memowrite("sd4.sql",cQuery1)
+dbUseArea( .T. ,"TOPCONN",TcGenQry(,,cQuery1),cAliasTop1, .T. , .T. )
+
+dbSelectArea(cAliasTop1)
+
+SETREGUA(RecCount())
+DBGOTOP()
+
+While !Eof()
+
+	IF _cCodPro <> (cALIASTOP1)->C7_FORNECE
+		_cCodPro := (cALIASTOP1)->C7_FORNECE
+		_TotalKg2	:= 0
+		_TotalL2 	:= 0
+		_Total2 	:= 0
+		_IPI2 		:= 0
+		_ICM2 		:= 0
+		_tBruto2 	:= 0
+	ENDIF
+
+	If (cALIASTOP1)->C7_UM = "L"
+		_TotalL  := (cALIASTOP1)->C7_QUANT +  _TotalL
+		_TotalL2 := (cALIASTOP1)->C7_QUANT +  _TotalL2
+	Elseif	(cALIASTOP1)->C7_UM <> "L"
+		_TotalKg  := (cALIASTOP1)->C7_QUANT +  _TotalKg
+		_TotalKg2 := (cALIASTOP1)->C7_QUANT +  _TotalKg2
+	EndIf
+
+	_Total 	:= (cALIASTOP1)->C7_TOTAL 	+ _Total
+	_IPI 	:= (cALIASTOP1)->C7_VALIPI + _IPI
+	_ICM 	:= (cALIASTOP1)->C7_VALICM 	+ _ICM
+	_tBruto := (cALIASTOP1)->C7_BRUTO 	+ _tBruto
+
+	_Total2 := (cALIASTOP1)->C7_TOTAL 	+ _Total2
+	_IPI2 	:= (cALIASTOP1)->C7_VALIPI + _IPI2
+	_ICM2 	:= (cALIASTOP1)->C7_VALICM + _ICM2
+	_tBruto2:= (cALIASTOP1)->C7_BRUTO 	+ _tBruto2
+
+	If lEnd
+		PrintOut(_PROW()+1,001,"CANCELADO PELO OPERADOR",)
+		Exit
+	Endif
+
+	IncRegua()
+
+	If li > 68
+		Cabec(titulo,cabec1,cabec2,nomeprog,Tamanho,nTipo)
+	EndIf
+
+
+
+
+	nCntImpr++
+	IF MV_PAR09 = 1
+		PrintOut(li,0000,SUBSTR((cALIASTOP1)->C7_EMISSAO,1,4)+"/"+SUBSTR((cALIASTOP1)->C7_EMISSAO,5,6),)
+	ELSE
+		PrintOut(li,0000,"XXXXXXX",)
+	ENDIF
+	PrintOut(li,0010,(cALIASTOP1)->C7_FORNECE,)
+	PrintOut(li,0020,SUBSTR((cALIASTOP1)->A2_NOME,1,35),)
+	PrintOut(li,0060,(cALIASTOP1)->C7_PRODUTO,)
+	PrintOut(li,0075,SUBSTR((cALIASTOP1)->C7_DESCRI,1,35),)
+	PrintOut(li,0115,(cALIASTOP1)->C7_UM,)
+	PrintOut(li,0120,(cALIASTOP1)->C7_QUANT,"@E 9999,999.99")
+	PrintOut(li,0135,(cALIASTOP1)->C7_PRECO,"@E 9999,999.99")
+	PrintOut(li,0150,(cALIASTOP1)->C7_TOTAL,"@E 9999,999.99")
+	PrintOut(li,0165,(cALIASTOP1)->C7_VALIPI,"@E 9999,999.99")
+	PrintOut(li,0182,(cALIASTOP1)->C7_VALICM,"@E 9999,999.99")
+	PrintOut(li,0200,(cALIASTOP1)->C7_BRUTO,"@E 9999,999.99")
+
+	li++
+
+	dbSelectArea(cALIASTOP1)
+	dbSkip()
+	IF MV_PAR10 = 1
+		IF _cCodPro <> (cALIASTOP1)->C7_FORNECE
+
+			If li > 68
+				Cabec(titulo,cabec1,cabec2,nomeprog,Tamanho,nTipo)
+			EndIf
+			li++
+			PrintOut(li,00,"__________________________________________________________________________________________________________________________________________________________________________________________________________________________",)
+			PrintOut(li,005,"Total Kg --> ",)
+			PrintOut(li,020,_TotalKg2,"@E 999,999,999.99")
+			PrintOut(li,040,"Total Litros --> ",)
+			PrintOut(li,060,_TotalL2,"@E 999,999,999.99")
+			PrintOut(li,082,"Liquido R$ --> ",)
+			PrintOut(li,100,_Total2,"@E 999,999,999.99")
+			PrintOut(li,0125,"Total IPI --> ",)
+			PrintOut(li,0140,_IPI2,"@E 999,999,999.99")
+			PrintOut(li,0155,"Total ICM --> ",)
+			PrintOut(li,0170,_ICM2,"@E 999,999,999.99")
+			PrintOut(li,0185,"Bruto R$ --> ",)
+			PrintOut(li,0200,_tBruto2,"@E 999,999,999.99")
+			li := li + 2
+
+		ENDIF
+	ENDIF
+EndDo
+li++
+
+DbSelectArea(cAliasTOP1)
+DbCloseArea()
+If li > 68
+	Cabec(titulo,cabec1,cabec2,nomeprog,Tamanho,nTipo)
+EndIf
+
+PrintOut(li,00,"__________________________________________________________________________________________________________________________________________________________________________________________________________________________",)
+PrintOut(li,005,"Total Kg --> ",)
+PrintOut(li,020,_TotalKg,"@E 999,999,999.99")
+PrintOut(li,040,"Total Litros --> ",)
+PrintOut(li,060,_TotalL,"@E 999,999,999.99")
+PrintOut(li,082,"Liquido R$ --> ",)
+PrintOut(li,100,_Total,"@E 999,999,999.99")
+PrintOut(li,0125,"Total IPI --> ",)
+PrintOut(li,0140,_IPI,"@E 999,999,999.99")
+PrintOut(li,0155,"Total ICM --> ",)
+PrintOut(li,0170,_ICM,"@E 999,999,999.99")
+PrintOut(li,0185,"Bruto R$ --> ",)
+PrintOut(li,0200,_tBruto,"@E 999,999,999.99")
+
+
+
+
+
+dbSelectArea(cString)
+dbClearFilter()
+ordSetFocus( 1 )
+
+If aReturn[5] = 1
+	Set( 24, "" )
+	dbCommitAll()
+	OurSpool(wnrel)
+Endif
+
+MS_FLUSH()
+dbclosearea(cAliasTop1)
+Return .T. 
+
+Static Function AjustaSX1()
+
+Local aArea := GetArea()
+PutSx1(cPerg,"01","Produto de:   " ," "," ","mv_ch1","C",15,0,0,"G",""          ,"SB1","","","mv_par01","","","","","","","","","","","","","","","","",{"Informe Produto Inicial"}   ,"","","")
+PutSx1(cPerg,"02","Produto até:  " ," "," ","mv_ch2","C",15,0,0,"G",""          ,"SB1","","","mv_par02","","","","","","","","","","","","","","","","",{"Informe Produto Final"}     ,"","","")
+PutSx1(cPerg,"03","Emissão de:   " ," "," ","mv_ch3","D",08,0,0,"G","naovazio()",   "","","","mv_par03","","","","","","","","","","","","","","","","",                              ,"","","")
+PutSx1(cPerg,"04","Emissão até:  " ," "," ","mv_ch3","D",08,0,0,"G","naovazio()",   "","","","mv_par04","","","","","","","","","","","","","","","","",                              ,"","","")
+PutSx1(cPerg,"05","Entrega de:   " ," "," ","mv_ch5","D",08,0,0,"G","naovazio()",   "","","","mv_par05","","","","","","","","","","","","","","","","",                              ,"","","")
+PutSx1(cPerg,"06","Entrega até:  " ," "," ","mv_ch6","D",08,0,0,"G","naovazio()",   "","","","mv_par06","","","","","","","","","","","","","","","","",                              ,"","","")
+PutSx1(cPerg,"07","Forn de:      " ," "," ","mv_ch7","C",06,0,0,"G",""          ,"SA2","","","mv_par07","","","","","","","","","","","","","","","","",{"Informe Fornecedor Inicial"},"","","")
+PutSx1(cPerg,"08","Forn até:     " ," "," ","mv_ch8","C",06,0,0,"G",""          ,"SA2","","","mv_par08","","","","","","","","","","","","","","","","",{"Informe Fornecedor Final"}  ,"","","")
+PutSx1(cPerg,"09","Tipo Relatorio" ," "," ","mv_ch9","N",01,0,1,"C",""          ,"","",""   ,"mv_par09","Analitico","Analitico","Analitico","","Sintetico","Sintetico","Sintetico","","","","","","","","","","","","","")
+PutSx1(cPerg,"10","Agrupado por  " ," "," ","mv_ch10","N",01,0,1,"C",""          ,"","",""   ,"mv_par10","Fornecedor","Fornecedor","Fornecedor","","Produto","Produto","Produto","","","","","","","","","","","","","")
+
+
+RestArea(aArea)
+
+Return

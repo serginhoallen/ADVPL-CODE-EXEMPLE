@@ -1,0 +1,980 @@
+#include "rwmake.ch"
+
+User Function Diefalt()
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Declaracao de variaveis utilizadas no programa atraves da funcao    ³
+//³ SetPrvt, que criara somente as variaveis definidas pelo usuario,    ³
+//³ identificando as variaveis publicas do sistema utilizadas no codigo ³
+//³ Incluido pelo assistente de conversao do AP5 IDE                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+SetPrvt("NREGALT,CPARTE1,NVAL,CINSC,ACRA,NOPCA")
+SetPrvt("CCOD,AROTINA,N014,N022,N023,CCODIGO")
+SetPrvt("NVL01,LDET,NREG,N029,N032,N037")
+SetPrvt("N041,N042,N043,N047,N048,N049")
+SetPrvt("N050,N051,N052,N053,N054,N055")
+SetPrvt("N056,N057,N058,N059,N060,N061")
+SetPrvt("N077,N084,N088,N092,N096,N100")
+SetPrvt("N104,N108,N112,N128,N144,NPEGA")
+
+nRegAlt := recno()
+IF TRB->SEQ#"00"
+   cParte1 := "["+alltrim(subs(TRB->descri,01,59))+"]"
+   nVal    := TRB->VALOR
+   cInsc   := TRB->INSC
+   @ 0,0 TO 90,350 DIALOG oDIG TITLE "Alteracao"
+   @ 05,10 Say cParte1 SIZE 160,10
+   @ 15,10 GET nVal PICTURE "@E 9999,999,999,999,999.99" VALID .t. SIZE 160,10
+   @ 27,100 BMPBUTTON TYPE 1 ACTION GrvAlt()
+   @ 27,130 BMPBUTTON TYPE 2 ACTION Close(oDIG)
+   ACTIVATE DIALOG oDIG CENTER
+ENDIF
+
+dbSelectArea("TRB")    ; dbGoto(nRegAlt)
+aRotina    := {{OemToAnsi("Altera")   ,'ExecBlock("DIEFALT",.f.,.t.)',0,3},;
+               {OemToAnsi("Gerar TXT"),'ExecBlock("DIEFTXT",.f.,.t.)',0,3}}
+return
+
+Static Function GrvAlt()
+***************
+dbSelectArea("TRB")
+Reclock("TRB",.f.)
+TRB->VALOR := nVal
+Msunlock("TRB")
+
+if TRB->codigo #"008"
+   n014 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"00901",.t.)
+   While !eof()
+         if TRB->codigo>"013"
+            Exit
+         endif
+         n014 := n014 + TRB->valor
+
+         dbSelectArea("TRB")
+         dbSkip()
+   End
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"01401",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n014
+      Msunlock("TRB")
+   endif
+
+   n022 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"01501",.t.)
+   While !eof()
+         if TRB->codigo>"021"
+            Exit
+         endif
+         n022 := n022 + TRB->valor
+
+         dbSelectArea("TRB")
+         dbSkip()
+   End
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"02201",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n022
+      Msunlock("TRB")
+   endif
+
+   n023 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"02401",.t.)
+   While !eof()
+         if TRB->codigo>"028"
+            Exit
+         endif
+         cCodigo := TRB->codigo
+         nVl01   := 0 ; lDet := .f.
+         While !eof() .and. TRB->codigo==cCodigo
+               if TRB->seq#"01"
+                  lDet  := .t.
+                  nVl01 := nVl01 + TRB->valor
+               endif
+               dbSelectArea("TRB")
+               dbSkip()
+         End
+         nReg := recno()
+         if dbSeek(cInsc+cCodigo+"01",.t.)
+            if lDet
+               Reclock("TRB",.f.)
+               TRB->VALOR := nVl01
+               Msunlock("TRB")
+            endif
+            n023 := n023 + TRB->valor
+         endif
+         dbGoto(nReg)
+         Loop
+   End
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"02301",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n023
+      Msunlock("TRB")
+   endif
+
+   n029 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"03001",.t.)
+   While !eof()
+         if TRB->codigo>"031"
+            Exit
+         endif
+         cCodigo := TRB->codigo
+         nVl01   := 0 ; lDet := .f.
+         While !eof() .and. TRB->codigo==cCodigo
+               if TRB->seq#"01"
+                  lDet  := .t.
+                  nVl01 := nVl01 + TRB->valor
+               endif
+               dbSelectArea("TRB")
+               dbSkip()
+         End
+         nReg := recno()
+         if dbSeek(cInsc+cCodigo+"01",.t.)
+            if lDet
+               Reclock("TRB",.f.)
+               TRB->VALOR := nVl01
+               Msunlock("TRB")
+            endif
+            n029 := n029 + TRB->valor
+         endif
+         dbGoto(nReg)
+         Loop
+   End
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"02901",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n029
+      Msunlock("TRB")
+   endif
+
+   n032 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"03301",.t.)
+   While !eof()
+         if TRB->codigo>"035"
+            Exit
+         endif
+         cCodigo := TRB->codigo
+         nVl01   := 0 ; lDet := .f.
+         While !eof() .and. TRB->codigo==cCodigo
+               if TRB->seq#"01"
+                  lDet  := .t.
+                  nVl01 := nVl01 + TRB->valor
+               endif
+               dbSelectArea("TRB")
+               dbSkip()
+         End
+         nReg := recno()
+         if dbSeek(cInsc+cCodigo+"01",.t.)
+            if lDet
+               Reclock("TRB",.f.)
+               TRB->VALOR := nVl01
+               Msunlock("TRB")
+            endif
+            n032 := n032 + TRB->valor
+         endif
+         dbGoto(nReg)
+         Loop
+   End
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"03201",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n032
+      Msunlock("TRB")
+   endif
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"03601",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n023+n029+n032
+      Msunlock("TRB")
+   endif
+
+   n037 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"03801",.t.)
+   While !eof()
+         if TRB->codigo>"040"
+            Exit
+         endif
+         cCodigo := TRB->codigo
+         nVl01   := 0 ; lDet := .f.
+         While !eof() .and. TRB->codigo==cCodigo
+               if TRB->seq#"01"
+                  lDet  := .t.
+                  nVl01 := nVl01 + TRB->valor
+               endif
+               dbSelectArea("TRB")
+               dbSkip()
+         End
+         nReg := recno()
+         if dbSeek(cInsc+cCodigo+"01",.t.)
+            if lDet
+               Reclock("TRB",.f.)
+               TRB->VALOR := nVl01
+               Msunlock("TRB")
+            endif
+            n037 := n037 + TRB->valor
+         endif
+         dbGoto(nReg)
+         Loop
+   End
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"03701",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n037
+      Msunlock("TRB")
+   endif
+
+   n041 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"04101",.t.)
+   While !eof()
+         if TRB->codigo>"041"
+            Exit
+         endif
+         cCodigo := TRB->codigo
+         nVl01   := 0 ; lDet := .f.
+         While !eof() .and. TRB->codigo==cCodigo
+               if TRB->seq#"01"
+                  lDet  := .t.
+                  nVl01 := nVl01 + TRB->valor
+               endif
+               dbSelectArea("TRB")
+               dbSkip()
+         End
+         nReg := recno()
+         if dbSeek(cInsc+cCodigo+"01",.t.)
+            if lDet
+               Reclock("TRB",.f.)
+               TRB->VALOR := nVl01
+               Msunlock("TRB")
+            endif
+            n041 := n041 + TRB->valor
+         endif
+         dbGoto(nReg)
+         Loop
+   End
+
+   n042 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"04201",.t.)
+   While !eof()
+         if TRB->codigo>"042"
+            Exit
+         endif
+         cCodigo := TRB->codigo
+         nVl01   := 0 ; lDet := .f.
+         While !eof() .and. TRB->codigo==cCodigo
+               if TRB->seq#"01"
+                  lDet  := .t.
+                  nVl01 := nVl01 + TRB->valor
+               endif
+               dbSelectArea("TRB")
+               dbSkip()
+         End
+         nReg := recno()
+         if dbSeek(cInsc+cCodigo+"01",.t.)
+            if lDet
+               Reclock("TRB",.f.)
+               TRB->VALOR := nVl01
+               Msunlock("TRB")
+            endif
+            n042 := n042 + TRB->valor
+         endif
+         dbGoto(nReg)
+         Loop
+   End
+
+   n043 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"04401",.t.)
+   While !eof()
+         if TRB->codigo>"045"
+            Exit
+         endif
+         cCodigo := TRB->codigo
+         nVl01   := 0 ; lDet := .f.
+         While !eof() .and. TRB->codigo==cCodigo
+               if TRB->seq#"01"
+                  lDet  := .t.
+                  nVl01 := nVl01 + TRB->valor
+               endif
+               dbSelectArea("TRB")
+               dbSkip()
+         End
+         nReg := recno()
+         if dbSeek(cInsc+cCodigo+"01",.t.)
+            if lDet
+               Reclock("TRB",.f.)
+               TRB->VALOR := nVl01
+               Msunlock("TRB")
+            endif
+            n043 := n043 + TRB->valor
+         endif
+         dbGoto(nReg)
+         Loop
+   End
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"04301",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n043
+      Msunlock("TRB")
+   endif
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"04601",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n037+n041+n042+n043
+      Msunlock("TRB")
+   endif
+
+   n047 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"04701",.t.)
+   While !eof()
+         if TRB->codigo>"047"
+            Exit
+         endif
+         cCodigo := TRB->codigo
+         nVl01   := 0 ; lDet := .f.
+         While !eof() .and. TRB->codigo==cCodigo
+               if TRB->seq#"01"
+                  lDet  := .t.
+                  nVl01 := nVl01 + TRB->valor
+               endif
+               dbSelectArea("TRB")
+               dbSkip()
+         End
+         nReg := recno()
+         if dbSeek(cInsc+cCodigo+"01",.t.)
+            if lDet
+               Reclock("TRB",.f.)
+               TRB->VALOR := nVl01
+               Msunlock("TRB")
+            endif
+            n047 := n047 + TRB->valor
+         endif
+         dbGoto(nReg)
+         Loop
+   End
+
+   n048 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"04801",.t.)
+   While !eof()
+         if TRB->codigo>"048"
+            Exit
+         endif
+         cCodigo := TRB->codigo
+         nVl01   := 0 ; lDet := .f.
+         While !eof() .and. TRB->codigo==cCodigo
+               if TRB->seq#"01"
+                  lDet  := .t.
+                  nVl01 := nVl01 + TRB->valor
+               endif
+               dbSelectArea("TRB")
+               dbSkip()
+         End
+         nReg := recno()
+         if dbSeek(cInsc+cCodigo+"01",.t.)
+            if lDet
+               Reclock("TRB",.f.)
+               TRB->VALOR := nVl01
+               Msunlock("TRB")
+            endif
+            n048 := n048 + TRB->valor
+         endif
+         dbGoto(nReg)
+         Loop
+   End
+   n049 := n047-n048
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"04901",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n049
+      Msunlock("TRB")
+   endif
+
+   n050 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"05001",.t.)
+   While !eof()
+         if TRB->codigo>"050"
+            Exit
+         endif
+         cCodigo := TRB->codigo
+         nVl01   := 0 ; lDet := .f.
+         While !eof() .and. TRB->codigo==cCodigo
+               if TRB->seq#"01"
+                  lDet  := .t.
+                  nVl01 := nVl01 + TRB->valor
+               endif
+               dbSelectArea("TRB")
+               dbSkip()
+         End
+         nReg := recno()
+         if dbSeek(cInsc+cCodigo+"01",.t.)
+            if lDet
+               Reclock("TRB",.f.)
+               TRB->VALOR := nVl01
+               Msunlock("TRB")
+            endif
+            n050 := n050 + TRB->valor
+         endif
+         dbGoto(nReg)
+         Loop
+   End
+   n051 := n049-n050
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"05101",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n051
+      Msunlock("TRB")
+   endif
+
+   n052 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"05201",.t.)
+   While !eof()
+         if TRB->codigo>"052"
+            Exit
+         endif
+         cCodigo := TRB->codigo
+         nVl01   := 0 ; lDet := .f.
+         While !eof() .and. TRB->codigo==cCodigo
+               if TRB->seq#"01"
+                  lDet  := .t.
+                  nVl01 := nVl01 + TRB->valor
+               endif
+               dbSelectArea("TRB")
+               dbSkip()
+         End
+         nReg := recno()
+         if dbSeek(cInsc+cCodigo+"01",.t.)
+            if lDet
+               Reclock("TRB",.f.)
+               TRB->VALOR := nVl01
+               Msunlock("TRB")
+            endif
+            n052 := n052 + TRB->valor
+         endif
+         dbGoto(nReg)
+         Loop
+   End
+   n053 := n051-n052
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"05301",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n053
+      Msunlock("TRB")
+   endif
+
+   n054 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"05401",.t.)
+   While !eof()
+         if TRB->codigo>"054"
+            Exit
+         endif
+         cCodigo := TRB->codigo
+         nVl01   := 0 ; lDet := .f.
+         While !eof() .and. TRB->codigo==cCodigo
+               if TRB->seq#"01"
+                  lDet  := .t.
+                  nVl01 := nVl01 + TRB->valor
+               endif
+               dbSelectArea("TRB")
+               dbSkip()
+         End
+         nReg := recno()
+         if dbSeek(cInsc+cCodigo+"01",.t.)
+            if lDet
+               Reclock("TRB",.f.)
+               TRB->VALOR := nVl01
+               Msunlock("TRB")
+            endif
+            n054 := n054 + TRB->valor
+         endif
+         dbGoto(nReg)
+         Loop
+   End
+
+   n055 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"05501",.t.)
+   While !eof()
+         if TRB->codigo>"055"
+            Exit
+         endif
+         cCodigo := TRB->codigo
+         nVl01   := 0 ; lDet := .f.
+         While !eof() .and. TRB->codigo==cCodigo
+               if TRB->seq#"01"
+                  lDet  := .t.
+                  nVl01 := nVl01 + TRB->valor
+               endif
+               dbSelectArea("TRB")
+               dbSkip()
+         End
+         nReg := recno()
+         if dbSeek(cInsc+cCodigo+"01",.t.)
+            if lDet
+               Reclock("TRB",.f.)
+               TRB->VALOR := nVl01
+               Msunlock("TRB")
+            endif
+            n055 := n055 + TRB->valor
+         endif
+         dbGoto(nReg)
+         Loop
+   End
+
+   n056 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"05601",.t.)
+   While !eof()
+         if TRB->codigo>"056"
+            Exit
+         endif
+         cCodigo := TRB->codigo
+         nVl01   := 0 ; lDet := .f.
+         While !eof() .and. TRB->codigo==cCodigo
+               if TRB->seq#"01"
+                  lDet  := .t.
+                  nVl01 := nVl01 + TRB->valor
+               endif
+               dbSelectArea("TRB")
+               dbSkip()
+         End
+         nReg := recno()
+         if dbSeek(cInsc+cCodigo+"01",.t.)
+            if lDet
+               Reclock("TRB",.f.)
+               TRB->VALOR := nVl01
+               Msunlock("TRB")
+            endif
+            n056 := n056 + TRB->valor
+         endif
+         dbGoto(nReg)
+         Loop
+   End
+   n057 := n053+n054-n055+n056
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"05701",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n057
+      Msunlock("TRB")
+   endif
+
+   n058 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"05801",.t.)
+   While !eof()
+         if TRB->codigo>"058"
+            Exit
+         endif
+         cCodigo := TRB->codigo
+         nVl01   := 0 ; lDet := .f.
+         While !eof() .and. TRB->codigo==cCodigo
+               if TRB->seq#"01"
+                  lDet  := .t.
+                  nVl01 := nVl01 + TRB->valor
+               endif
+               dbSelectArea("TRB")
+               dbSkip()
+         End
+         nReg := recno()
+         if dbSeek(cInsc+cCodigo+"01",.t.)
+            if lDet
+               Reclock("TRB",.f.)
+               TRB->VALOR := nVl01
+               Msunlock("TRB")
+            endif
+            n058 := n058 + TRB->valor
+         endif
+         dbGoto(nReg)
+         Loop
+   End
+   n059 := n057-n058
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"05901",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n059
+      Msunlock("TRB")
+   endif
+
+   n060 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"06001",.t.)
+   While !eof()
+         if TRB->codigo>"060"
+            Exit
+         endif
+         cCodigo := TRB->codigo
+         nVl01   := 0 ; lDet := .f.
+         While !eof() .and. TRB->codigo==cCodigo
+               if TRB->seq#"01"
+                  lDet  := .t.
+                  nVl01 := nVl01 + TRB->valor
+               endif
+               dbSelectArea("TRB")
+               dbSkip()
+         End
+         nReg := recno()
+         if dbSeek(cInsc+cCodigo+"01",.t.)
+            if lDet
+               Reclock("TRB",.f.)
+               TRB->VALOR := nVl01
+               Msunlock("TRB")
+            endif
+            n060 := n060 + TRB->valor
+         endif
+         dbGoto(nReg)
+         Loop
+   End
+   n061 := n059-n060
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"06101",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n061
+      Msunlock("TRB")
+   endif
+
+   n077 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"06201",.t.)
+   While !eof()
+         if TRB->codigo>"076"
+            Exit
+         endif
+         cCodigo := TRB->codigo
+         nVl01   := 0 ; lDet := .f.
+         While !eof() .and. TRB->codigo==cCodigo
+               if TRB->seq#"01"
+                  lDet  := .t.
+                  nVl01 := nVl01 + TRB->valor
+               endif
+               dbSelectArea("TRB")
+               dbSkip()
+         End
+         nReg := recno()
+         if dbSeek(cInsc+cCodigo+"01",.t.)
+            if lDet
+               Reclock("TRB",.f.)
+               TRB->VALOR := nVl01
+               Msunlock("TRB")
+            endif
+            n077 := n077 + TRB->valor
+         endif
+         dbGoto(nReg)
+         Loop
+   End
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"07701",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n077
+      Msunlock("TRB")
+   endif
+
+   n084 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"08101",.t.)
+   While !eof()
+         if TRB->codigo>"083"
+            Exit
+         endif
+         n084 := n084 + TRB->valor
+
+         dbSelectArea("TRB")
+         dbSkip()
+   End
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"08401",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n084
+      Msunlock("TRB")
+   endif
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"14701",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n084
+      Msunlock("TRB")
+   endif
+
+   n088 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"08501",.t.)
+   While !eof()
+         if TRB->codigo>"087"
+            Exit
+         endif
+         n088 := n088 + TRB->valor
+
+         dbSelectArea("TRB")
+         dbSkip()
+   End
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"08801",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n088
+      Msunlock("TRB")
+   endif
+
+   n092 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"08901",.t.)
+   While !eof()
+         if TRB->codigo>"091"
+            Exit
+         endif
+         n092 := n092 + TRB->valor
+
+         dbSelectArea("TRB")
+         dbSkip()
+   End
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"09201",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n092
+      Msunlock("TRB")
+   endif
+
+   n096 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"09301",.t.)
+   While !eof()
+         if TRB->codigo>"095"
+            Exit
+         endif
+         n096 := n096 + TRB->valor
+
+         dbSelectArea("TRB")
+         dbSkip()
+   End
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"09601",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n096
+      Msunlock("TRB")
+   endif
+
+   n100 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"09701",.t.)
+   While !eof()
+         if TRB->codigo>"099"
+            Exit
+         endif
+         n100 := n100 + TRB->valor
+
+         dbSelectArea("TRB")
+         dbSkip()
+   End
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"10001",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n100
+      Msunlock("TRB")
+   endif
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"14501",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n100
+      Msunlock("TRB")
+   endif
+
+   n104 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"10101",.t.)
+   While !eof()
+         if TRB->codigo>"103"
+            Exit
+         endif
+         n104 := n104 + TRB->valor
+
+         dbSelectArea("TRB")
+         dbSkip()
+   End
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"10401",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n104
+      Msunlock("TRB")
+   endif
+
+   n108 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"10501",.t.)
+   While !eof()
+         if TRB->codigo>"107"
+            Exit
+         endif
+         n108 := n108 + TRB->valor
+
+         dbSelectArea("TRB")
+         dbSkip()
+   End
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"10801",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n108
+      Msunlock("TRB")
+   endif
+
+   n112 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"10901",.t.)
+   While !eof()
+         if TRB->codigo>"111"
+            Exit
+         endif
+         n112 := n112 + TRB->valor
+
+         dbSelectArea("TRB")
+         dbSkip()
+   End
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"11201",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n112
+      Msunlock("TRB")
+   endif
+
+   n128 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"11401",.t.)
+   While !eof()
+         if TRB->codigo>"124"
+            Exit
+         endif
+         cCodigo := TRB->codigo
+         nVl01   := 0 ; lDet := .f.
+         While !eof() .and. TRB->codigo==cCodigo
+               if TRB->seq#"01"
+                  lDet  := .t.
+                  nVl01 := nVl01 + TRB->valor
+               endif
+               dbSelectArea("TRB")
+               dbSkip()
+         End
+         nReg := recno()
+         if dbSeek(cInsc+cCodigo+"01",.t.)
+            if lDet
+               Reclock("TRB",.f.)
+               TRB->VALOR := nVl01
+               Msunlock("TRB")
+            endif
+            n128 := n128 + TRB->valor
+         endif
+         dbGoto(nReg)
+         Loop
+   End
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"12801",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n128
+      Msunlock("TRB")
+   endif
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"14801",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n128
+      Msunlock("TRB")
+   endif
+
+   n144 := 0
+   dbSelectArea("TRB")
+   dbgotop()
+   dbSeek(cInsc+"13001",.t.)
+   While !eof()
+         if TRB->codigo>"140"
+            Exit
+         endif
+         cCodigo := TRB->codigo
+         nVl01   := 0 ; lDet := .f.
+         While !eof() .and. TRB->codigo==cCodigo
+               if TRB->seq#"01"
+                  lDet  := .t.
+                  nVl01 := nVl01 + TRB->valor
+               endif
+               dbSelectArea("TRB")
+               dbSkip()
+         End
+         nReg := recno()
+         if dbSeek(cInsc+cCodigo+"01",.t.)
+            if lDet
+               Reclock("TRB",.f.)
+               TRB->VALOR := nVl01
+               Msunlock("TRB")
+            endif
+            n144 := n144 + TRB->valor
+         endif
+         dbGoto(nReg)
+         Loop
+   End
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"14401",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n144
+      Msunlock("TRB")
+   endif
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"14601",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n144
+      Msunlock("TRB")
+   endif
+   dbSelectArea("TRB")
+   if dbSeek(cInsc+"14901",.t.)
+      Reclock("TRB",.f.)
+      TRB->VALOR := n100-n144-n084+n128
+      Msunlock("TRB")
+   endif
+endif
+Close(oDIG)
+return
+
+Static Function GrvMun()
+***************
+dbSelectArea("TRB")
+Reclock("TRB",.f.)
+TRB->VALOR := nVal
+nPega      := len(TRB->DESCRI-5)
+TRB->DESCRI:= cCod+subs(TRB->DESCRI,1,nPega)
+Msunlock("TRB")
+Close(oDIG)
+return

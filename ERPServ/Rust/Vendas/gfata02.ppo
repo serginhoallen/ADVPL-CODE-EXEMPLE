@@ -1,0 +1,56 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 16 "e:\protheus12\rdmake\faturamento\gfata02.prw"
+Function U_GFATA02()
+LOCAL _nPreco, _nRetorno
+LOCAL _aArea
+
+
+
+_aArea    := GetArea(_aArea)
+_nRetorno := 0
+
+dbSelectArea("SB5")
+dbSetOrder(1)
+IF !dbSeek(xFilial("SB5") + M->CK_PRODUTO)
+	IW_MsgBox("Preco de venda " + M->CJ_TABPRC + " ainda nao cadastrado no sistema.")
+	_nRetorno := 0
+ELSE
+	Do case
+	Case M->CJ_TABPRC == "1"
+		_nRetorno := &("SB5->B5_PRV1")
+	Case M->CJ_TABPRC == "2"
+		_nRetorno := &("SB5->B5_PRV2")
+	Case M->CJ_TABPRC == "3"
+		_nRetorno := &("SB5->B5_PRV3")
+	Case M->CJ_TABPRC == "4"
+		_nRetorno := &("SB5->B5_PRV5")
+	Endcase
+ENDIF
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+RestArea(_aArea)
+
+RETURN(_nRetorno)

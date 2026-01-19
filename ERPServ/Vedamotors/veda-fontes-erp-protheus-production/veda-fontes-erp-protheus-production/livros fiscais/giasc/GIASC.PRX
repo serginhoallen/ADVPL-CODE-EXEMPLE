@@ -1,0 +1,1400 @@
+#include "rwmake.ch"        // incluido pelo assistente de conversao do AP5 IDE em 24/01/01
+#IFNDEF WINDOWS
+        #DEFINE PSAY SAY
+#ENDIF
+
+User Function Giasc1()        // incluido pelo assistente de conversao do AP5 IDE em 24/01/01
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Declaracao de variaveis utilizadas no programa atraves da funcao    ³
+//³ SetPrvt, que criara somente as variaveis definidas pelo usuario,    ³
+//³ identificando as variaveis publicas do sistema utilizadas no codigo ³
+//³ Incluido pelo assistente de conversao do AP5 IDE                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+SetPrvt("CEMPANT,ZEMPDEF,CFILANT,LFEZFAT,CPERG20,C020CRC")
+SetPrvt("C020NOME,C020DDD,C020TEL,C020MAIL,CPERG30,C030EMPR")
+SetPrvt("C030DESP,C030APUR,C030DDD,C030TEL,C030ACRE,C030FATU")
+SetPrvt("C030RECO,C030CLAS,NDEF01,NDEF02,NDEF03,NDEF04")
+SetPrvt("NDEF05,NDEF06,NDEF07,DDTPRODEC,ACAMPOS,CNOMARQ")
+SetPrvt("ACHOICE,NREGEMP,ABRW,CTITULO,CTEXT1,CTEXT2")
+SetPrvt("CTEXT3,CTEXT4,CTEXT5,CSAVCOR,NCHOICE,CESCOL")
+SetPrvt("AMS,NOPG,ARREMPRESAS,JANCONTOK,JANINICOK,JANPERIOK")
+SetPrvt("ACPI,NOPCA,CSAVCUR1,CSAVROW1,CSAVCOL1,CSAVCOR1")
+SetPrvt("CSAVSCR1,CBTXT,CBCONT,CABEC1,CABEC2,CABEC3")
+SetPrvt("WNREL,NORDEM,TAMANHO,LIMITE,TITULO,CDESC1")
+SetPrvt("CDESC2,CDESC3,CSTRING,ARETURN,NOMEPROG,NLASTKEY")
+SetPrvt("M_PAG,NLINHA,NTOTGIA,NTOTLIN,AGIA,CPERG10")
+SetPrvt("C010DINI,C010DFIM,C010DVEN,C010FATU,CFILEGIA,CSVTE")
+SetPrvt("ACA,AOP,CMSG,NOP,CANOMES,ZCODEMP")
+SetPrvt("ZEMP,CCODEMP,CCODFIL,CNOMEMP,CNOMFIL,CNOMCOM")
+SetPrvt("CTELEMP,CINSEMP,CINSC,CM0I,_X,C030MOVI")
+SetPrvt("C030PORT,C030SIMP,CPERG40,C040VLEM,C040MDEM,C040INVE")
+SetPrvt("C040CRPR,C040TOIN,C040INES,C040PEES,C040RETR,C040RTCO")
+SetPrvt("C040IMDE,CVALOR,AGETAPUR,AAPURACAO,CIMP,CIMPOSTO")
+SetPrvt("NINDICE,NENTV,NENTB,NENTC,NENTI,NENTO")
+SetPrvt("N092,NSAIV,NSAIB,NSAIC,NSAII,NSAIO")
+SetPrvt("N080,N081,LTOTAL,NE,NS,CCFO")
+SetPrvt("CVCONT,CVBASE,CVICMS,CVISEN,CVOUTR,CLETRA")
+SetPrvt("CM,CA,CARQAPU,N029,N035,N020")
+SetPrvt("N021,N028,N023,N031,N030,N047")
+SetPrvt("N046,N048,N050,N036,N037,N044")
+SetPrvt("N091,N084,N085,N090,N094,N095")
+SetPrvt("N096,NPAGA,NCRE,N039,N00222,N00224")
+SetPrvt("N00228,N00638,N00640,N00641,N00642,N00643")
+SetPrvt("N00644,CCONTEUDO,LDEB,LCRED,LESTCRE,LOUTCRED44")
+SetPrvt("EXISOUTCRED,J,CLINHA,CCAMPO,CCAMPO2,NVALOR")
+SetPrvt("LDBE,CVENSUBST,NCREDSUBST,NBASESUBST,NVALSUBST,CCLASUBST")
+SetPrvt("ITEMSCLA,CHKCLASUBST,DVENPRODEC,NVALPRODEC,CCODPRODEC,L1449")
+SetPrvt("NFEZ,NLIN,LTOTENT,NTOTCRE,NTOTDEB,CTOT01")
+SetPrvt("CTOT02,CTOT03,NHANDLE,I,EHVALIDO,NOPCAO")
+
+/*SIGAVILLE
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³ Cliente     ³ TODOS DA SIGAVILLE                                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Programa     ³ GIASC.PRX        ³ Responsavel ³ CLOVIS KNOPP           ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o    ³ GERACAO DA GIA                                          ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Data        ³ 23/06/2000       ³ Implantacao ³                        ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Programador ³ BETO                                                    ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Objetivos   ³ GERACAO DA GIA                                          ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Arquivos    ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Indices     ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Parametros  ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Observacoes ³ ALTERACO REF. CFO/PRODEC/CIAP - CLOVIS KNOPP            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Cuidados na ³                                                         ³±±
+±±³ Atualizacao ³                                                         ³±±
+±±³ de versao   ³                                                         ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ DEFINICAO DE VARIAVEIS                                       ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+// Verifica qual empresa foi aberta
+cEMPANT:=zEmpDef:=SM0->M0_CODIGO
+cFILANT:=SM0->M0_CODFIL
+             
+// Abre Funcion rios
+If (Select("SRA") <> 0)
+   ChkFile("SRA",.F.)
+End
+
+cEmpAnt:=SM0->M0_Codigo
+cFilAnt:=SM0->M0_CodFil
+lFezfat:=.f.
+
+//Dados do Contabilista
+cPerg20 := "GIA20"
+c020CRC :=space(11)
+c020NOME:=space(46)
+c020DDD :=0
+c020TEL :=0
+c020MAIL:=space(50)
+
+//Dados Iniciais
+cPerg30 := "GIA30"
+c030EMPR:=0
+c030DESP:=0
+c030APUR:=SPACE(02)
+c030DDD :=0
+c030TEL :=0
+c030ACRE:=0
+c030FATU:=0
+c030RECO:="1449"
+c030CLAS:="10014"
+
+nDef01  :=nDef02:=nDef03:=nDef04:=nDef05:=nDef06:=nDef07:=0
+dDTPRODEC:=CTOD("31/01/01")
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Cria arquivo de Trabalho para escolha das empresas cadastradas  ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+aCAMPOS:={}
+Aadd(aCampos,{ "INSC"   ,"C",11,0 } )
+Aadd(aCampos,{ "CODIGO" ,"C",02,0 } )
+Aadd(aCampos,{ "FILIAL" ,"C",02,0 } )
+Aadd(aCampos,{ "NOMEEMP","C",15,0 } )
+Aadd(aCampos,{ "NOMEFIL","C",15,0 } )
+Aadd(aCampos,{ "NOMECOM","C",40,0 } )
+Aadd(aCampos,{ "TELEMP" ,"C",14,0 } )
+Aadd(aCampos,{ "OK"     ,"C",02,0 } )
+
+cNomArq := CriaTrab(aCampos)
+If (Select("TRB") <> 0)
+   dbSelectArea("TRB")
+   dbCloseArea()
+End  
+dbUseArea(.T.,,cNomArq,"TRB",nil,.F.)
+IndRegua("TRB",cNomArq,"CODIGO+FILIAL",,,"Selecionando Registros...")
+
+aChoice := {}
+dbSelectArea("SM0")
+nRegEmp := recno()
+dbGotop()
+While !eof()
+    //If SM0->M0_codigo #"99" .and. SM0->M0_codigo # "ZZ"
+      IF SM0->M0_codigo # "ZZ"
+         dbSelectArea("TRB")
+         RecLock("TRB",.t.)
+         TRB->insc   := SM0->M0_insc
+         TRB->codigo := SM0->M0_codigo
+         TRB->filial := SM0->M0_codfil
+         TRB->nomeemp:= SM0->M0_Nome
+         TRB->nomefil:= SM0->M0_filial 
+         TRB->nomecom:= SM0->M0_nomecom
+         TRB->telemp := SM0->M0_Tel 
+         MsUnlock("TRB")
+
+         Aadd(aChoice," ³"+TRB->insc+"³"+TRB->codigo+"³"+TRB->filial+"³"+TRB->nomeemp+"³"+TRB->nomefil)
+      endif
+      dbSelectArea("SM0")
+      dbSkip()
+End
+dbSelectArea("SM0")
+dbGoto(nRegEmp)
+dbSelectArea("TRB")
+dbGotop()
+
+// Para Utilizacao de um arquivo qualquer sem o SX3 em um browse padrao
+aBRW := {}
+Aadd(aBRW,{"OK"     ," "})
+Aadd(aBRW,{"INSC"   ,"Insc.Estad."})
+Aadd(aBRW,{"CODIGO" ,"Emp"})
+Aadd(aBRW,{"FILIAL" ,"Fil"})
+Aadd(aBRW,{"NOMEEMP","Nome"})
+Aadd(aBRW,{"NOMEFIL","Filial"})
+Aadd(aBRW,{"NOMECOM","Razao Social"})
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Janela Principal                                             ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+cTitulo:="GIA Eletr“nica - VersÆo SC/2001 - Release 05/02/2001"
+cText1:="Este programa gera arquivo para"
+cText2:="ser enviado a Secretaria da Fazenda"
+cText3:="conforme parametros informados"
+cText4:="pelo usuario."
+cText5:=""
+
+@ 165,115 TO 500,625 DIALOG oDlg3 TITLE cTitulo
+dbSelectArea("TRB") ; dbGotop()
+                         
+//Browse para escolha das empresas cadastradas
+@  10,15 SAY OemToAnsi("Marque as empresas p/ geracao:") Size 90, 8
+@  20,15 TO 140,255 BROWSE "TRB" FIELDS aBRW ENABLE "!INSC" MARK "OK"
+
+dbSelectArea("TRB") ; dbGotop()
+
+@ 146,120 BUTTON "_Confirma" SIZE 50,10 ACTION Botoes()// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==>        @ 146,120 BUTTON "_Confirma" SIZE 50,10 ACTION EXECUTE(Botoes)
+@ 146,180 BUTTON "_Sair"     SIZE 50,10 ACTION Close(oDlg3)
+
+ACTIVATE DIALOG oDlg3 CENTERED
+
+Return
+
+
+// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==> FUNCTION BOTOES
+Static FUNCTION BOTOES()
+***************
+// Alimenta array com as empresas marcadas
+dbSelectArea("TRB") ; dbGotop()
+arrEmpresas:={}
+While TRB->(!eof())
+   dbSelectArea("TRB")
+
+
+   If !Marked("OK") .Or. Empty(TRB->Insc)
+      TRB->(dbSkip())
+      Loop
+   End
+                
+   aAdd(arrEmpresas,{TRB->CODIGO,TRB->FILIAL,TRB->NOMEEMP,TRB->NOMEFIL,;
+                            TRB->NOMECOM,TRB->TELEMP,TRB->INSC})
+             
+   TRB->(dbSkip())
+End
+
+*If (Select("TRB") <> 0)
+*   dbSelectArea("TRB")
+*   dbCloseArea()
+*End  
+
+
+Close(oDlg3)
+
+
+JanContOk:=.f. // Entrou na janela do contabilista?
+JanInicOk:=.f. // Entrou na janela dos iniciais?
+JanPeriOk:=.f. // Entrou na janela do per¡odo?
+While .T.
+      dbSelectArea("SF2") 
+      #IFDEF WINDOWS
+             @ 165,115 TO 500,480 DIALOG oDlg TITLE cTitulo
+
+             @  05, 100 to 160,101
+             @  10, 09 SAY OemToAnsi(cText1) SIZE  90, 8
+             @  20, 09 SAY OemToAnsi(cText2) SIZE  90, 8
+             @  30, 09 SAY OemToAnsi(cText3) SIZE  90, 8
+             @  40, 09 SAY OemToAnsi(cText4) SIZE  90, 8
+             @  50, 09 SAY OemToAnsi(cText5) SIZE  90, 8
+
+             @ 059, 25 to 063,80
+             @ 053, 43 SAY OemToAnsi("Opcoes: ") SIZE 40,8
+             @ 066, 32 BUTTON "_Contabilista" SIZE 40,10 ACTION ExecBlock("GIACTB",.F.,.F.)
+             @ 078, 32 BUTTON "_Iniciais"     SIZE 40,10 ACTION ExecBlock("GIAINI",.F.,.F.)
+             @ 090, 32 BUTTON "_Per¡odos"     SIZE 40,10 ACTION ExecBlock("GIAPER",.F.,.F.)
+             @ 102, 32 BUTTON "In_f. Compl."  SIZE 40,10 ACTION ExecBlock("GIAINF",.F.,.F.)
+
+             @ 126, 13 SAY OemToAnsi("Serao solicitados os dados do")   Size 78, 8
+             @ 136, 13 SAY OemToAnsi("contabilista/iniciais/periodo")   Size 78, 8
+             @ 146, 13 SAY OemToAnsi("e inf. compl. para cada empresa") Size 78, 8
+             @ 156, 13 SAY OemToAnsi("marcada.")                        Size 78, 8
+
+             @ 20,120 BUTTON "_Gerar Arquivo" SIZE 50,10 ACTION GeraArq()// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==>              @ 20,120 BUTTON "_Gerar Arquivo" SIZE 50,10 ACTION EXECUTE(GeraArq)
+             @ 40,120 BUTTON "_Sair"          SIZE 50,10 ACTION Close(oDlg)
+             ACTIVATE DIALOG oDlg CENTERED
+
+      #ELSE
+             aMS := {"Gerar Arquivo","Sair"}
+             Set Device to Screen
+             cSavCor:=SetColor()
+             DrawAdvWindow(cTitulo,03,01,22,78)
+             SetColor(cSavCor)
+             @  05, 03 SAY cText1+" "+cText2
+             @  06, 03 SAY cText3+" "+cText4+" "+cText5
+
+             @  09, 56 SAY "Serao  solicitados os" 
+             @  10, 56 SAY "dados do contabilista"
+             @  11, 56 SAY "/iniciais/periodos  e"
+             @  12, 56 SAY "inf. compl.  p/  cada"
+             @  13, 56 SAY "empresa marcada."
+
+             @  19, 04 SAY "Digite os dados:  " COLOR "B/BG"
+             @  19, 22 SAY "C"                  COLOR "R/BG"
+             @  19, 23 SAY "ontabilista "       COLOR "B/BG"
+             @  19, 35 SAY "P"                  COLOR "R/BG"
+             @  19, 36 SAY "eriodos "           COLOR "B/BG"
+             @  19, 44 SAY "I"                  COLOR "R/BG"
+             @  19, 45 SAY "niciais"            COLOR "B/BG"
+             @  19, 54 SAY "n"                  COLOR "R/BG"
+             @  19, 53 SAY "Inf.Compl."         COLOR "B/BG"
+
+             aCPI := {"Contabilista","Periodos","Iniciais","Inf.Compl."}
+             While .t.
+                   nOpca :=menuh(aCPI,19,04,"b/bg,w+/n,r/bg","CPI","Digite os dados: ",1)
+                   if lastkey() == 27
+                      exit
+                   endif
+                   if nOpca == 1  //Contabilista
+                      ExecBlock("GIACTB",.F.,.F.)
+                   endif
+                   if nOpca == 2  //Contribuinte
+                      ExecBlock("GIAPER",.F.,.F.)
+                   endif
+                   if nOpca == 3  //Iniciais
+                      ExecBlock("GIAINI",.F.,.F.)
+                   endif
+                   if nOpca == 4  //Inf.Complementares
+                      ExecBlock("GIAINF",.F.,.F.)
+                   endif
+             End
+             While .t.
+                   nOpG :=menuh(aMS,22,03,"b/w,w+/n,r/w","GS","",1)
+                   if Lastkey()==27
+                      loop
+                   endif
+                   if nOpG == 1
+                      //Monta arquivo para a GIA
+                      GERAARQ()
+                   endif
+                   exit
+             End
+      #ENDIF
+      Exit
+End
+RETURN
+
+// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==> FUNCTION GERAARQ
+Static FUNCTION GERAARQ()
+****************
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ ImpressÆo                                                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+cSavCur1:="";cSavRow1:="";cSavCol1:="";cSavCor1:="";cSavScr1:="";CbTxt:=""
+CbCont  :="";cabec1:="";cabec2:="";cabec3:="";wnrel:=""
+nOrdem  :=0
+tamanho :="M"  //M=132 colunas, P=80 colunas, G=220 colunas
+limite  :=132
+titulo  :="RELATORIO DE CONFERENCIA"
+cDesc1  :="Imprimir relatorio de conferencia da gia magnetica." 
+cDesc2  :=""
+cDesc3  :=""
+cString :="SF3"
+cabec1  := ""
+cabec2  := "" 
+CbTxt   := SPACE(10)
+cbcont  := 0
+aReturn := { "Especial", 1,"Administracao", 1, 1, 1, "",1 }
+nomeprog:="GIA20"
+nLastKey:= 0
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Salva a Integridade dos dados de Saida                       ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+#IFNDEF WINDOWS
+    cSavScr1 := SaveScreen(3,0,24,79)
+    cSavCur1 := SetCursor(0)
+    cSavRow1 := ROW()
+    cSavCol1 := COL()
+#ENDIF
+
+cSavCor1 := SetColor("bg+/b,,,")
+wnrel    := "CONGIA"
+m_pag    := 1
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Envia controle para a funcao SETPRINT                        ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+wnrel:=SetPrint(cString,wnrel,"",Titulo,cDesc1,cDesc2,cDesc3,.F.,"",,tamanho)
+
+If LastKey() == 27 .or. nLastKey == 27
+   RestScreen(3,0,24,79,cSavScr1)
+   Return
+Endif
+
+SetDefault(aReturn,cString)
+
+If LastKey() == 27 .OR. nLastKey == 27
+   #IFNDEF WINDOWS
+      RestScreen(3,0,24,79,cSavScr1)
+   #ENDIF   
+   Return
+End
+
+#IFDEF WINDOWS
+       PROCESSA({||FAZ_GIA()})// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==>        PROCESSA({||EXECUTE(FAZ_GIA)})
+#ELSE
+       FAZ_GIA()
+#ENDIF
+       
+// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==> FUNCTION FAZ_GIA
+Static FUNCTION FAZ_GIA()
+****************
+Local _x, j,zEmp,i
+
+nLINHA:=nTOTGIA:=nTOTLIN:=0
+aGIA:={}
+
+cPerg10 := "GIAPER"
+Pergunte(cPerg10,.f.)
+c010DINI:=mv_par01
+c010DFIM:=mv_par02
+c010DVEN:=mv_par03
+c010FATU:=mv_par04
+
+cFileGIA := "C:\GIA.TXT"+Space(40)
+#IFDEF WINDOWS 
+       @ 65,115 TO 215,535 DIALOG oDlg1 TITLE OemtoAnsi("Informe o arquivo")
+       @ 03, 10 TO 43, 205
+       @ 13, 15 SAY OemToAnsi("Arquivo a gerar da GIA: ") SIZE 185, 10
+       @ 25, 15 GET cFileGia PICTURE "@!40" VALID naovazio() SIZE 185, 10
+       @ 55, 161 BMPBUTTON TYPE 1 ACTION CLOSE(ODLG1)
+       ACTIVATE DIALOG oDlg1 CENTERED
+       //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+       //³ Grava Arquiv                                                 ³
+       //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+#ELSE
+       Set Device To Screen
+       cSvTe:= Savescreen(03,03,19,78)
+       aCA := {"Confirma","Abandona"}
+       DrawAdvWindow("Informe o arquivo",08,04,14,76)
+       @10,08 Say "Arquivo a gerar da GIA: " Color "b/bg"
+       @11,08 Get cFileGia Pict "@!40" Valid naovazio() 
+       Read
+       nOpcA:=menuh(aCA,14,07,"b/w,w+/n,r/w","CA","",2)
+       If LastKey()==27 .or. nOpca == 2
+          Return
+       Endif
+       Restscreen(03,03,19,78,cSvTe)
+#ENDIF
+
+IF FILE(AllTrim(cFileGIA))
+   #IFDEF WINDOWS
+          IF !MsgBox ("O ARQUIVO "+AllTrim(cFileGIA)+" JA EXISTE. Deseja continuar?","Escolha","YESNO")
+             RETURN
+          ENDIF
+   #ELSE
+          aOP     := {"Sim","Nao"}
+          cTitulo := "Escolha"
+          cMsg    := "O arquivo "+AllTrim(cFileGIA)+" j  existe. Deseja continuar?"
+          nOp     := AVISO(cTitulo,cMsg,aOP)
+          if nOp == 2
+             RETURN
+          endif
+   #ENDIF
+ENDIF
+
+cPerg10 := "GIAPER"
+Pergunte(cPerg10,.f.)
+c010DINI:=mv_par01
+c010DFIM:=mv_par02
+c010DVEN:=mv_par03
+c010FATU:=mv_par04
+
+cANOMES:=STR(Year(c010DINI),4)+STRZERO(Month(c010DINI),2)
+
+cPerg20 := "GIACTB"
+Pergunte(cPerg20,.f.)
+c020CRC :=mv_par01
+c020NOME:=mv_par02
+c020DDD :=mv_par03
+c020TEL :=mv_par04
+c020MAIL:=mv_par05
+Aadd(aGIA,c020CRC+SPACE(17)+"20"+Padr(c020NOME,46)+Padl(AllTrim(c020DDD),4,"0")+Padl(AllTrim(c020TEL),8,"0")+c020MAIL+Chr(13)+Chr(10))
+nTOTLIN:=nTOTLIN + 1
+
+zCodEmp:=SM0->M0_Codigo
+cFilAnt:=SM0->M0_CodFil
+For zEmp := 1 to Len(arrEmpresas)
+      cCODEMP:=arrEmpresas[zEmp][1]
+      cCODFIL:=arrEmpresas[zEmp][2]
+      cNOMEMP:=arrEmpresas[zEmp][3]
+      cNOMFIL:=arrEmpresas[zEmp][4]
+      cNOMCOM:=arrEmpresas[zEmp][5]
+      cTELEMP:=arrEmpresas[zEmp][6]
+      cINSEMP:=arrEmpresas[zEmp][7]
+
+      //Busca configuracao
+
+      dbSelectArea("SM0")
+      If cCODEMP+cCODFIL #cEmpAnt+cFilAnt
+         dbCloseAll()
+         OpenFile(cCODEMP)
+         cFilAnt := cCODFIL
+      endif
+
+      cInsc := ""
+      cM0I  := AllTrim(SM0->M0_insc)
+      For _x := 1 to len(cM0I)
+          if subs(cM0I,_x,1)#"." .and. subs(cM0I,_x,1)#"-" .and. subs(cM0I,_x,1)#"/" .and. subs(cM0I,_x,1)#","
+             cInsc := AllTrim(cInsc) + subs(cM0I,_x,1)
+          endif
+      Next
+      cInsc := cInsc + space(9-len(AllTrim(cInsc)))
+
+      cPERG30:="DI"+cCODEMP+cCODFIL
+      dbSelectArea("SX1")
+      dbSeek(cPerg30)
+      nOrdem := 1
+      While X1_GRUPO==cPerg30 .and. !Eof()
+            Do Case
+               Case nOrdem == 1
+                    c030EMPR:=VAL(X1_CNT01)
+               Case nOrdem == 2
+                    c030DESP:=VAL(X1_CNT01)
+               Case nOrdem == 3
+                    c030APUR:=X1_CNT01
+               Case nOrdem == 4
+                    c030DDD :=X1_CNT01
+               Case nOrdem == 5
+                    c030TEL :=X1_CNT01
+               Case nOrdem == 6
+                    c030ACRE:=VAL(X1_CNT01)
+               Case nOrdem == 7
+                    c030FATU:=VAL(X1_CNT01)
+               Case nOrdem == 8
+                    c030RECO:=X1_CNT01
+               Case nOrdem == 7
+                    c030CLAS:=X1_CNT01
+               Case nOrdem == 8
+                    c030RECO:=X1_CNT01
+               Case nOrdem == 9
+                    c030CLAS:=X1_CNT01
+               Case nOrdem == 10
+                    c030MOVI:=X1_CNT01
+               Case nOrdem == 11
+                    c030PORT:=X1_CNT01
+               Case nOrdem == 12
+                    c030SIMP:=X1_CNT01
+            End
+            nOrdem := nOrdem + 1
+            dbSkip()
+      End
+
+      // Informa‡äes Complementares
+      cPerg40 := "IN"+cCODEMP+cCODFIL
+      Pergunte(cPerg40,.f.)
+      c040VLEM:=mv_par01
+      c040MDEM:=mv_par02
+      c040INVE:=mv_par03
+      c040CRPR:=mv_par04
+      c040TOIN:=mv_par05
+      c040INES:=mv_par06
+      c040PEES:=mv_par07
+      c040RETR:=mv_par08
+      c040RTCO:=mv_par09
+      c040IMDE:=mv_par10
+
+      cValor := strzero(0,19,2)
+
+      //Imposto sobre a circulacao de mercadoria (Apuracao ICMS)
+      aGetApur  := {}
+      aApuracao := {}
+      cImp      := "IC"
+      cImposto  :="ICMS"
+
+      nIndice   :=1
+
+      cEMPANT:=cCODEMP
+      cFILANT:=cCODFIL
+      
+      #IFDEF WINDOWS
+             aApuracao := ResumeF3(cImp,c010DIni,c010DFim,"*",.f.,.t.,1)  //Busca o resumo por CFO Entrada e Saida
+      #ELSE
+             aApuracao := ResumeF3(cImp,c010DIni,c010DFim,"*",.f.,.t.,2)  //Busca o resumo por CFO Entrada e Saida
+      #ENDIF
+
+      cEMPANT:=SM0->M0_CODIGO
+      cFILANT:=SM0->M0_CODFIL
+
+      nLINHA:=nLINHA + 1
+      nTOTLIN:=nTOTLIN + 1
+      Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"30"+Subst(c030MOVI,1,1)+Strzero(c030EMPR,5)+;
+                Padl(AllTrim(c030DDD),4,"0")+Padl(AllTrim(c030TEL),8,"0")+Strzero(c030FATU*100,17)+;
+                Strzero(c030ACRE*100,17)+Strzero(c030DESP*100,17)+Padr(cNOMCOM,46)+;
+                Subst(C030PORT,1,2)+Subst(C030SIMP,1,1)+Chr(13)+Chr(10))
+
+      aSort(aApuracao,,,{|x,y|x[1]<y[1]})
+      nEntV:=nEntB:=nEntC:=nEntI:=nEntO:=n092:=0
+      nSaiV:=nSaiB:=nSaiC:=nSaiI:=nSaiO:=n080:=n081:=0
+      #IFDEF WINDOWS
+             Procregua(len(aApuracao))
+      #ELSE
+             Setregua(len(aApuracao))
+      #ENDIF
+      lTotal := .f.
+      nE:=nS:=0
+      For _x:= 1 to len(aApuracao)
+          #IFDEF WINDOWS
+                 incproc("Processando registros...")
+          #ELSE
+                 incregua()
+          #ENDIF
+          if val(SUBSTR(aApuracao[_x][1],1,3)) < 500  //Entradas
+             nE:=1
+             IF EMPTY(SUBSTR(aApuracao[_x][1],4,2))
+                cCFO   := SUBSTR(aApuracao[_x][1],1,3)+"00"
+             ELSE
+                cCFO   := SUBSTR(aApuracao[_x][1],1,5)
+             ENDIF
+             cVCONT := strzero(aApuracao[_x][11]*100,17)
+             nEntV  := nEntV + aApuracao[_x][11]
+             cVBASE := strzero(aApuracao[_x][3]*100,17)
+             nEntB  := nEntB + aApuracao[_x][3]
+             cVICMS := strzero(aApuracao[_x][4]*100,17)
+             nEntC  := nEntC + aApuracao[_x][4]
+             cVISEN := strzero(ABS(aApuracao[_x][5])*100,17)
+             nEntI  := nEntI + ABS(aApuracao[_x][5])
+             cVOUTR := strzero(ABS(aApuracao[_x][6])*100,17)
+             nEntO  := nEntO + ABS(aApuracao[_x][6])
+             IF SUBSTR(aAPURACAO[_x][1],1,1) == "1"
+                n092:=n092 + aApuracao[_x][8]
+             ENDIF
+             If (Subst(c030MOVI,1,1) == "2")
+                nLINHA:=nLINHA + 1
+                nTOTLIN:=nTOTLIN + 1
+                Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"31"+cCFO+cVCONT+cVBASE+;
+                     cVICMS+cVISEN+cVOUTR+Chr(13)+Chr(10))
+             End
+
+             If (len(aApuracao) == 1) .And. (Subst(c030MOVI,1,1) == "2")
+                nLINHA:=nLINHA + 1
+                nTOTLIN:=nTOTLIN + 1
+                Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"31"+"49900"+STRZERO(nENTV*100,17)+;
+                STRZERO(nENTB*100,17)+STRZERO(nENTC*100,17)+STRZERO(nENTI*100,17)+STRZERO(nENTO*100,17)+;
+                Chr(13)+Chr(10))
+             Endif
+          Else                          //Saidas
+             If (!lTotal) .and. (nE == 1) .And. (Subst(c030MOVI,1,1) == "2")
+                lTotal := .t.
+                nLINHA:=nLINHA + 1
+                nTOTLIN:=nTOTLIN + 1
+                Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"31"+"49900"+STRZERO(nENTV*100,17)+;
+                STRZERO(nENTB*100,17)+STRZERO(nENTC*100,17)+STRZERO(nENTI*100,17)+STRZERO(nENTO*100,17)+;
+                Chr(13)+Chr(10))
+             Endif
+             nS:=1
+
+             IF EMPTY(SUBSTR(aApuracao[_x][1],4,2))
+                cCFO   := SUBSTR(aApuracao[_x][1],1,3)+"00"
+             ELSE
+                cCFO   := SUBSTR(aApuracao[_x][1],1,5)
+             ENDIF
+             cVCONT := strzero(aApuracao[_x][11]*100,17)
+             nSaiV  := nSaiV + aApuracao[_x][11]
+             cVBASE := strzero(aApuracao[_x][3]*100,17)
+             nSaiB  := nSaiB + aApuracao[_x][3]
+             cVICMS := strzero(aApuracao[_x][4]*100,17)
+             nSaiC  := nSaiC + aApuracao[_x][4]
+             cVISEN := strzero(ABS(aApuracao[_x][5])*100,17)
+             nSaiI  := nSaiI + ABS(aApuracao[_x][5])
+             cVOUTR := strzero(ABS(aApuracao[_x][6])*100,17)
+             nSaiO  := nSaiO + ABS(aApuracao[_x][6])
+             IF SUBSTR(aAPURACAO[_x][1],1,1) == "5"
+                n080:=n080 + aApuracao[_x][7] // base icms retido
+                n081:=n081 + aApuracao[_x][8] // icms retido
+             ENDIF
+             If (Subst(c030MOVI,1,1) == "2")
+                nLINHA:=nLINHA + 1
+                nTOTLIN:=nTOTLIN + 1
+                Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"32"+cCFO+cVCONT+cVBASE+;
+                     cVICMS+cVISEN+cVOUTR+Chr(13)+Chr(10))
+             End
+          endif
+      Next
+
+      if (!lTotal) .and. (nE == 1) .And. (Subst(c030MOVI,1,1) == "2")
+         lTotal := .t.
+         nLINHA:=nLINHA + 1
+         nTOTLIN:=nTOTLIN + 1
+         Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"31"+"49900"+STRZERO(nENTV*100,17)+;
+              STRZERO(nENTB*100,17)+STRZERO(nENTC*100,17)+STRZERO(nENTI*100,17)+STRZERO(nENTO*100,17)+;
+              Chr(13)+Chr(10))
+      endif
+
+      IF (nS == 1) .And. (Subst(c030MOVI,1,1) == "2")
+         nLINHA:=nLINHA + 1
+         nTOTLIN:=nTOTLIN + 1
+         Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"32"+"99600"+STRZERO(nSAIV*100,17)+;
+              STRZERO(nSAIB*100,17)+STRZERO(nSAIC*100,17)+STRZERO(nSAII*100,17)+STRZERO(nSAIO*100,17)+;
+              Chr(13)+Chr(10))
+      ENDIF
+      cLetra:="ABCDEFGHIJKL"
+      cM:=Month(c010DINI)
+      cA:=substr(str(Year(C010DINI),4),3,2)
+      cArqApu:= "A"+substr(cLetra,cM,1)+cA+cCODEMP+cCODFIL+".IC0"
+      n029:=n035:=n020:=n021:=n028:=n023:=n031:=n030:=n047:=0
+      n046:=n048:=n050:=n036:=n037:=n044:=n091:=0
+      n084:=n085:=n090:=n094:=n095:=n096:=nPAGA:=nCre:=n039:=0
+      n00222:=n00224:=n00228:=n00638:=n00640:=n00641:=n00642:=n00643:=n00644:=0
+      cConteudo:=MemoRead(cArqApu)
+      aCampos:={"001","002","003","004","005","006","007","008","009","010","011","012","014","IND","016","013","017"}
+      lDEB:=lCRED:=lESTCRE:=lOutCred44:=ExisOutCred:=.F.
+
+      For j:=1 to MLCount(cConteudo,254)
+        cLinha :=MemoLine(cConteudo,254,j)
+        cCampo :=AllTrim(Substr(cLinha,1,3))
+        cCampo2:=AllTrim(Substr(cLinha,5,2))
+
+        cValor :=AllTrim(Substr(cLinha,52,18))
+        cValor :=StrTran(cValor,".")
+        cValor :=StrTran(cValor,",",".")
+        nValor :=val(cValor)
+
+        if     cCampo == "001"  // debitos pelas saidas
+               n020   := nValor
+               n029:=n029 +n020
+        elseif cCampo == "016"  // diferencial de aliquota
+               n021   := nValor
+               n029:=n029 +n021
+        elseif cCampo == "003"  .AND. !lESTCRE// estorno de credito
+               If !Empty(nValor)
+                  n023 := nValor
+                  n029 := n029 +n023
+               End
+               lESTCRE := .t.
+        elseif cCampo == "013"  // imposto a recolher
+               n048   := nValor
+        elseif cCampo == "014"  // saldo credor para periodo seguinte
+               n031   := nValor
+               nCre   := nValor
+        elseif cCampo == "009"  // saldo credor do periodo anterior
+               n031   := nValor
+               n036   := nValor
+               n046   :=n046 +n036
+        elseif cCampo == "017"  // Cr‚ditos por diferencial de al¡quota
+               n039   := nValor
+               n046:=n046 +n039
+        elseif cCampo == "005"  // Creditos pelas entradas
+               n037   := nValor
+               n046   :=n046 +n037
+        endif
+
+        If     cCampo2 == "22" .And. cCampo == "002"      // D‚bitos por transferˆncia
+               n00222 := n00222 + nValor
+               n028   := 0
+        ElseIf cCampo2 == "23" .And. cCampo == "002"      // Estornos de cr‚ditos do ativo imob.
+               If !Empty(nValor)
+                  n023 := nValor
+                  n028   := 0
+               End
+        ElseIf cCampo2 == "24" .And. cCampo == "002"      // Estornos de cr‚ditos do ativo imob.
+               n00224 := n00224 + nValor
+        ElseIf cCampo2 == "28" .And. cCampo == "002"      // Outros d‚bitos
+               n00228 := n00228 + nValor
+        ElseIf (Upper(cCampo2) == "OU") .And. cCampo == "002"  // Outros d‚bitos
+               n028   := nValor
+               n029   := n029 + n028
+               lDBE   := .T.
+        ElseIf cCampo2 == "38" .And. cCampo == "006"  // Cr‚dito diferencial aliq. do ativo imob.
+               n00638 := nValor
+               n044   := 0
+        ElseIf cCampo2 == "40" .And. cCampo == "006"  // Cr‚ditos por transferˆncias
+               n00640 := n00640 + nValor
+               n044   := 0
+        ElseIf cCampo2 == "41" .And. cCampo == "006"  // Cr‚ditos presumidos
+               n00641 := n00641 + nValor
+               n044   := 0
+        ElseIf cCampo2 == "42" .And. cCampo == "006"  // Cr‚ditos por incentivos fiscais / PRODEC
+               n00642 := n00642 + nValor
+               n044   := 0
+        ElseIf cCampo2 == "43" .And. cCampo == "006"  // Cr‚ditos relativos a pagto por ocasiÆo do fato gerador
+               n00643 := n00643 + nValor
+               n044   := 0
+        ElseIf (cCampo2 == "44"  .And. cCampo == "006") .OR.;
+               (cCampo  == "006" .And. substr(cLinha,5,45) ==;
+               "Relativo a entrada de bem do Ativo Permanente") // Outros cr‚ditos
+               n00644 := n00644 + nValor
+               n044   := 0
+        ElseIf (AllTrim(Upper(cCampo2)) == "OU") .And. cCampo == "006";
+               .AND. !lCred// Outros cr‚ditos
+               n044   := nValor 
+               n046   := n046 + n044
+               lCRED  := .T.
+        ElseIf cCampo2 == "30" .And. cCampo == "002"  // Debitos pela apuracao consolidada
+               n030   := nValor
+               n029   := n029 - n028
+               n028   := 0
+        ElseIf cCampo2 == "47" .And. cCampo == "006"  // Creditos pela apuracao consolidada
+               n047   := nValor
+               n046   := n046 - n044 
+               n044   := 0
+        End
+      Next
+
+      cVENSUBST:=c010DVEN
+      nCREDSUBST:=n092
+      nBASESUBST:=n080
+      nVALSUBST:=n081
+      cCLASUBST:="     "
+
+      ItemsCla:={}
+      Aadd(ItemsCla,"     ")
+      Aadd(ItemsCla,"10073")
+      Aadd(ItemsCla,"10014")
+      Aadd(ItemsCla,"10049")
+      Aadd(ItemsCla,"10022")
+      Aadd(ItemsCla,"10030")
+      Aadd(ItemsCla,"10057")
+      Aadd(ItemsCla,"10065")
+      Aadd(ItemsCla,"10227")
+      Aadd(ItemsCla,"10235")
+      Aadd(ItemsCla,"10081")
+      Aadd(ItemsCla,"10090")
+      Aadd(ItemsCla,"10103")
+      Aadd(ItemsCla,"10111")
+      Aadd(ItemsCla,"10120")
+      Aadd(ItemsCla,"10138")
+      Aadd(ItemsCla,"10146")
+      Aadd(ItemsCla,"10154")
+      Aadd(ItemsCla,"10162")
+      Aadd(ItemsCla,"10170")
+      Aadd(ItemsCla,"10189")
+      Aadd(ItemsCla,"10197")
+      Aadd(ItemsCla,"10200")
+      Aadd(ItemsCla,"10219")
+      Aadd(ItemsCla,"19992")
+      Aadd(ItemsCla,"10243")
+
+      #IFDEF WINDOWS
+             @ 65,115 TO 300,535 DIALOG oDlg3 TITLE "Substituicao Tributaria"
+             @ 03, 10 TO 64, 200
+             @ 10, 15 SAY OemToAnsi("Data Vencimento ")         SIZE 80,08
+             @ 20, 15 SAY OemToAnsi("Base de Calculo ")         SIZE 80,08
+             @ 30, 15 SAY OemToAnsi("Debito Subst.Tributaria")  SIZE 80,08
+             @ 40, 15 SAY OemToAnsi("Credito Subst.Tributaria") SIZE 80,08
+             @ 50, 15 SAY OemToAnsi("Classe Vencimento  ")      SIZE 80,08
+
+             @ 10, 90 GET cVENSUBST PICTURE "  /  /  "         SIZE 50,08
+             @ 20, 90 GET nBASESUBST PICTURE "@E 9,999,999.99" SIZE 80,08
+             @ 30, 90 GET nVALSUBST PICTURE "@E 9,999,999.99"  SIZE 80,08
+             @ 40, 90 GET nCREDSUBST PICTURE "@E 9,999,999.99" SIZE 80,08
+             @ 50, 90 COMBOBOX cCLASUBST ITEMS ItemsCla        SIZE 30,50
+
+             @ 75,08 SAY "Empresa: "+cNOMCOM Size 190,08
+             @ 85,08 SAY "Filial.: "+cCODEMP+"/"+cCODFIL+" - "+cNOMEMP+"/"+cNOMFIL Size 190,08
+
+             @ 100, 161 BMPBUTTON TYPE 1 ACTION CLOSE(ODLG3)
+             ACTIVATE DIALOG oDlg3 CENTERED
+      #ELSE
+             SET DEVICE TO SCREEN
+             cSvTe:= Savescreen(03,03,19,78)
+             aCA := {"Confirma","Abandona"}
+             ChkClaSubst:=.F. 
+             DrawAdvWindow("Substituicao Tributaria",08,04,19,76)
+             @ 10, 08 SAY "DATA VENCIMENTO...: "                      COLOR "N/BG"
+             @ 10, 28 GET cVENSUBST PICT "  /  /  "                   COLOR "B/BG"
+             @ 11, 08 SAY "BASE DE CALCULO...: "                      COLOR "N/BG"
+             @ 11, 28 GET nBASESUBST PICT "@E 9,999,999.99"           COLOR "B/BG"
+             @ 12, 08 SAY "DEBITO SUBST.TRIB.:"                       COLOR "N/BG"
+             @ 12, 28 GET nVALSUBST PICT "@E 9,999,999.99"            COLOR "B/BG"
+             @ 13, 08 SAY "CREDITO SUBST.TRIB:"                       COLOR "N/BG"
+             @ 13, 28 GET nCREDSUBST PICT "@E 9,999,999.99"           COLOR "B/BG"
+             @ 14, 08 SAY "CLASSE VENCTO.....: "                      COLOR "N/BG"
+             @ 14, 28 GET cCLASUBST PICT "!!!!!"                      COLOR "B/BG"
+
+             @ 16, 07 SAY "Empresa: "+cCODEMP+"/"+cCODFIL+" - "+cNOMEMP+"/"+cNOMFIL COLOR "N/BG"
+             @ 17, 07 SAY "         "+cNOMCOM                                       COLOR "N/BG"
+             Read
+             nOpcA:=menuh(aCA,19,07,"b/w,w+/n,r/w","CA","",2)
+             If LastKey()==27 .or. nOpca == 2
+                Return
+             Endif
+             Restscreen(03,03,19,78,cSvTe)
+      #ENDIF
+
+      n080:=nBASESUBST
+      n081:=nVALSUBST
+      n092:=nCREDSUBST
+
+      dVENPRODEC:=CTOD("  /  /  ")
+      nVALPRODEC:=0
+      cCODPRODEC:="10243"
+      #IFDEF WINDOWS
+             @ 65,115 TO 260,535 DIALOG oDlg4 TITLE "Valores Para Prodec"
+             @ 03, 10 TO 44, 200
+             @ 10, 15 SAY OemToAnsi("Data Vencimento ")        SIZE 80,08
+             @ 20, 15 SAY OemToAnsi("Valor")                   SIZE 80,08
+             @ 30, 15 SAY OemToAnsi("Codigo da Receita")       SIZE 80,08
+
+             @ 10, 90 GET dVENPRODEC PICTURE "  /  /  "        SIZE 50,08
+             @ 20, 90 GET nVALPRODEC PICTURE "@E 9,999,999.99" SIZE 80,08
+             @ 30, 90 GET cCODPRODEC PICTURE "!!!!!"           SIZE 80,08
+
+             @ 55,08 SAY "Empresa: "+cNOMCOM Size 190,08
+             @ 65,08 SAY "Filial.: "+cCODEMP+"/"+cCODFIL+" - "+cNOMEMP+"/"+cNOMFIL Size 190,08
+
+             @ 080, 161 BMPBUTTON TYPE 1 ACTION CLOSE(ODLG4)
+             ACTIVATE DIALOG oDlg4 CENTERED
+      #ELSE
+             SET DEVICE TO SCREEN
+             cSvTe:= Savescreen(03,03,19,78)
+             aCA := {"Confirma","Abandona"}
+             ChkClaSubst:=.F. 
+             DrawAdvWindow("Substituicao Tributaria",08,04,19,76)
+             @ 10, 08 SAY "DATA VENCIMENTO...: "              COLOR "N/BG"
+             @ 10, 28 GET dVENPRODEC PICT "  /  /  "          COLOR "B/BG"
+             @ 11, 08 SAY "VALOR.............:"               COLOR "N/BG"
+             @ 11, 28 GET nVALPRODEC PICT "@E 9,999,999.99"   COLOR "B/BG"
+             @ 12, 08 SAY "CODIGO DA RECEITA.:"               COLOR "N/BG"
+             @ 12, 28 GET cCODPRODEC PICT "!!!!!"             COLOR "B/BG"
+
+             @ 15, 07 SAY "Empresa: "+cCODEMP+"/"+cCODFIL+" - "+cNOMEMP+"/"+cNOMFIL COLOR "N/BG"
+             @ 16, 07 SAY "         "+cNOMCOM                                       COLOR "N/BG"
+             Read
+             nOpcA:=menuh(aCA,19,07,"b/w,w+/n,r/w","CA","",2)
+             If LastKey()==27 .or. nOpca == 2
+                Return
+             Endif
+             Restscreen(03,03,19,78,cSvTe)
+      #ENDIF
+
+      n084:=n081
+      n094:=n091 + n092
+      n085:=n094 - n084
+      n085:=IIF(n085>0,n085,0)
+      n090:=n084 + n085
+      n095:=n084 - n094 
+      n095:=IIF(n095>0,n095,0)
+      n096:=n094 + n095
+      n031:=n031 - n021
+      n035:=n029 + n030 + IIF(n031>0,n031,0)
+      l1449:=.F.
+      if n031 <= 0
+         n031:= 0
+         if dDATABASE <= dDTPRODEC
+            n048:=n048 + n021 - nCre + nVALPRODEC
+         ELSE
+            n048:=n048 + n021 - nCre
+         ENDIF
+      else
+         l1449:=.T.
+         if dDATABASE <= dDTPRODEC
+            n048:=nVALPRODEC
+         ELSE
+            n048:=0
+         ENDIF
+      endif
+
+      IF n00642 #0 .and. ddatabase <= ddtprodec
+         n00642:=n00642 - nVALPRODEC
+      ENDIF
+
+      IF n044 #0
+         if dDATABASE <= dDTPRODEC
+            n046:=n036 + n037 + n044 - nVALPRODEC
+         ELSE
+            n046:=n036 + n037 + n044
+         ENDIF
+      ELSE
+         n046:=n036 + n037 + n00638 + n00640 + n00641 + n00642 + n00643 +n00644
+      ENDIF
+      n050:=n046 + n047 + n048
+
+      If (n035 > 0) .And. (Subst(c030MOVI,1,1) == "2")
+         nLINHA:=nLINHA + 1
+         nTOTLIN:=nTOTLIN + 1
+         Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"33"+STRZERO(n020*100,17)+;
+              Strzero(n021*100,17)+Strzero(n00222*100,17)+Strzero(n023*100,17)+Strzero(n00224*100,17)+;
+              Strzero(n00228*100,17)+Strzero(n029*100,17)+Strzero(n030*100,17)+Strzero(n031*100,17)+;
+              Strzero(n035*100,17)+Chr(13)+Chr(10))
+      End
+
+      If (n050 > 0) .And. (Subst(c030MOVI,1,1) == "2")
+         nLINHA:=nLINHA + 1
+         nTOTLIN:=nTOTLIN + 1
+         // Se o item abaixo estiver vazio, considerar o item "Outros Cr‚ditos"
+         IF dDATABASE <= dDTPRODEC
+            if n044 # 0
+               n00644 := n044 - nVALPRODEC
+          //  else
+          //     n00644 := n00644
+            endif
+        // ELSE
+        //    n00644 := n00644,n044)
+         ENDIF
+         Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"34"+Strzero(n036*100,17)+;
+              Strzero(n037*100,17)+Strzero(n00638*100,17)+Strzero(n039*100,17)+Strzero(n00640*100,17)+;
+              Strzero(n00641*100,17)+Strzero(n00642*100,17)+Strzero(n00643*100,17)+Strzero(n00644*100,17)+;
+              Strzero(n046*100,17)+Strzero(n047*100,17)+Strzero(abs(n048)*100,17)+Strzero(abs(n050)*100,17)+;
+              Chr(13)+Chr(10))
+      End
+
+      IF (n048 > 0) .And. (Subst(c030MOVI,1,1) == "2") .AND. !l1449 
+         nLINHA:=nLINHA + 1
+         nTOTLIN:=nTOTLIN + 1
+         Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"35"+Subst(c030RECO,1,4)+;
+         Strzero(DAY(c010DVEN),2)+Strzero(Month(c010DVEN),2)+Strzero(Year(c010DVEN),4)+;
+         Strzero(abs(n048-nVALPRODEC)*100,17)+"00000"+Subst(c030CLAS,1,5)+Chr(13)+Chr(10))
+      ENDIF
+      IF (n095 > 0) .And. (Subst(c030MOVI,1,1) == "2")
+         nLINHA:=nLINHA + 1
+         nTOTLIN:=nTOTLIN + 1
+         Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"35"+"1473"+;
+         Strzero(DAY(cVENSUBST),2)+Strzero(Month(cVENSUBST),2)+Strzero(Year(cVENSUBST),4)+;
+         Strzero(n095*100,17)+"00000"+cCLASUBST+Chr(13)+Chr(10))
+      ENDIF
+      IF (nVALPRODEC > 0) 
+         nLINHA:=nLINHA + 1
+         nTOTLIN:=nTOTLIN + 1
+         Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"35"+SUBSTR(c030RECO,1,4)+;
+         Strzero(DAY(dVENPRODEC),2)+Strzero(Month(dVENPRODEC),2)+Strzero(Year(dVENPRODEC),4)+;
+         Strzero(abs(nVALPRODEC)*100,17)+"00000"+Subst(cCODPRODEC,1,5)+Chr(13)+Chr(10))
+      ENDIF
+      
+      if n080 <> 0 .or. n081 <> 0 .or. n084 <> 0 .or. n085 <> 0 .or. n090 <> 0;
+         .or. n092 <> 0 .or. n094 <> 0 .or. n095 <> 0 .or. n096 <> 0
+         If (Subst(c030MOVI,1,1) == "2")
+            nLINHA:=nLINHA + 1
+            nTOTLIN:=nTOTLIN + 1
+            Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"36"+Strzero(n080*100,17)+;
+            Strzero(n081*100,17)+Strzero(n084*100,17)+Strzero(n085*100,17)+Strzero(n090*100,17)+;
+            Strzero(0,17)+Strzero(n092*100,17)+Strzero(0,17)+Strzero(n094*100,17)+;
+            Strzero(n095*100,17)+Strzero(n096*100,17)+Chr(13)+Chr(10))
+         End
+      endif
+
+      If c040VLEM > 0
+         nLINHA:=nLINHA + 1
+         nTOTLIN:=nTOTLIN + 1
+         Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"37"+"01101"+Strzero(c040VLEM*100,17)+Chr(13)+Chr(10))
+      End
+
+      If c040MDEM > 0
+         nLINHA:=nLINHA + 1
+         nTOTLIN:=nTOTLIN + 1
+         Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"37"+"01102"+Strzero(c040MDEM*100,17)+Chr(13)+Chr(10))
+      End
+
+      If c040INVE > 0
+         nLINHA:=nLINHA + 1
+         nTOTLIN:=nTOTLIN + 1
+         Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"37"+"01103"+Strzero(c040INVE*100,17)+Chr(13)+Chr(10))
+      End
+
+      If c040CRPR > 0
+         nLINHA:=nLINHA + 1
+         nTOTLIN:=nTOTLIN + 1
+         Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"37"+"01104"+Strzero(c040CRPR*100,17)+Chr(13)+Chr(10))
+      End
+
+      If (c040VLEM+c040MDEM+c040INVE+c040CRPR) > 0
+         nLINHA:=nLINHA + 1
+         nTOTLIN:=nTOTLIN + 1
+         Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"37"+"01199"+Strzero((c040VLEM+c040MDEM+c040INVE+c040CRPR)*100,17)+Chr(13)+Chr(10))
+      End
+
+      If c040TOIN > 0
+         nLINHA:=nLINHA + 1
+         nTOTLIN:=nTOTLIN + 1
+         Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"37"+"01201"+Strzero(c040TOIN*100,17)+Chr(13)+Chr(10))
+      End
+
+      If c040INES > 0
+         nLINHA:=nLINHA + 1
+         nTOTLIN:=nTOTLIN + 1
+         Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"37"+"01202"+Strzero(c040INES*100,17)+Chr(13)+Chr(10))
+      End
+
+      If c040PEES > 0
+         nLINHA:=nLINHA + 1
+         nTOTLIN:=nTOTLIN + 1
+         Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"37"+"01203"+Strzero(c040PEES*100,17)+Chr(13)+Chr(10))
+      End
+
+      If (c040TOIN+c040INES+c040PEES) > 0
+         nLINHA:=nLINHA + 1
+         nTOTLIN:=nTOTLIN + 1
+         Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"37"+"01299"+Strzero((c040TOIN+c040INES+c040PEES)*100,17)+Chr(13)+Chr(10))
+      End
+
+      If c040RETR > 0
+         nLINHA:=nLINHA + 1
+         nTOTLIN:=nTOTLIN + 1
+         Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"37"+"01301"+Strzero(c040RETR*100,17)+Chr(13)+Chr(10))
+      End
+
+      If c040RTCO > 0
+         nLINHA:=nLINHA + 1
+         nTOTLIN:=nTOTLIN + 1
+         Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"37"+"01302"+Strzero(c040RTCO*100,17)+Chr(13)+Chr(10))
+      End
+
+      If c040IMDE > 0
+         nLINHA:=nLINHA + 1
+         nTOTLIN:=nTOTLIN + 1
+         Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"37"+"01303"+Strzero(c040IMDE*100,17)+Chr(13)+Chr(10))
+      End
+
+      If (c040RETR+c040RTCO+c040IMDE) > 0
+         nLINHA:=nLINHA + 1
+         nTOTLIN:=nTOTLIN + 1
+         Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"37"+"01399"+Strzero((c040RETR+c040RTCO+c040IMDE)*100,17)+Chr(13)+Chr(10))
+      End
+
+      nLINHA:=nLINHA + 1
+      nTOTLIN:=nTOTLIN + 1
+      Aadd(aGIA,c020CRC+Subst(cInsc,1,9)+cANOMES+Subst(c030APUR,1,2)+"80"+Strzero(nLINHA,3)+Chr(13)+Chr(10))
+
+      #IFNDEF WINDOWS
+              SET DEVICE TO PRINT
+      #ENDIF
+
+      nFEZ:=0
+      IF nFEZ == 0
+         SETPRC(0,0)
+         nFEZ:=1
+      ENDIF
+      nLIN:=0
+      cabec(titulo,cabec1,cabec2,nomeprog,tamanho)
+      nLIN:=5
+      @ nLIN,000 PSAY Repl("*",132)
+      nLIN:=nLIN + 2
+      @  nLIN,001 PSAY "Empresa: "+cCODEMP+"/"+cCODFIL+" - "+cNOMEMP+"/"+cNOMFIL
+      nLIN:=nLIN + 1
+      @  nLIN,001 PSAY "         "+cNOMCOM
+      nLIN:=nLIN + 2
+      @ nLIN,001 PSAY "CONTABILISTA: "+SUBSTR(c020NOME,1,34)
+      @ nLIN,050 PSAY "CRC: "+c020CRC
+      nLIN:=nLIN + 1
+      @ nLIN,001 PSAY "E-MAIL: "+c020MAIL
+      @ nLIN,050 PSAY "FONE: "+Padl(AllTrim(c020DDD),4,"0")+" "+AllTrim(c020TEL)
+      nLIN:=nLIN + 1
+      @ nLIN,001 PSAY "INSC.EST: "+cINSEMP
+      @ nLIN,050 PSAY "COD.APURACAO: "+Subst(c030APUR,1,2)
+      nLIN:=nLIN + 1
+      @ nLIN,001 PSAY "ARQUIVO GERADO: "+cFILEGIA
+      nLIN:=nLIN + 1
+      @ nLIN,000 PSAY Repli("-",80)
+      nLIN:=nLIN + 1
+      @ nLIN,001 PSAY "NR. EMPREGADOS.: "+TRANSF(c030EMPR,"@E 99999")
+      @ nLIN,048 PSAY "FATURAMENTO....: "+TRANSF(c030FATU,"@E 999,999,999.99")
+      nLIN:=nLIN + 1
+      @ nLIN,001 PSAY "ACR. FINANCEIRO: "+TRANSF(c030ACRE,"@E 999,999,999.99")
+      @ nLIN,048 PSAY "DESP C/ PESSOAL: "+TRANSF(c030DESP,"@E 999,999,999.99")
+      nLIN:=nLIN + 1
+      @ nLIN,000 PSAY REPLICATE("-",80)
+      nLIN:=nLIN + 1
+      @ nLIN,001 PSAY "RESUMO CODIGO FISCAL DE OPERACAO"
+      nLIN:=nLIN + 2
+      @ nLIN,001 PSAY "CFO    VAL.CONTABIL     BASE ICMS     VAL.ICMS      ISENTAS       OUTRAS"
+      lTOTENT:=.F.
+      nLIN:=nLIN + 2
+      FOR _x:=1 TO LEN(AAPURACAO)
+          if val(SUBSTR(aApuracao[_x][1],1,3))<500  //Entradas
+             nE:=1
+          else
+             nS:=1
+             lTOTENT:=.t.
+          endif
+          IF lTOTENT .AND. nE == 1
+             @ nLIN,001 PSAY "TOTAL"
+             @ nLIN,007 PSAY TRANSF(nENTV,"@E 99,999,999.99")
+             @ nLIN,021 PSAY TRANSF(nENTB,"@E 99,999,999.99")
+             @ nLIN,034 PSAY TRANSF(nENTC,"@E 9,999,999.99")
+             @ nLIN,047 PSAY TRANSF(ABS(nENTI),"@E 9,999,999.99")
+             @ nLIN,060 PSAY TRANSF(ABS(nENTO),"@E 9,999,999.99")
+             nE:=0
+             VerifCabec()
+          ENDIF
+          @ nLIN,001 PSAY SUBSTR(aApuracao[_x][1],1,5)
+          @ nLIN,007 PSAY TRANSF(aApuracao[_x][11],"@E 99,999,999.99")
+          @ nLIN,021 PSAY TRANSF(aApuracao[_x][3],"@E 99,999,999.99")
+          @ nLIN,034 PSAY TRANSF(aApuracao[_x][4],"@E 9,999,999.99")
+          @ nLIN,047 PSAY TRANSF(ABS(aApuracao[_x][5]),"@E 9,999,999.99")
+          @ nLIN,060 PSAY TRANSF(ABS(aApuracao[_x][6]),"@E 9,999,999.99")
+          VerifCabec()
+      NEXT
+      IF nS == 1
+         @ nLIN,001 PSAY "TOTAL"
+         @ nLIN,007 PSAY TRANSF(nSAIV,"@E 99,999,999.99")
+         @ nLIN,021 PSAY TRANSF(nSAIB,"@E 99,999,999.99")
+         @ nLIN,034 PSAY TRANSF(nSAIC,"@E 9,999,999.99")
+         @ nLIN,047 PSAY TRANSF(ABS(nSAII),"@E 9,999,999.99")
+         @ nLIN,060 PSAY TRANSF(ABS(nSAIO),"@E 9,999,999.99")
+         VerifCabec()
+      ENDIF
+      VerifCabec()
+      @ nLIN,000 PSAY Repl("-",132)
+      VerifCabec()
+      nTotCre:=nTotDeb:=0
+      @ nLIN,001 PSAY "Debitos pelas Saidas.: "+transf(n020,"@E 99,999,999.99")
+      @ nLIN,042 PSAY "Creditos pelas Entradas: "+transf(n037,"@E 99,999,999.99")
+      nTotCre:=nTotCre + n020
+      nTotDeb:=nTotDeb + n037
+      VerifCabec()
+      @ nLIN,001 PSAY "Outros Debitos.......: "+transf(n028,"@E 99,999,999.99")
+      if dDATABASE <= dDTPRODEC
+         IF n044 # 0
+            @ nLIN,042 PSAY "Outros Creditos........: "+transf(n044 - nVALPRODEC,"@E 99,999,999.99")
+         ELSE
+            @ nLIN,042 PSAY "Outros Creditos........: "+transf(n046 -  N036 -n037,"@E 99,999,999.99")
+         ENDIF
+      ELSE
+         IF n044 # 0
+            @ nLIN,042 PSAY "Outros Creditos........: "+transf(n044,"@E 99,999,999.99")
+         ELSE
+            @ nLIN,042 PSAY "Outros Creditos........: "+transf(n046 -  N036 -n037,"@E 99,999,999.99")
+         ENDIF
+      ENDIF
+      nTotCre:=nTotCre + n028
+      if dDATABASE <= dDTPRODEC
+         IF n044 # 0
+            nTotDeb:=nTotDeb + n044 - nVALPRODEC
+         ELSE
+            nTotDeb:=nTotDeb + n046 -  N036 -n037
+         ENDIF
+
+      ELSE
+         IF n044 # 0
+            nTotDeb:=nTotDeb + n044 
+         ELSE
+            nTotDeb:=nTotDeb + n046 -  N036 -n037
+         ENDIF
+      ENDIF
+      VerifCabec()
+      @ nLIN,001 PSAY "Estorno de Credito...: "+transf(n023,"@E 99,999,999.99")
+      @ nLIN,042 PSAY "Estorno de Debitos.....: "+transf(0,"@E 99,999,999.99")
+      nTotCre:=nTotCre + n023
+      nTotDeb:=nTotDeb + 0
+      VerifCabec()
+      @ nLIN,001 PSAY "Dif. de Aliquota.....: "+transf(n021,"@E 99,999,999.99")
+      @ nLIN,042 PSAY "Saldo Periodo Anterior.: "+transf(n036,"@E 99,999,999.99")
+      nTotCre:=nTotCre + n021
+      nTotDeb:=nTotDeb + n036
+      VerifCabec()
+
+      @ nLIN,001 PSAY "Saldo Credor.........: "+transf(n031,"@E 99,999,999.99")
+      nTotCre:=nTotCre + n031
+
+      // Totalizando...
+      nLIN:=nLIN + 1
+      @ nLIN,001 PSAY "TOTAL DE DEBITOS.....: "+transf(nTotCre,"@E 99,999,999.99")
+      @ nLIN,042 PSAY "TOTAL DE CREDITOS......: "+transf(nTotDeb,"@E 99,999,999.99")
+
+      VerifCabec()
+      @ nLIN,000 PSAY Repl("-",132)
+      VerifCabec()
+      @ nLIN,001 PSAY "RECOLHIMENTOS:"
+      IF n048 > 0 .AND. !l1449
+         VerifCabec()
+         @ nLIN,001 PSAY "ICMS NORMAL............:"+" "+Subst(c030RECO,1,4)+"  "+DTOC(c010DVEN)+"  "+;
+                         TRANSF(n048-nVALPRODEC,"@E 9,999,999.99")
+      ENDIF
+      IF n095 > 0
+         VerifCabec()
+         @ nLIN,001 PSAY "ICMS SUBST.TRIBUTARIA..:"+" 1473  "+DTOC(cVENSUBST)+"  "+;
+                         TRANSF(n095,"@E 9,999,999.99")
+      ENDIF
+      IF nVALPRODEC > 0
+         VerifCabec()
+         @ nLIN,001 PSAY "PRODEC.................:"+" 1449  "+DTOC(dVENPRODEC)+"  "+;
+                          TRANSF(nVALPRODEC,"@E 9,999,999.99")
+      ENDIF
+
+      cPerg40 := "IN"+cCODEMP+cCODFIL
+      Pergunte(cPerg40,.f.)
+      c040VLEM:=mv_par01 ; c040MDEM:=mv_par02 ; c040INVE:=mv_par03 
+      c040CRPR:=mv_par04 ; c040TOIN:=mv_par05 ; c040INES:=mv_par06 
+      c040PEES:=mv_par07 ; c040RETR:=mv_par08 ; c040RTCO:=mv_par09
+      c040IMDE:=mv_par10 
+
+      nLIN:=nLIN + 1
+      @ nLIN,000 PSAY Repl("-",132)
+
+      VerifCabec()
+      @ nLIN,000 PSAY "INCENTIVO A GERACAO DE EMPREGO"
+      @ nLIN,060 PSAY "CREDITO PRESUMIDO-ESTAB.ABATEDORES"
+      // Somat¢rio
+      cTot01:=c040VLEM+c040MDEM+c040INVE+c040CRPR
+      cTot02:=c040TOIN+c040INES+c040PEES
+      cTot03:=c040RETR+c040RTCO+c040IMDE
+      VerifCabec()
+      @ nLIN,000 PSAY "01101-Tot.Vlrs.Pagos Mes Empreg........: "+Transf(c040VLEM,"@e 999,999.99")
+      @ nLIN,060 PSAY "01201-Tot.Aquisicoes Insumos...........: "+Transf(c040TOIN,"@e 999,999.99")
+      VerifCabec()
+      @ nLIN,000 PSAY "01102-Media Vlrs.Pagos Empreg.Exec.Ant.: "+Transf(c040MDEM,"@e 999,999.99")
+      @ nLIN,060 PSAY "01202-Aquisicoes Insumos no Estado.....: "+Transf(c040INES,"@e 999,999.99")
+      VerifCabec()
+      @ nLIN,000 PSAY "01103-Incremento Verificado............: "+Transf(c040INVE,"@e 999,999.99")
+      @ nLIN,060 PSAY "01203-Perc.Aquisicoes Insumos Estado...: "+Transf(c040PEES,"@e 999,999.99")
+      VerifCabec()
+      @ nLIN,000 PSAY "01104-Credito Presumido................: "+Transf(c040CRPR,"@e 999,999.99")
+      @ nLIN,060 PSAY "01299-Somatorio........................: "+Transf(cTot02,"@e 999,999.99")
+      VerifCabec()
+      @ nLIN,000 PSAY "01199-Somatorio........................: "+Transf(cTot01,"@e 999,999.99")
+
+      VerifCabec()
+      VerifCabec()
+      @ nLIN,000 PSAY "SIMPLES - SC"
+      VerifCabec()
+      @ nLIN,000 PSAY "01301-Receita Tributavel...............: "+Transf(c040RETR,"@e 999,999.99")
+      VerifCabec()
+      @ nLIN,000 PSAY "01302-Receita Trib.do Conjunto.........: "+Transf(c040RTCO,"@e 999,999.99")
+      VerifCabec()
+      @ nLIN,000 PSAY "01303-Imposto Devido...................: "+Transf(c040IMDE,"@e 999,999.99")
+      VerifCabec()
+      @ nLIN,000 PSAY "01399-Somatorio........................: "+Transf(cTot03,"@e 999,999.99")
+
+      nLIN:=nLIN + 1
+      @ nLIN,000 PSAY Repl("-",132)
+      VerifCabec()
+      @ nLIN,000 PSAY "SUBSTITUICAO TRIBUTARIA"
+      VerifCabec()
+      @ nLIN,000 PSAY "Data Vencimento.........: " +DtoC(cVenSubst)
+      @ nLIN,050 PSAY "Base de Calculo.........: "+Transf(nBaseSubst,"@E 9,999,999.99")
+      VerifCabec()
+      @ nLIN,000 PSAY "Debito Subst.Tributaria.: "+Transf(nValSubst,"@E 9,999,999.99")
+      @ nLIN,050 PSAY "Credito Subst.Tributaria: "+Transf(nCredSubst,"@E 9,999,999.99")
+      VerifCabec()
+      @ nLIN,000 PSAY "Classe Vencimento.......: "+cCLASUBST
+
+      nLIN:=nLIN + 1
+      @ nLIN,000 PSAY Repl("-",132)
+      nLIN:=nLIN + 3
+      @ nLIN,000 PSAY Padc("--------* FINAL DO RELATORIO DE CONFERENCIA DA GIA ELETRONICA *--------",132)
+      EJECT
+
+      nLINHA:=0
+      nTOTGIA:=nTOTGIA + 1 
+Next zEmp
+nTOTLIN:=nTOTLIN + 1
+Aadd(aGIA,REPLICATE("9",28)+"90"+Strzero(nTOTLIN,5)+Strzero(nTOTGIA,4)+Chr(13)+Chr(10))
+
+nHandle:=MSFCREATE(cFileGIA)
+For i:=1 to Len(aGIA)
+    FWrite(nHandle,aGIA[i],Len(aGIA[i]))
+Next
+FClose(nHandle)
+
+#IFDEF WINDOWS
+    Close(oDlg)
+#ELSE
+    RestScreen(3,0,24,79,cSavScr1)
+#ENDIF
+
+Set Device To Screen
+If aReturn[5] == 1
+   Set Printer TO 
+   dbcommitAll()
+   ourspool(wnrel)
+Endif
+
+dbCloseAll()
+OpenFile(zEmpDef)
+RETURN
+
+// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==> FUNCTION VerifCabec
+Static FUNCTION VerifCabec()
+*******************
+nLIN := nLIN + 1
+If nLIN >= 62
+   nLIN:=0
+   cabec(titulo,cabec1,cabec2,nomeprog,tamanho)
+   nLIN:=5
+   @ nLIN,000 PSAY Repl("*",132)
+   nLIN:=nLIN + 1
+End
+
+
+Return(nil)        // incluido pelo assistente de conversao do AP5 IDE em 24/01/01
+
+// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==> FUNCTION ChkClaSubst
+Static FUNCTION ChkClaSubst()
+********************
+Local i
+// Objetivo de validar a entrada de dados (em DOS) da Classe de Vencimento
+EhValido:=.f.
+For i := 1 to Len(ItemsCla)
+    If cCLASUBST == ItemsCla[i]
+       EhValido:=.t.
+    End
+Next i
+
+If !EhValido
+   While .t.
+      Set Device to Screen
+      MsgAlert(OemToAnsi("C¢digo inv lido para esta op‡Æo"),OemToAnsi("Aten‡Æo"))
+   
+      cSavCor:=SetColor()
+      DrawAdvWindow(cTitulo,03,01,22,78)
+      SetColor(cSavCor)
+      @  05,03 Say OemToAnsi("Indique uma das op‡äes abaixo:") COLOR "B/BG"
+
+      nOpcao :=MenuH(ItemsCla,07,Len(ItemsCla),"b/bg,w+/n,r/bg","Classe de Vencimentos","Indique: ",1)
+   
+      If (Lastkey() == 27) .Or. (nOpcao == 0)
+         Loop
+      End
+
+      EhValido:=.t.
+      cCLASUBST := ItemsCla[nOpcao]
+      Exit
+   End
+End
+Return EhValido
+
+

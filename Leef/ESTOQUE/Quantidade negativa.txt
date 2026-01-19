@@ -1,0 +1,9 @@
+Produto com quantidade negativa 
+
+se o saldo esta igual ao kardex, verificar a quantidade empenhada, 
+
+se tiver, verifique D4_QUANT na SD4 – Requisições Empenhadas
+
+Se tiver quantidade empenhada, verifique qual OP (D4_OP) tem a quantidade empenhada
+
+Verifique a OP na SC2 ou no MATA650 se a OP esta em aberto

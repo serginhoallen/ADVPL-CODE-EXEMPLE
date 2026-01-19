@@ -1,0 +1,13 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 16 "e:\protheus12\rdmake\ponto de entrada\f420soma.prw"
+Function U_F420SOMA()
+
+Private _nValor
+
+_nValor := 0
+
+_nValor := (SE2->E2_SALDO + SE2->E2_ACRESC) - SE2->E2_DECRESC
+
+Return(_nValor)

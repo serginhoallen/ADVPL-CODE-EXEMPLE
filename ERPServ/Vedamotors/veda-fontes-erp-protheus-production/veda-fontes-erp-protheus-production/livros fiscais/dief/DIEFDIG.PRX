@@ -1,0 +1,42 @@
+#include "rwmake.ch"
+
+User Function Diefdig()
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Declaracao de variaveis utilizadas no programa atraves da funcao    ³
+//³ SetPrvt, que criara somente as variaveis definidas pelo usuario,    ³
+//³ identificando as variaveis publicas do sistema utilizadas no codigo ³
+//³ Incluido pelo assistente de conversao do AP5 IDE                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+SetPrvt("CPEDIR,CPARTE1,CCONTAS,ACRA,NOPCA,AROTINA")
+
+IF !EMPTY(TRB->CODIGO)
+   if val(TRB->CODIGO) < 114
+      cPedir := "Digite a(s) Conta(s). Quando mais de uma, separar com virgula(,):"
+   else
+      cPedir := "Digite o(s) CFO(s).   Quando mais de um,  separar com virgula(,):"
+   endif
+   cParte1 := "["+alltrim(subs(TRB->descri,01,59))+"]"
+   cContas := TRB->CONTAS
+   @ 0,0 TO 100,350 DIALOG oDIG TITLE "Configuracao"
+   @ 05,10 Say cPedir SIZE 160,10
+   @ 15,10 Say cParte1 SIZE 160,10
+   @ 25,10 GET cContas PICTURE "@K!S50" VALID .t. SIZE 160,10
+   @ 37,100 BMPBUTTON TYPE 1 ACTION GrvDig()// Substituido pelo assistente de conversao do AP5 IDE em 24/04/00 ==>           @ 37,100 BMPBUTTON TYPE 1 ACTION Execute(GrvDig)
+   @ 37,130 BMPBUTTON TYPE 2 ACTION Close(oDIG)
+   ACTIVATE DIALOG oDIG CENTER
+ENDIF
+
+dbSelectArea("TRB")
+aRotina    := {{OemToAnsi("Configura"),'ExecBlock("DIEFDIG",.f.,.t.)',0,3}}
+return
+
+Static Function GrvDig()
+***************
+dbSelectArea("TRB")
+Reclock("TRB",.f.)
+TRB->CONTAS := cContas
+Msunlock("TRB")
+Close(oDIG)
+return

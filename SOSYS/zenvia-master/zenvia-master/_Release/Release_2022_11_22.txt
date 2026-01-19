@@ -1,0 +1,5 @@
+26/04/2022 - Eduardo e Guilherme
+    Fontes:
+       SO_LerXml - AMBIENTE MASTER - Correção de acordo com mudança da prefeitura do palhoça contendo as iniciais NFSE_ antes do arquivo
+    Patch:
+        --

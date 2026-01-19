@@ -1,0 +1,116 @@
+ O volume na unidade C n∆o tem nome.
+ O N£mero de SÇrie do Volume Ç 525D-EA55
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\CAPAZ\A_FONTES
+
+23/12/2019  15:18            18.770 CAPXFUN.PRW
+08/03/2017  11:28             2.977 CPZ401.prw
+03/03/2017  12:09            28.294 CPZA010.prw
+29/05/2015  16:19             1.559 CPZA020.prw
+20/12/2013  13:29             6.228 CPZA040.PRW
+09/06/2015  15:17             1.315 CPZA060.prw
+10/06/2015  15:30             1.318 CPZA070.prw
+31/03/2016  12:03            14.044 CPZA080.PRW
+19/06/2015  15:46             1.556 CPZA090.prw
+30/07/2015  16:38            10.989 CPZA100.PRW
+23/07/2015  14:50             1.342 CPZA110.prw
+23/07/2015  16:03             1.309 CPZA111.prw
+24/07/2015  14:39             1.308 CPZA112.prw
+24/07/2015  14:44             1.303 CPZA113.prw
+24/07/2015  14:46             1.300 CPZA114.prw
+27/07/2015  15:53             1.293 CPZA115.prw
+14/08/2015  12:22             1.295 CPZA116.prw
+20/08/2015  11:17             1.299 CPZA117.prw
+13/11/2015  14:44             8.639 CPZA120.PRW
+13/11/2015  15:39            11.069 CPZA130.PRW
+13/04/2017  15:22            10.292 CPZR010.PRW
+03/03/2017  15:23            14.778 CPZR020.PRW
+03/03/2017  16:23            37.373 CPZR030.PRW
+22/05/2015  12:17             2.007 CriaSXE.PRW
+22/04/2015  15:22             1.114 DescTM.prw
+06/11/2015  14:10             1.590 FornApv.prw
+15/12/2015  06:58             6.961 FT600EXE.prw
+06/12/2021  11:11            39.661 GPER040.prw
+22/08/2018  11:53               211 NatVinc.prw
+17/04/2015  10:41               438 PE_AT460ALT.PRW
+03/02/2020  08:30             7.823 PE_AT460GRV.PRW
+17/04/2015  10:40               442 PE_AT460INC.PRW
+24/03/2015  15:07             2.160 PE_ATA210CD.PRW
+02/12/2013  16:32             2.138 PE_FA740BRW.PRW
+02/12/2013  16:31             2.148 PE_FI040ROT.PRW
+15/05/2015  14:50             2.456 PE_FT300VLD.PRW
+16/04/2015  15:11               498 PE_FT600TOK.PRW
+30/04/2015  16:34             3.709 PE_M460FIM.PRW
+13/11/2015  07:49               930 PE_MT103IPC.prw
+17/04/2015  14:03             2.901 PE_MT410INC.PRW
+07/05/2015  13:36            11.742 PE_MTA410.PRW
+07/04/2016  16:17             5.627 PE_MTA410I.PRW
+15/05/2015  15:07             2.616 PE_TMK260OK.PRW
+              43 arquivo(s)        276.822 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\CAPAZ\A_FONTES\AX_naocompilado_091121
+
+10/11/2021  15:27           467.046 nfesefaz2.prw
+10/11/2021  15:27           502.562 nfesefazOLD_AX_020921_1739.prw
+09/11/2021  10:42               442 PE_A010TXRALT.PRW
+               3 arquivo(s)        970.050 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\CAPAZ\A_FONTES\AX_naocompilado_091121\NFE\veelho
+
+06/02/2020  17:37           467.046 nfesefaz.prw
+               1 arquivo(s)        467.046 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\CAPAZ\A_FONTES\AX_naocompilado_091121\NFSE\AntesDe23092021
+
+30/07/2018  18:46            68.241 NFSEXml001.prw
+30/07/2018  18:46            94.798 NFSEXml002.prw
+30/07/2018  18:46            59.532 NFSEXml003.PRW
+30/07/2018  18:46            99.338 NFSEXml102.PRW
+30/08/2018  16:09           159.043 nfsexmlenvCAPAZ.prw
+30/07/2018  18:46           112.005 NFSEXmlUni.prw
+               6 arquivo(s)        592.957 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\CAPAZ\A_FONTES\Fontes
+
+28/09/2012  11:38             1.332 carteira.PRW
+17/06/2015  14:04             3.471 CPZ010.PRW
+02/09/2021  16:42             6.239 CPZ020.PRW
+18/12/2014  12:06             1.022 CPZ310.prw
+18/12/2014  12:06               893 CPZ311.prw
+18/12/2014  12:08               780 CPZ312.prw
+18/12/2014  12:06               824 CPZ313.prw
+18/12/2014  12:07               780 CPZ314.prw
+18/12/2014  12:07               780 CPZ315.prw
+18/12/2014  12:07             1.700 CPZ316.prw
+18/12/2014  12:07               752 CPZ317.prw
+18/12/2014  12:07             1.068 CPZ318.prw
+18/12/2014  12:08             1.346 CPZ319.prw
+18/12/2014  12:08             1.095 CPZ325.prw
+18/12/2014  12:08             1.125 CPZ382.prw
+17/04/2015  16:51             3.473 CPZA030.PRW
+09/12/2021  16:29               213 lf_nfenom.prw
+26/07/2013  11:53               655 PE_SERSX5FIL.prw
+13/04/2015  10:01             1.224 seqcnab.PRW
+13/05/2013  10:55             1.219 seqcnab2.prw
+              20 arquivo(s)         29.991 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\CAPAZ\A_FONTES\NFE
+
+01/08/2018  17:30           194.622 danfeii.prw
+05/02/2016  08:30           164.386 danfeiii.prw
+02/09/2021  17:39           484.448 nfesefaz.prw
+               3 arquivo(s)        843.456 bytes
+
+ Pasta de C:\Users\SÇrgio\Desktop\Ferramentas Dev\FONTES\CAPAZ\A_FONTES\NFSE
+
+04/05/2022  09:43            70.701 NFSEXml001.prw
+04/05/2022  10:07            96.280 NFSEXml002.prw
+08/09/2021  08:53            62.000 NFSEXml003.PRW
+08/09/2021  08:53           107.574 NFSEXml102.PRW
+23/09/2021  14:04           176.914 nfsexmlenv.prw
+04/05/2022  10:09           120.458 NFSEXmlUni.prw
+               6 arquivo(s)        633.927 bytes
+
+     Total de Arquivos na Lista:
+              82 arquivo(s)      3.814.249 bytes
+               0 pasta(s)   16.193.433.600 bytes dispon°veis

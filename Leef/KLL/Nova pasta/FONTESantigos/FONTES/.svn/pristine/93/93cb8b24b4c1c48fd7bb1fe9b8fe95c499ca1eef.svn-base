@@ -1,0 +1,40 @@
+#include 'protheus.ch'
+#Include "Totvs.ch"
+
+/*/{Protheus.doc} MATA632
+//Rotina para geracao e impressao de etiquetas de expedicao
+
+@author Rafael Scheibler
+@since 06/05/2021
+@version 12.1.25
+@type function
+/*/
+User Function MATA632()
+
+Local lRet   := .t.
+Local aParam := PARAMIXB
+Local cTipos := GETMV("ES_TIPOSG2")
+
+IF INCLUI //VALIDA O PRODUTO SELECIONADO - MP NAO PODE SER INCLUIDO
+    IF "FORMPRE" $ aParam[2] .AND. "G2_PRODUTO" $ aParam[5]
+        IF !EMPTY(aParam[6])
+            DBSelectArea("SB1")
+            DbSetOrder(1)
+            DBSeek(xFilial("SB1")+aParam[6])
+            IF SB1->B1_TIPO $ cTipos
+                lRet := .t.
+            else
+                lRet := .f.
+                MsgAlert("Produto do tipo "+SB1->B1_TIPO+" não é permitido! Consulte a Controladoria","A T E N Ç Ã O")
+            ENDIF
+        ENDIF
+    ENDIF
+ENDIF
+
+//TRATAMENTO PARA REGISTROS JÁ INSERIDOS E QUE SÃO MP
+IF ALTERA
+
+
+ENDIF
+
+Return lRet

@@ -1,0 +1,2095 @@
+#include "fivewin.ch"
+#define K_TAB VK_TAB
+Static aCposSF3
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³FUNCAO    ³ FISXFUN  ³ Autor ³ Juan Jose Pereira     ³ Data ³ 29.05.98   ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³DESCRICAO ³ Funcoes do modulo SIGAFIS.                                   ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ ATUALIZACOES SOFRIDAS DESDE A CONSTRUCAO INICIAL.                       ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ PROGRAMADOR  ³ DATA   ³ BOPS ³  MOTIVO DA ALTERACAO                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Marcos Simidu³29/05/98³XXXXXX³Acertos na funcao XFIS_IMPTERM na monta-  ³±±
+±±³              ³        ³XXXXXX³gem do array para o SX1.                  ³±±
+±±³ Viviani      ³05/01/99³19004 ³Tratamento da excecao para exporta‡ao     ³±±
+±±³ Andreia      ³18/01/99³xxxxx ³Tratamento de excecao fiscal para pessoa  ³±±
+±±³              ³        ³      ³Fisica.                                   ³±±
+±±³ Andreia      ³22/01/99³xxxxx ³Correcao de Bound Error AliqIcms()        ³±±
+±±³ Andreia      ³22/01/99³19477A³Tratamanto de aliq.ICMS para devolucao de ³±±
+±±³              ³        ³      ³vendas de outro estado.                   ³±±
+±±³Aline C. Vale ³24/09/99³xxxxxx³Considerar Excecao Fiscal p/ISS (AliqICMs)³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³MatXAfixos³ Autor ³ Juan Jose Pereira     ³ Data ³ 30/01/96 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Gera array aFixo com extrutura do SF3                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ Generico                                                   ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Function MatXAfixos()
+
+Local aFixos  := {}
+Local aArea   := {}
+Local aSX3    := {}
+/*
+ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+³ Estrutura do array aLivro utilizado p/ gerar livros fiscais   ³
+ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÂÄÄÄÂÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´
+³ Elem. Array ³ Cpo Corres ³Tipo³Tam³Dec³ Finalidade   	        ³
+ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÅÄÄÄÅÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´
+³ [i][01]     ³ F3_CFO     ³ C  ³ 3 ³ 0 ³ Codigo Fiscal       	³
+³ [i][02]     ³ F3_ALIQICM ³ N  ³ 3 ³ 0 ³ Aliquota de ICMS    	³	
+³ [i][03]     ³ F3_VALCONT ³ N  ³14 ³ 2 ³ Valor Contabil      	³
+³ [i][04]     ³ F3_BASEICM ³ N  ³14 ³ 2 ³ Base de ICMS	        ³
+³ [i][05]     ³ F3_VALICM  ³ N  ³14 ³ 2 ³ ICMS Tributado      	³
+³ [i][06]     ³ F3_ISENICM ³ N  ³14 ³ 2 ³ ICMS Isento	      	³
+³ [i][07]     ³ F3_OUTRICM ³ N  ³14 ³ 2 ³ ICMS Outros	      	³
+³ [i][08]     ³ F3_BASEIPI ³ N  ³14 ³ 2 ³ Base de IPI	      	³
+³ [i][09]     ³ F3_VALIPI  ³ N  ³14 ³ 2 ³ IPI Tributado	        ³
+³ [i][10]     ³ F3_ISENIPI ³ N  ³14 ³ 2 ³ IPI Isento	      	³
+³ [i][11]     ³ F3_OUTRIPI ³ N  ³14 ³ 2 ³ IPI Outros	      	³
+³ [i][12]     ³ F3_OBSERV  ³ C  ³30 ³ 0 ³ Observacoes	      	³
+³ [i][13]     ³ F3_VALOBSE ³ N  ³14 ³ 2 ³ Obs. (Valor)	        ³
+³ [i][14]     ³ F3_ICMSRET ³ N  ³14 ³ 2 ³ ICMS Retido	      	³
+³ [i][15]     ³ F3_LANCAM  ³ C  ³ 6 ³ 0 ³ Numero do Lancamento	³
+³ [i][16]     ³ F3_TIPO    ³ C  ³ 1 ³ 0 ³ Tipo de Lancamento  	³
+³ [i][17]     ³ F3_ICMSCOMP³ N  ³14 ³ 2 ³ ICMS Complementar   	³
+³ [i][18]     ³ F3_CODISS  ³ C  ³ 6 ³ 0 ³ Cod.Serv.ISS          ³ 
+³ [i][19]     ³ F3_IPIOBS  ³ N  ³14 ³ 2 ³Valor Ipi(Observacao)  ³ 
+³ [i][20]     ³ F3_NFLIVRO ³ C  ³ 1 ³ 0 ³ Numero do Livro       ³ 
+³ [i][21]     ³ F3_ICMAUTO ³ N  ³14 ³ 2 ³ Icms frete autonomo   ³ 
+³ [i][22]     ³ F3_BASERET ³ N  ³14 ³ 2 ³ Base do Icms Retido   ³ 
+³ [i][23]     ³ F3_FORMUL  ³ C  ³ 1 ³ 0 ³ Flag de Form.Proprio  ³ 
+³ [i][24]     ³ F3_FORMULA ³ C  ³ 3 ³ 0 ³ Formula               ³ 
+³ [i][25]     ³ F3_DESPESA ³ C  ³ 3 ³ 0 ³ Despesas acessorias   ³
+³ [i][26]     ³ F3_ICMSDIF ³ N  ³14 ³ 2 ³ ICMS Diferido         ³ 
+³ [i][27]     ³ F3_TRFICM  ³ N  ³14 ³ 2 ³ Transf Deb Cred.	 	³ 
+ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÁÄÄÄÁÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+*/
+If aCposSF3 == Nil
+	If cPaisLoc=="BRA" 
+		AADD(aFixos,{"F3_CFO",		""})
+		AADD(aFixos,{"F3_ALIQICM",	0})
+		AADD(aFixos,{"F3_VALCONT",	0})
+		AADD(aFixos,{"F3_BASEICM",	0})
+		AADD(aFixos,{"F3_VALICM",	0})
+		AADD(aFixos,{"F3_ISENICM",	0})
+		AADD(aFixos,{"F3_OUTRICM",	0})
+		AADD(aFixos,{"F3_BASEIPI",	0})
+		AADD(aFixos,{"F3_VALIPI",	0})
+		AADD(aFixos,{"F3_ISENIPI",	0})
+		AADD(aFixos,{"F3_OUTRIPI",	0})
+		AADD(aFixos,{"F3_OBSERV",	""})
+		AADD(aFixos,{"F3_VALOBSE",	0})
+		AADD(aFixos,{"F3_ICMSRET",	0})
+		AADD(aFixos,{"F3_LANCAM",	""})
+		AADD(aFixos,{"F3_TIPO",		""})
+		AADD(aFixos,{"F3_ICMSCOM",	0})
+		AADD(aFixos,{"F3_CODISS",	""})
+		AADD(aFixos,{"F3_IPIOBS",	0})
+		AADD(aFixos,{"F3_NRLIVRO",	""})
+		AADD(aFixos,{"F3_ICMAUTO",	0})
+		AADD(aFixos,{"F3_BASERET",	0})
+		AADD(aFixos,{"F3_FORMUL",	""})
+		AADD(aFixos,{"F3_FORMULA",	""})
+		AADD(aFixos,{"F3_DESPESA",	0})
+		AADD(aFixos,{"F3_ICMSDIF",	0})     
+		AADD(aFixos,{"F3_TRFICM",	0})
+		If ( SF3->(FieldPos("F3_OBSICM"))>0 )
+			AADD(aFixos,{"F3_OBSICM",0})
+		Else
+			AADD(aFixos,{"XXX",0})			
+		EndIf		
+		If ( SF3->(FieldPos("F3_OBSSOL"))>0 )
+			AADD(aFixos,{"F3_OBSSOL",0})
+		Else
+			AADD(aFixos,{"XXX",0})
+		EndIf
+		If ( SF3->(FieldPos("F3_SOLTRIB"))>0 )
+			AADD(aFixos,{"F3_SOLTRIB",0})
+		Else
+			AADD(aFixos,{"XXX",0})
+		EndIf
+		If ( SF3->(FieldPos("F3_CFOEXT"))>0 )
+			AADD(aFixos,{"F3_CFOEXT",0})
+		Else
+			AADD(aFixos,{"XXX",0})
+		EndIf
+		AADD(aFixos,{"F3_ISSST",""})
+	Else
+		aArea := GetArea()
+		dbSelectArea("SX3")
+		aSX3:=GetArea()
+		dbSetOrder(1)
+		MsSeek("SF3")
+		While !Eof() .And. SX3->X3_ARQUIVO == "SF3"
+			If X3uso(SX3->X3_USADO) .And. cNivel >= SX3->X3_NIVEL
+				AAdd(aFixos,{RTrim(SX3->X3_CAMPO),If(SX3->X3_TIPO="N",0,"")})
+			EndIf
+			dbSelectArea( "SX3" )
+			dbSkip()
+		EndDo
+		RestArea(aSX3)
+		RestArea(aArea)
+	EndIf
+	aCposSF3 := aClone(aFixos)
+Else
+	aFixos := aClone(aCposSF3)
+EndIf
+Return(aFixos)
+
+/*/
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ XF3_Observ() ³ Autor ³ Juan Jose Pereira ³ Data ³ 05/12/95 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Define mensagem de observacao a ser gravada no F3_OBSERV   ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ Generico                                                   ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+FUNCTION XF3_Observ(cMsg,cTipo,nBICMRet,cTipoCli,nDesconto,cNFOri,cSerOri,cCFO,nValFun)
+
+Static aNotaDiv := {}
+
+If !Empty(cMsg)
+	Return(cMsg)
+Endif
+
+cTipo	:=IIf(Empty(cTipo)	,	'N',cTipo)
+cTipoCli:=IIf(Empty(cTipoCli),	'R',cTipoCli)
+nDesconto:=IIf(Empty(nDesconto),	0,nDesconto)
+cNFOri	:=IIf(Empty(cNFOri)	,	"",cNFOri)
+cSerOri	:=IIF(Empty(cSerOri),	"",cSerOri)
+cCFO	:=IIF(Empty(cCFO),		"",cCFO)
+nValFun	:=IIf(Empty(nValFun),	0,nValFun)
+
+nAchou := ASCAN(aNotaDiv,cNFOri)
+If nAchou == 0 .And. !Empty(cNFOri)
+    AADD(aNotaDiv,cNfOri)
+Endif
+
+If aNotaDiv != NIL .And. Len(aNotaDiv) > 1 
+	If cTipo=="D" 
+		cMsg:="DEVOLUCAO N.F.: DIVERSAS"
+	ElseIf cTipo=="C" .and. Substr(cCFO,2,1)!="6" 
+		cMsg:="COMPL.N.F.: DIVERSAS"
+	ElseIf cTipo=="B" .and. SF4->F4_PODER3!="R"
+		cMsg:="N.F.ORIG.: DIVERSAS"
+    ElseIf cTipo=="P"
+        cMsg:="COMPL.IPI N.F.: DIVERSAS"
+    ElseIf cTipo=="N" .and. SF4->F4_PODER3 == "D"
+        cMsg:="N.F.ORIG.: DIVERSAS"
+    EndIf   
+Else
+   Do Case
+  	   Case cTipo=="D" 
+		  cMsg:=if(!empty(cNFori),"DEVOLUCAO N.F.:"+cNFOri+"/"+cSerOri,"")
+   	Case cTipo=="C" 
+	   	  If Substr(cCFO,2,1)=="6" 
+		     	  cMsg:="FRETE"
+   		  Else
+   			  cMsg:="COMPL.N.F.:"+cNFOri+"/"+cSerOri
+   		  EndIf
+   	Case cTipo=="B" .and. SF4->F4_PODER3!="R"
+		   cMsg:=if(!empty(cNFOri),"N.F.ORIG.:"+cNFOri+"/"+cSerOri,"")
+		Case cTipo=="P"  
+				cMsg:="COMPL.IPI N.F.:"+cNFOri+"/"+cSerOri 
+		Case cTipo=="I" 
+				cMsg:="COMPL.ICMS N.F.:"+cNFOri+"/"+cSerOri
+		Case cTipoCli=="X"
+				cMsg:="EXPORTACAO-GE No.: "+cNFOri
+		Case SF4->F4_IPI=="R"
+		     	cMsg:="AQUIS.COMERC.NAO-CONTRIB.IPI"
+        Case cTipo=="N" .and. SF4->F4_PODER3 == "D"
+                cMsg:="N.F.ORIG.:"+cNFOri+"/"+cSerOri
+        Case nValFun>0
+				cMsg:="CONT.SEG.SOCIAL: "+Alltrim(Transform(nValFun,"@E 999,999,999.99"))
+	EndCase
+EndIf
+Return (cMsg)
+
+/*
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³AliqIcms()³ Autor ³ Juan Jose Pereira     ³ Data ³ 30/01/96 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Retorna aliquota de Icms para a Operacao                   ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ Generico                                                   ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ ATUALIZACOES SOFRIDAS DESDE A CONSTRUCAO INICIAL.                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ PROGRAMADOR  ³ DATA   ³ BOPS ³  MOTIVO DA ALTERACAO                   ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Marcos Simidu³26/11/97³11808A³Considerar Tipo cliente na venda.       ³±±
+±±³ Marcelo Pime.³22/12/97³13811A³Ajuste na Aliquota de ICMS,qdo.cliente=F³±± 
+±±³ Ben-Hur      ³21/01/98³14128A³Ajuste na Aliquota de ICMS,qdo.cliente=F³±±
+±±³ Edson   M.   ³27/01/98³xxxxxx³Acerto do Calculo do ICMS,qdo.cliente=F ³±±
+±±³ Marcos Simidu³27/04/98³XXXXXX³Desconsiderar tipo cliente F.           ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+FUNCTION AliqIcms(	cTpOper,; 	// Tipo de Operacao
+					cTpNf,;		// Tipo de Nota ('E'ntrada/'S'aida)
+					cTpCliFor,;	// Tipo do Cliente ou Fornecedor
+					cTipoAliq)	// Tipo da Aliquota ("S"olidario/"I"cms)
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Define variaveis 					                            ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Local nAliquota:=0
+Local cEstCliFor:='',cInscr:=''
+Local nMV_ICMPAD:=GetMv('MV_ICMPAD')
+Local cGpTrib:=SB1->B1_GRTRIB, nPerIcm:=SB1->B1_PICM
+Local nMargemLucro:=0
+Local aExcecao:={},cGrpCli  
+Local lCalcIss:= .F.
+
+Private cMV_NORTE:=GetMv('MV_NORTE'),cMV_ESTADO:=GetMv('MV_ESTADO')
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Busca dados do Cliente ou Fornecedor                        ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+If (cTpNf=='S' .and. !(cTpOper$'DB')) .or.;
+	(cTpNf=='E' .and. (cTpOper$'DB'))
+	cEstCliFor	:=SA1->A1_EST
+	cInscr		:=SA1->A1_INSCR
+	cTpCliFor  :=IIf(Empty(cTpCliFor),SA1->A1_TIPO,cTpCliFor)
+	cGrpCli		:=SA1->A1_GRPTRIB
+Else
+	cEstCliFor	:=SA2->A2_EST
+	cInscr		:=SA2->A2_INSCR
+	cTpCliFor  :=IIf(Empty(cTpCliFor),SA2->A2_TIPO,cTpCliFor)
+Endif
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Calculo da Margem de Lucro para Icms Retido                 ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+If cModulo$'FAT/DIS'
+	nMargemLucro:=IIF(SC6->C6_PICMRET==0,SB1->B1_PICMRET,SC6->C6_PICMRET) 
+Else
+	nMargemLucro:=IIf(cTpNF=='S',SB1->B1_PICMRET,0)
+Endif
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Carrega Excessoes Fiscais (Somente no SIGAFAT/SIGALOJA/SIGATMK.   ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+If cTpNf=='S' .and. cModulo $ 'FAT/DIS/LOJ/TMK'
+	aExcecao:=ExcecFis(cGpTrib,cGrpCli)
+	If aExcecao[7]=="S"
+		nMargemLucro:=aExcecao[3]
+	Endif
+Endif
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Busca da aliquota de ICMS                                   ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+While .t.
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Para Servicos         ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If (!Empty(SB1->B1_CODISS).or. (cModulo$"FAT/DIS" .And. !Empty(SC6->C6_CODISS))) .and. SF4->F4_ISS=='S'
+		lCalcIss := .T.
+		nAliquota:=If(SB1->B1_ALIQISS>0,SB1->B1_ALIQISS,GetMv("MV_ALIQISS"))
+		If (Len(aExcecao) >= 9 .And. !aExcecao[9]=="S") .Or. Len(aExcecao) == 0 //ISS
+			Exit
+		EndIf
+		If aExcecao[7]=="S"
+			If cMV_ESTADO==cEstCliFor
+				nAliquota:=aExcecao[1]  //Aliq. de ICMS Interna
+			Else
+				nAliquota:=IIf(aExcecao[8]>0,aExcecao[8],AliqDest(aExcecao,cEstCliFor))  //Aliq. de ICMS Destino
+			Endif
+		Else
+			If cMV_ESTADO<>cEstCliFor
+				If ( cTpOper$"DB" )
+					nAliquota:=AliqDest(aExcecao,cMV_ESTADO)
+				Else
+					nAliquota:=AliqDest(aExcecao,cEstCliFor)
+				EndIf
+			Endif
+		Endif
+		Exit
+	Endif
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Nas Exportacoes,verifica se h  exce‡„o fiscal, se houver, respeita-a, caso³
+	//³ contr rio atribui 13% como valor default                                  ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If (cTpCliFor == "X") .And. (((cTpNF == "S") .And. (cTpOper # "D")) .Or. ((cTpNF == "E") .And. (cTpOper == "D")))
+		if len(aExcecao) >=7
+			nAliquota := If( aExcecao[7] == "S",aExcecao[1],13) //Aliq. de ICMS Interna
+			Exit
+		Else
+			nAliquota := 13
+			Exit
+		EndIf
+	EndIf
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Nas Importacoes       ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If (cTpCliFor == "X") .And. (((cTpNF == "E") .And. (cTpOper # "D")) .Or. ((cTpNF == "S") .And. (cTpOper == "D")))
+		nAliquota := If( Empty( nPerICM ),nMV_ICMPAD,nPerICM )
+		Exit
+	EndIf
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Excessao Fiscal                          ³
+	//³ Utilizado pelo SIGAFAT e SIGALOJA.       ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If cTpNf=="S" .and. cModulo $ "FAT/DIS/LOJ" .and. nMargemLucro>0.and.cTpCliFor=="S".and.cTipoAliq=="S"
+		If aExcecao[7]=="S"
+			If cMV_ESTADO==cEstCliFor
+				nAliquota:=aExcecao[1]  //Aliq. de ICMS Interna
+			Else
+				nAliquota:=IIf(aExcecao[8]>0,aExcecao[8],AliqDest(aExcecao,cEstCliFor))  //Aliq. de ICMS Destino
+			Endif
+		Else
+			If ( cTpOper$"DB" )
+				nAliquota:=AliqDest(aExcecao,cMV_ESTADO)
+			Else
+				nAliquota:=AliqDest(aExcecao,cEstCliFor)
+			EndIf
+			If cMV_ESTADO==cEstCliFor.and.nPerIcm>0
+				nAliquota:=nPerIcm
+			Endif
+		Endif
+		Exit
+	Endif
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Pessoa Fisica         ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Nota de Saida sem inscr. Estadual ou isento						³
+	//³ Nota de Devolucao de Saida e cliente Pessoa Fisica 			³
+	//³ Nota de Devolucao de Entrada sem inscr. Estadual ou Isenta ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If !lCalcIss
+		If (cTpNf=='S' .and. (Empty(cInscr).Or."ISENT"$Upper(cInscr))) .or. ;
+			(cTpNf=='S' .and. cTpOper=='D'  .and. cTpCliFor =='F') .Or. ;
+			(cTpNf=='E' .and. cTpOper=='D'  .and. (Empty(cInscr).Or."ISENT"$Upper(cInscr)))
+			If (Empty(cInscr).Or."ISENT"$Upper(cInscr))
+				If cTpNF=='S'
+					If cModulo == "LOJ"  
+						If ( (cTpNf=='S' .and. !(cTpOper$'DB')) .Or. (cTpNf=='E' .and. (cTpOper$'DB')) ) .And. ;
+							cMV_ESTADO != cEstCliFor .And. ( !Empty(SA1->A1_INSCR) .And. !("ISENT" $ SA1->A1_INSCR) )
+							If cMV_ESTADO $ cMV_NORTE
+								nAliquota:=12
+							Else
+								nAliquota:=IIf( cEstCliFor $ cMV_NORTE , 7 , 12 )
+							Endif
+						Else     
+							nAliquota:=IIf(nPerIcm>0,nPerIcm,nMV_ICMPAD)
+						EndIf
+				 	Else
+						nAliquota:=IIf(nPerIcm>0,nPerIcm,nMV_ICMPAD)
+					EndIf
+				Else
+					//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+					//³ Quando for devolucao de vendas a aliquota da entrada deve  ³
+					//³ ser igual a aliquota da Sa¡da.                     			³
+					//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+					If cTpNf=='E' .and. cTpOper=='D'
+						nAliquota := nMV_ICMPAD
+					Else
+						nAliquota:=If(nPerIcm>0,nPerIcm,AliqDest(aExcecao,cEstCliFor))
+					EndIf
+				Endif
+			Else
+				If cTpNf=='E' .and. cTpOper=='D'
+					nAliquota := nMV_ICMPAD
+				Else
+					nAliquota:=IIf(nPerIcm>0,nPerIcm,nMV_ICMPAD)
+				EndIf
+			Endif
+			If cEstCLiFor == cMV_ESTADO
+				If ( Len(aExcecao) >= 1 )
+					If ( aExcecao[1] ) != 0
+						nAliquota := aExcecao[1]  //Aliq. de ICMS Interna
+					EndIf	
+				EndIf				
+			Else
+				If ( Len(aExcecao) >= 2 ).And.!(Empty(cInscr).Or."ISENT"$Upper(cInscr))
+					If (aExcecao[2]) != 0
+						nAliquota := aExcecao[2] //Aliq. de ICMS Externa
+					EndIf	
+				Else 
+					if Len(aExcecao) >0
+						If (aExcecao[1]) != 0
+							nAliquota := aExcecao[1]  //Aliq. de ICMS Interna
+						EndIf
+					endif	
+				EndIf				
+			EndIf
+			Exit
+		Endif
+	EndIf
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Nas Operacoes         ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	IF cModulo $ "FAT/DIS/LOJ" 
+		IF cEstCLiFor == cMV_ESTADO
+			If Len(aExcecao) >=1
+			IF !Empty(aExcecao[1])
+				nAliquota := aExcecao[1]  //Aliq. de ICMS Interna
+				Exit
+			Endif
+			Endif
+		Else
+			If Len(aExcecao) >= 2
+			IF !Empty(aExcecao[2])
+				nAliquota := aExcecao[2] //Aliq. de ICMS Externa
+				Exit
+				Endif
+			Endif
+		Endif
+	Endif
+	If cEstCliFor==cMV_ESTADO.or.cTipoAliq=='S'
+		nAliquota:=IIf( nPerIcm > 0 , nPerIcm , nMV_ICMPAD )
+	Else
+		If (cTpNF=='S' .and. !(cTpOper$'DB')) .or.;
+			(cTpNF=='E' .and. cTpOper$'DB')
+			If cMV_ESTADO $ cMV_NORTE
+				nAliquota:=12
+			Else
+				nAliquota:=IIf( cEstCliFor $ cMV_NORTE , 7 , 12 )
+			Endif
+		Else
+			If cMV_ESTADO $ cMV_NORTE
+				nAliquota:=IIf( cEstCliFor $ cMV_NORTE , 12 , 7)
+			Else
+				nAliquota:=12
+			Endif
+		Endif	
+	Endif
+	Exit
+End
+
+Return (nAliquota)
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Fim da Funcao                                               ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+/*
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡„o    ³ AliqDest ³ Autor ³ Marcos Bregantim      ³ Data ³ 13.02.95 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o ³ Funcao para calcular a aliquota no destino                 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ Expn1 := AliqDest()                                        ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Uso       ³ MATA460                                                    ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Function AliqDest(aExcecao,cEstClifor)
+
+LOCAL nPerIcm 
+
+nPerIcm:=Val(Subs(GetMV("MV_ESTICM"),AT(cEstCliFor,GetMV("MV_ESTICM"))+2,2))
+If Len(aExcecao)>=8 .And. aExcecao[8] > 0 .and. aExcecao[7] == "S"
+    nPerIcm := aExcecao[8]
+Endif
+
+Return (nPerIcm)
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ExcecFis()³ Autor ³ Marcelo B. Abe        ³ Data ³05/05/1994³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Verifica excecoes de Tributacao                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³Mata460                                                     ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Function ExcecFis(cGrupo,cGrpCli,aExcecao)
+
+LOCAL cAlia1:=Alias()
+
+aExcecao:=IIf(Empty(aExcecao),{0,0,0," "," "," ","N",0,If(SF7->(FieldPos("F7_ISS"))>0,SF7->F7_ISS,'N')},aExcecao)
+
+// Estrutura do Array aExcecao
+//	[01] - Aliq. de ICMS Interna
+//	[02] - Aliq. de ICMS Externa
+//	[03] - Margem de Lucro Presumida
+//	[04] - Grupo de Tributacao
+//	[05] - Tipo de Cliente
+//	[06] - Estado Destino
+//	[07] - "S"
+//	[08] - Aliq. de ICMS Destino
+//	[09] - Refere-se ao ISS "S/N"
+
+If Empty(cGrupo).or.cGrpCli==NIL
+    Return (aExcecao)
+Endif	
+
+If cGrupo == aExcecao[4] .And. IIf(cModulo="LOJ",SA1->A1_TIPO,SC5->C5_TIPOCLI) == aExcecao[5] .And.;
+    SA1->A1_EST == aExcecao[6]
+    aExcecao[7]:="S"
+    Return(aExcecao)
+Endif
+
+dbSelectArea("SF7")
+dbSeek(cFilial+cGrupo+cGrpCli)
+While !Eof() .And. F7_FILIAL+F7_GRTRIB+F7_GRPCLI == cFilial+cGrupo+cGrpCli
+    If (SA1->A1_EST == F7_EST .Or. F7_EST == "**") .AND. ;
+        (if(cModulo="LOJ",SA1->A1_TIPO,SC5->C5_TIPOCLI) == F7_TIPOCLI .Or. F7_TIPOCLI == "*")
+        aExcecao[1]:=F7_ALIQINT
+        aExcecao[2]:=F7_ALIQEXT
+        aExcecao[3]:=F7_MARGEM
+        aExcecao[4]:=F7_GRTRIB
+        aExcecao[5]:=if(cModulo="LOJ",SA1->A1_TIPO,SC5->C5_TIPOCLI)
+        aExcecao[6]:=SA1->A1_EST
+        aExcecao[7]:="S"
+        aExcecao[8]:=F7_ALIQDST     
+	     aExcecao[9]:=If(FieldPos("F7_ISS")>0,F7_ISS,'N')
+        Exit
+    Endif
+    dbSkip()
+End
+
+DbSelectArea(cAlia1)
+
+Return(aExcecao)
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ NovaPg() ³ Autor ³ Juan Jose Pereira     ³ Data ³02/02/1996³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Controla numeracao de paginas dos livros fiscais           ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+FUNCTION NovaPg(nPagina,nQtdPag,lReiniPg)
+
+Local lFeixe:=.f.
+
+lReiniPg:=IIF(lReiniPg==NIL,.f.,lReiniPg)
+nQtdPag:=IIf(Empty(nQtdPag) .or. nQtdPag<=0,500,nQtdPag)
+
+nPagina++
+If nPagina%nQtdPag==0
+	If lReiniPg
+		nPagina:=0
+	Endif
+	nPagina:=nPagina+2
+	lFeixe:=.t.
+Endif
+
+Return (lFeixe)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ MoveGauge()    ³ Autor ³ Juan Jose Pereira ³ Data ³23/10/95³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Movimenta regua de processamento                           ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Function MoveGauge()
+
+IncRegua()
+
+Return 
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Fim da Funcao                                                ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ SetGauge()     ³ Autor ³ Juan Jose Pereira ³ Data ³23/10/95³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Inicializa regua de processamento                          ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Function SetGauge(Tamanho)
+
+SetRegua(Tamanho)
+
+Return (nil)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ NFServ() ³ Autor ³ Juan Jose Pereira     ³ Data ³ 07/06/95 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Avalia Impressao de Registro de Nota Fiscal de Servico     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ GENERICO DOS REGISTROS FISCAIS MOD 1 E MOD 2 (SAIDAS)      ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Function NFServ()
+
+LOCAL 	nSavReg:= Recno(),;
+		cSavAlias:=Alias(),;	
+		cNFInicial:= aSF3[_F3_NFISCAL],;
+		cNFFinal:= aSF3[_F3_NFISCAL],;
+		cNFSerie:= aSF3[_F3_SERIE],;
+		aNFServ:={}
+
+dbSelectArea("SF3")
+dbSetOrder(5) // filial+serie+nota
+
+While F3_TIPO=="S" 
+	dbSkip()
+	If Val(substr(F3_CFO,1,1))<5
+		Loop
+	Endif
+	If (Val(F3_NFISCAL)==Val(cNFFinal)+1 .or. Val(F3_NFISCAL)==Val(cNFFinal)) .and. ;
+		F3_SERIE==cNFSerie .and. F3_TIPO=="S"
+		cNFFinal:=F3_NFISCAL
+	Else
+		Exit
+	Endif
+End	
+	
+AADD(aNfServ,{cNFInicial,cNFFinal,cNfSerie,"NF.SERVICO"})
+	
+dbSelectArea(cSavAlias)
+dbSetOrder(1)
+dbGoto(nSavReg)
+
+Return(aNFServ)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ MontaSF3()     ³ Autor ³ Juan Jose Pereira ³ Data ³04/09/95³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Acumula linhas de registro no SF3                          ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Function MontaSF3(cNrLivro)
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Define variaveis                                             ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Local lAtivaLoop:=.f., i:=1
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Zera vetor do SF3                                            ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+aSF3:={}
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Carrega vetor do SF3                                         ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+For i:=1 to _F3_CAMPOS
+	AADD(aSF3,FieldGet(i))
+Next
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Consiste o numero do Livro                                   ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+If cNrLivro<>"*" .and. aSF3[_F3_NRLIVRO]<>cNrLivro
+	lAtivaLoop:=.t.
+Endif 
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Acumula linhas do SF3 de mesma nota e livros diferentes      ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+While !Eof() .and. cNrLivro=="*" .and. !lAtivaLoop
+	dbSkip()
+	If aSF3[_F3_FILIAL]==F3_FILIAL .and.;
+		aSF3[_F3_TIPO]==F3_TIPO .and. ;
+		aSF3[_F3_NFISCAL]==F3_NFISCAL .and.;
+		aSF3[_F3_SERIE]==F3_SERIE .and.;
+		aSF3[_F3_CFO]==F3_CFO .and.;
+		aSF3[_F3_ALIQICM]==F3_ALIQICM .and.;
+		aSF3[_F3_CLIEFOR]==F3_CLIEFOR .and.;
+		aSF3[_F3_LOJA]==F3_LOJA .and.;
+		aSF3[_F3_OBSERV]==F3_OBSERV
+		For i:=1 to _F3_CAMPOS
+			If ValType(aSF3[i])=="N" .and. FieldName(i)<>"F3_ALIQICM"
+				aSF3[i]+=FieldGet(i)
+			Endif
+		Next
+	Else
+		dbSkip(-1)
+		Exit
+	Endif
+End
+
+Return (lAtivaLoop)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ UltimoDia()    ³ Autor ³ Juan Jose Pereira ³ Data ³07/02/96³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Retorna Ultimo dia do mes                                  ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+FUNCTION UltimoDia(dDiaIni)
+
+Local dDia:=dDiaIni
+
+dDia:=dDia+30
+While Month(dDiaIni)!=Month(dDia)
+	dDia:=dDia-1
+End
+
+Return (dDia)
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Fim da Funcao                                                ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ CriaLFiscal()  ³ Autor ³ Juan Jose Pereira ³ Data ³07/02/96³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Cria array aLivro, ou cria nova linha                      ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+FUNCTION CriaLFiscal(aLivro,cCFO,nAliquota,cTipoNf)
+
+Local nPos	:=0
+Local aFixos:=MatxAfixos()
+Local i		:=0
+
+If !Empty(aLivro)
+	If cTipoNf=='N'
+		nPos:=Ascan(aLivro,{|x|x[1]==cCFO .and. x[2]==nAliquota})
+	Else
+		nPos:=Ascan(aLivro,{|x|x[2]==nAliquota})
+	Endif
+Endif
+
+If nPos==0
+	AADD(aLivro, Array( Len(aFixos) ))
+	For i:=1 to Len(aFixos)
+		aLivro[1,i]:=aFixos[i,2]
+	Next
+	aLivro[1,1]:=cCFO
+	aLivro[1,2]:=nAliquota
+	nPos:=Len(aLivro)
+Endif
+
+Return (nPos)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ PutLFiscal()   ³ Autor ³ Juan Jose Pereira ³ Data ³07/02/96³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Grava valores no array aLivro                              ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+FUNCTION PutLFiscal(aLivro,nElemento,cCampo,nValor,lAcumula)
+
+Local aFixos:=Matxafixos()
+
+lAcumula:=IIf(Empty(lAcumula),.t.,lAcumula)
+
+nPos:=Ascan(aFixos,{|x|x[1]==Upper(cCampo)})
+If nPos>0
+	If lAcumula 
+		aLivro[nElemento,nPos]+=nValor
+	Else
+		aLivro[nElemento,nPos]:=nValor
+	Endif
+Endif
+
+Return (aLivro)
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ GravaLFiscal() ³ Autor ³ Juan Jose Pereira ³ Data ³07/02/96³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Grava Livro Fiscal no SF3                                  ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+FUNCTION GravaLFiscal(aLivro)
+
+Local cSvAlias:=Alias(), aFixos:=MatxAfixos(), i, j
+
+dbSelectArea('SF3')
+For i:=1 to Len(aLivro)
+	RecLock('SF3',.t.)
+	FieldPut(1,xFilial('SF3'))
+	For j:=1 to Len(aFixos)
+		FieldPut(FieldPos(aFixos[j,2]),aLivro[i,j])		
+	Next			
+	MSUnLock()
+Next
+
+dbSelectArea(cSvAlias)
+
+Return (nil)
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ LeLFiscal()    ³ Autor ³ Juan Jose Pereira ³ Data ³07/02/96³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Le elemento do array aLivro                                ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+FUNCTION LeLFiscal(aLivro,nElemento,cCampo)
+
+Local nPos:=0, aFixos:=MatxAfixos(), uValor
+
+nPos:=Ascan(aFixos,{|x|x[1]==Upper(cCampo)})
+If nPos>0
+	uValor:=aLivro[nElemento,nPos]
+Endif
+
+Return (uValor)
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ ProxNrS()      ³ Autor ³ Juan Jose Pereira ³ Data ³07/02/96³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Retorna Proximo numero                                     ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+FUNCTION ProxNrS(cNumero)
+
+Local nNumero, cNum, nTam1, nTam2, nPos1, nPos2 
+
+nNumero:=Val(cNumero)
+
+cNum:=Alltrim(Str(nNumero))
+nTam1:=Len(cNum)
+nPos1:=At(cNum,cNumero)
+
+nNumero:=nNumero+1
+
+cNum:=Alltrim(Str(nNumero))
+nTam2:=Len(cNum)
+nPos2:=IIf(nTam2>nTam1,nPos1-1,nPos1)
+nPos2:=IIf(nPos2<0,1,nPos2)
+
+cNumero:=Stuff(cNumero,nPos2,Len(cNum),cNum)
+
+Return (cNumero)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ NtCancel()   ³Autor ³ Juan Jose Pereira    ³Data³ 17/02/96 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Cria Arquivo de Trabalho com numero de notas de saidas     ³±±
+±±³          ³ canceladas ou utilizadas para entrada                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ MATR930                                                    ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+FUNCTION NtCancel(cNrLivro,dDtIni,dDtFim,lEnd)
+
+LOCAL cArqCanc, aEstrut:={}, aNotas:={}, i, j, cIndx,cIndx1, cNota, cSerie, nPos
+LOCAL cChave, cFiltro 
+LOCAL cStatus
+LOCAL dDtIni2:=dDtIni-10
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Cria arq trabalho para guarda notas canceladas               ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ	
+AADD(aEstrut,{'CAN_SERIE'	,'C',3,0})
+AADD(aEstrut,{'CAN_NOTA'	,'C',6,0})
+AADD(aEstrut,{'CAN_STATUS'	,'C',2,0})
+
+cArqCanc:=CriaTrab(aEstrut)
+dbUseArea(.T.,,cArqCanc,'CAN',.T.,.F.)
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Acumula numeros e series de notas de saidas                  ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ	
+dbSelectArea('SF3')
+cIndx1:=CriaTrab(NIL,.F.)
+cChave:="F3_SERIE+F3_NFISCAL"
+cFiltro:="F3_FILIAL=='"+xFilial("SF3")
+cFiltro+="' .AND. (substr(F3_CFO,1,1)>='5'.OR.F3_FORMUL=='S') .AND."
+#IFNDEF TOP
+	cFiltro+="DTOS(F3_ENTRADA)>='"+DTOS(dDtIni2)+"' .AND. "
+	cFiltro+="DTOS(F3_ENTRADA)<='"+DTOS(dDtFim)+"'"
+#ELSE
+	cFiltro+="DTOS(F3_ENTRADA)>='"+DTOS(dDtIni2)+"' .AND. "
+	cFiltro+="DTOS(F3_ENTRADA)<='"+DTOS(dDtFim)+"'"
+#ENDIF
+IndRegua('SF3',cIndx1,cChave,,cFiltro,'Filtrando registros...')
+SET CURSOR OFF
+#IFNDEF TOP
+	dbClearIndex()
+	dbSetIndex(cIndx1)
+	dbSetOrder(1)
+#ENDIF
+SetRegua(LastRec())
+While !Eof() 
+	IncRegua()
+	If Interrupcao(@lEnd)
+		Exit
+	Endif
+	If Len(aNotas)==0 .or. Ascan(aNotas,{|x|x[1]==F3_SERIE})==0
+		AAdd(aNotas,{F3_SERIE,F3_NFISCAL,F3_NFISCAL})
+	Endif
+	nPos:=Ascan(aNotas,{|x|x[1]==F3_SERIE})
+	If Val(F3_NFISCAL)>Val(aNotas[nPos,3])
+		aNotas[nPos,3]:=F3_NFISCAL
+	Endif
+	dbSkip()
+End
+
+If lEnd
+	RETURN (cArqCanc+GetDBExtension())
+Endif
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Indice para pesquisar notas de saidas                        ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ	
+cIndx:=CriaTrab(NIL,.F.)
+cChave:="F3_SERIE+F3_NFISCAL"
+cFiltro:="F3_FILIAL=='"+xFilial("SF3")+"' .AND. (substr(F3_CFO,1,1)>='5' .OR. F3_FORMUL=='S')"
+IndRegua('SF3',cIndx,cChave,,cFiltro,'Filtrando registros...')
+SET CURSOR OFF
+#IFNDEF TOP
+	dbClearIndex()
+	dbSetIndex(cIndx)
+	dbSetOrder(1)
+#ENDIF
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ busca notas canceladas                                       ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ	
+For i:=1 to Len(aNotas)
+	cNota:=aNotas[i,2]
+	cSerie:=aNotas[i,1]
+	SetRegua(Val(aNotas[i,3])-Val(aNotas[i,2]))
+	While Val(cNota)<Val(aNotas[i,3])
+		If Interrupcao(@lEnd)
+			Exit
+		EndIf
+		IncRegua()
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Verifica se nota existe                                      ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ	
+		cStatus:=NIL
+		dbSeek(cSerie+cNota)
+		/*
+		If Found()
+			If F3_TIPO=='S'
+				cStatus:='SV'
+			Endif
+		Else
+		*/
+		If !Found()
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³ Verifica se nota nao esta em um lote                         ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			dbSeek(cSerie+cNota,.t.)
+			dbSkip(-1)
+			If F3_TIPO=='L'.and.F3_SERIE==cSerie
+				If !(VAL(F3_NFISCAL)<=VAL(cNota) .and. VAL(cNota)<=VAL(F3_DOCOR))
+					cStatus:='CN'	
+				EndIf
+			Else
+				cStatus:='CN'
+			Endif
+			dbSkip()
+		Endif
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Grava nota cancelada                                         ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ	
+		If !Empty(cStatus)
+			dbSelectArea('CAN')
+			RecLock('CAN',.T.)
+			Replace CAN_SERIE 	with cSerie
+			Replace CAN_NOTA	with cNota
+			Replace CAN_STATUS 	with cStatus
+			MsUnlock()
+		Endif
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Incrementa para proxima nota da serie                        ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ	
+		dbSelectArea('SF3')	
+		cNota:=ProxNrS(cNota)
+	End
+	If lEnd
+		Exit
+	Endif
+Next
+
+dbSelectArea('SF3')
+dbClearFilter()
+RetIndex('SF3')
+dbSetOrder(1)
+#IFNDEF TOP
+	Ferase(cIndx+OrdBagExt())
+	Ferase(cIndx1+OrdBagExt())
+#ENDIF
+		
+RETURN (cArqCanc+GetDBExtension())
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ RAcumula()   ³Autor ³ Juan Jose Pereira    ³Data³ 17/02/96 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Acumulador de valores fiscais para o MATR930 e MATR931     ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+FUNCTION RAcumula(	aTotDia,;
+				 	aTotPer,;
+					aTotMes,;
+					aTransp,;
+					aResumo,;
+					aResCFO)
+
+LOCAL aSF3:=Array(13), i
+
+aSF3[01]:=	SF3->F3_BASEICM
+aSF3[02]:=	SF3->F3_VALICM
+aSF3[03]:=	SF3->F3_ISENICM
+aSF3[04]:=	SF3->F3_OUTRICM
+aSF3[05]:=	SF3->F3_BASERET
+aSF3[06]:=	SF3->F3_ICMSRET
+aSF3[07]:=	SF3->F3_BASEIPI
+aSF3[08]:=	SF3->F3_VALIPI
+aSF3[09]:=	SF3->F3_ISENIPI
+aSF3[10]:=	SF3->F3_OUTRIPI
+aSF3[11]:=	SF3->F3_IPIOBS
+aSF3[12]:=	SF3->F3_ICMAUTO 
+aSF3[13]:=  SF3->F3_ICMSCOM
+
+For i:=1 to Len(aSF3)
+	aTotDia[i]+=aSF3[i]
+	aTotPer[i]+=aSF3[i]
+	aTotMes[i]+=aSF3[i]
+	aTransp[i]+=aSF3[i]
+Next
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Acumula valores por CFOS                                                                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+nPos:=Ascan(aResCFO,{|x|x[1]==SF3->F3_CFO})
+If nPos==0
+	AADD(aResCFO,Array(15))
+	nPos:=Len(aResCFO)
+	aResCFO[nPos,1]:=SF3->F3_CFO
+	For i:=2 to Len(aResCFO[nPos])
+		aResCFO[nPos,i]:=0
+	Next
+Endif
+For i:=1 to Len(aSF3)
+	aResCFO[nPos,i+1]+=aSF3[i]
+Next
+aResCFO[nPos,15]+=SF3->F3_VALCONT
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Acumula valores de ICMS Retido de Operacoes Interestaduais com ICMS Retido,apartir de 1/3/96³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+If SF3->F3_ESTADO!=cMV_ESTADO .and. SF3->F3_ENTRADA>=CTOD('01/03/96') .and. SF3->F3_ESTADO!="EX"
+    cContrib:=IIf(SubStr(SF3->F3_CFO,1,3)$"618/619","NC","CO")
+	If Len(aResumo)==0
+		AADD(aResumo,{	cContrib,;			// 1.Flag de Contribuinte
+						SF3->F3_ESTADO,;	// 2.Estado
+						SF3->F3_VALCONT,;	// 3.Valor Contabil
+						aSF3[1],;			// 4.Base de Calculo
+						aSF3[4],;			// 6.ICMS outras
+						aSF3[6]})			// 7.ICMS retido
+	Else
+		nPos:=Ascan(aResumo,{|x|x[1]==cContrib .and. x[2]==SF3->F3_ESTADO})
+		If nPos==0
+			AADD(aResumo,{cContrib,SF3->F3_ESTADO,SF3->F3_VALCONT,aSF3[1],aSF3[4],aSF3[6]})
+		Else
+			aResumo[nPos,3]+=SF3->F3_VALCONT
+			aResumo[nPos,4]+=aSF3[1]
+			aResumo[nPos,5]+=aSF3[4]
+			aResumo[nPos,6]+=aSF3[6]
+		Endif
+	Endif
+Endif
+
+RETURN 
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ VERCFO   ³ Autor ³ Juan Jose Pereira     ³ Data ³ 29/03/96 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Verifica se CFO esta cadastrado na tabela "13" do SX5      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ Generico                                                   ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+FUNCTION VERCFO(CCFO)
+
+If Empty(Alltrim(Tabela("13",CCFO,.F.)))
+	CCFO:=if(len(CCFO)==3,CCFO+"*"+space(02),if(len(CCFO)==4,CCFO+"*"+space(1),CCFO+"*"))
+Else
+	CCFO:=if(len(CCFO)==3,CCFO+space(03),if(len(CCFO)==4,CCFO+space(2),CCFO+space(01)))
+EndIf
+
+
+RETURN (CCFO)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ TotValRes³ Autor ³ Juan Jose Pereira     ³ Data ³ 11/05/96 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Faz totalizacao de valores no resumo de CFO do MATA930/931 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ MATA930 E MATA931                                          ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+FUNCTION TotValRes(aTotal,aTotGer,aResCFO,i)
+
+Local nElementos:=11
+
+If aTotal==NIL 
+	aTotal:=Array(nElementos)
+	Afill(aTotal,0)
+Endif
+If aTotGer==NIL
+	aTotGer:=Array(nElementos)
+	Afill(aTotGer,0)
+Endif
+
+aTotal[1]+=aResCfo[i,2]
+aTotal[2]+=aResCfo[i,3]
+aTotal[3]+=aResCfo[i,4]
+aTotal[4]+=aResCfo[i,5]
+aTotal[5]+=aResCfo[i,7] // icmsret
+
+aTotal[6]+=aResCfo[i,8]
+aTotal[7]+=aResCfo[i,9]
+aTotal[8]+=aResCfo[i,10]
+aTotal[9]+=aResCfo[i,11]
+aTotal[10]+=aResCfo[i,14] // compl
+aTotal[11]+=aResCfo[i,6] // baseret
+
+aTotGer[1]+=aResCfo[i,2]
+aTotGer[2]+=aResCfo[i,3]
+aTotGer[3]+=aResCfo[i,4]
+aTotGer[4]+=aResCfo[i,5]
+aTotGer[5]+=aResCfo[i,7]
+
+aTotGer[6]+=aResCfo[i,8]
+aTotGer[7]+=aResCfo[i,9]
+aTotGer[8]+=aResCfo[i,10]
+aTotGer[9]+=aResCfo[i,11]
+aTotGer[10]+=aResCfo[i,14] 
+aTotGer[11]+=aResCfo[i,6]
+
+RETURN (NIL)
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ Mes      ³ Autor ³ Juan Jose Pereira     ³ Data ³ 09/05/96 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Retorna string do mes de uma data                          ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+FUNCTION Mes(dData)
+
+LOCAL aMeses:={"Janeiro","Fevereiro","Marco","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"}
+LOCAL nMes:=Month(dData)
+
+RETURN (aMeses[nMes])
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ WriteVer ³ Autor ³ Juan Jose Pereira     ³ Data ³ 09/05/96 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Retorma string na vertical 1 a 1                           ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+FUNCTION WriteVer(cPalavra,nIndex)
+
+Local cRet:=" "
+
+If nIndex<=Len(cPalavra)
+    cRet:=Substr(cPalavra,nIndex,1)
+Endif
+
+Return (cRet)
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ XFIS_IMPTERM³ Autor ³ Juan Jose Pereira  ³ Data ³ 17/05/96 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Imprime termos de abertura e encerramento                  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ MATA951,MATA952                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+FUNCTION XFIS_IMPTERM(cArqAbert,cArqEncer,cPerg,cDriver)
+
+LOCAL cSvAlias:=Alias(), aVariaveis:={},i,uConteudo,cConteudo
+aadd(aVariaveis,{"VAR_IXB",If(!(Type('VAR_IXB')=='U'),VAR_IXB,'')})
+dbSelectArea("SM0")
+For i:=1 to FCount()	
+	If FieldName(i)=="M0_CGC"
+		AADD(aVariaveis,{FieldName(i),Transform(FieldGet(i),"@R 99.999.999/9999-99")})
+	ElseIf FieldName(i)=="M0_INSC"
+		AADD(aVariaveis,{FieldName(i),InscrEst()})		
+	Else
+		If FieldName(i)=="M0_NOME"
+			Loop
+		Endif	
+		AADD(aVariaveis,{FieldName(i),FieldGet(i)})
+	Endif
+Next
+dbSelectArea("SX1")
+dbSeek(cPerg+"01")
+While SX1->X1_GRUPO==cPerg
+	uConteudo:=&(X1_VAR01)
+	If Valtype(uConteudo)=="N"
+		cConteudo:=Alltrim(Str(uConteudo))
+	Else
+		If Valtype(uConteudo)=="C"
+			cConteudo:=Alltrim(uConteudo)
+		Else
+			cConteudo:=uConteudo
+		EndIf
+	Endif		
+	AADD(aVariaveis,{Rtrim(Upper(X1_VAR01)),cConteudo})
+	dbSkip()
+End
+If cArqAbert#NIL .and. File(cArqAbert)
+	ImpTerm(cArqAbert,aVariaveis,&cDriver)
+Endif
+If cArqEncer#NIL .and. File(cArqEncer)
+	ImpTerm(cArqEncer,aVariaveis,&cDriver)
+Endif	 
+    
+RETURN (NIL)
+/*/
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ ImpTerm()³ Autor ³ Juan Jose Pereira     ³ Data ³ 13/03/95 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Imprime Termo de Abertura/Encerramento de Livro            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ ImpTerm(cArquivo,aVariavel,cImpCtrl)                       ³±±
+±±³          ³ Parametros:                                                ³±±
+±±³          ³ cArquivo=Nome do Arquivo que contem script a ser impresso  ³±±
+±±³          ³          XXXXXXXX.XXX                                      ³±±
+±±³          ³ aVariavel=Array com                                        ³±±
+±±³          ³           {{Variavel no script,Conteudo a Substituir},...} ³±±
+±±³          ³ cImpCtrl=Caracter de Controle de Impressao                 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ FISXFUN                                                    ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+STATIC Function ImpTerm(cArquivo,aVariavel,cImpCtrl)
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Define variaveis                                 ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+Local 	cTermo:="", aTermo:={""},i:=1, j:=1, nTamTerm:=0, aParametros:={},;
+	nLinTermo:=0, nColTermo:=0
+
+Local 	cAcentos:="€ú\‡ú\Žú\ú\…ú\†ú\„ú\ ú\ú\ˆú\Šú\‚ú\¡ú\“ú\”ú\•ú\¢ú\£ú",;
+	cAcSubst:="C,\c,\A~\A'\a`\a~\a~\a'\E'\e^\e`\e'\i'\o^\o~\o`\o'\U'",;
+	nPosAc:=0
+	
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Verifica se arquivo existe                       ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+// Desloco a emissao do relatorio para funcao de integracao Com Word para termos
+
+If cArquivo <> Nil .And. ".DOC" $ Upper(cArquivo) .And. File(cArquivo)
+
+	TermoViaWord(cArquivo)	// Retorno falso pois nao eh impresso pelo sistema e sim pelo WORD
+	Return .F.		// utilizando .TRM apos saida da funcao eh dado EJECT que nao deve
+Endif				// ser feito
+
+If Empty(cArquivo) .or. !File(cArquivo)
+	Return .f.
+Endif
+	
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Carrega arquivo                                  ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+cTermo:= Memoread(cArquivo)
+
+nTamTerm:=Len(cTermo)
+i:=1
+j:=1
+
+While i<=nTamTerm
+    //If Substr(cTermo,i,1)#";"
+    If Substr(cTermo,i,2) # CHR(13)+CHR(10)
+        If Substr(cTermo,i,1)#";"
+            nPosAc:=AT(Subst(cTermo,i,1),cAcentos)
+            If nPosAc>0
+                aTermo[j]:=aTermo[j]+Substr(cAcSubst,nPosAc,2)
+            Else
+                If Substr(cTermo,i,1)==Chr(K_TAB)
+                    aTermo[j]:=aTermo[j]+Space(8)
+                Else
+                    aTermo[j]:=aTermo[j]+Substr(cTermo,i,1)
+                Endif
+            Endif
+        Else
+            AADD(aTermo,"")
+            j++
+        Endif
+	Else 	
+		AADD(aTermo,"")
+        i++
+        j++
+	Endif
+	i++
+End
+	
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Substitui variaveis                              ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+nTamTerm:=Len(aTermo)
+
+nNumPar:=0
+aEval(aVariavel,{ |x| IIf(!Empty(x[1]),nNumPar:=nNumPar+1,)})
+
+For i:=1 to nTamTerm
+	For j:=1 to nNumPar
+		cTipo:=Valtype(aVariavel[j,2])
+		Do Case
+			Case cTipo=="N"
+				cValor:=LTrim(Str(aVariavel[j,2]))
+			Case cTipo=="D"
+				cValor:=DtoC(aVariavel[j,2])
+			Case cTipo=="L"
+				cValor:=IIF(aVariavel[j,2],"SIM","NAO")
+			Case cTipo=="C"
+				cValor:=aVariavel[j,2]
+		EndCase	
+		aTermo[i]:=StrTran(aTermo[i],aVariavel[j,1],cValor)
+	Next
+Next
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Imprime termo                                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+nLinTermo:=0
+nColTermo:=0
+
+@ nLinTermo, nColTermo PSAY cImpCtrl // Caracter de Controle de Impressao
+
+For i:=1 to nTamTerm
+	j:=1
+	While j<=Len(aTermo[i])	
+		If j<Len(aTermo[i]) .and. Substr(aTermo[i],j,2)$cAcSubst
+			@ nLinTermo, nColTermo PSAY Substr(aTermo[i],j,1)
+			@ nLinTermo, Pcol()-1  PSAY Substr(aTermo[i],j+1,1)
+			nColTermo++ ; j++
+		Else
+			@ nLinTermo, nColTermo PSAY Substr(aTermo[i],j,1)
+			nColTermo++
+		Endif
+		j++
+	End
+	nColTermo:=0
+	nLinTermo++
+Next
+
+Return .t.
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Fim da Funcao                                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ CkDrive    ³ Autor ³ Juan Jose Pereira   ³ Data ³ 20/05/96 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Verifica se drive esta disponivel para gravacao            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+FUNCTION CkDrive(cDrive,lEnd)
+
+LOCAL 	nOpc:=0, cMsg, cTitulo, cSvScr,	oDlg1
+
+lEnd:=IIf(Empty(lEnd),.f.,lEnd)
+If !IsAlpha(cDrive)
+    lEnd:=.t.
+	RETURN (lEnd)
+Endif    	
+
+While .t.
+
+	SysRefresh()
+	lEnd:=!IsDrive(cDrive)
+    If lEnd
+        cTitulo:="Aten‡„o"
+        cMsg:="Drive "+cDrive+": n„o est  dispon¡vel!"
+		DEFINE MSDIALOG oDlg1 TITLE OemtoAnsi(cTitulo) FROM  165,145 TO 265,495 PIXEL OF oMainWnd 
+				@ 03, 10 TO 30, 165 LABEL "" OF oDlg1  PIXEL
+				@ 15, 30 Say OemToAnsi(cMsg) SIZE 80, 8 OF oDlg1 PIXEL
+       			@ 35, 080 BUTTON "Abandona" 		SIZE 30,12 FONT oDlg1:oFont ACTION (nOpc:=1,oDlg1:End()) OF oDlg1 PIXEL
+       			@ 35, 115 BUTTON "Tenta Novamente" 	SIZE 50,12 FONT oDlg1:oFont ACTION (nOpc:=2,oDlg1:End()) OF oDlg1 PIXEL
+		ACTIVATE MSDIALOG oDlg1
+        If nOpc==2
+            Loop
+		Endif            
+    Endif
+    Exit
+End    
+
+RETURN (lEnd)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ CkSpace    ³ Autor ³ Juan Jose Pereira   ³ Data ³ 01/06/96 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Verifica se drive tem espaco disponivel necessario         ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+FUNCTION CkSpace(cDrive,lEnd,nSpace,lMsg)
+
+LOCAL 	nOpc:=0, cMsg, cTitulo, cSvScr,oDlg1
+
+lEnd:=IIf(Empty(lEnd),.f.,lEnd)
+lMsg:=IIf(Empty(lMsg),.t.,lMsg)
+
+If !IsAlpha(cDrive)
+    lEnd:=.t.
+	RETURN (lEnd)
+Endif    	
+
+While .t.
+	CkDrive(cDrive,@lEnd)
+	If lEnd ; Exit ; Endif
+	lEnd:=(DiskSpace(nDrive)<nSpace)
+    If lEnd .and. lMsg
+        cTitulo:="Aten‡„o"
+        cMsg:="Drive "+cDrive+": n„o tem espa‡o dispon¡vel!"
+		DEFINE MSDIALOG oDlg1 TITLE OemtoAnsi(cTitulo) FROM  165,145 TO 265,495 PIXEL OF oMainWnd 
+				@ 03, 10 TO 30, 165 LABEL "" OF oDlg1  PIXEL
+				@ 15, 30 Say OemToAnsi(cMsg) SIZE 80, 8 OF oDlg1 PIXEL
+       			@ 35, 080 BUTTON "Abandona" 		SIZE 30,12 FONT oDlg1:oFont ACTION (nOpc:=1,oDlg1:End()) OF oDlg1 PIXEL
+       			@ 35, 115 BUTTON "Tenta Novamente" 	SIZE 50,12 FONT oDlg1:oFont ACTION (nOpc:=2,oDlg1:End()) OF oDlg1 PIXEL
+		ACTIVATE MSDIALOG oDlg1
+        If nOpc==2
+            Loop
+		Endif            
+    Endif
+    Exit
+End    
+
+RETURN (lEnd)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ IsDrive()  ³ Autor ³ Juan Jose Pereira   ³ Data ³ 20/05/96 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Retorna se Drive esta pronto para gravacao                 ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+FUNCTION IsDrive(cDrive) // [A,B,C...]
+
+LOCAL cArqTemp, nHandle
+
+cArqTemp:=IIf(Empty(cDrive),"C:\TESTEDRV.TMP",Upper(cDrive)+":\TESTEDRV.TMP")
+
+nHandle:=MSFCREATE(cArqTemp)
+
+If nHandle>0
+	Ferase(cArqTemp)
+	lRet:=.t.
+Else
+	lRet:=.f.
+Endif
+
+RETURN (lRet)
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³AvalFomentar³Autor³ Juan Jose Pereira     ³ Data ³ 07/08/96 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Avalia Legislacao fomentar p/Estado de Goias.              ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ MATA930 E MATA931                                          ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+FUNCTION AvalFomentar()
+
+Local cTitLivro:=Space(9)
+
+If SX6->(dbSeek(xFilial("SX6")+"MV_FOMENT")).and.Alltrim(SX6->X6_CONTEUD)=="S"
+	cTitLivro:=IIf(cNrLivro=="*",Space(9),"- LIVRO "+cNrLivro)
+Endif
+
+Return (cTitLivro)
+/*
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ AvalCFO  ³ Autor ³ Juan Jose Pereira     ³ Data ³ 04/09/96 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Avalia CFO cadastrado para a operacao                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ Generico                                                   ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Function AvalCFO(cAlias,cCFO) 
+
+If !ExistCpo("SX5","13"+cCFO)
+	Return(.f.)
+Endif
+
+If (cAlias=="SD1".and.Val(substr(cCFO,1,1))>=5).or.;
+	(cAlias$"SD2,SC6".and.Val(substr(cCFO,1,1))<5)
+    HELP(" ",1,"CFOINVALID")
+	Return(.f.)
+Endif
+
+Return (.t.)
+/*
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ LFRound  ³ Autor ³ Juan Jose Pereira     ³ Data ³ 08/07/96 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Trunca valor, distribuindo diferenca de truncagem          ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ Generico                                                   ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Function LFRound(nValor,nDecimais,nAcumDif,lUltimo,nDifMax)
+
+nAcumDif:=IIf(nAcumDif==NIL,0,nAcumDif)
+nDecimais:=IIf(nDecimais==NIL,2,nDecimais)
+lUltimo:=IIF(lUltimo==NIL,.f.,lUltimo)
+nDifMax:=IIF(nDifMax==NIL,8*10^(-1*(nDecimais+1)),nDifMax)
+
+nValor:=Noround(nValor,nDecimais,@nAcumDif)
+If Abs(nAcumDif)>=Round(10^(-1*nDecimais),nDecimais)
+	nValor+=NoRound(nAcumDif,nDecimais)
+	nAcumDif-=NoRound(nAcumDif,nDecimais)
+Endif
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Descarrega no ultimo item o res¡duo de arredondamento       ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+If lUltimo .and. nAcumDif>=nDifMax
+	nValor+=Round(nAcumDif,nDecimais)		
+Endif
+
+Return (nValor)
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ R93xImpZer   ³Autor ³ Juan Jose Pereira    ³Data³ 03/12/96 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Verifica se deve imprimir linhas sem valor                 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ MATR930,MATR931                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+FUNCTION R93xImpZer(nValor)
+Local lRet:=.T.
+If !lImpZer.and.nValor==0
+	lRet:=.F.
+EndIf
+Return (lRet)
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ R93xFillPage ³Autor ³ Juan Jose Pereira    ³Data³ 03/12/96 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Preenche pagina sem movimento                              ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ MATR930,MATR931                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+FUNCTION R93xFillPage(cLayOut,cMsg,nLin,nLimPag)
+
+Local nTamx,cFiller,j,cImprime
+
+cImprime:=Stuff(cLayOut,2,Len(cMsg),cMsg)
+FmtLin(,cImprime,,,@nLin)
+nTamx:=Int(220/(nLimPag-nLin))
+cFiller:=Replic("*",nTamx)
+j:=5
+while nLin<nLimPag
+	cImprime:=Stuff(cLayOut,j,Len(cFiller),cFiller)
+	FmtLin(,cImprime,,,@nLin)
+	j:=j+nTamx
+end
+
+Return
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ InscrEst()   ³Autor ³ Juan Jose Pereira    ³Data³ 01/04/97 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Retorna inscricao estadual da filial corrente formatada    ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Function InscrEst()
+
+Local cMask:=GetMv("MV_IEMASC"),cRet
+
+If Empty(cMask)
+	cRet:=Alltrim(SM0->M0_INSC)
+Else
+	cRet:=Alltrim(Transform(SM0->M0_INSC,"@R "+Alltrim(cMask)))
+Endif
+
+Return (cRet)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ FisChkDt()   ³Autor ³    Marcos Simidu     ³Data³ 05/06/97 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Compara database com MV_DTFIS                              ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Function FisChkDt(dData,lHelp)
+Local lRet:=.T.
+lHelp:=(IIf(lHelp==NIL,.T.,lHelp))
+
+If dData <= GetMV("MV_DATAFIS")
+	lRet := .F.
+	If lHelp
+		Help("",1,"MV_DATAFIS")
+	Endif
+Endif
+
+Return(lRet)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ FisChkExc()  ³Autor ³    Marcos Simidu     ³Data³ 05/06/97 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Retorna data de Movimentacao Fiscal.                       ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Function FisChkExc(cSerie,cNota,cClieFor,cLoja,lHelp,cTipo)
+Local aSav := { Alias(), IndexOrd(), Recno() }
+Local aSavF3 := {}
+Local dData,lRet:=.T.
+Local cQuery := ""
+Local cAliasSF3:="SF3"
+lHelp:=(IIf(lHelp==NIL,.T.,lHelp))
+cTipo:=(IIf(cTipo==NIL," ",cTipo))
+
+dbSelectArea("SF3")
+aSavF3 := { IndexOrd(), Recno() }
+dbSetOrder(4)
+#IFDEF TOP
+	cAliasSF3 := "CHKSF3"
+	cQuery := "SELECT F3_FILIAL, F3_CLIEFOR, F3_LOJA, F3_NFISCAL, F3_SERIE, F3_ENTRADA, F3_CFO, F3_EMISSAO, "
+	cQuery += "SF3.R_E_C_N_O_ SF3RECNO FROM "+RetSqlName("SF3")+" SF3 "
+	cQuery += "WHERE F3_FILIAL='"+xFilial("SF3")+"' AND F3_CLIEFOR='"+cClieFor+"' "
+	cQuery += "AND F3_LOJA='"+cLoja+"' AND F3_NFISCAL='"+cNota+"' AND F3_SERIE='"+cSerie+"' "
+	cQuery += "AND SF3.D_E_L_E_T_=' ' "
+	cQuery := ChangeQuery(cQuery)
+	dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQuery),cAliasSF3,.T.,.T.)
+#ELSE
+	dbSeek(xFilial("SF3")+cClieFor+cLoja+cNota+cSerie)
+#ENDIF
+While (cAliasSF3)->F3_FILIAL+(cAliasSF3)->F3_CLIEFOR+(cAliasSF3)->F3_LOJA+(cAliasSF3)->F3_NFISCAL+(cAliasSF3)->F3_SERIE ==;
+		(xFilial("SF3")+cClieFor+cLoja+cNota+cSerie) .And. !(cAliasSF3)->(Eof())
+	If !Empty(cQuery)
+		dbSelectArea("SF3")
+		dbgoto((cAliasSF3)->(SF3RECNO))
+	EndIf
+	If Val(substr(F3_CFO,1,1)) >= 5 .And. cTipo != "E"
+		dData := F3_EMISSAO
+	ElseIf (Val(substr(F3_CFO,1,1)) < 5 .And. cTipo != "S")
+		dData := F3_ENTRADA
+	EndIf
+	If !Empty(dData) .And. !FisChkDt(dData,lHelp)
+		lRet:=.F.
+	Endif
+	(cAliasSF3)->(dbSkip())
+EndDo
+If !Empty(cQuery)
+	dbSelectArea(cAliasSF3)
+	dbCloseArea()
+	dbSelectArea("SF3")
+EndIf
+dbSetOrder(aSavF3[1])
+dbGoto(aSavF3[2])
+
+dbSelectArea(aSav[1])
+dbSetOrder(aSav[2])
+dbGoto(aSav[3])
+
+Return(lRet)
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³ VldAliqIcm() ³Autor ³    Marcos Simidu     ³Data³ 18/03/98 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Valida aliquota de Icms.                                   ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Function VldAliqIcm(nAliq,cIcm)
+Local lRet:=.F.
+Local aAliq:={}
+Local cAliqs:=GetMV("MV_ALIQICM")
+
+cIcm:=If(cIcm==NIL,"0/7/12/18/25/37",cIcm)
+
+If Empty(cAliqs)
+	aAliq:=RetAliq(cIcm)
+Else
+	aAliq:=RetAliq(cAliqs)
+Endif
+
+lRet:=(Ascan(aAliq,nAliq)>0)
+
+Return(lRet)
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³   RetAliq()  ³Autor ³    Marcos Simidu     ³Data³ 18/03/98 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Retorna array com aliquotas de ICM.                        ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Function RetAliq(cString)
+Local aRet:={},cVar:="",n:=0
+
+For n:=1 To Len(cString)
+	If !(Subs(cString,n,1)=="/").And.n!=Len(cString)
+		cVar+=Subs(cString,n,1)
+	Else
+		If n==Len(cString)
+			cVar+=Subs(cString,n,1)
+		Endif
+		AADD(aRet,Val(cVar))
+		cVar:=""
+	Endif
+Next
+
+Return(aRet)
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³Num2Chr  		³Autor ³ Andreia dos Santos  ³ Data ³ 11/07/00 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Converte numerico para formato binario                      ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Function Num2Chr(nValor,nTam,nDec)
+
+Local nInteiro
+LOCAL nDecimal
+LOCAL cInteiro
+LOCAL cDecimal
+LOCAL cValor
+
+nDec	:=	If(nDec==NIL,2,nDec)
+
+nInteiro	:=	Int(nValor)
+nDecimal	:=	Abs(nValor-nInteiro)
+
+cInteiro	:=	StrZero(nInteiro,IIF(Len(AllTrim(Str(nInteiro))) <= nTam-nDec, nTam-nDec, nTam ))
+cDecimal	:=	StrZero(nDecimal*(10^nDec),nDec)
+
+cValor	:=	cInteiro+cDecimal
+
+Return (cValor)
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³AModNot      ³Autor ³ Andreia dos Santos  ³ Data ³ 05/04/01 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Retorna codigo do modelo da nota fiscal  de acordo com o    ³±±
+±±³          ³Convenio 31/99.                                             ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Function AModNot(cEspecie)
+	
+Local cCodigo:="01" // Default Nota Fiscal ou Nota Fiscal Fatura
+Local lMtModNot	:=	ExistBlock("MTMODNOT")
+	
+Do Case
+	Case Alltrim(cEspecie)=="CA"		
+		cCodigo:="10" // Conh.Aereo
+	Case Alltrim(cEspecie)=="CTA" 	
+		cCodigo:="09" // Conh.Transp.Aquaviario
+	Case Alltrim(cEspecie)=="CTF" 	
+		cCodigo:="11" // Conh.Transp.Ferroviario
+	Case Alltrim(cEspecie)=="CTR" 	
+		cCodigo:="08" // Conh.Transp.Rodoviario
+	Case Alltrim(cEspecie)=="NFCEE" 
+		cCodigo:="06" // Conta de Energia Eletrica
+	Case Alltrim(cEspecie)=="NFE" 	
+		cCodigo:="01" // NF Entrada
+	Case Alltrim(cEspecie)=="NFPS" 	
+		cCodigo:="  " // NF Prestacao de Servico  
+	Case Alltrim(cEspecie)=="NFS" 	
+		cCodigo:="  " // NF Servico 
+	Case Alltrim(cEspecie)=="NFST" 	
+		cCodigo:="07" // NF Servico de Transporte
+	Case Alltrim(cEspecie)=="NFSC" 	
+		cCodigo:="21" // NF Servico de Comunicacao
+	Case Alltrim(cEspecie)=="NTSC" 	
+		cCodigo:="21" // NF Servico de Comunicacao
+	Case Alltrim(cEspecie)=="NTST" 	
+		cCodigo:="22" // NF Servico de Telecomunicacoes
+	Case Alltrim(cEspecie)=="NFCF" 	
+		cCodigo:="02" // NF de venda a Consumidor Final
+	Case Alltrim(cEspecie)=="NFP" 	
+		cCodigo:="04" // NF de Produtor
+	Case Alltrim(cEspecie)=="RMD" 	
+		cCodigo:="18" // Resumo Movimento Diario		
+    Case lMtModNot
+		cCodigo:= Execblock("MTMODNOT",.F.,.F.,cEspecie)
+EndCase
+	
+Return (cCodigo)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Funcao    ³ARETDIG	³Autor  ³Andreia dos Santos     ³ Data ³05/04/01  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Retorna um valor numerico formatado.                        ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³ExpC1: Valor formatado                                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ExpC1: Valor a ser Formatado                                ³±±
+±±³          ³ExpC2: Inscricao Estadual                                   ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³   DATA   ³ Programador   ³Manutencao Efetuada                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³          ³               ³                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Function ARETDIG(cValor,lInscr,cEstado)
+Local cRet 	:= ""
+Local nX	:=0
+
+For nX := 1 To Len(cValor)
+	If IsDigit(Substr(cValor,nX,1)) .or. (If(lInscr,IsAlpha(Substr(cValor,nX,1)),.f.))
+		cRet	+=	Substr(cValor,nX,1)
+	Endif
+Next
+
+If lInscr .and.( empty(cRet) .or. cEstado =="EX" .OR."ISENT"$upper(cRet)) 
+	cRet := "ISENTO"
+EndIf
+	
+Return(cRet)
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºFunction  ³aFISFILL  ºAutor  ³Andreia dos Santos  º Data ³  05/04/01   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³ Encaixa conteudo no espaco especificado.                   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ Mata940A                                                   º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Function aFISFill(cConteudo,nTam)
+
+cConteudo	:=	If(cConteudo==NIL,"",cConteudo)
+If Len(cConteudo)>nTam
+	cRetorno	:=	Substr(cConteudo,1,nTam)
+Else
+	cRetorno	:=	cConteudo+Space(nTam-Len(cConteudo))
+Endif
+
+Return (cRetorno)
+
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºFunction  ³F3Filial  ºAutor  ³Denis Martins       º Data ³  09/20/01   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³ Tratamento de Filiais - F3_MSFIL                           º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºParametros³ExpC1: Filial Corrente                                      º±±
+±±º			 ³ExpC2: Filial SF3                                           º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ Generico - Fontes Livros Fiscais                           º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Function F3Filial( cAlias,cSF3 )
+Local cFil     := ""
+Local cRetFil  := ""
+Local lF3MsFil := .F.
+
+Default cSF3 := "SF3"
+cFil := "F3_MSFIL"
+lF3MsFil := (cSF3)->(FieldPos(cFil))>0
+
+If lF3MsFil 
+	If Empty(xFilial(cAlias))
+		cRetFil := xFilial(cAlias)
+	Else
+		cRetFil := (cSF3)->(FieldGet(FieldPos(cFil)))
+	Endif
+Else 
+	cRetFil := xFilial(cAlias)
+Endif	                     
+  
+Return cRetFil
+/*
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o    ³    FunRur³ Autor ³  Eduardo J Zanardo    ³ Data ³05.02.2002³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Retorna o array contendo os percentuais do FunRural.       ³±±
+±±³          ³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso      ³ Generico                                                   ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Function FunRur()
+Local aPFunRur  := {}           
+Local npRural   := GetMv("MV_CONTSOC")
+Local nX 		:= len(npRural)
+While nx > 0
+    nX:=At("/",npRural)
+	AADD(aPFunRur,IIf(nX > 0,Subs(npRural,1,nX-1),npRural)) 
+	npRural:=Subs(npRural,nX+1,len(npRural))
+End
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ
+//³aPFunRur[1]  == "F"³
+//³aPFunRur[2]  == "L"³
+//³aPFunRur[3]  == "J"³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ
+
+Return (aPFunRur)
+/*
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡…o	 ³PicPesFJ  | Autor ³ Nereu Humberto Jr.    ³ Data ³25/04/2003³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Retorna a picture do CGC ou CPF                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe	 ³ ExpL1 := PicPesFJ(cTipPes)                              	  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ cTipPes - F-Fisica/J-Juridica                              ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso		 ³ Generico 										    	  ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+*/
+Function PicPesFJ(cTipPes)
+Local cPict := ""
+If cTipPes == "F"
+	cPict := "@R 999.999.999-99"
+Else
+	cPict := "@R 99.999.999/9999-99"
+Endif
+
+Return cPict

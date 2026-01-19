@@ -1,0 +1,3 @@
+1. Aplicar patch Patch_Pacote_Impantacao.ptm
+2. Compilar fonte UPMAMBIT.PRW
+3. Rodar compatibilizador U_UPMAMBIT

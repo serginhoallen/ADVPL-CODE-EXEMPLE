@@ -1,0 +1,90 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"name": "TOTVS Language Debug",
+			"program": "${command:AskForProgramName}",
+			"cwb": "${workspaceFolder}",
+			"smartclientBin": "E:\\TOTVS12\\Protheus12\\BIN\\SMARTCLIENT_X64\\smartclient.exe",
+			"isMultiSession": true,
+			"enableTableSync": true,
+			"programArguments": [],
+			"enableMultiThread": false,
+			"enableProfile": false,
+			"isAccessibilityMode": false,
+			"doNotShowSplash": false,
+			"openglMode": false,
+			"dpiMode": false,
+			"language": "1",
+			"ignoreFiles": true
+		},
+		{
+			"type": "totvs_tdsreplay_debug",
+			"request": "launch",
+			"cwb": "${workspaceRoot}",
+			"ignoreSourcesNotFound": false,
+			"name": "Reg Coleta",
+			"tdsReplayFile": "E:\\TOTVS12\\Protheus12\\BIN\\SMARTCLIENT_X64\\registro_coleta.trplay",
+			"password": "",
+			"includeSources": "*",
+			"excludeSources": ""
+		},
+		{
+			"type": "totvs_tdsreplay_debug",
+			"request": "launch",
+			"cwb": "${workspaceRoot}",
+			"ignoreSourcesNotFound": true,
+			"name": "ipsf100",
+			"tdsReplayFile": "E:\\TOTVS12\\Protheus12\\BIN\\SMARTCLIENT_X64\\replay_20220713_160958_without_lib.trplay",
+			"password": "",
+			"includeSources": "*",
+			"excludeSources": ""
+		},
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"cwb": "${workspaceRoot}",
+			"name": "TOTVS Language IPS",
+			"smartclientBin": "C:\\Users\\Sérgio\\OneDrive - Leef Tecnologia em Negocios\\TOTVS\\IPS\\SMARTCLIENT_X64\\SMARTCLIENT_X64\\smartclient.exe",
+			"program": "${command:AskForProgramName}",
+			"programArguments": [],
+			"enableMultiThread": true,
+			"enableProfile": true,
+			"isMultiSession": true,
+			"isAccessibilityMode": false,
+			"doNotShowSplash": false,
+			"openglMode": false,
+			"dpiMode": false,
+			"olddpiMode": false,
+			"language": "1",
+			"ignoreFiles": true,
+			"enableTableSync": true
+		}
+	],
+	"lastPrograms": [
+		{
+			"args": [],
+			"label": "sigacom",
+			"description": ""
+		},
+		{
+			"label": "SIGACFG",
+			"description": "<nil>"
+		},
+		{
+			"label": "SIGACOM",
+			"description": "<nil>"
+		},
+		{
+			"label": "sigamdi"
+		},
+		{
+			"args": [],
+			"label": "u_IPSF889"
+		}
+	],
+	"lastProgramExecuted": "sigacom",
+	"lastProgramArguments": []
+}

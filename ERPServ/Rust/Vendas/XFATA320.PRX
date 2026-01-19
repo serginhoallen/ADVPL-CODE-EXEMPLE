@@ -1,0 +1,3128 @@
+#INCLUDE "FATA320.CH"
+#INCLUDE "PROTHEUS.CH"
+
+STATIC cStrFil := ""
+
+/*/                       
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Program   ³FATA320   ³ Autor ³Eduardo Riera          ³ Data ³18.01.2000  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Area de Trabalho do Representante Comercial                   ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³Nenhum                                                        ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³Nenhum                                                        ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ ATUALIZACOES SOFRIDAS DESDE A CONSTRUCAO INICIAL.                       ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ PROGRAMADOR  ³ DATA   ³ BOPS ³  MOTIVO DA ALTERACAO                     ³±±      
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sergio Silveir³26/12/00³      ³  REVISAO GERAL - CRM.                    ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+User Function XFata320(xAutoVend,xAutoTask,xAutoCalend)
+                   
+LOCAL aGrupos    := {} 
+LOCAL cRepres    := ""
+LOCAL cAcessGrp  := ""
+LOCAL cModAcesso := "" 
+
+LOCAL nLoop     := 0                        
+LOCAL nLoop2    := 0 
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Define Array contendo as Rotinas a executar do programa      ³
+//³ ----------- Elementos contidos por dimensao ------------     ³
+//³ 1. Nome a aparecer no cabecalho                              ³
+//³ 2. Nome da Rotina associada                                  ³
+//³ 3. Usado pela rotina                                         ³
+//³ 4. Tipo de Transa‡„o a ser efetuada                          ³
+//³    1 - Pesquisa e Posiciona em um Banco de Dados             ³
+//³    2 - Simplesmente Mostra os Campos                         ³
+//³    3 - Inclui registros no Bancos de Dados                   ³
+//³    4 - Altera o registro corrente                            ³
+//³    5 - Remove o registro corrente do Banco de Dados          ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+PRIVATE lFt320Auto  := .F.
+PRIVATE aAutoTask   := {}
+PRIVATE aAutoCalend := {}
+PRIVATE cCadastro := OemToAnsi(STR0001) //"Representante Comercial"
+PRIVATE aRotina := {		{ OemToAnsi(STR0002),"AxPesqui"  ,0,1},;	//"Pesquisar"
+							{ OemToAnsi(STR0003),"Ft320Work",0,4},;    //"WorkArea"
+							{ OemToAnsi(STR0012),"Ft320Visit",0,3},;   //"Prg.Visita"
+							{ OemToAnsi(STR0017),"Ft320DVis",0,5}}    //"Exc.Visita"
+
+PRIVATE aAcessACA  := Array( 12 ) 
+
+For nLoop := 1 To Len(aAcessACA)
+	aAcessACA[nLoop] := { .F., "1" }
+Next nLoop
+
+If xAutoVend <> Nil
+	dbSelectArea("SA3")
+	dbSetOrder(1)
+	MsSeek(xFilial("SA3")+xAutoVend[1][2])
+	cUser := SA3->A3_CODUSR
+Else
+	cUser   := RetCodUsr()  
+EndIf
+
+SA3->( dbSetOrder( 7 ) ) 
+If !Empty( cUser ) .And. SA3->( dbSeek( xFilial( "SA3" ) + cUser ) ) 
+                                      
+	cRepres := SA3->A3_COD 
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Define os acessos do grupo deste usuario                            ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	ACA->( dbSetOrder( 1 ) ) 
+	If ACA->( dbSeek( xFilial( "ACA" ) + SA3->A3_GRPREP ) ) 
+	    
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Acesso de botoes                                                    ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		aAcessACA[ 1, 1 ] := ( ACA->ACA_ACCLIE == "1" )
+		aAcessACA[ 2, 1 ] := ( ACA->ACA_ACPROS == "1" )
+		aAcessACA[ 3, 1 ] := ( ACA->ACA_ACPIPE == "1" )
+		aAcessACA[ 4, 1 ] := ( ACA->ACA_ACAPON == "1" )
+		aAcessACA[ 5, 1 ] := ( ACA->ACA_ACOPOR == "1" )
+		aAcessACA[ 6, 1 ] := ( ACA->ACA_ACESTR == "1" )		
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Modelos de acesso                                                   ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		aAcessACA[ 1, 2 ] := ACA->ACA_MODCLI
+		aAcessACA[ 2, 2 ] := ACA->ACA_MODPRO
+		aAcessACA[ 5, 2 ] := ACA->ACA_MODOPO		
+		aAcessACA[ 6, 2 ] := ACA->ACA_MODEST				
+		
+	EndIf 
+
+	aGrupos := FtReprEst( cRepres ) 
+	cStrFil := "A3_COD=='" + cRepres + "'"
+	
+	If !Empty( aGrupos ) 
+		
+		cStrFil += ".Or.A3_GRPREP$'"	
+		
+		For nLoop := 1 to Len( aGrupos ) 
+			cStrFil   += aGrupos[ nLoop, 1 ] + "|" 
+			cAcessGrp := aGrupos[ nLoop, 2 ] 
+			
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³ Considera os acessos dos grupos inferiores                          ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			For nLoop2 := 1 To Len( cAcessGrp ) 
+
+				If nLoop2 <= 6
+					//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+					//³ Habilitacao de botoes                                               ³
+					//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+					aAcessACA[ nLoop2, 1 ] := If( aAcessACA[ nLoop2, 1 ], .T., ( SubStr( cAcessGrp, nLoop2, 1 ) == "1" ) ) 
+				Else
+					//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+					//³ Modelo de acesso nos botoes 				                        ³
+					//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+					cModAcesso := SubStr( cAcessGrp, nLoop2, 1 )
+					aAcessACA[ nLoop2-6,2] := If(aAcessACA[nLoop2-6,2] > cModAcesso,aAcessACA[ nLoop2-6,2],cModAcesso)
+				EndIf 					
+					
+			Next nLoop2 
+		Next nLoop                 
+		cStrFil += "'"
+	EndIf 	
+		  
+	dbSelectArea( "SA3" ) 	                                                           
+	Set Filter to &cStrFil 
+
+	If xAutoTask <> Nil .Or. xAutoCalend <> Nil 
+		lFt320Auto  := .T.
+		aAutoTask   := xAutoTask
+		aAutoCalend := xAutoCalend
+		MBrowseAuto(4,xAutoVend,"SA3")
+	Else	
+		mBrowse( 6, 1,22,75,"SA3", , , , , 2 )
+	EndIf
+	SA3->( dbClearFilter() ) 
+	
+Else
+	Aviso( STR0035, STR0036, { STR0026 }, 2 ) 	
+EndIf 	
+Return(.T.)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Funcao    ³Ft320Work ³ Autor ³Eduardo Riera          ³ Data ³ 20.10.98 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Area de Trabalho dos Representantes Comerciais              ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³ Nenhum                                                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ ExpC1 : Alias                                              ³±±
+±±³          ³ ExpN1 : Numero do Registro                                 ³±±
+±±³          ³ ExpN2 : Opcao Selecionada                                  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³   DATA   ³ Programador   ³Manutencao Efetuada                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³          ³               ³                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function Ft320Work(cAlias,nReg,nOpcx)
+
+Local aAgenda    := {}
+Local aTarefa    := {}
+Local aPosObj1   := {}                 
+Local aPosObj2   := {}
+Local aPosObj3   := {}
+Local aObjects   := {}                        
+Local aSize      := MsAdvSize( .F. )
+Local aSize2     := {}
+Local aSize3     := {}           
+Local aInfo      := {} 
+Local aUsButtons := {}
+
+Local cCaption   := ""
+Local cUserSel   := ""
+Local cNomeSel   := ""
+
+Local nForeCor   := 0
+Local nBackCor   := 0
+Local nLoop      := 0       
+Local nModelo    := 1 
+
+Local oDlg
+Local oAgenda
+
+Local oColuna1
+Local oColuna2
+Local oColuna3
+Local oColuna4
+Local oCalend
+Local oFont
+
+Local oTarefa  
+
+Local oPanel
+Local oPanel2
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Limpa o filtro da mBrowse                                           ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+                            
+SA3->( dbClearFilter() ) 
+Pergunte( "FTA321", .F. ) 
+
+cUserSel := SA3->A3_COD 
+cNomeSel := SA3->A3_NOME
+cUser := SA3->A3_CODUSR
+
+aAreaSA3 := SA3->( GetArea() )         
+        
+SA3->( dbSetOrder( 7 ) ) 
+If SA3->( dbSeek( xFilial( "SA3" ) + cUser ) ) 
+	If SA3->A3_COD == cUserSel
+		cCaption := Capital( SA3->A3_NOME ) 
+	Else 
+		cCaption := AllTrim( Capital( SA3->A3_NOME ) ) + STR0042 + Capital( cNomeSel )  //" na WorkArea de "
+	EndIf 
+EndIf 
+                                
+RestArea( aAreaSA3 ) 
+
+If Type("lFt320Auto") == "U" .Or. !lFt320Auto
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Divide a tela lateralmente e resolve as dimensoes de cada parte     ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	aObjects := {}           
+	If nModelo == 1 
+		AAdd( aObjects, { 100, 100, .t., .t. } )
+		AAdd( aObjects, { 140,  66, .F., .T. } )
+	Else	
+		AAdd( aObjects, { 140,  66, .F., .T. } )
+		AAdd( aObjects, { 100, 100, .t., .t. } )
+	EndIf
+		
+	aInfo    := { aSize[ 1 ], aSize[ 2 ], aSize[ 3 ], aSize[ 4 ], 3, 3 } 
+	aPosObj1 := MsObjSize( aInfo, aObjects,  , .T. ) 
+	
+	If nModelo <> 1
+		aPosBack := aClone( aPosObj1[1] ) 
+		aPosObj1[1] := aClone( aPosObj1[2] ) 
+		aPosObj1[2] := aClone( aPosBack ) 
+	EndIf
+		
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Resolve as dimensoes dos objetos da parte esquerda da tela          ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	aObjects := {} 
+	AAdd( aObjects, { 100, 100, .t., .t., .t. } )
+	AAdd( aObjects, { 100, 100, .t., .t., .t. } )
+	
+	aSize2 := aClone( aPosObj1[1] )
+	
+	aInfo    := { aSize2[ 2 ], aSize2[ 1 ], aSize2[ 4 ], aSize2[ 3 ], 3, 3, 0, 0 } 
+	aPosObj2 := MsObjSize( aInfo, aObjects ) 
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Resolve as dimensoes dos objetos da parte direita da tela           ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	aObjects := {} 
+	AAdd( aObjects, { 140,  66, .T., .F. } ) 
+	AAdd( aObjects, { 100, 100, .T., .T., .T. } )
+	
+	aSize3 := aClone( aPosObj1[2] )
+	
+	aInfo    := { aSize3[ 2 ], aSize3[ 1 ], aSize3[ 4 ], aSize3[ 3 ], 3, 3, 0, 0 } 
+	aPosObj3 := MsObjSize( aInfo, aObjects )
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Ponto de entrada para a criacao de botoes de usuario                ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If ExistBlock( "FT320BUT" ) 
+		aUsButtons := AClone( ExecBlock( "FT320BUT", .F., .F. ) ) 
+	EndIf 
+	
+	oFont:=TFont():New("Courier New",5.6,15)
+	DEFINE MSDIALOG oDlg TITLE cCaption FROM aSize[7],0 TO aSize[6],aSize[5] OF oMainWnd PIXEL 
+	
+	@ aPosObj3[2,1],aPosObj3[2,2] MSPANEL oPanel3 PROMPT "" SIZE aPosObj3[2,3],aPosObj3[2,4] OF oDlg CENTERED RAISED //"Botoes"
+	
+	@ 0, 0 BITMAP oBmp RESOURCE "LOGIN" of oDlg
+	
+	@ 08,05 BUTTON OemToAnsi(STR0005) SIZE 040,012 FONT oDlg:oFont ACTION Ft320Btn(1) OF oPanel3 WHEN aAcessACA[ 2, 1 ] PIXEL     //"Prospects"
+	@ 23,05 BUTTON OemToAnsi(STR0006) SIZE 040,012 FONT oDlg:oFont ACTION Ft320Btn(2) OF oPanel3 WHEN aAcessACA[ 1, 1 ] PIXEL     //"Clientes"
+	@ 38,05 BUTTON OemToAnsi(STR0007) SIZE 040,012 FONT oDlg:oFont ACTION Ft320Btn(3) OF oPanel3 PIXEL     //"Contatos"
+	
+	@ 08,49 BUTTON OemToAnsi(STR0008) SIZE 040,012 FONT oDlg:oFont ACTION Ft320Btn(4) OF oPanel3 WHEN aAcessACA[ 5, 1 ] PIXEL     //"Oportunidades"
+	@ 23,49 BUTTON OemToAnsi(STR0009) SIZE 040,012 FONT oDlg:oFont ACTION Ft320Btn(5) OF oPanel3 WHEN aAcessACA[ 4, 1 ] PIXEL     //"Apontamentos"
+	@ 38,49 BUTTON OemToAnsi(STR0010) SIZE 040,012 FONT oDlg:oFont ACTION Ft320Btn(6,oCalend) OF oPanel3 PIXEL //"Agenda"
+	
+	@ 08,93 BUTTON OemToAnsi(STR0011)    SIZE 040,012 FONT oDlg:oFont  ACTION Ft320Btn(7,oCalend) OF oPanel3 PIXEL //"Attachament"
+	@ 23,93 BUTTON OemToAnsi("Pipeline") SIZE 040,012 FONT oDlg:oFont  ACTION Ft320Btn(9) OF oPanel3 WHEN aAcessACA[ 3, 1 ] PIXEL     
+	@ 38,93 BUTTON OemToAnsi(STR0040) SIZE 040,012 FONT oDlg:oFont ACTION Ft320Btn(10) OF oPanel3 WHEN aAcessACA[ 6, 1 ] PIXEL      //"Estrutura"
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Efetua a criacao dos botoes de usuario                              ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If ValType( aUsButtons ) == "A"
+		If !Empty( aUsButtons ) 
+			For nLoop := 1 To Len( aUsButtons ) 
+				TButton():New( 38 + nLoop * 15,93,OemToAnsi(AllTrim(aUsButtons[nLoop,1])), oPanel3 ,aUsButtons[ nLoop, 2],40,12,,oDlg:oFont,.F.,.T.,.F.,,.F.,,,.F.)
+			Next nLoop 
+		EndIf	
+	EndIf
+		  
+	DEFINE SBUTTON FROM 58,07 TYPE 1 ACTION oDlg:End() ENABLE OF oPanel3
+	
+	DEFINE SBUTTON FROM 58,51 TYPE 5 ACTION Ft320Btn( 8, oCalend , @oPanel2, @oTarefa ) ENABLE OF oPanel3
+	
+	@ aPosObj2[1,1],aPosObj2[1,2] MSPANEL oPanel  PROMPT "" SIZE aPosObj2[1,3],11 OF oDlg CENTERED RAISED
+	@ aPosObj2[2,1],aPosObj2[2,2] MSPANEL oPanel2 PROMPT "" SIZE aPosObj2[2,3],11 OF oDlg CENTERED RAISED //"Tarefas"
+	                                                              
+	oAgenda := TSBrowse():New(aPosObj2[1,1] + 11,aPosObj2[1,2],aPosObj2[1,3],aPosObj2[1,4]-11,oDlg,,35,,5 )
+	
+	nForeCor := CLR_GRAY
+	nBackCor := CLR_WHITE
+	
+	oColuna1 := TcColumn():New(OemToAnsi(""),,,{|| nForeCor },{|| nBackCor })
+	oColuna1:lNoLite := .T.
+	oColuna1:nWidth := 40
+	
+	oColuna2 := TcColumn():New(OemToAnsi(""),,,{|| nForeCor },{|| nBackCor })
+	oColuna2:lNoLite := .T.
+	oColuna2:nWidth := 120
+	
+	oAgenda:AddColumn(oColuna1)
+	oAgenda:AddColumn(oColuna2)
+	oAgenda:lJustific := .F.
+	oAgenda:SetArray(aAgenda)
+	oAgenda:nFreeze := 1   
+	
+	oAgenda:blDblClick := { || Ft320Age( oCalend:dDiaAtu, @oCalend ) } 
+	
+	oTarefa := TsBrowse():New( aPosObj2[2,1] + 11, aPosObj2[2,2],aPosObj2[2,3],aPosObj2[2,4]-11, oDlg,,35,,5 )
+	
+	oColuna3:= TcColumn():New(OemToAnsi(""),,,{|| nForeCor },{|| nBackCor })
+	oColuna3:lNoLite := .T.
+	oColuna3:nWidth := 40
+	oColuna4 := TcColumn():New(OemToAnsi(""),,,{|| nForeCor },{|| nBackCor })
+	oColuna4:lNoLite := .T.
+	oColuna4:nWidth := 120
+	
+	oTarefa:AddColumn(oColuna3)
+	oTarefa:AddColumn(oColuna4)
+	oTarefa:lJustific := .F.
+	oTarefa:SetArray(aTarefa)                                     
+	oTarefa:nFreeze := 1
+	
+	oTarefa:blDblClick := { || Ft320Task( CToD( oTarefa:aArray[ oTarefa:nAt, 1 ] ), @oCalend ) } 
+	   
+	MENU oMenu POPUP 
+		MENUITEM STR0010 Action Ft320Age( oCalend:dDiaAtu , @oCalend ) // "Agenda"
+		MENUITEM STR0011 Action Ft320Task( oCalend:dDiaAtu, @oCalend ) // "Tarefas"
+		MENUITEM STR0038  Action ( oCalend:dDiaAtu := dDataBase, Eval( oCalend:bChange ) )   //"Hoje"
+	ENDMENU
+	
+	oCalend:=MsCalend():New(aPosObj3[1,1],aPosObj3[1,2],oDlg)
+	
+	oCalend:bChangeMes := { || Ft320ChgMes(@oCalend,@oTarefa,@oAgenda) }
+	oCalend:bChange    := { || Ft320ChgDia(@oAgenda,@oCalend,@oPanel,@oTarefa,@oPanel2) }
+	oCalend:blDblClick := { || Ft320Age( oCalend:dDiaAtu, @oCalend ) }  
+	
+	oCalend:bRClicked  := { |o,x,y| oMenu:Activate( x, y, oCalend ) } // Posição x,y em relação a Dialog 
+	
+	ACTIVATE MSDIALOG oDlg ON INIT (Ft320ChgMes(@oCalend,@oTarefa,@oAgenda),Ft320ChgDia(@oAgenda,@oCalend,@oPanel,@oTarefa,@oPanel2))
+Else
+	If aAutoTask <> Nil
+		Ft320Task(dDataBase,Nil,aAutoTask)
+	EndIf
+	If aAutoCalend <> Nil
+		Ft320Age(dDataBase,Nil,aAutoCalend)	
+	EndIf
+EndIf
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Restaura o filtro da mbrowse                                        ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+dbSelectArea( "SA3" ) 
+Set Filter to &cStrFil 
+
+Return(.T.)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Funcao    ³Ft320Visit³ Autor ³ Eduardo Riera         ³ Data ³16.11.1999³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Programacao automatica das visitas aos clientes.            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³ Nenhum                                                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ ExpC1 : Alias                                              ³±±
+±±³          ³ ExpN1 : Numero do Registro                                 ³±±
+±±³          ³ ExpN2 : Opcao Selecionada                                  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³   DATA   ³ Programador   ³Manutencao Efetuada                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³          ³               ³                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function Ft320Visit()
+
+Local nOpcA := 0
+
+Pergunte("FTA320",.F.)
+
+FormBatch(OemToAnsi(STR0013),;
+			{	OemToAnsi( STR0014),;
+				OemToAnsi( STR0015),;
+				OemToAnsi( STR0016)},;
+			{  {5,.T.,{|o| Pergunte("FTA320",.T.)}},;
+				{1,.T.,{|o| nOpcA:=1,o:oWnd:End()}},;
+				{2,.T.,{|o| o:oWnd:End()}}})
+
+If ( nOpcA == 1 )
+	Processa({|| Ft320PVis()})
+EndIf
+
+Return(.T.)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Funcao    ³Ft320PVis ³ Autor ³ Eduardo Riera         ³ Data ³16.11.1999³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Programacao automatica das visitas aos clientes.            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³ Nenhum                                                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ Nenhum                                                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³   DATA   ³ Programador   ³Manutencao Efetuada                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³          ³               ³                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function Ft320PVis()
+
+Local aArea     := GetArea()
+Local aContatos := {} 
+Local aRestri   := {} 
+
+Local lContinua := .F.
+Local lQuery	 := .F.
+Local lProximo  := .F.
+
+Local dData		 := dDataBase
+Local dUltData  := dData
+Local dDataVis  := CToD( "" ) 
+
+Local cHoraIni  := ""
+Local cHoraFim  := ""
+Local cLimite   := ""
+Local cLimite1  := ""
+Local cLimite2  := ""
+Local cAgeLimite:= ""
+Local cContato  := ""
+Local cAlias    := "SA1"
+Local cAlias2   := "AD7"
+#IFDEF TOP
+	Local cQuery    := ""
+	Local cFiller   := ""
+#ENDIF
+
+Local nLoop		:= 0
+Local nTempVis  := 0
+Local nTempStd  := 0
+
+ProcRegua(SA1->(LastRec()))
+
+#IFDEF TOP
+	If ( TcSrvType()!="AS/400" )
+	
+		cFiller := Space( Len( AC8->AC8_CODENT ) - ( Len( SA1->A1_COD ) + Len( SA1->A1_LOJA ) ) ) 
+	
+		cQuery  := "SELECT DISTINCT A1_COD,A1_LOJA,SA1.R_E_C_N_O_ RECNOSA1 FROM "+RetSqlName("SA1")+" SA1,"
+		cQuery  += RetSqlName("SA3")+" SA3 "
+		cQuery  += "WHERE A1_FILIAL='"+xFilial("SA1")+"' AND "
+		cQuery  += "A1_COD>='" +MV_PAR01+"' AND "
+		cQuery  += "A1_COD<='" +MV_PAR02+"' AND "
+		cQuery  += "A1_VEND>='"+MV_PAR03+"' AND "
+		cQuery  += "A1_VEND<='"+MV_PAR04+"' AND "
+		cQuery  += "A1_VEND<>'"+Space(Len(SA1->A1_VEND))+"' AND "
+		cQuery  += "(SA1.A1_TEMVIS<>0 OR SA1.A1_FORMVIS<>'"+Space(Len(SA1->A1_FORMVIS))+"') AND "
+		cQuery  += "SA1.D_E_L_E_T_<>'*' AND "
+		cQuery  += "A3_FILIAL='"+xFilial("SA3")+"' AND "
+		cQuery  += "A3_COD = SA1.A1_VEND AND "
+		cQuery  += "SA3.D_E_L_E_T_<>'*' "
+		cQuery  += "ORDER BY 1,2"
+
+		cAlias := CriaTrab(,.F.)
+		cQuery := ChangeQuery(cQuery)
+		dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQuery),cAlias,.T.,.T.)
+		lQuery := .T.
+	Else
+#ENDIF     
+
+		cAlias := "SA1" 
+		dbSelectArea("SA1")
+		dbSetOrder(1)
+    	MsSeek(xFilial("SA1")+MV_PAR01,.T.)
+#IFDEF TOP
+	EndIf
+#ENDIF
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Percorre os clientes validos                                        ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+While !( cAlias )->( Eof() ) .And. ( cAlias )->A1_COD >= MV_PAR01 .AND. ( cAlias )->A1_COD<=MV_PAR02 
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Efetua a Selecao do Cliente para criar o Cronograma                  ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	lContinua := .T.
+	lProximo  := .T.
+	If ( !lQuery )                                                                   
+		If ( !Empty(SA1->A1_VEND) )
+		
+			SA3->( dbSetOrder( 1 ) ) 
+			If ( !SA3->( MsSeek( xFilial( "SA3" ) + SA1->A1_VEND) ) ) 
+				lContinua := .F.
+			Else
+            lContinua := ( SA1->A1_VEND >= MV_PAR03 .And. SA1->A1_VEND <= MV_PAR04 .And. ;
+           					( !Empty(SA1->A1_TEMVIS) .Or. !Empty( SA1->A1_FORMVIS ) ) ) 
+			EndIf
+		Else
+			lContinua := .F.
+		EndIf
+	Else
+		dbSelectArea("SA1")
+		MsGoto((cAlias)->(RECNOSA1))
+	EndIf	
+	
+	If lContinua 
+	
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Adiciona os contatos                                                ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		aContatos := {} 				                             
+		
+		Ft320AdCon( SA1->A1_COD, SA1->A1_LOJA, aContatos ) 
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Se nao possui nenhum contato, cria um contato para permitir o processamento  ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If Empty(aContatos)
+		  AAdd(aContatos,{"",Nil,Nil,"1234567"})
+		EndIf  
+		
+		dDataFim := MV_PAR05 
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Calcula a Primeira data de visita                                    ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If ( !Empty(SA1->A1_FORMVIS) )
+			dDataVis := Formula(SA1->A1_FORMVIS)
+		Else
+			dDataVis := If(Empty(SA1->A1_ULTVIS),dDataBase,SA1->A1_ULTVIS)+Int(SA1->A1_TEMVIS)
+		EndIf 		
+                        
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Pesquisa uma data valida                                            ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		While dDataVis <> DataValida( dDataVis ) 
+			dDataVis++
+		EndDo 	
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Coloca a data de visita como sendo a data de inicio                 ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		dData := dDataVis 
+
+		lDataVis := .T. 
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Percorre todas as datas para este cliente                                                 ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		While dData <= dDataFim 
+
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³ Verifica se e a data de Visita.                                     ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			If dData == dDataVis 
+
+				//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+				//³ Para gerar a alocacao, a data deve ser posterior a data atual e valida perante ao sistema ³
+				//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+				If dData > dDataBase .And. dData == DataValida( dData ) 
+
+					//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+					//³ Marca o flag de alocacao na data de visita como falso                                     ³
+					//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+					lDataVis := .F. 
+					 
+					For nLoop := 1 To Len(aContatos)      
+
+						//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+						//³ Verifica se o contato recebe neste dia da semana                    ³
+						//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ				
+						If StrZero( Dow( dData ),1,0) $ aContatos[nLoop,4] 
+					
+							//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+							//³Verifica a primeira hora disponivel para agendamento.                ³
+							//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+							cLimite1 := &(GetMv("MV_FVHRINI"))
+							cLimite2 := &(GetMv("MV_FVHRFIM"))
+							cLimite  := SubStr(cLimite2,1,5)
+							cHoraIni := SubStr(cLimite1,1,5)
+							nTempVis := HoraToInt(SA1->A1_TMPVIS)
+							nTempStd := HoraToInt(SA1->A1_TMPSTD)
+							//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+							//³Verifica a janela de contato                                         ³
+							//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+							cContato := aContatos[ nLoop, 1 ]
+							If !Empty(aContatos[ nLoop, 2 ])
+								cLimite1 := aContatos[ nLoop, 2 ]
+							EndIf
+							If !Empty(aContatos[ nLoop, 3 ])
+								cLimite2 := aContatos[ nLoop, 3 ]
+							EndIf
+							//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+							//³Retira o tempo de deslocamento da primeira hora disponivel do contato³
+							//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+							SomaDiaHor(dData,@cLimite1,(-1)*nTempStd)
+							cHoraIni := cLimite1
+							
+							cAgeLimite := cLimite
+							//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+							//³Verificar o Proximo horario disponivel do Vendedor na agenda         ³
+							//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+							dbSelectArea("AD7")
+							dbSetOrder(1)
+							#IFDEF TOP
+								If ( lQuery )
+									cQuery := "SELECT AD7_FILIAL,AD7_VEND,AD7_DATA,AD7_HORA1,AD7_HORA2 "
+									cQuery += "FROM "+RetSqlName("AD7")+" "
+									cQuery += "WHERE AD7_FILIAL='"+xFilial("AD7")+"' AND "
+									cQuery += "AD7_VEND='"+SA1->A1_VEND+"' AND "
+									cQuery += "AD7_DATA='"+Dtos(dData)+"' AND "
+									cQuery += "D_E_L_E_T_<>'*' "
+									cQuery += "ORDER BY "
+									cQuery += SqlOrder(AD7->(IndexKey()))
+										
+									cQuery := ChangeQuery(cQuery)
+									cAlias2:= cAlias+"b"
+									dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQuery),cAlias2,.T.,.T.)					
+										
+									TcSetField(Alias(),"AD7_DATA","D", 8, 0 )
+																
+								Else
+							#ENDIF					
+									MsSeek(xFilial("AD7")+SA1->A1_VEND+DTOS(dData))
+							#IFDEF TOP
+								EndIf	
+							#ENDIF				
+							
+							dbSelectArea(cAlias2)
+							While ( !Eof() .And. xFilial("AD7")==(cAlias2)->(AD7_FILIAL) .And.;
+												SA1->A1_VEND == (cAlias2)->(AD7_VEND) .And.;
+												dData == (cAlias2)->(AD7_DATA) )					
+								dUltData := dData
+								cHoraFim := cHoraIni
+								SomaDiaHor(@dUltData,@cHoraFim,nTempVis)
+								Do Case
+									Case ( dUltData == dData .And. cHoraFim < (cAlias2)->AD7_HORA1 )
+										cAgeLimite := (cAlias2)->AD7_HORA1
+										Exit
+									Case ( dUltData != dData )
+										cHoraIni := cLimite
+										Exit
+									OtherWise
+										If ( cHoraIni < (cAlias2)->AD7_HORA2 )
+											cHoraIni := (cAlias2)->AD7_HORA2
+										EndIf
+								EndCase
+								dbSelectArea(cAlias2)
+								dbSkip()
+							EndDo
+							
+							If ( lQuery )
+								dbSelectArea(cAlias2)
+								dbCloseArea()
+								dbSelectArea("AD7")
+							EndIf
+							
+							//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+							//³Verificar se a data de agenda esta de acordo com a disponibilidade do³
+							//³contato                                                              ³
+							//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+							cHoraFim := cHoraIni
+							dUltData := dData
+							
+							SomaDiaHor(@dUltData,@cHoraFim,nTempVis+nTempStd)
+                           
+							lContinua := .F. 
+
+							If ( dUltData == dData .And. cHoraFim <= cLimite .And.;
+								 cHoraIni <= cLimite2 .And. cHoraFim <= cLimite2 .And.;
+								 cHoraIni >= cLimite1 .And. cHoraFim >= cLimite1 )
+
+								aRestri := FaAvRestri( SA1->A1_COD, SA1->A1_LOJA, 1, cContato, dData, cHoraIni, cHoraFim, cAgeLimite )
+								If aRestri[ 1 ] 
+									//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+									//³ Se nao ancontrou restricao, sai                                     ³
+									//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ				
+									lContinua := .T. 
+								Else
+									//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+									//³ Se encontrou restricao mas realocou o horario, atualiza             ³
+									//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ				
+									If aRestri[ 2 ]
+										cHoraIni := aRestri[ 3 ] 
+										cHoraFim := aRestri[ 4 ] 
+										lContinua := .T. 
+									EndIf 						
+								EndIf 
+							EndIf    
+								
+							Begin Transaction
+								If ( lContinua )                       					
+				
+									//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+									//³ Marca o flag de alocacao na data de visita como verdadeiro                                ³
+									//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+									lDataVis := .T. 
+
+									//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+									//³Nao se deve permitir mais de uma visita por dia.                     ³
+									//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+									dbSelectArea("AD7")
+									dbSetOrder(2)
+									If ( !MsSeek(xFilial("AD7")+SA1->A1_COD+SA1->A1_LOJA+DTOS(dData)+cContato) )
+										RecLock("AD7",.T.)
+										oCalend:addRestri(Day(dData),CLR_HRED,CLR_WHITE)
+										AD7->AD7_FILIAL := xFilial("AD7")
+										AD7->AD7_TOPICO := STR0022 //"Visita Programada"
+										AD7->AD7_CODCLI := SA1->A1_COD
+										AD7->AD7_LOJA   := SA1->A1_LOJA
+										AD7->AD7_VEND   := SA1->A1_VEND
+										AD7->AD7_DATA   := dData
+										AD7->AD7_HORA1  := cHoraIni
+										AD7->AD7_HORA2  := cHoraFim
+										AD7->AD7_CONTAT := cContato
+										AD7->AD7_ORIGEM := "2" 
+										MsUnLock()						
+										//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+										//³Atualiza a data de Ultima Visita.                                    ³
+										//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+										RecLock("SA1")
+										SA1->A1_ULTVIS := IIf(dData>SA1->A1_ULTVIS,dData,SA1->A1_ULTVIS)
+										MsUnLock()
+									EndIf					
+								EndIf		
+								
+							End Transaction
+							
+						EndIf 	
+							
+					Next nLoop
+
+				EndIf 	
+				
+				//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+				//³ Calcula a Proxima data de Visita.                                   ³
+				//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+				If lDataVis
+
+					//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+					//³ Se conseguiu alocar, segue o procedimento normal                    ³
+					//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+					If ( !Empty(SA1->A1_FORMVIS) )
+						dDataVis := Formula( SA1->A1_FORMVIS )
+					Else
+						dDataVis += Int( SA1->A1_TEMVIS )
+					EndIf 		
+					
+					//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+					//³ Pesquisa uma data valida                                            ³
+					//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+					While dDataVis <> DataValida( dDataVis ) 
+						dDataVis++
+					EndDo 	
+				
+				Else	
+					 
+					//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+					//³ No caso de nao haver nenhuma alocacao, procura uma data que algum contato possa receber ³ 
+					//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+					//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+					//³ Calcula a Proxima data contando os dias da semana de todos os contatos ³
+					//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+					dDataVis++ 
+					While Empty( Ascan( aContatos, { |x| StrZero( Dow( dDataVis ),1,0) $ x[ 4 ] } ) ) 
+					   dDataVis++
+					EndDo 	
+					
+				EndIf
+	          
+ 			EndIf 
+
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³ Incrementa o contador de datas                                                            ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+ 			dData++ 	
+ 			
+		EndDo 	
+	
+	EndIf 
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Atualiza a regua de progresso                                       ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	IncProc( OemToAnsi( STR0006 ) + ": " + SA1->A1_COD + "/" + SA1->A1_LOJA ) 	
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Mudanca de cliente                                                  ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	( cAlias )->( dbSkip() ) 
+	
+EndDo
+If ( lQuery )
+	dbSelectArea(cAlias)
+	dbCloseArea()
+EndIf
+RestArea(aArea)
+Return(.T.)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Funcao    ³FtUltVis  ³ Autor ³ Eduardo Riera         ³ Data ³24.12.1999³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Retorna a Ultima Visita do Cliente                          ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³ ExpD1: Ultima Visita do Cliente.                           ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ ExpC1: Codigo do Cliente                                   ³±±
+±±³          ³ ExpC2: Loja do Cliente                                     ³±±
+±±³          ³ ExpL3: Atualiza data de Ultima Visita                      ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function FtUltVis(cCliente,cLoja,lAtualiza)
+
+Local aArea    := GetArea()
+Local aAreaAD7 := AD7->(GetArea())
+Local aAreaSA1 := SA1->(GetArea())
+#IFDEF TOP
+	Local cAlias   := ""
+	Local cQuery   := ""
+#ENDIF
+Local dData    := GetMV("MV_FTINVIS")
+
+#IFDEF TOP
+	If ( TcSrvType()!="AS/400" )
+		cQuery := "SELECT MAX(AD7_DATA) ULTVIS FROM "+RetSqlName("AD7")+" "
+		cQuery += "WHERE AD7_FILIAL='"+xFilial("AD7")+"' AND "
+		cQuery += "AD7_CODCLI='"+cCliente+"' AND "
+		cQuery += "AD7_LOJA='"+cLoja+"' AND "
+		cQuery += "D_E_L_E_T_<>'*'"
+
+		cQuery := ChangeQuery(cQuery)
+		
+		cAlias := CriaTrab(,.F.)
+		dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQuery),cAlias,.T.,.T.)
+		TCSetField(Alias(),"ULTVIS","D")
+		
+		dData := If(Empty(ULTVIS),dData,ULTVIS)
+		
+		dbSelectArea(cAlias)
+		dbCloseArea()
+		dbSelectArea("AD7")
+	Else
+#ENDIF
+		dbSelectArea("AD7")
+		dbSetOrder(3)
+		dbSeek(xFilial("AD7")+cCliente+cLoja)		
+		While ( !Eof() .And. AD7->AD7_FILIAL == xFilial("AD7") .And.;
+							AD7->AD7_CODCLI == cCliente .And.;
+							AD7->AD7_LOJA == cLoja )
+			dData := AD7->AD7_DATA
+			dbSelectArea("AD7")
+			dbSkip()
+		EndDo		
+#IFDEF TOP
+	EndIf
+#ENDIF           
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Ponto de entrada para a definicao da ultima data de visita          ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+If ExistBlock("FTULTVIS")
+	dData := ExecBlock("FTULTVIS",.F.,.F.,{dData})
+EndIf
+
+If ( lAtualiza )
+	Begin Transaction
+		dbSelectArea("SA1")
+		dbSetOrder(1)
+		If MsSeek(xFilial("SA1")+cCliente+cLoja)
+			RecLock("SA1")
+			SA1->A1_ULTVIS := dData
+			MsUnLock()
+		EndIf
+	End Transaction
+EndIf
+RestArea(aAreaSA1)
+RestArea(aAreaAD7)
+RestArea(aArea)
+Return(dData)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Funcao    ³Ft320DVis ³ Autor ³ Eduardo Riera         ³ Data ³16.11.1999³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Exclusao    automatica das visitas aos clientes.            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³ Nenhum                                                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ ExpC1 : Alias                                              ³±±
+±±³          ³ ExpN1 : Numero do Registro                                 ³±±
+±±³          ³ ExpN2 : Opcao Selecionada                                  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³   DATA   ³ Programador   ³Manutencao Efetuada                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³          ³               ³                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function Ft320DVis()
+
+Local nOpcA := 0
+
+Pergunte("FTA320",.F.)
+
+FormBatch(OemToAnsi(STR0018),;
+			{	OemToAnsi( STR0019),;
+				OemToAnsi( STR0020),;
+				OemToAnsi( STR0021)},;
+			{  {5,.T.,{|o| Pergunte("FTA320",.T.)}},;
+				{1,.T.,{|o| nOpcA:=1,o:oWnd:End()}},;
+				{2,.T.,{|o| o:oWnd:End()}}})
+
+If ( nOpcA == 1 )
+
+	Processa({|| Ft320DVis2()})
+
+EndIf
+
+Return(.T.)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Funcao    ³Ft320DVis2³ Autor ³ Eduardo Riera         ³ Data ³16.11.1999³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Exclusao automatica das visitas aos clientes.               ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³ Nenhum                                                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ Nenhum                                                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³   DATA   ³ Programador   ³Manutencao Efetuada                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³          ³               ³                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function Ft320dVis2()
+
+#IFDEF TOP
+	Local cQuery := ""
+#ENDIF
+
+Local cAlias := "AD7"
+Local lQuery := .F.
+Local lDeleta:= .F.
+Local bWhile := { || .T. } 
+
+ProcRegua(SA1->(LastRec()))
+
+#IFDEF TOP 
+	If ( TcSrvType()!="AS/400" )
+		lQuery := .T.
+		cQuery := "SELECT AD7.R_E_C_N_O_ AD7RECNO "
+		cQuery += "FROM "+RetSqlName("AD7")+" AD7 "
+		cQuery += "WHERE AD7.AD7_FILIAL='"+xFilial("AD7")+"' AND "
+		cQuery += "AD7.AD7_CODCLI >= '"+MV_PAR01+"' AND "
+		cQuery += "AD7.AD7_CODCLI <= '"+MV_PAR02+"' AND "
+		cQuery += "AD7.AD7_VEND >= '"+MV_PAR03+"' AND "
+		cQuery += "AD7.AD7_VEND <= '"+MV_PAR04+"' AND "
+		cQuery += "AD7.AD7_DATA <= '"+Dtos(MV_PAR05)+"' AND "
+		cQuery += "AD7.AD7_ORIGEM = '2' AND "	
+		cQuery += "AD7.D_E_L_E_T_<>'*'"
+		
+		cQuery := ChangeQuery(cQuery)
+		
+		cAlias := "FT320DVIS2"
+		dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQuery),cAlias,.T.,.T.)
+		
+		bWhile := { || !Eof() } 
+
+	Else
+#ENDIF
+		dbSelectArea("AD7")
+		dbSetOrder(2)
+		MsSeek(xFilial("AD7")+MV_PAR01,.T.)
+		
+		bWhile := { || ( !AD7->(Eof()) .And. AD7->AD7_CODCLI>=MV_PAR01 .AND. AD7->AD7_CODCLI<=MV_PAR02 ) } 
+#IFDEF TOP
+	EndIf
+#ENDIF
+dbSelectArea(cAlias)
+While Eval( bWhile ) 
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Efetua a Selecao da Agenda a ser excluida.                           ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	lDeleta:= .T.
+	If ( !lQuery )
+		If !( AD7->AD7_VEND >= MV_PAR03 .And. AD7->AD7_VEND <= MV_PAR04 )
+			lDeleta := .F.
+		EndIf
+		If ( AD7->AD7_DATA > MV_PAR05 )
+			lDeleta := .F.
+		EndIf
+		If ( AD7->AD7_ORIGEM != "2" )
+			lDeleta := .F.
+		EndIf
+	Else
+		dbSelectArea("AD7")
+		MsGoto((cAlias)->(AD7RECNO))
+	EndIf
+	If ( lDeleta )
+		RecLock("AD7")
+		dbDelete()
+		MsUnLock()		
+		FtUltVis(AD7->AD7_CODCLI,AD7->AD7_LOJA,.T.)
+	EndIf
+	IncProc(OemToAnsi(STR0008)+":"+SA1->A1_COD+"/"+SA1->A1_LOJA+" - "+Dtoc(SA1->A1_ULTVIS))
+	dbSelectArea(cAlias)
+	dbSkip()
+EndDo
+If lQuery
+	dbSelectArea( cAlias ) 
+	dbCloseArea()
+	dbSelectArea( "AD7" ) 	
+EndIf
+Return(.T.)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Funcao    ³FtVisProsp³ Autor ³ Eduardo Riera         ³ Data ³16.11.1999³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Programacao das Visitas dos Representantes Comerciais aos   ³±±
+±±³          ³prospects.                                                  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ ExpD1 : Data                                               ³±±
+±±³          ³ ExpN1 : Tempo                                              ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³ ExpL1: logico                                              ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Observacao³ O SUS deve estar posicionado                               ³±±
+±±³          ³                                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function FtVisProsp(dData,cTempo)
+
+Local lContinua := .T.
+Local dUltData  
+Local nTempo	
+Local cHoraIni	:= ""
+Local cHoraFim	:= ""
+Local cVend     := SUS->US_VEND
+
+nTempo:= HoraToInt(cTempo)
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Verificar se a representante cadastrado                              ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+If ( !Empty(cVend) )
+	dbSelectArea("SA3")
+	dbSetOrder(1)
+	If ( !MsSeek(xFilial("SA3")+cVend) )
+		lContinua := .F.
+	EndIf
+Else
+	lContinua := .F.
+EndIf
+
+If ( lContinua )
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Verificar o Proximo horario disponivel do Vendedor                   ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	While ( lContinua )
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Verifica a primeira hora disponivel para agendamento.                ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		cHoraIni := &(GetMv("MV_FVHRINI"))
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Verificar o Proximo horario disponivel do Vendedor                   ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ					
+		dbSelectArea("AD7")
+		dbSetOrder(1)
+		MsSeek(xFilial("AD7")+SA1->A1_VEND+DTOS(dData))
+		While ( !Eof() .And. xFilial("AD7")==AD7->AD7_FILIAL .And.;
+							SA1->A1_VEND == AD7->AD7_VEND .And.;
+							dData == AD7->AD7_DATA )
+			dUltData := dData
+			cHoraFim := cHoraIni
+			SomaDiaHor(@dUltData,@cHoraFim,nTempo)
+			Do Case
+				Case ( dUltData == dData .And. cHoraFim < AD7->AD7_HORA1 )
+					Exit
+				Case ( dUltData != dData )
+					cHoraIni := cLimite
+					Exit
+				OtherWise
+					If ( cHoraIni < AD7->AD7_HORA2 )
+						cHoraIni := AD7->AD7_HORA2
+					EndIf
+			EndCase				
+			
+			dbSelectArea("AD7")
+			dbSkip()
+			
+		EndDo
+		cHoraFim := cHoraIni
+		dUltData := dData
+		SomaDiaHor(@dUltData,@cHoraFim,nTempo)
+		If ( dUltData != dData .Or. cHoraFim > &(GetMv("MV_FVHRFIM")) )
+			dData++
+		Else
+			lContinua := .F.
+		EndIf
+	EndDo
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Nao se deve permitir mais de uma visita por dia.                     ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	dbSelectArea("AD7")
+	dbSetOrder(3)
+	If ( !MsSeek(xFilial("AD7")+SUS->US_COD+SUS->US_LOJA+DTOS(dData)) )
+		RecLock("AD7",.T.)
+		oCalend:addRestri(Day(dData),CLR_HRED,CLR_WHITE)
+		AD7->AD7_FILIAL	:= xFilial("AD7")
+		AD7->AD7_TOPICO := STR0022 //"Visita Programada"		
+		AD7->AD7_PROSPE	:= SUS->US_COD
+		AD7->AD7_LOJPRO	:= SUS->US_LOJA
+		AD7->AD7_VEND	:= SUS->US_VEND
+		AD7->AD7_DATA	:= dData
+		AD7->AD7_HORA1  := cHoraIni
+		AD7->AD7_HORA2  := cHoraFim
+		AD7->AD7_ORIGEM := "2"
+		MsUnLock()
+		RecLock("SUS")
+		SUS->US_ULTVIS := dData
+		MsUnLock()
+		
+	EndIf
+EndIf
+
+Return(.T.)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Funcao    ³Ft320Task ³ Autor ³ Eduardo Riera         ³ Data ³16.11.1999³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Manutencao das Tarefas do Representante Tecnico.            ³±±
+±±³          ³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ExpD1: Data de Inicio                                       ³±±
+±±³          ³ExpO2: Objeto do calendario                                 ³±±
+±±³          ³ExpA3:                                                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³ ExpL1: logico                                              ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Observacao³                                                            ³±±
+±±³          ³                                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function Ft320Task(dDataAtu,oCalend,aAutoTask)
+
+Local aArea         := GetArea()
+Local aRegistros	:= {}
+
+Local cCaption      := cCadastro + " - " + STR0011 // "Tarefa"
+
+Local lGravou		:= .F.
+
+Local nCntFor		:= 0
+Local nCntFor2		:= 0
+Local nUsado		:= 0
+Local nOpcA			:= 0
+Local nPMemo        := 0 
+Local nSaveSx8      := GetSx8Len()
+Local oDlgTask
+Local oGetD
+
+PRIVATE aCols		:= {}
+PRIVATE aHeader		:= {}
+PRIVATE dData       := dDataAtu
+PRIVATE aRotina     := { { OemToAnsi(STR0003),"Ft320Work",0,4} } //"WorkArea"
+PRIVATE INCLUI      := .F. 
+
+If ( !Empty(SA3->A3_CODUSR) )	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Montagem do aHeader                                                     ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	dbSelectArea("SX3")
+	dbSetOrder(1)
+	dbSeek("AD8")
+	While ( !Eof() .And. SX3->X3_ARQUIVO=="AD8" )
+		If ( X3Uso(SX3->X3_USADO) .And. cNivel >= SX3->X3_NIVEL .And.;
+				!AllTrim(SX3->X3_CAMPO)$"AD8_CODUSR" .And.;
+				!AllTrim(SX3->X3_CAMPO)$"AD8_TAREFA")
+			nUsado++
+			aadd(aHeader,{ AllTrim(X3Titulo()),;
+								SX3->X3_CAMPO,;
+								SX3->X3_PICTURE,;
+								SX3->X3_TAMANHO,;
+								SX3->X3_DECIMAL,;
+								SX3->X3_VALID,;
+								SX3->X3_USADO,;
+								SX3->X3_TIPO,;
+								SX3->X3_ARQUIVO,;
+								SX3->X3_CONTEXT } )
+			If ( AllTrim(SX3->X3_CAMPO)$"AD8_MEMO" )
+				nPMemo := nUsado
+			EndIf
+		EndIf
+		dbSelectArea("SX3")
+		dbSkip()
+	Enddo
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Montagem do aCols                                                       ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	
+	#IFDEF TOP
+	
+		If TcSrvType() # "AS/400"
+		
+			cAliasQry := CriaTrab( , .F. ) 						
+			
+			cQuery := ""
+			cQuery += "SELECT R_E_C_N_O_ AD8RECNO FROM " + RetSqlName( "AD8" ) + " "
+			cQuery += "WHERE "
+			cQuery += "AD8_FILIAL='" + xFilial( "AD8" ) + "' AND "
+			cQuery += "AD8_CODUSR='" + SA3->A3_CODUSR   + "' AND "
+			cQuery += "AD8_DTINI='"  + DToS( dDataAtu ) + "' AND "
+			cQuery += "D_E_L_E_T_<>'*'"	
+			
+			cQuery := ChangeQuery( cQuery )   
+			
+			dbUseArea( .T., "TOPCONN", TcGenQry( , , cQuery ), cAliasQry, .F., .T. ) 
+			
+			TcSetField( cAliasQry, "AD8RECNO", "N", 12, 0 ) 
+			
+			If Alias() == cAliasQry 
+				While !( cAliasQry )->( Eof() )			 
+					AD8->( dbGoTo( ( cAliasQry )->AD8RECNO ) ) 
+					If ( SoftLock("AD8" ) )
+						aadd(aRegistros, AD8->( RecNo()) ) 
+						aadd(aCols,Array(nUsado+1))
+						For nCntFor := 1 To nUsado
+							If ( aHeader[nCntFor][10] != "V" )
+								aCols[Len(aCols)][nCntFor] := AD8->(FieldGet(FieldPos(aHeader[nCntFor][2])))
+							Else
+								aCols[Len(aCols)][nCntFor] := CriaVar(aHeader[nCntFor,2])
+							EndIf
+						Next
+						aCols[Len(aCols)][nUsado+1] := .F.
+					EndIf
+					( cAliasQry )->( dbSkip() )
+				EndDo					
+		    Endif
+		Else	
+	#ENDIF	
+	
+		dbSelectArea("AD8")
+		dbSetOrder(2)
+		dbSeek(xFilial("AD8")+SA3->A3_CODUSR+Dtos(dDataAtu))
+		While ( !Eof() .And. xFilial("AD8") == AD8->AD8_FILIAL .And.;
+									AD8->AD8_CODUSR == SA3->A3_CODUSR .And.;
+									AD8->AD8_DTINI  == dDataAtu )
+			If ( SoftLock("AD8" ) )
+				aadd(aRegistros,RecNo())
+				aadd(aCols,Array(nUsado+1))
+				For nCntFor := 1 To nUsado
+					If ( aHeader[nCntFor][10] != "V" )
+						aCols[Len(aCols)][nCntFor] := AD8->(FieldGet(FieldPos(aHeader[nCntFor][2])))
+					Else
+						aCols[Len(aCols)][nCntFor] := CriaVar(aHeader[nCntFor,2])
+					EndIf
+				Next
+				aCols[Len(aCols)][nUsado+1] := .F.
+			EndIf
+			dbSelectArea("AD8")
+			dbSkip()
+		EndDo
+
+	#IFDEF TOP
+		EndIf	
+	#ENDIF
+		
+	If ( Len(aCols) == 0 )
+		aadd(aCols,Array(nUsado+1))
+		For nCntFor := 1 To nUsado
+			aCols[1][nCntFor] := CriaVar(aHeader[nCntFor][2])
+		Next nCntFor
+		aCols[1][nUsado+1] := .F.
+	EndIf                        
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Forca um Eof() para o correto funcionamento do campo memo              ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	AD8->( dbSetOrder( 1 ) ) 
+	AD8->( dbSeek( "zzzzzzzz" ) ) 
+
+	If aAutoTask == Nil		
+		DEFINE MSDIALOG oDlgTask TITLE cCaption FROM 9,0 TO 28,80 OF oMainWnd
+		@ 016,010 SAY  RetTitle("A3_NOME") 	SIZE 040,009 	OF oDlgTask PIXEL
+		@ 016,050 MSGET SA3->A3_NOME		SIZE 136,009 	OF oDlgTask PIXEL WHEN .F.
+		oGetd:=MsGetDados():New(030,005,138,311,1,"Ft320LOK1","AllwaysTrue","",.T.)
+		ACTIVATE MSDIALOG oDlgTask ON INIT EnchoiceBar(oDlgTask,{||nOpcA:=1,If(oGetd:TudoOk(),oDlgTask:End(),nOpcA:=0)},{||oDlgTask:End()})
+	Else
+		If MsGetDAuto(aAutoTask,"Ft320Lok1",{|| .t.},{{"","",nil}},1)
+			nOpcA := 1
+		Else
+			nOpcA := 0
+		EndIf
+	EndIf	
+	If ( nOpcA == 1 )
+		Begin Transaction
+			For nCntFor := 1 To Len(aCols)
+				If ( nCntFor > Len(aRegistros) )
+					If ( !aCols[nCntFor][nUsado+1] )
+						RecLock("AD8",.T.)
+					EndIf
+				Else
+					AD8->(dbGoto(aRegistros[nCntFor]))
+					RecLock("AD8",.F.)
+				EndIf
+				If ( aCols[nCntFor][nUsado+1] .And. nCntFor <= Len(aRegistros) )
+					AD8->(dbDelete())
+					MSMM(AD8->AD8_CODMEM,,,,2)
+				Else
+					If !aCols[nCntFor][nUsado+1]		
+						For nCntFor2 := 1 To Len(aHeader)
+							If ( aHeader[nCntFor2][10] != "V" )
+								FieldPut(FieldPos(aHeader[nCntFor2][2]),aCols[nCntFor][nCntFor2])
+							EndIf					
+						Next nCntFor2
+						AD8->AD8_FILIAL := xFilial("AD8")
+						AD8->AD8_TAREFA	:= CriaVar("AD8_TAREFA",.T.)
+						AD8->AD8_CODUSR := SA3->A3_CODUSR
+						If ( !Empty(aCols[nCntFor][nPMemo]) )
+							MSMM(AD8->AD8_CODMEM,,,aCols[nCntFor][nPMemo],1,,,"AD8","AD8_CODMEM")
+						EndIf
+					EndIf 						
+				EndIf	
+				MsUnLock()		
+				lGravou := .T.
+			Next nCntFor
+			EvalTrigger()
+			While (GetSx8Len() > nSaveSx8)
+				ConfirmSx8()
+			EndDo
+		End Transaction
+	EndIf
+	While (GetSx8Len() > nSaveSx8)
+		RollBackSx8()
+	EndDo
+	MsUnLockAll()
+Else
+	Help(" ",1,"FT320TASK")
+EndIf
+
+If lGravou .And. aAutoTask == Nil
+	Eval(oCalend:bChangeMes)
+	Eval(oCalend:bChange) 	
+EndIf
+	
+RestArea(aArea)
+Return(lGravou)      	
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Funcao    ³Ft320LOK1 ³ Autor ³ Sergio Silveira       ³ Data ³18/01/2001³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ LinOk das Tarefas do Representante Comercial               ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ Nenhum                                                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³ ExpL1: logico                                              ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Observacao³                                                            ³±±
+±±³          ³                                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function Ft320LOK1()  
+                    
+LOCAL lRet := .T. 
+                 
+If !GdDeleted()                
+	If Empty( GdFieldGet( "AD8_TOPICO" ) ) 
+		lRet := .F.                
+	EndIf 
+EndIf 
+
+Return( lRet ) 
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Funcao    ³Ft320Age  ³ Autor ³ Eduardo Riera         ³ Data ³16.11.1999³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Manutencao da Agenda do Representante Tecnico.              ³±±
+±±³          ³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ExpD1: Data de Inicio                                       ³±±
+±±³          ³ExpO2: Objeto do calendario                                 ³±±
+±±³          ³ExpA3: Array da rotina automatica                           ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³ ExpL1: logico                                              ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Observacao³                                                            ³±±
+±±³          ³                                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function Ft320Age(dDataAtu, oCalend , aAutoCalend)
+
+Local aArea         := GetArea() 
+Local aAreaSX3      := {} 
+Local aButtons      := {{"COMPTITl",{||Ft320Apon()},STR0009, STR0052}} //"Apontamentos"
+Local aRotBack      := AClone( aRotina ) 
+Local aRegistros    := {} 
+Local lGravou		:= .F.
+Local nCntFor		:= 0
+Local nCntFor2		:= 0
+Local nUsado		:= 0
+Local nOpcA			:= 0
+Local nPMemo        := 0
+Local nSaveSx8      := GetSx8Len()
+Local oDlg,oGetD                         
+
+Local cCaption      := cCadastro + " - " + STR0010 // "Agenda"
+
+PRIVATE aCols		:= {}
+PRIVATE aHeader		:= {}
+PRIVATE dData       := dDataAtu
+                                         
+aRotina := { { STR0010, "Ft320Age", 0, 4 } } //"Agenda"     
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Ajusta o dicionario de dados - Corrige o titulo da loja do prospect    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+aAreaSX3 := SX3->( GetArea() ) 
+
+SX3->( dbSetOrder( 2 ) ) 
+If SX3->( dbSeek( "AD7_LOJPRO" ) ) 
+	If !( "PROSP" $ Upper( SX3->X3_TITULO ) ) 
+		RecLock( "SX3", .F. )
+		SX3->X3_TITULO := "Loja/Prosp." 		
+		SX3->X3_TITSPA := "Tienda/Prosp." 			
+		SX3->X3_TITENG := "Unit/Prosp." 				 
+		SX3->( MsUnlock() )
+	EndIf 	
+EndIf                           
+
+RestArea( aAreaSX3 ) 
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Montagem do aHeader                                                     ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+dbSelectArea("SX3")
+dbSetOrder(1)
+dbSeek("AD7")
+While ( !Eof() .And. SX3->X3_ARQUIVO=="AD7" )
+	If ( X3Uso(SX3->X3_USADO) .And. cNivel >= SX3->X3_NIVEL .And.;
+			!AllTrim(SX3->X3_CAMPO)$"AD7_VEND" .And.;
+			!AllTrim(SX3->X3_CAMPO)$"AD7_NOMVEN")
+		nUsado++
+		aadd(aHeader,{ AllTrim(X3Titulo()),;
+							SX3->X3_CAMPO,;
+							SX3->X3_PICTURE,;
+							SX3->X3_TAMANHO,;
+							SX3->X3_DECIMAL,;
+							SX3->X3_VALID,;
+							SX3->X3_USADO,;
+							SX3->X3_TIPO,;
+							SX3->X3_ARQUIVO,;
+							SX3->X3_CONTEXT } )
+		If ( AllTrim(SX3->X3_CAMPO)$"AD7_MEMO" )
+			nPMemo := nUsado
+		EndIf
+	EndIf
+	dbSelectArea("SX3")
+	dbSkip()
+Enddo
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Montagem do aCols                                                       ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+dbSelectArea("AD7")
+dbSetOrder(1)
+dbSeek(xFilial("AD7")+SA3->A3_COD+Dtos(dDataAtu))
+While ( !Eof() .And. xFilial("AD7") == AD7->AD7_FILIAL .And.;
+							AD7->AD7_VEND 	== SA3->A3_COD .And.;
+							AD7->AD7_DATA    == dDataAtu )
+	If ( SoftLock("AD7" ) )
+		aadd(aRegistros,RecNo())
+		aadd(aCols,Array(nUsado+1))
+		For nCntFor := 1 To nUsado
+			If ( aHeader[nCntFor][10] != "V" )
+				aCols[Len(aCols)][nCntFor] := AD7->(FieldGet(FieldPos(aHeader[nCntFor][2])))
+			Else
+				aCols[Len(aCols)][nCntFor] := CriaVar(aHeader[nCntFor,2])
+			EndIf
+		Next
+		aCols[Len(aCols)][nUsado+1] := .F.
+	EndIf
+	dbSelectArea("AD7")
+	dbSkip()
+EndDo
+If ( Len(aCols) == 0 )
+	aadd(aCols,Array(nUsado+1))
+	For nCntFor := 1 To nUsado
+		aCols[1][nCntFor] := CriaVar(aHeader[nCntFor][2])
+	Next nCntFor
+	aCols[1][nUsado+1] := .F.
+EndIf    
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Forca um Eof() para o correto funcionamento do campo memo              ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+AD7->( dbSetOrder( 1 ) ) 
+AD7->( MsGoto(0) ) 
+
+If aAutoCalend == Nil
+	DEFINE MSDIALOG oDlg TITLE cCaption FROM 9,0 TO 28,80 OF oMainWnd
+	@ 016,010 SAY  RetTitle("A3_NOME") 	SIZE 040,009 	OF oDlg PIXEL
+	@ 016,050 MSGET SA3->A3_NOME		SIZE 136,009 	OF oDlg PIXEL WHEN .F.
+
+	oGetd:=MsGetDados():New(030,005,138,311,1,"Ft320LOK2","AllwaysTrue","",.T.)
+
+	ACTIVATE MSDIALOG oDlg ON INIT EnchoiceBar(oDlg,{||nOpcA:=1,If(oGetd:TudoOk(),oDlg:End(),nOpcA:=0)},{||oDlg:End()},,aButtons)
+Else
+	If MsGetDAuto(aAutoCalend,"Ft320Lok2",{|| .t.},/*aAutoCab*/,4)
+		nOpcA := 1
+	Else
+		nOpcA := 0
+	EndIf
+EndIf
+If ( nOpcA == 1 )
+	Begin Transaction
+		For nCntFor := 1 To Len(aCols)
+			If ( nCntFor > Len(aRegistros) )
+				If ( !aCols[nCntFor][nUsado+1] )
+					RecLock("AD7",.T.)
+					oCalend:addRestri(Day(AD7->AD7_DATA),CLR_HRED,CLR_WHITE)
+				EndIf
+			Else
+				AD7->(dbGoto(aRegistros[nCntFor]))
+				RecLock("AD7",.F.)			
+			EndIf
+			If ( aCols[nCntFor][nUsado+1] ) .And. nCntFor <= Len(aRegistros)
+				oCalend:DelRestri( Day( AD7->AD7_DATA ) )			
+				AD7->(dbDelete())      
+				If ( !Empty(AD7->AD7_CODCLI) )
+					FtUltVis(AD7->AD7_CODCLI,AD7->AD7_LOJA,.T.)
+				EndIf							
+				MSMM(AD7->AD7_CODMEM,,,,2)
+			Else
+				If !( aCols[nCntFor][nUsado+1] ) 
+		
+					//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+					//³ Se alterou a data, retira a data anterior do calendario    ³
+					//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+					If GDFieldGet( "AD7_DATA", nCntFor ) <> AD7->AD7_DATA
+						oCalend:DelRestri( Day( AD7->AD7_DATA ) )
+					EndIf 					 
+				
+					For nCntFor2 := 1 To Len(aHeader)
+						If ( aHeader[nCntFor2][10] != "V" )
+							FieldPut(FieldPos(aHeader[nCntFor2][2]),aCols[nCntFor][nCntFor2])
+						EndIf					
+					Next nCntFor2
+					AD7->AD7_FILIAL := xFilial("AD7")
+					AD7->AD7_VEND	:= SA3->A3_COD
+					If ( !Empty(aCols[nCntFor][nPMemo]) )
+						MSMM(AD7->AD7_CODMEM,,,aCols[nCntFor][nPMemo],1,,,"AD7","AD7_CODMEM")
+					EndIf
+				EndIf					
+			EndIf	
+			MsUnLock()		
+			lGravou := .T. 
+		Next nCntFor
+		EvalTrigger()
+		While (GetSx8Len() > nSaveSx8)
+			ConfirmSx8()
+		EndDo
+	End Transaction
+EndIf
+While (GetSx8Len() > nSaveSx8)
+	RollBackSx8()
+EndDo                                       
+
+If lGravou .And. aAutoCalend == Nil
+	Eval(oCalend:bChangeMes)
+	Eval(oCalend:bChange) 	
+EndIf
+
+aRotina := aClone( aRotBack ) 
+                                       
+MsUnLockAll()
+RestArea(aArea)
+Return(lGravou)
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Funcao    ³Ft320LOK2 ³ Autor ³ Sergio Silveira       ³ Data ³18/01/2001³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ LinOk da Agenda do Representante Comercial                 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ Nenhum                                                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³ ExpL1: logico                                              ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Observacao³                                                            ³±±
+±±³          ³                                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function Ft320LOK2()  
+                    
+LOCAL cCodCli := GdFieldGet("AD7_CODCLI")
+LOCAL cLojCli := GdFieldGet("AD7_LOJA")
+LOCAL cCodPro := GdFieldGet("AD7_PROSPE")
+LOCAL cLojPro := GdFieldGet("AD7_LOJPRO")   
+                    
+LOCAL lRet := .T. 
+                 
+If !GdDeleted()                
+	If Empty( GdFieldGet( "AD7_TOPICO" ) ) .Or. ;
+			( (!Empty(cCodCli) .And. Empty(cLojCli)) .Or. ;
+			(!Empty(cCodPro) .And. Empty(cLojPro) ) ) .Or. ;
+			( Empty( cCodPro ) .And. Empty( cCodCli ) .And. Empty(GDFieldGet("AD7_NROPOR")))
+		lRet := .F.                
+		Help( "", 1, "OBRIGAT" ) 
+	EndIf                                 
+	
+	If lRet 
+	   If !Empty(cCodCli) .And. !Empty(cCodPro) 
+			Aviso( STR0043, STR0044, { STR0026 }, 2 ) //"Atencao"###"Informe apenas o codigo do cliente ou prospect."###"Ok"
+			lRet := .F. 
+		EndIf 	
+	EndIf 	
+EndIf 
+
+Return( lRet ) 
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Funcao    ³Ft320Vld  ³ Autor ³ Eduardo Riera         ³ Data ³16.11.1999³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Validacao da agenda do Representante Tecnico.               ³±±
+±±³          ³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³Nenhum                                                      ³±±
+±±³          ³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³ExpL1: Indica se foi validado                               ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Observacao³                                                            ³±±
+±±³          ³                                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function Ft320Vld()
+
+Local cCampo    := AllTrim(ReadVar())
+Local cConteudo := &(ReadVar())
+Local cChave    := ""
+
+Local lRetorno  := .T.
+Local lCliente  := .F.
+Local lProspect := .F.
+Local lOpor     := .F.
+Local lSeek     := .F.
+
+Local nPCodCli  := aScan(aHeader,{|x| AllTrim(x[2])=="AD7_CODCLI"})
+Local nPLoja    := aScan(aHeader,{|x| AllTrim(x[2])=="AD7_LOJA"})
+Local nPProsp   := aScan(aHeader,{|x| AllTrim(x[2])=="AD7_PROSPE"})
+Local nPLojPro  := aScan(aHeader,{|x| AllTrim(x[2])=="AD7_LOJPRO"})
+Local nPOpor    := aScan(aHeader,{|x| AllTrim(x[2])=="AD7_NROPOR"})
+
+Do Case
+	Case ( "AD7_CODCLI"$cCampo .Or. "AD7_LOJA"$cCampo )
+		cChave   := xFilial("SA1")
+		lSeek := .T.
+		If ( "AD7_CODCLI"$cCampo )
+			If Empty( cConteudo ) 
+				lSeek := .F.
+				aCols[n, nPLoja ] := Space( Len( AD7->AD7_LOJA ) ) 
+			Else 
+				If Empty( aCols[n][nPLoja] ) 
+					cChave += cConteudo 
+				Else			
+					cChave += cConteudo+aCols[n][nPLoja]
+				EndIf	
+			EndIf 
+		Else
+			cChave += aCols[n][nPCodCli]+cConteudo
+		EndIf
+		If lSeek .And. ( !SA1->(dbSeek(cChave)) )
+			lRetorno := .F.            	
+			Help(" ",1,"REGNOIS")
+		EndIf
+	Case ( "AD7_PROSPE"$cCampo .Or. "AD7_LOJPRO"$cCampo )
+		lSeek  := .T. 
+		cChave := xFilial("SUS")
+		If ( "AD7_PROSPE"$cCampo )
+			If Empty( cConteudo ) 
+				lSeek := .F.
+				aCols[n, nPLojPro ] := Space( Len( AD7->AD7_LOJPRO ) ) 
+			Else 
+				If Empty( aCols[n][nPLojPro] )
+					cChave += cConteudo 
+				Else			                                 	
+					cChave += cConteudo+aCols[n][nPLojPro]
+				EndIf	          
+			EndIf 	
+		Else
+			cChave += aCols[n][nPProsp]+cConteudo
+		EndIf
+		If lSeek .And. ( !SUS->(dbSeek(cChave)) )
+			lRetorno := .F.
+			Help(" ",1,"FT320VLD01")
+		EndIf
+	Case ( "AD7_CONTAT" $ cCampo )
+	
+	
+		SU5->(dbSetOrder(1))
+		If ( SU5->(dbSeek(xFilial("SU5")+cConteudo)) )
+		      
+			lCliente  := .F. 
+			lProspect := .F. 		
+			lOpor     := .F. 
+		    
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³ Verifica na tabela de entidades x contatos                             ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			AC8->( dbSetOrder( 2 ) ) 	
+	
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³ Pesquisa o cliente                                                     ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			If !Empty( aCols[ n, nPCodCli ] ) 
+				lCliente := AC8->( dbSeek( xFilial( "AC8" ) + "SA1" + xFilial( "SA1" ) + ;
+					PadR( aCols[ n, nPCodCli ] + aCols[ n, nPLoja ], Len( AC8->AC8_CODENT ) ) + cConteudo ) ) 
+			EndIf 	
+			 		
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³ Pesquisa o prospect                                                    ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			If !Empty( aCols[ n, nPProsp ] ) 
+				lProspect := AC8->( dbSeek( xFilial( "AC8" ) + "SUS" + xFilial( "SUS" ) + ;
+					PadR( aCols[ n, nPProsp ] + aCols[ n, nPLojPro ], Len( AC8->AC8_CODENT ) ) + cConteudo ) )
+			EndIf
+
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³ Pesquisa a oportunidade                                                ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			If !Empty( aCols[ n, nPOpor ] ) 
+				lOpor := AD9->( dbSeek( xFilial( "AD9" ) + aCols[ n, nPOpor ] + cConteudo ) ) 
+			EndIf
+			
+			If !lCliente .And. !lProspect .And. !lOpor
+				lRetorno := .F.
+				Help(" ",1,"FT320VLD02")
+			EndIf 
+			
+		Else
+			lRetorno := .F.
+			Help(" ",1,"REGNOIS")
+		EndIf
+	
+	Case ( "AD7_NROPOR" $ cCampo )
+		AD1->(dbSetOrder(1))
+		If ( AD1->(dbSeek(xFilial("AD1")+cConteudo)) )
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³ Verifica se o vendedor esta na oportunidade ou no time de vendas       ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			AD2->( dbSetOrder( 1 ) ) 
+			If ( AD1->AD1_VEND != SA3->A3_COD ) .And. !AD2->( dbSeek( xFilial( "AD2" ) + AD1->AD1_NROPOR + AD1->AD1_REVISA + SA3->A3_COD ) )
+				lRetorno := .F.
+				Help(" ",1,"FT320VLD03")
+			EndIf
+		Else
+			lRetorno := .F.
+			Help(" ",1,"REGNOIS")
+		EndIf
+EndCase
+Return(lRetorno)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Funcao    ³Ft320Btn  ³ Autor ³ Eduardo Riera         ³ Data ³16.11.1999³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Funcao auxiliar de tratamento dos botoes da area de trabalho³±±
+±±³          ³do representante comercial                                  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ExpN1: Numero do Botao                                      ³±±
+±±³          ³ExpO2: Objeto do Calendario                                 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³Nenhum                                                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Observacao³                                                            ³±±
+±±³          ³                                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function Ft320Btn(nButton,oCalend,oPanel2,oTarefa)
+
+Local aArea    := GetArea()
+Local aSavARot := If(Type("aRotina")!="U",aRotina,{})
+
+Local cSavcCad := If(Type("cCadastro")!="U",cCadastro,"")
+Local cFiltro  := ""       
+Local cModelo  := aAcessACA[ nButton, 2 ] 
+
+Local nTipoAnt := MV_PAR01
+Local nModAnt  := MV_PAR02                                                         
+
+Local dData   
+
+Pergunte( "FTA321", .F. ) 
+
+Do Case
+	Case nButton == 1
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Faz a chamada dos prospects                                            ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		dbSelectArea("SUS")
+		
+		cModelo := aAcessACA[ 2, 2 ] 
+		
+		If cModelo == "1"
+			cFiltro := "SUS->US_FILIAL=='"+xFilial("SUS")+"'.And.SUS->US_VEND=='"+SA3->A3_COD+"'"
+			Set Filter To &cFiltro			
+		ElseIf cModelo == "2"
+			Filtro := "SUS->US_FILIAL=='"+xFilial("SUS")+"'.And. ( SUS->US_VEND=='"+;
+				SA3->A3_COD+"'.Or. SUS->US_VEND=='"+ Space( Len( SUS->US_VEND ) ) + "' )"
+			Set Filter To &cFiltro			
+		ElseIf cModelo == "3"	
+			dbClearFilter() 					
+		EndIf 	
+		
+		TmkA260()
+		SUS->(dbClearFilter())		
+	Case nButton == 2                
+	
+		cModelo := aAcessACA[ 1, 2 ] 
+	
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Faz a chamada do cadastro de clientes                                  ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		dbSelectArea("SA1")         
+	    
+		If cModelo == "1"
+			cFiltro := "SA1->A1_FILIAL=='"+xFilial("SA1")+"'.And.SA1->A1_VEND=='"+;
+						SA3->A3_COD+"'"
+			Set Filter To &cFiltro			
+		ElseIf cModelo == "2"
+			cFiltro := "SA1->A1_FILIAL=='"+xFilial("SA1")+"'.And.( SA1->A1_VEND=='"+;
+						SA3->A3_COD+"'.Or.SA1->A1_VEND=='" + Space(Len(SA1->A1_VEND))+"' )"
+			Set Filter To &cFiltro			
+		ElseIf cModelo == "3"	
+			dbClearFilter() 					
+		EndIf 	
+	
+		MATA030()
+		SA1->(dbClearFilter())
+	Case nButton == 3
+		Tmka070()
+	Case nButton == 4
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Faz a chamada das oportunidades                                        ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		
+		cModelo := aAcessACA[ 5, 2 ] 
+		
+		dbSelectArea("AD1")
+
+		If cModelo == "1"
+			cFiltro := "AD1->AD1_FILIAL=='"+xFilial("AD1")+"'.And.AD1->AD1_VEND=='"+SA3->A3_COD+"'"
+			Set Filter To &cFiltro
+		ElseIf cModelo == "2"
+			cFiltro := "AD1->AD1_FILIAL=='"+xFilial("AD1")+"'.And.( AD1->AD1_VEND=='"+;
+					SA3->A3_COD+"'.Or.AD1->AD1_VEND=='" + Space(Len(AD1->AD1_VEND))+"' )"
+			Set Filter To &cFiltro			
+		ElseIf cModelo == "3"	
+			dbClearFilter() 					
+		EndIf 	
+		
+		Fata300()
+		AD1->(dbClearFilter())		
+	Case nButton == 5
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Faz a chamada dos apontamentos                                         ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		dbSelectArea("AD5")
+
+		cFiltro := "AD5->AD5_FILIAL=='"+xFilial("AD5")+"'.And.AD5->AD5_VEND=='"+SA3->A3_COD+"'"
+		Set Filter To &cFiltro			
+		
+		Fata310()
+		AD5->(dbClearFilter())		
+	Case nButton == 6
+		Ft320Age( oCalend:dDiaAtu, @oCalend )
+	Case nButton == 7
+		Ft320Task(oCalend:dDiaAtu, @oCalend)
+	Case nButton == 8	          
+		
+		dData    := oCalend:dDiaAtu
+		Pergunte( "FTA321", .T. ) 
+		
+		Do Case
+		Case MV_PAR01 == 1 
+			dDataIni := FirstDay(oCalend:dDiaAtu)
+			dDataFim := LastDay(oCalend:dDiaAtu)
+		Case MV_PAR01 == 2
+			aSemana := LimSemana( dData ) 
+			dDataIni := aSemana[1]
+			dDataFim := aSemana[2] 
+		Case MV_PAR01 == 3		
+			dDataIni := dDataFim := dData
+		EndCase	
+		
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Verifica se foi alterada a forma de exibicao das tarefas               ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If MV_PAR01 <> nTipoAnt .Or. MV_PAR02 <> nModAnt 
+			Ft320AtuTf( dDataIni, dDataFim, @oTarefa ) 
+		EndIf 			
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Atualiza o titulo                                                      ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		oPanel2:cCaption := Ft320TfCap( dDataIni, dDataFim ) 
+		oPanel2:Refresh()   
+		
+	Case nButton == 9
+	
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Efetua a chamada do pipeline                                           ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		While ConPad1( , , , "AC1", , , .F. ) 
+			Ftc010Pipe(,,,,,SA3->A3_COD)
+		EndDo  				
+		Pergunte( "FTA321", .F. ) 
+	
+	Case nButton == 10 		        
+	
+		cModelo := aAcessACA[ 6, 2 ] 
+		
+		If cModelo == "1" 
+			Fata070( , SA3->A3_GRPREP, SA3->A3_COD ) 
+		ElseIf cModelo == "2" 	
+			Fata070( .T., , SA3->A3_COD )
+		EndIf 			
+			
+	OtherWise
+		MsgStop(STR0041)	 //"Nao Disponivel"
+EndCase
+aRotina   := aSavARot
+cCadastro := cSavcCad
+RestArea(aArea)
+Return(Nil)
+
+
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Funcao    ³Ft320ChgDi³ Autor ³ Eduardo Riera         ³ Data ³ 27.10.98 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Atualiza o browse quando o dia eh alterado.                ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³ Nenhum                                                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ ExpO1: Objeto do Browse                                    ³±±
+±±³          ³ ExpO2: Objeto do Calendario                                ³±±
+±±³          ³ ExpO3: Objeto                                              ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³   DATA   ³ Programador   ³Manutencao Efetuada                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³          ³               ³                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function Ft320ChgDia(oAgenda,oCalend,oPanel,oTarefa,oPanel2)
+
+Local aArea      := GetArea()
+Local aAgenda    := {}
+Local aSemana    := {}
+
+Local dData      := oCalend:dDiaAtu
+
+Local cString    := ""
+Local cString1   := ""
+Local cString2   := ""
+
+#IFDEF TOP
+	Local cQuery     := ""
+#ENDIF
+
+Local cAliasCons := ""
+
+Local nCntFor    := 0
+Local nLinhas    := 0
+Local nLinMax    := 0
+Local nMemCols   := 0
+ 
+ 
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Calcula quantas colunas do memo podem ser exibidas no browse           ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ	
+nMemCols := ( ( oAgenda:nRight - oAgenda:nLeft ) / 7 ) - 15
+
+
+dbSelectArea("AD7")
+dbSetOrder(1)            
+
+#IFDEF TOP 
+
+	If TcSrvType() <> "AS/400"
+	
+		AD7->( dbSetOrder( 1 ) ) 
+	
+		cAliasCons := CriaTrab( , .F. ) 
+
+		cQuery := ""
+		cQuery += "SELECT AD7_HORA1, AD7_HORA2, AD7_CODMEM, AD7_TOPICO FROM " + RetSqlName( "AD7" ) + " "
+		cQuery += "WHERE "
+		cQuery += "AD7_FILIAL='" + xFilial( "AD7" ) + "' AND "
+		cQuery += "AD7_VEND='"   + SA3->A3_COD      + "' AND "
+		cQuery += "AD7_DATA='"   + DToS( dData )    + "' AND "	  		
+		cQuery += "D_E_L_E_T_<>'*' ORDER BY " + SqlOrder( AD7->( IndexKey() ) ) 
+		
+		cQuery := ChangeQuery( cQuery ) 
+		
+		dbUseArea( .T., "TOPCONN", TcGenQry( , , cQuery ), cAliasCons, .F., .T. ) 
+		
+		bWhileCond := { || .t. } 
+
+    Else
+
+#ENDIF     
+    
+    	bWhileCond := { || xFilial("AD7") == AD7->AD7_FILIAL .And.;
+				SA3->A3_COD	== AD7->AD7_VEND .And. 	dData == AD7->AD7_DATA }
+		cAliasCons := "AD7"
+		
+		AD7->( dbSetOrder( 1 ) ) 
+		AD7->( dbSeek(xFilial("AD7")+SA3->A3_COD+Dtos(dData)) ) 
+    
+#IFDEF TOP
+	EndIf
+#ENDIF           
+
+While !( cAliasCons )->( Eof() ) .And. Eval( bWhileCond ) 
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Recupera as informacoes a serem apresentadas na agenda                  ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Montagem das Colunas.                                                   ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ	
+	
+	Do Case
+	Case ((cAliasCons)->AD7_TOPICO)="1"
+		cAD7Topico := "VISITA COMERCIAL CLIENTE"
+	Case ((cAliasCons)->AD7_TOPICO)="2"
+		cAD7Topico := "VISITA TECNICA CLIENTE" 
+	Case ((cAliasCons)->AD7_TOPICO)="3"
+		cAD7Topico := "VISITA COMERCIAL PROSPECT"
+	Case ((cAliasCons)->AD7_TOPICO)="4"
+		cAD7Topico := "VISITA TECNICA PROSPECT"
+	EndCase
+	
+	cString  := (cAliasCons)->AD7_HORA1+" - "+ (cAliasCons)->AD7_HORA2
+	cString1 := cAD7Topico + CRLF
+	
+	cString2 := AllTrim(MsMM((cAliasCons)->AD7_CODMEM))
+	nLinhas  := MlCount( cString2, nMemCols ) 
+	
+	For nCntFor := 1 to nLinhas 
+		cString1 += MemoLine( cString2, nMemCols, nCntFor ) + CRLF  		
+	Next nCntFor 
+	                                 
+	nLinhas ++	                
+	nLinMax := If( nLinhas > nLinMax, nLinhas, nLinMax ) 
+	
+	cString1 := SubStr(cString1,1,Len(cString1)-2)
+	AAdd(aAgenda, { cString , cString1 })
+
+	( cAliasCons )->( dbSkip() ) 
+EndDo
+          
+#IFDEF TOP
+	dbSelectArea(cAliasCons)
+	dbCloseArea() 
+	dbSelectArea( "AD7" ) 
+#ENDIF 
+
+oPanel:SetText(DiaExtenso(oCalend:dDiaAtu)+" - "+Dtoc(oCalend:dDiaAtu) + If( oCalend:dDiaAtu == dDataBase, STR0039, "" ) )  //" ( Hoje )"
+
+oAgenda:SetArray(aAgenda)
+oAgenda:nLinhas := nLinMax 
+	
+oAgenda:GoTop() 
+oAgenda:Reset()                          
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Atualiza as tarefas                                                     ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+Do Case                
+Case MV_PAR01 == 1 
+	oPanel2:cCaption := Ft320TfCap( dData ) 
+Case MV_PAR01 == 2
+	aSemana := LimSemana( dData ) 
+	oPanel2:cCaption := Ft320TfCap( aSemana[1], aSemana[2] ) 
+	Ft320AtuTf( aSemana[1], aSemana[2], @oTarefa )   
+Case MV_PAR01 == 3		
+	oPanel2:cCaption := Ft320TfCap( dData ) 	
+	Ft320AtuTf( dData, dData, @oTarefa )       
+EndCase	
+	
+RestArea(aArea)
+Return(.T.)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Funcao    ³Ft320ChgMe³ Autor ³ Eduardo Riera         ³ Data ³ 28.10.98 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Atualiza o array com os dias alocados.                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³ Nenhum                                                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ ExpO1: Objeto do Calendario                                ³±±
+±±³          ³ ExpO2: Objeto do browse de tarefas                         ³±±
+±±³          ³ ExpO3: Objeto do browse de agenda                          ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³   DATA   ³ Programador   ³Manutencao Efetuada                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³          ³               ³                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function Ft320ChgMes(oCalend,oTarefa,oAgenda)
+
+Local aArea     := GetArea() 
+
+#IFDEF TOP
+	Local cQuery    := ""
+	Local cAliasQry := ""
+#ENDIF
+
+Local dDataIni  := FirstDay(oCalend:dDiaAtu)
+Local dDataFim  := LastDay(oCalend:dDiaAtu)
+Local dData	    := Ctod("")
+Local dRestri   := Ctod("")
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Analiza os dias alocados para troca de cor      ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+dData := dDataIni
+While ( dData<=dDataFim )
+	dData    ++
+	dRestri  := dData
+	dData	 := DataValida(dData,.T.)
+	While ( Dow(dRestri)==1 .Or. Dow(dRestri)==7 )
+		dRestri++
+	EndDo
+	If ( dData != dRestri )
+		oCalend:addRestri(Day(dRestri),CLR_HRED,CLR_WHITE)
+	EndIf
+	dData := dRestri
+EndDo
+dData := dDataFim+1
+
+#IFDEF TOP 
+
+	If TcSrvType() <> "AS/400"         
+	    
+		AD7->( dbSetOrder( 1 ) ) 
+	
+		cAliasQry := CriaTrab( , .F. ) 
+
+		cQuery := ""
+		cQuery += "SELECT AD7_DATA FROM " + RetSqlName( "AD7" ) + " "
+		cQuery += "WHERE "
+		cQuery += "AD7_FILIAL='" + xFilial( "AD7" ) + "' AND "
+		cQuery += "AD7_VEND='"   + SA3->A3_COD      + "' AND "
+		cQuery += "AD7_DATA>='"  + DToS( dDataIni ) + "' AND "	  		
+		cQuery += "AD7_DATA<='"  + DToS( dDataFim ) + "' AND "	  		
+		cQuery += "D_E_L_E_T_<>'*' ORDER BY " + SqlOrder( AD7->( IndexKey() ) ) 
+		
+		cQuery := ChangeQuery( cQuery ) 
+		
+		dbUseArea( .T., "TOPCONN", TcGenQry( , , cQuery ), cAliasQry, .F., .T. ) 
+		
+		TcSetField( cAliasQry, "AD7_DATA", "D", 8, 0 ) 
+		
+		If Alias() == cAliasQry 
+			While !( cAliasQry )->( Eof() ) 
+				If ( dData != AD7_DATA )
+					oCalend:addRestri(Day(AD7_DATA),CLR_GREEN,CLR_BLUE)
+				EndIf
+				dData := AD7_DATA
+				( cAliasQry )->( dbSkip() ) 
+			EndDo
+			
+			( cAliasQry )->( dbCloseArea() ) 
+			dbSelectArea( "AD7" ) 
+			
+        EndIf 
+	Else 	
+#ENDIF 
+
+		dbSelectArea("AD7")
+		dbSetOrder(1)
+		dbSeek(xFilial("AD7")+SA3->A3_COD+Dtos(dDataIni),.T.)
+		While ( !Eof() .And. xFilial("AD7")	 == AD7->AD7_FILIAL .And.;
+			SA3->A3_COD == AD7->AD7_VEND .And.;
+			dDataIni       <= AD7->AD7_DATA  .And.;
+			dDataFim       >= AD7->AD7_DATA )
+			If ( dData != AD7->AD7_DATA )
+				oCalend:addRestri(Day(AD7->AD7_DATA),CLR_GREEN,CLR_BLUE)
+			EndIf
+			dData := AD7->AD7_DATA
+			dbSelectArea("AD7")
+			dbSkip()
+		EndDo
+	
+#IFDEF TOP
+	EndIf		
+#ENDIF          
+
+oCalend:Refresh()
+oAgenda:Refresh() 
+              
+If MV_PAR01 == 1 
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Se a visao e por mes, Atualiza o browse de tarefas ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	Ft320AtuTf( dDataIni, dDataFim, @oTarefa )   
+EndIf 	
+
+RestArea(aArea)
+Return(.T.)
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Funcao    ³Ft320DtIni³ Autor ³ Sergio Silveira       ³ Data ³12/01/2001³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Inicializador padrao da data da agenda                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ ExpD1 := Ft320DtIni()                                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³ ExpD1 -> Data da Agenda                                    ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ Nenhum                                                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³   DATA   ³ Programador   ³Manutencao Efetuada                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³          ³               ³                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function Ft320DtIni()
+
+Local dDtIni := dDataBase 
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Se possui ddata definida, inicializa            ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+If Type( "dData" ) == "D"
+	dDtIni := dData 
+EndIf 
+
+Return( dDtIni )         
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Funcao    ³LimSemana ³ Autor ³ Sergio Silveira       ³ Data ³12/01/2001³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Devolve o inicio / Fim da semana baseado numa data         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ ExpA1 := LimSemana( ExpD1 )                                ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³ ExpA1 -> 1 - Dia inicial / 2 - Dia Final                   ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ ExpD1 -> Data referencia                                   ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³   DATA   ³ Programador   ³Manutencao Efetuada                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³          ³               ³                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function LimSemana( dData ) 
+
+Local dDataIni                           
+Local dDataFim 
+
+Local nDia := Dow( dData )
+
+dDataIni := dData - ( nDia - 1 ) 
+dDataFim := dData + ( 7 - nDia ) 
+
+Return( { dDataIni, dDataFim } ) 
+
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Funcao    ³Ft320AtuTf³ Autor ³ Sergio Silveira       ³ Data ³12/01/2001³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Atualiza o Browse de tarefas                               ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ Ft320AtuTf( ExpD1, ExpD2, ExpO1 )                          ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³ Nil                                                        ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ ExpD1 -> Data inicio / ExpD2 -> Data fim / ExpO1 ->Obj.Trf.³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³   DATA   ³ Programador   ³Manutencao Efetuada                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³          ³               ³                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function Ft320AtuTf( dDataIni, dDataFim, oTarefa ) 
+
+Local aTarefa   := {}                    
+Local aStatus   := {} 
+
+Local cString1  := ""
+Local cString2  := ""
+
+#IFDEF TOP
+	Local cQuery    := ""
+	Local cAliasQry := ""
+#ENDIF
+
+Local nCntFor   := 0
+Local nLinhas   := 0
+Local nLinMax   := 0     
+Local nMemCols  := 0 
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Calcula quantas colunas do memo podem ser exibidas no browse           ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ	
+nMemCols := ( ( oTarefa:nRight - oTarefa:nLeft ) / 7 ) - 15
+
+#IFDEF TOP
+
+	If TcSrvType() # "AS/400"
+	
+		cAliasQry := CriaTrab( , .F. ) 						
+		
+		cQuery := ""
+		cQuery += "SELECT R_E_C_N_O_ AD8RECNO FROM " + RetSqlName( "AD8" ) + " "
+		cQuery += "WHERE "
+		cQuery += "AD8_FILIAL='" + xFilial( "AD8" ) + "' AND "
+		cQuery += "AD8_CODUSR='" + SA3->A3_CODUSR   + "' AND "
+		cQuery += "AD8_DTINI>='" + DToS( dDataIni ) + "' AND "
+		cQuery += "AD8_DTINI<='" + DToS( dDataFim ) + "' AND "		
+		
+		Do Case
+		Case MV_PAR02 == 1 
+			cQuery += "AD8_STATUS<>'5' AND AD8_STATUS<>'3' AND "
+		Case MV_PAR02 == 2  
+			cQuery += "( AD8_STATUS='5' OR AD8_STATUS='3' ) AND "			
+		EndCase	
+			
+		cQuery += "D_E_L_E_T_<>'*'"	
+		
+		cQuery := ChangeQuery( cQuery ) 
+		
+		dbUseArea( .T., "TOPCONN", TcGenQry( , , cQuery ), cAliasQry, .F., .T. ) 
+		
+		TcSetField( cAliasQry, "AD8RECNO", "N", 12, 0 ) 
+		
+		If Alias() == cAliasQry
+		
+			While !( cAliasQry )->( Eof() )
+				AD8->( dbGoTo( ( cAliasQry )->AD8RECNO ) ) 
+
+				Do Case
+				Case (AD8->AD8_TOPICO)="1"
+					cAD8Topico := "FOLLOW UP"
+				Case (AD8->AD8_TOPICO)="2"
+					cAD8Topico := "AMOSTRAS" 
+				Case (AD8->AD8_TOPICO)="3"
+					cAD8Topico := "BOLETINS"
+				Case (AD8->AD8_TOPICO)="4"
+					cAD8Topico := "FOLDERS"
+				Case (AD8->AD8_TOPICO)="5"
+					cAD8Topico := "LEV.DADOS"
+				Case (AD8->AD8_TOPICO)="6"
+					cAD8Topico := "RELATORIOS"
+				EndCase
+				cString1 := cAD8Topico + CRLF
+				
+				cString2 := AllTrim(MsMM(AD8->AD8_CODMEM))
+				nLinhas  := MlCount( cString2, nMemCols ) 
+				
+				For nCntFor := 1 to nLinhas 
+					cString1 += MemoLine( cString2, nMemCols, nCntFor ) + CRLF  		
+				Next nCntFor 
+				                                 
+				nLinhas ++	                
+				nLinMax := If( nLinhas > nLinMax, nLinhas, nLinMax ) 
+				
+				cString1 := SubStr(cString1,1,Len(cString1)-2)
+				
+				AAdd(aTarefa,{ Dtoc(AD8->AD8_DTINI), cString1 })
+				( cAliasQry )->( dbSkip() ) 				 	
+			EndDo     
+			
+			( cAliasQry )->( dbCloseArea() ) 
+			dbSelectArea( "AD8" ) 
+			
+		EndIf					
+
+	Else 
+#ENDiF 
+        
+		aStatus := {}
+		AAdd( aStatus, { || AD8->AD8_STATUS != "3" .And. AD8->AD8_STATUS != "5" } )
+		AAdd( aStatus, { || AD8->AD8_STATUS == "3" .Or.  AD8->AD8_STATUS == "5" } )
+		AAdd( aStatus, { || .T. } ) 
+
+		AD8->( dbSetOrder( 2 ) ) 
+		AD8->( dbSeek(xFilial("AD8")+SA3->A3_CODUSR+DToS(dDataIni),.T.) ) 
+		While ( !AD8->( Eof() ) .And. xFilial("AD8") == AD8->AD8_FILIAL .And.;
+					AD8->AD8_CODUSR == SA3->A3_CODUSR .And. AD8->AD8_DTINI <= dDataFim )
+					
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³ Alimenta as tarefas conforme o tipo de visualizacao ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			If Eval( aStatus[ MV_PAR02 ] )    
+
+				Do Case
+				Case (AD8->AD8_TOPICO)="1"
+					cAD8Topico := "FOLLOW UP"
+				Case (AD8->AD8_TOPICO)="2"
+					cAD8Topico := "AMOSTRAS" 
+				Case (AD8->AD8_TOPICO)="3"
+					cAD8Topico := "BOLETINS"
+				Case (AD8->AD8_TOPICO)="4"
+					cAD8Topico := "FOLDERS"
+				Case (AD8->AD8_TOPICO)="5"
+					cAD8Topico := "LEV.DADOS"
+				Case (AD8->AD8_TOPICO)="6"
+					cAD8Topico := "RELATORIOS"
+				EndCase			
+				cString1 := cAD8Topico + CRLF
+				
+				cString2 := AllTrim(MsMM(AD8->AD8_CODMEM))
+				nLinhas  := MlCount( cString2, nMemCols ) 
+				
+				For nCntFor := 1 to nLinhas 
+					cString1 += MemoLine( cString2, nMemCols, nCntFor ) + CRLF  		
+				Next nCntFor 
+				                                 
+				nLinhas ++	                
+				nLinMax := If( nLinhas > nLinMax, nLinhas, nLinMax ) 
+				
+				cString1 := SubStr(cString1,1,Len(cString1)-2)
+				
+				AAdd(aTarefa,{ Dtoc(AD8->AD8_DTINI), cString1 })
+				
+			EndIf 
+			
+			AD8->( dbSkip() ) 
+		EndDo
+		
+#IFDEF TOP
+	EndIf 
+#ENDIF		
+		
+oTarefa:SetArray(aTarefa)
+oTarefa:nLinhas := nLinMax 
+
+oTarefa:GoTop()
+oTarefa:Refresh()
+
+Return( Nil )          
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Funcao    ³Ft320VldHr³ Autor ³ Sergio Silveira       ³ Data ³17/01/2001³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Validacao das horas digitadas no agendamento               ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ ExpL1 := Ft320VldHr( ExpC1, ExpC2 )                        ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³ ExpL1 -> Validacao                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ ExpC1 -> Hora inicio / ExpC2 -> Hora fim                   ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³   DATA   ³ Programador   ³Manutencao Efetuada                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³          ³               ³                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function Ft320VldHr( cHoraIni, cHoraFim ) 
+
+Local cVar := AllTrim( ReadVar() )
+Local lRet := .F.
+
+Do Case                                        
+Case "AD7_HORA1" $ cVar
+	
+	lRet := AtVldHora( cHoraIni ) 
+	
+	If lRet 
+		cHoraIni   := StrTran( cHoraIni, ":", "" ) 
+		cHoraFim   := StrTran( cHoraFim, ":", "" ) 
+		lRet := If( Empty( cHoraFim ), .T., cHoraFim >= cHoraIni )     
+		
+		If !lRet 
+			Aviso( STR0024, STR0025, { STR0026 }, 2 ) 		 //"Atencao !"###"A hora inicial deve ser igual ou inferior a final"###"Ok"
+		EndIf 
+		
+	EndIf 	
+
+Case "AD7_HORA2" $ cVar
+
+	lRet := AtVldHora( cHoraFim ) 
+	
+	If lRet 
+		cHoraIni   := StrTran( cHoraIni, ":", "" ) 
+		cHoraFim   := StrTran( cHoraFim, ":", "" ) 
+		lRet := If( Empty( cHoraIni ), .T., cHoraFim >= cHoraIni ) 
+		
+		If !lRet 
+			Aviso( STR0024, STR0027, { STR0026 }, 2 ) // Atencao  //"A hora final deve ser igual ou inferior a inicial"
+		EndIf 
+		
+	EndIf 	
+ 
+EndCase
+
+Return( lRet ) 
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Funcao    ³Ft320TfCap³ Autor ³ Sergio Silveira       ³ Data ³17/01/2001³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Devolve o titulo da janela de tarefas                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ ExpC1 := Ft320TfCap( ExpD1, ExpD2 )                        ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³ ExpC1 -> Titulo                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ ExpD1 -> Data inicio / ExpD2 -> Data fim                   ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³   DATA   ³ Programador   ³Manutencao Efetuada                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³          ³               ³                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function Ft320TfCap( dDtIni, dDtFim )
+                     
+Local aModelo  := { STR0028, STR0029, STR0030 }  //"Pendentes"###"Concluidas"###"Todas"
+Local cCaption := ""
+
+Do Case 
+Case MV_PAR01 == 1 
+	cCaption := STR0031		 //"Tarefas do Mes"
+Case MV_PAR01 == 2
+	cCaption := STR0032 + DToC( dDtIni ) + STR0033 + DToC( dDtFim )  //"Tarefas da Semana - "###" ate "
+Case MV_PAR01 == 3		
+	cCaption := STR0034 + DToC( dDtIni ) //"Tarefas da dia "
+EndCase	
+                                                                                
+cCaption += " ( " + aModelo[ MV_PAR02 ] + " ) "
+
+Return( cCaption )  
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Funcao    ³Ft320Stat ³ Autor ³ Sergio Silveira       ³ Data ³29/01/2001³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Libera ou inibe a digitacao do status                       ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ ExpL1 := Ft320Stat( )                                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³ ExpL1 -> Libera                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ Nenhum                                                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³   DATA   ³ Programador   ³Manutencao Efetuada                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³          ³               ³                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function Ft320Stat()
+
+Local lRet := .T. 
+ 
+lRet := !Empty( M->AD1_FCI ) .Or. !Empty( M->AD1_FCS )                       
+
+Return( lRet )         
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Funcao    ³Ft320AdCon³ Autor ³ Sergio Silveira       ³ Data ³26/07/2002³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³ Adiciona os contatos do cliente                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ Ft320AdCon( ExpC1, ExpC2, @ExpA1 )                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³ .T.                                                        ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ ExpC1 -> Cod. Cliente / ExpC2 -> Loja / ExpA1 -> Array no  ³±±
+±±³          ³ qual os contatos serao adicionados                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³   DATA   ³ Programador   ³Manutencao Efetuada                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³          ³               ³                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function Ft320AdCon( cCodCli, cLoja, aContatos ) 
+
+#IFDEF TOP
+	Local cAliasQry := ""
+	Local cQuery    := ""
+	Local cCodEnt   := ""
+#ENDIF
+Local cSeekAC8  := ""
+	
+#IFDEF TOP	
+	If TcSrvType() <> "AS/400"
+
+		cAliasQry := CriaTrab( , .F. ) 
+		
+		cCodEnt := PadR( cCodCli + cLoja, Len( AC8->AC8_CODENT ) )
+		
+		cQuery := "SELECT AC8_CODCON,U5_HORAV1,U5_HORAV2,U5_DIAVIS FROM "
+		cQuery += RetSqlName( "AC8" ) + " AC8," + RetSqlName( "SU5" ) + " SU5 "
+		cQuery += "WHERE "
+		cQuery += "AC8_FILIAL='" + xFilial( "AC8" ) + "' AND "
+		cQuery += "AC8_ENTIDA='SA1' AND "
+		cQuery += "AC8_FILENT='" + xFilial( "SA1" ) + "' AND "
+		cQuery += "AC8_CODENT='" + cCodEnt + "' AND "
+		cQuery += "AC8.D_E_L_E_T_<>'*' AND " 
+		cQuery += "U5_CODCONT=AC8_CODCON AND "
+		cQuery += "U5_FILIAL='"  + xFilial( "SU5" ) + "' AND "
+		cQuery += "SU5.D_E_L_E_T_<>'*'" 					
+		
+		cQuery := ChangeQuery( cQuery ) 
+		
+		dbUseArea( .T., "TOPCONN", TcGenQry(,,cQuery), cAliasQry, .F.,.T. ) 
+		
+		If Alias() == cAliasQry
+			While !Eof()
+					AAdd( aContatos, { AC8_CODCON, U5_HORAV1, U5_HORAV2, U5_DIAVIS } )
+				dbSkip() 
+			EndDo 					
+			dbCloseArea()
+		EndIf
+		dbSelectArea("AC8")
+	Else							
+#ENDIF   
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Traz os contatos do cliente                                         ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		AC8->( dbSetOrder( 2 ) ) 
+		cSeekAC8 := xFilial( "AC8" ) + "SA1" + xFilial( "SA1" ) + ;
+					PadR( cCodCli + cLoja, Len( AC8->AC8_CODENT ) )
+					
+		If AC8->( dbSeek( cSeekAC8 ) )
+		
+			While !AC8->( Eof() ) .And. cSeekAC8 == AC8->AC8_FILIAL + AC8->AC8_ENTIDA +;
+				AC8->AC8_FILENT + AC8->AC8_CODENT 
+				
+				//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+				//³ Pesquisa na tabela de contatos                                      ³
+				//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+				SU5->( dbSetOrder( 1 ) ) 
+				If SU5->( dbSeek( xFilial( "SU5" ) + AC8->AC8_CODCON ) ) 
+					AAdd( aContatos, { AC8->AC8_CODCON, SU5->U5_HORAV1, SU5->U5_HORAV2, SU5->U5_DIAVIS } )
+				EndIf 	
+					
+				AC8->( dbSkip() ) 					
+			EndDo 
+		EndIf			
+	
+#IFDEF TOP
+	EndIf 			
+#ENDIF
+
+Return( .T. ) 
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Funcao    ³Ft320Fil  ³ Autor ³ Kleber Dias Gomes     ³Data  ³16/09/2003³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Filtro da consulta dos contatos somente do cliente          ³±±
+±±³          ³ou do prospect.                                             ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³Nenhum.                                                     ³±±
+±±³          ³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³ExpL1: Indica se e valido.                                  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Uso       ³FATA320                                                     ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function Ft320Fil()
+
+Local aArea      := GetArea()
+Local aStruct    := {}
+Local aBrowse1	 := {}
+Local aTitulo1	 := {}
+Local aBrowse2	 := {}
+Local aTitulo2	 := {}
+Local aOrdem	 := {}
+Local oDlg
+Local oSeek
+Local oCol1
+Local oCol2
+Local oBrowse1
+Local oBrowse2 
+Local oOrdem
+Local cOrd
+Local oBtn1
+Local oBtn2
+Local oBtn3
+Local cArqTrab	 := ""
+Local cInd1Trab := ""
+Local cInd2Trab := ""
+Local cSeek		 := Space(30)
+Local cQuery	 := ""
+Local cAliasAC8 := "AC8"
+Local lExport	 := .F.
+Local i			 := 0
+Local nSvRecBrw := 0
+#IFNDEF TOP
+	Local cArqInd   := ""
+	Local nIndex	 := 0
+#ENDIF
+Local nPCodCli  := aScan(aHeader,{|x| AllTrim(x[2])=="AD7_CODCLI"})
+Local nPLoja    := aScan(aHeader,{|x| AllTrim(x[2])=="AD7_LOJA"})
+Local nPProsp   := aScan(aHeader,{|x| AllTrim(x[2])=="AD7_PROSPE"})
+Local nPLojPro  := aScan(aHeader,{|x| AllTrim(x[2])=="AD7_LOJPRO"})
+
+Private aRotina := { {STR0045,"A70Visual"	, 0 , 2} }	//"Visualizar"
+
+dbSelectArea("AC8")
+dbSetOrder(2)
+
+#IFDEF TOP
+	cAliasAC8:=	GetNextAlias()
+
+	cQuery := ""
+	cQuery += "SELECT DISTINCT U5_CODCONT, U5_CONTAT, SU5.R_E_C_N_O_ SU5RECNO FROM "
+	cQuery += RetSqlName("SU5") + " SU5, " + RetSqlName( "AC8" ) + " AC8 "
+	cQuery += "WHERE "
+	cQuery += "AC8.AC8_FILIAL  = '" + xFilial("AC8") + "' AND "
+	cQuery += "(AC8.AC8_ENTIDA = 'SA1' AND "
+	cQuery += "AC8.AC8_CODENT  = '" + PadR(aCols[n,nPCodCli]+aCols[n,nPLoja],Len(AC8->AC8_CODENT)) + "' OR "
+	cQuery += "AC8.AC8_ENTIDA  = 'SUS' AND "
+	cQuery += "AC8.AC8_CODENT  = '" + PadR(aCols[n,nPProsp]+aCols[n,nPLojPro],Len(AC8->AC8_CODENT)) + "') AND "
+	cQuery += "AC8.AC8_CODCON  = SU5.U5_CODCONT AND "
+	cQuery += "AC8.D_E_L_E_T_  = ' ' AND "
+	cQuery += "SU5.D_E_L_E_T_  = ' '"
+	cQuery += " ORDER BY U5_CODCONT"
+	
+	cQuery := ChangeQuery(cQuery)
+	
+	dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQuery),cAliasAC8,.T.,.T.)
+#ELSE
+	cAliasAC8 := "AC8"
+	
+	cArqInd:=	CriaTrab(,.F.)
+	
+	cQuery := "AC8_FILIAL   =='" + xFilial("AC8") + "' .And. "
+	cQuery += "((AC8_ENTIDA == 'SA1' .And. "
+	cQuery += "AC8_CODENT   == '" + PadR(aCols[n,nPCodCli]+aCols[n,nPLoja],Len(AC8->AC8_CODENT)) + "') .Or. "
+	cQuery += "(AC8_ENTIDA  == 'SUS' .And. "
+	cQuery += "AC8_CODENT   == '" + PadR(aCols[n,nPProsp]+aCols[n,nPLojPro],Len(AC8->AC8_CODENT)) + "'))"
+
+	IndRegua("AC8",cArqInd,AC8->(IndexKey()),,cQuery)
+	
+	nIndex := RetIndex("AC8")
+	dbSetIndex(cArqInd+OrdBagExt())
+	dbSetOrder(nIndex+1)
+	dbGotop()
+#ENDIF
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Monta arquivo de trabalho para armazenar os SU5 que possuem keywords   ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+AAdd(aStruct,{"TRB_CODCON" ,"C",TamSX3("U5_CODCONT")[1]})
+AAdd(aStruct,{"TRB_CONTAT" ,"C",TamSX3("U5_CONTAT")[1]})
+AAdd(aStruct,{"TRB_RECNO"  ,"N",TamSX3("U5_CODCONT")[1],0})
+
+cArqTrab := CriaTrab(aStruct,.T.)
+dbUseArea(.T.,,cArqTrab,"TRB",.F.,.F.)
+
+cInd1Trab := CriaTrab(Nil,.F.)
+IndRegua("TRB",cInd1Trab,"TRB_CODCON",,,)
+dbClearIndex()
+
+cInd2Trab := CriaTrab(Nil,.F.)
+IndRegua("TRB",cInd2Trab,"TRB_CONTAT",,,)
+dbClearIndex()
+
+dbSetIndex(cInd1Trab+OrdBagExt())
+dbSetIndex(cInd2Trab+OrdBagExt())
+dbSelectArea("TRB")
+dbSetOrder(1)
+
+dbSelectArea(cAliasAC8)
+While !Eof()
+	#IFDEF TOP
+		Reclock("TRB",.T.)
+		TRB->TRB_CODCON := (cAliasAC8)->U5_CODCONT
+		TRB->TRB_CONTAT := (cAliasAC8)->U5_CONTAT
+		TRB->TRB_RECNO  := (cAliasAC8)->SU5RECNO
+		TRB->(MsUnLock())	
+	#ELSE
+		dbSelectArea("TRB")
+		If	!dbSeek((cAliasAC8)->AC8_CODCON)
+			dbSelectArea("SU5")
+			dbSetOrder(1)
+			If dbSeek(xFilial("SU5")+(cAliasAC8)->AC8_CODCON)
+				Reclock("TRB",.T.)
+				TRB->TRB_CODCON := SU5->U5_CODCONT
+				TRB->TRB_CONTAT := SU5->U5_CONTAT
+				TRB->TRB_RECNO  := SU5->(Recno())
+				TRB->(MsUnLock())	
+			EndIf
+		EndIf
+	#ENDIF
+	dbSelectArea(cAliasAC8)
+	dbSkip()
+EndDo
+
+dbSelectArea("TRB")
+TRB->(dbGoTop())
+
+aAdd(aBrowse1,{"TRB_CODCON"})
+aAdd(aBrowse1,{"TRB_CONTAT"})
+aAdd(aBrowse2,{"TRB_CONTAT"})
+aAdd(aBrowse2,{"TRB_CODCON"})
+
+aAdd(aTitulo1,{STR0046}) //"Codigo"
+aAdd(aTitulo1,{STR0047}) //"Nome"
+aAdd(aTitulo2,{STR0047}) //"Nome"
+aAdd(aTitulo2,{STR0046}) //"Codigo
+
+aAdd(aOrdem,STR0048) //"Contato"
+aAdd(aOrdem,STR0047) //"Nome"
+
+DEFINE MSDIALOG oDlg FROM  62,15 TO 310,460 TITLE OemToAnsi(STR0049) PIXEL //"Consulta Padrao - Contatos"
+
+oBrowse1 := VCBrowse():New(10,12,166,75,,,,oDlg,,,,{|| (cSeek := Space(30),oSeek:Refresh())},{ || lExport := .T., nSvRecBrw := Recno(), oDlg:End() }, , , , , , , , ,.T.)
+oBrowse1 := oBrowse1:GetBrowse()
+oBrowse1:lLineDrag	:= .T.
+
+oBrowse2 := VCBrowse():New(10,12,166,75,,,,oDlg,,,,{|| (cSeek := Space(30),oSeek:Refresh())},{ || lExport := .T., nSvRecBrw := Recno(), oDlg:End() }, , , , , , , , ,.T.)
+oBrowse2 := oBrowse2:GetBrowse()
+oBrowse2:lLineDrag	:= .T.
+oBrowse2:Hide()
+    
+For i:=1 To Len(aBrowse1)
+	oCol1 := TCColumn():New( OemToAnsi(aTitulo1[i,1]), &("{ || "+aBrowse1[i,1]+"}"),,,, "LEFT",, .F., .F.,,,, .F., )
+	oBrowse1:AddColumn(oCol1)
+Next i
+
+For i:=1 To Len(aBrowse2)
+	oCol2 := TCColumn():New( OemToAnsi(aTitulo2[i,1]), &("{ || "+aBrowse2[i,1]+"}"),,,, "LEFT",, .F., .F.,,,, .F., )
+	oBrowse2:AddColumn(oCol2)
+Next i
+
+@ 091, 14 SAY OemToAnsi(STR0050) SIZE 42, 7 OF oDlg PIXEL 
+@ 090, 59 COMBOBOX oOrdem VAR cOrd ITEMS aOrdem ON CHANGE ;
+							(If(oOrdem:nAt==1,(dbSetOrder(1),oBrowse2:Hide()),;
+							(dbSetOrder(2),oBrowse2:Show())),;
+							dbGoTop(),;
+							oBrowse1:Refresh(),;
+							oBrowse2:Refresh(),;	
+							cSeek:=Space(30),;
+							oSeek:Refresh()) SIZE 119, 42 OF oDlg PIXEL //"Pesquisar por:"
+@ 104, 23 SAY OemToAnsi(STR0051) SIZE 32, 7 OF oDlg PIXEL //"Localizar"
+
+@ 104, 58 MSGET oSeek VAR cSeek SIZE 120, 10 OF oDlg PIXEL
+
+oSeek:bLostFocus := { || If(dbSeek(AllTrim(cSeek)),(oBrowse1:Refresh(),oBrowse2:Refresh()),)}
+
+DEFINE SBUTTON oBtn1 FROM 09, 187 TYPE 1 ENABLE OF oDlg ACTION (lExport := .t., nSvRecBrw := Recno(), oDlg:End()) // DEFAULT
+oBtn1:lAutDisable := .F.
+DEFINE SBUTTON oBtn2 FROM 23, 187 TYPE 2 ENABLE OF oDlg ACTION oDlg:End()
+DEFINE SBUTTON oBtn3 FROM 37, 187 TYPE 15 ENABLE ACTION (If(!Empty(TRB->TRB_RECNO),(dbSelectArea("SU5"),SU5->(dbGoTo(TRB->TRB_RECNO)),A70Visual("SU5",SU5->(Recno()),1),dbSelectArea("TRB")),)) OF oDlg
+
+cSeek := &(ReadVar())
+If !Empty(cSeek)
+	If !dbSeek(cSeek)
+		dbGoTo(nSvRecBrw)
+	EndIf
+Else
+	dbGoTop()
+EndIf
+cSeek := Space(30)
+
+ACTIVATE MSDIALOG oDlg
+
+If lExport
+	SU5->(dbGoto(TRB->TRB_RECNO))
+EndIf
+
+#IFDEF TOP
+	dbSelectArea(cAliasAC8)
+	dbCloseArea()
+	dbSelectArea("AC8")
+#ELSE
+	RetIndex("AC8")
+	FErase(cArqInd+OrdBagExt())
+#ENDIF
+
+dbSelectArea("TRB")
+dbCloseArea()
+FErase(cArqTrab+GetDBExtension())
+FErase(cInd1Trab+OrdBagExt())
+FErase(cInd2Trab+OrdBagExt())
+RestArea(aArea)
+
+Return(lExport)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Funcao    ³Ft320Apon ³ Autor ³Kleber Dias Gomes      ³ Data ³ 20/10/03 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Apontamentos de Custos da Agenda                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³ Nenhum                                                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³ Nenhum                                                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³   DATA   ³ Programador   ³Manutencao Efetuada                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³          ³               ³                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function Ft320Apon()
+
+Local aArea    := GetArea()
+Local aAreaSA3 := SA3->(GetArea())
+Local aRotSav  := aClone(aRotina)
+Local aColsSav := aClone(aCols)
+Local aHeaderS := aClone(aHeader)
+Local aCampos  := {}
+Local nSav     := n
+Local nPNrOpor := aScan(aHeader,{|x| AllTrim(x[2])=="AD7_NROPOR"})
+Local nPData   := aScan(aHeader,{|x| AllTrim(x[2])=="AD7_DATA"})
+Local nPCodCli := aScan(aHeader,{|x| AllTrim(x[2])=="AD7_CODCLI"})
+Local nPLoja   := aScan(aHeader,{|x| AllTrim(x[2])=="AD7_LOJA"})
+Local nPDataAP := aScan(aHeader,{|x| AllTrim(x[2])=="AD7_DATAAP"})
+Local nPVendAP := aScan(aHeader,{|x| AllTrim(x[2])=="AD7_VENDAP"})
+Local nPSeqAP  := aScan(aHeader,{|x| AllTrim(x[2])=="AD7_SEQAP"})
+
+PRIVATE aRotina := {	{ "","",0,1},; //"Pesquisar"
+						{ "","",0,2},; //"Visual"
+						{ "","",0,3},; //"Incluir"
+						{ "","",0,4},; //"Alterar"
+						{ "","",0,5}}  //"Exclusao"
+                                                   
+dbSelectArea("AD5")
+dbSetOrder(1)
+If MsSeek(xFilial("AD5")+aCols[n,nPVendAP]+DtoS(aCols[n,nPDataAP])+aCols[n,nPSeqAP])
+	aAdd(aCampos,{"AD5_VEND",""})
+	aAdd(aCampos,{"AD5_NOMVEN",""})
+	aAdd(aCampos,{"AD5_DATA",""})
+	aAdd(aCampos,{"AD5_NROPOR",""})
+	aAdd(aCampos,{"AD5_CODCLI",""})
+	aAdd(aCampos,{"AD5_LOJA",""})
+	If !Ft310Alter("AD5",AD5->(RECNO()),4,,aCampos)
+		Ft310Visua("AD5",AD5->(RECNO()),2)
+	EndIf
+	aRotina  := aClone(aRotSav)
+	aCols    := aClone(aColsSav)
+	aHeader  := aClone(aHeaderS)
+	n        := nSav
+Else
+	If !Empty(aCols[n,nPNrOpor])
+		aAdd(aCampos,{"AD5_VEND",SA3->A3_COD})
+		aAdd(aCampos,{"AD5_NOMVEN",SA3->A3_NOME})
+		aAdd(aCampos,{"AD5_DATA",aCols[n,nPData]})
+		aAdd(aCampos,{"AD5_NROPOR",aCols[n,nPNrOpor]})
+		aAdd(aCampos,{"AD5_CODCLI",""})
+		aAdd(aCampos,{"AD5_LOJA",""})
+		Ft310Inclu("AD5",AD5->(RECNO()),3,,aCampos)
+		aRotina  := aClone(aRotSav)
+		aCols    := aClone(aColsSav)
+		aHeader  := aClone(aHeaderS)
+		n        := nSav
+		aCols[n,nPVendAP]:= AD5->AD5_VEND
+		aCols[n,nPDataAP]:= AD5->AD5_DATA
+		aCols[n,nPSeqAP] := AD5->AD5_SEQUEN
+	ElseIf (!Empty(aCols[n,nPCodCli]) .And. !Empty(aCols[n,nPLoja]))
+		aAdd(aCampos,{"AD5_VEND",SA3->A3_COD})
+		aAdd(aCampos,{"AD5_NOMVEN",SA3->A3_NOME})
+		aAdd(aCampos,{"AD5_DATA",aCols[n,nPData]})
+		aAdd(aCampos,{"AD5_CODCLI",aCols[n,nPCodCli]})
+		aAdd(aCampos,{"AD5_LOJA",aCols[n,nPLoja]})
+		aAdd(aCampos,{"AD5_NROPOR",""})
+		Ft310Inclu("AD5",AD5->(RECNO()),3,,aCampos)
+		aRotina  := aClone(aRotSav)
+		aCols    := aClone(aColsSav)
+		aHeader  := aClone(aHeaderS)
+		n        := nSav
+		aCols[n,nPVendAP]:= AD5->AD5_VEND
+		aCols[n,nPDataAP]:= AD5->AD5_DATA
+		aCols[n,nPSeqAP] := AD5->AD5_SEQUEN
+	Else
+		Help(" ",1,"FT320APON")
+	EndIf
+EndIf
+
+RestArea(aAreaSA3)
+RestArea(aArea)
+
+Return(.T.)

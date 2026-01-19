@@ -1,0 +1,7 @@
+29/03/2022 - Eduardo e Guilherme
+    Fontes:
+        SO_LerXML.prw - MASTER - Atualização da prefeitura de palhoça para importar XML
+        MA410MNU.PRW - MASTER - Ajustado para validar se Chargify é RSP
+        CotacaoMex.PRW - MASTER - Correção moeda mexico
+    Patch:
+        --

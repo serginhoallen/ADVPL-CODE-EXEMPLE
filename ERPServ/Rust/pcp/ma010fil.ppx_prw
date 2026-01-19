@@ -1,0 +1,27 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Function U_MA010FIL()
+
+Local cFiltro  := " "
+Local cCodUsu  := GetMv("MV_MA010FI")
+
+
+Local cUser    := __cUserID
+
+If !cUser$cCodUsu
+	cFiltro := 'SB1->B1_MSBLQL != "1"'
+Endif
+
+Return (cFiltro)

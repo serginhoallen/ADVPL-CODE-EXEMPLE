@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="Workbench">
+	<list key="installedFeatures">
+		<item value="br.com.acandido.core.feature:1.5.0.201504181613"/>
+		<item value="br.com.acandido.statistics.feature:1.5.0.201504181754"/>
+		<item value="org.eclipse.emf.common:2.13.0.v20170609-0707"/>
+		<item value="org.eclipse.emf.ecore:2.13.0.v20170609-0707"/>
+		<item value="org.eclipse.help:2.0.103.v20150204-1700"/>
+		<item value="org.eclipse.platform:4.4.2.v20150204-1700"/>
+		<item value="org.eclipse.rcp:4.4.2.v20150204-1700"/>
+		<item value="org.eclipse.team.svn:1.1.4.I20140624-1700"/>
+		<item value="org.polarion.eclipse.team.svn.connector.svnkit16:3.0.6.I20140624-1700"/>
+		<item value="org.polarion.eclipse.team.svn.connector.svnkit17:3.0.6.I20140624-1700"/>
+		<item value="org.polarion.eclipse.team.svn.connector.svnkit18:3.0.6.I20140624-1700"/>
+		<item value="org.polarion.eclipse.team.svn.connector:3.0.6.I20140624-1700"/>
+	</list>
+	<section name="WORKBENCH_SETTINGS">
+		<list key="ENABLED_TRANSFERS">
+		</list>
+	</section>
+	<section name="ChooseWorkspaceDialogSettings">
+		<item value="125" key="DIALOG_X_ORIGIN"/>
+		<item value="134" key="DIALOG_Y_ORIGIN"/>
+	</section>
+</section>

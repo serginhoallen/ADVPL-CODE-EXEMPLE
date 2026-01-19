@@ -1,0 +1,217 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 2 "e:\protheus12\rdmake\vendas\lista2_1.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Dialog.ch"
+#line 28 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Font.ch"
+#line 29 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PTMenu.ch"
+#line 31 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Print.ch"
+#line 33 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Colors.ch"
+#line 35 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Folder.ch"
+#line 37 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\msobject.ch"
+#line 38 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\VKey.ch"
+#line 42 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\WinApi.ch"
+#line 44 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCommand.ch"
+#line 47 "protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCSS.CH"
+#line 50 "protheus.ch"
+#line 18 "e:\protheus12\rdmake\vendas\lista2_1.prw"
+Function U_Lista2A()
+
+
+
+
+
+
+Local cDesc1       := "Este programa tem como objetivo imprimir lista de preço."
+Local cDesc2       := "Dos Materias Auxiliares"
+Local cDesc3       := ""
+Local cPict        := ""
+Local titulo       := "Lista de Preços Mat Auxiliares"
+Local nLin         := 80
+
+
+Local Cabec1       := " Codigo       Descrição                       Composição   Relação   Relação  Volume      Peso        NCM          IPI      Preço 18%"
+
+Local Cabec2       := "                                              Embalagens  Embalagens Mistura        "
+Local imprime      := .T. 
+Local aOrd         := {"Cod","Descrição"}
+Private lEnd       := .F. 
+Private lAbortPrint:= .F. 
+Private CbTxt      := ""
+Private limite     := 80
+Private tamanho    := "M"
+Private nomeprog   := "Lista2A"
+Private nTipo      := 18
+Private aReturn    := { "Zebrado", 1,"Administracao",2,2,1,"",1}
+Private nLastKey   := 0
+Private cbtxt      := Space(10)
+Private cbcont     := 00
+Private CONTFL     := 01
+Private m_pag      := 01
+Private wnrel      := "Lista2A"
+Private _Prod1      := ""
+Private _Prod2      := ""
+Private _ceme1     := ""
+Private _ceme2     := ""
+
+PRIVATE cPerg	:= "PERAUX"
+AjustaSx1()
+If ! Pergunte(cPerg, .T. )
+	Return
+Endif
+
+Private cString := "SB5"
+
+dbSelectArea(cString)
+dbSetOrder(1)
+
+wnrel := SetPrint(cString,NomeProg,cPerg,@titulo,cDesc1,cDesc2,cDesc3, .T. ,aOrd, .T. ,Tamanho,, .T. )
+
+If nLastKey == 27
+	Return
+Endif
+
+SetDefault(aReturn,cString)
+
+If nLastKey == 27
+	Return
+Endif
+
+nTipo := If(aReturn[4]==1,15,18)
+
+
+
+
+
+RptStatus({|| RunReport(Cabec1,Cabec2,Titulo,nLin) },Titulo)
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function RunReport(Cabec1,Cabec2,Titulo,nLin)
+
+Local nOrdem := aReturn[8]
+
+dbSelectArea(cString)
+If nOrdem == 1
+	dbSetOrder(1)
+ElseIf nOrdem == 2
+	dbSetOrder(7)
+Endif
+
+SetRegua(RecCount())
+
+dbSeek(xFilial("SB5")+ MV_PAR01, .T. )
+While !EOF() .and.  SB5->B5_COD <= MV_PAR02
+
+	If lAbortPrint
+		PrintOut(nLin,00,"*** CANCELADO PELO OPERADOR ***",)
+		Exit
+	Endif
+
+	If nLin > 75
+		Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+		nLin := 10
+	Endif
+
+	_Prod1 := SB5->B5_COD
+	_ceme1 := SB5->B5_CEME
+
+	If SB5->B5_LISTA == "A"
+
+		If nOrdem == 1
+			If SUBSTR(_Prod1,1,9) <> SUBSTR(_Prod2,1,9)
+				PrintOut(nLin,00,"-----------------------------------------------------------------------------------------------------------------------------------------",)
+				_Prod2 := SB5->B5_COD
+				nLin := nLin + 1
+			EndIf
+		ElseIf nOrdem == 2
+			If _ceme1 <> _ceme2
+				PrintOut(nLin,00,"-----------------------------------------------------------------------------------------------------------------------------------------",)
+				_ceme2 := SB5->B5_CEME
+				nLin := nLin + 1
+			EndIf
+		Endif
+
+		PrintOut(nLin,00,AllTrim(SB5->B5_COD),)
+		PrintOut(nLin,13,"|",)
+		PrintOut(nLin,16,SUBSTR(SB5->B5_CEME,1,26),)
+		PrintOut(nLin,120,"|",)
+		PrintOut(nLin,122,SB5->B5_PRV1,"@E 999,999.99")
+		dbSelectarea("SB1")
+		dbSetorder (1)
+		dbSeek (xFilial("SB1")+SB5->B5_COD)
+		PrintOut(nLin,48,"|",)
+		PrintOut(nLin,51,SubStr(SB1->B1_RLEMB01,1,2)+" "+SubStr(SB1->B1_RLEMB01,3,4),)
+		PrintOut(nLin,58,"|",)
+		PrintOut(nLin,62,SB1->B1_XRELEMB,)
+		PrintOut(nLin,68,"|",)
+		PrintOut(nLin,70,SB1->B1_XRELPER,)
+		PrintOut(nLin,76,"|",)
+		PrintOut(nLin,78,SB1->B1_XVOL01,"@E 999.9999")
+		PrintOut(nLin,88,"|",)
+		PrintOut(nLin,90,SB1->B1_XPESO01,"@E 999.9999")
+		PrintOut(nLin,100,"|",)
+		PrintOut(nLin,102,SB1->B1_POSIPI,"@R 9999.9999")
+		PrintOut(nLin,113,"|",)
+		PrintOut(nLin,115,SB1->B1_IPI,"@R 99.99")
+		nLin := nLin + 1
+		EndIf
+
+		dbSelectArea("SB5")
+		dbSkip()
+
+
+EndDo
+
+Set( 20, "SCREEN" )
+
+
+
+
+
+If aReturn[5]==1
+	dbCommitAll()
+	Set( 24, "" )
+	OurSpool(wnrel)
+Endif
+
+MS_FLUSH()
+
+Return
+
+Static Function AjustaSX1()
+
+Local aArea := GetArea()
+PutSx1(cPerg,"01","Produto:"    ," "," ","mv_ch1","C",15,0,0,"G","","","","","mv_par01","","","","","","","","","","","","",""," ",	" "," ",{"Produto"},{"Produto"},{"Produto"})
+PutSx1(cPerg,"02","Produto até:"," "," ","mv_ch2","C",15,0,0,"G","","","","","mv_par02","","","","","","","","","","","","",""," ",	" "," ",{"Produto"},{"Produto"},{"Produto"})
+
+
+RestArea(aArea)
+
+Return

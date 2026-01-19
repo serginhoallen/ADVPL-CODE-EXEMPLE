@@ -1,0 +1,129 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xs:schema xmlns:tns="br.com.accurate.acpr.priceservices"
+  xmlns:xs="http://www.w3.org/2001/XMLSchema" version="1.0"
+  targetNamespace="br.com.accurate.acpr.priceservices"
+  xmlns:jaxb="http://java.sun.com/xml/ns/jaxb"
+  xmlns:xjc="http://java.sun.com/xml/ns/jaxb/xjc"
+  jaxb:extensionBindingPrefixes="xjc"
+  jaxb:version="1.0">
+  
+  <!-- FORCE ALL CLASSES IMPLEMENTS SERIALIZABLE -->
+    <xs:annotation>
+      <xs:appinfo>
+        <jaxb:globalBindings generateIsSetMethod="false">
+          <xjc:serializable uid="1"/>
+        </jaxb:globalBindings>
+      </xs:appinfo>
+    </xs:annotation>
+
+
+  <!-- addPrices operation -->
+  
+  <xs:element name="addPrices" type="tns:addPrices" />
+  <xs:element name="addPricesResponse" type="tns:addPricesResponse" />
+  <xs:element name="ecadPriceServiceFault" type="tns:EcadPriceServiceException" />
+  <xs:element name="product_list" type="tns:productList" />
+  <xs:element name="product" type="tns:product" />
+  <xs:element name="priceList" type="tns:priceList" />
+  <xs:element name="price" type="tns:price" />
+
+  <xs:complexType name="addPrices">
+    <xs:sequence>
+      <xs:element name="product_list" type="tns:productList" minOccurs="0" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="productList">
+    <xs:sequence>
+      <xs:element name="products" type="tns:product" minOccurs="0" maxOccurs="unbounded" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="product">
+    <xs:sequence>
+      <xs:element name="priceList" type="tns:priceList" minOccurs="0" maxOccurs="unbounded" />
+    </xs:sequence>
+    <xs:attribute name="productId" type="xs:int" />
+  </xs:complexType>
+
+  <xs:complexType name="priceList">
+    <xs:sequence>
+      <xs:element name="price" type="tns:price" minOccurs="0" maxOccurs="unbounded" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="price">
+    <xs:sequence>
+      <xs:element name="priceType" type="xs:string" minOccurs="0" />
+      <xs:element name="value" type="xs:decimal" minOccurs="0" />
+      <xs:element name="defaultPrice" type="xs:decimal" minOccurs="0" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="addPricesResponse">
+    <xs:sequence>
+      <xs:element name="result" type="xs:string" minOccurs="0" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="EcadPriceServiceException">
+    <xs:sequence>
+      <xs:element name="message" type="xs:string" minOccurs="0" />
+    </xs:sequence>
+  </xs:complexType>
+
+
+
+  <!-- integrateProductPriceFromSku operation -->
+
+  <xs:element name="integrateProductPriceFromSku">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="sku_list" type="tns:skuList" minOccurs="1" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element> 
+  
+  <xs:element name="integrateProductPriceFromSkuResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="result" type="xs:string" minOccurs="0" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="skuList" type="tns:skuList" />
+  <xs:element name="sku" type="tns:sku" />
+  <xs:element name="productPriceList" type="tns:productPriceList" />
+  <xs:element name="productPrice" type="tns:productPrice" />
+
+
+
+
+  <xs:complexType name="skuList">
+    <xs:sequence>
+      <xs:element name="sku" type="tns:sku" minOccurs="1" maxOccurs="unbounded" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="sku">
+    <xs:sequence>
+      <xs:element name="skuId" type="xs:string" minOccurs="1" />
+      <xs:element name="productPriceList" type="tns:productPriceList" minOccurs="1" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="productPriceList">
+    <xs:sequence>
+      <xs:element name="productPrice" type="tns:productPrice" minOccurs="1" maxOccurs="unbounded" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="productPrice">
+    <xs:sequence>
+      <xs:element name="priceTp" type="xs:string" minOccurs="0" />
+      <xs:element name="priceValue" type="xs:decimal" minOccurs="1" />
+      <xs:element name="storeQualifiedId" minOccurs="0" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+
+</xs:schema>

@@ -1,0 +1,68 @@
+#INCLUDE "rwmake.ch"
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³CONVC2    º Autor ³ Alexandre          º Data ³  29/07/02   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDescricao ³ Codigo gerado pelo AP5 IDE.                                º±±
+±±º          ³                                                            º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ AP5 IDE                                                    º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+
+User Function CONVC2
+
+
+SET DEVICE TO SCREEN
+
+dDATAI :=CTOD("  /  /  ")
+
+@ 0,0 TO 180,340 DIALOG oDlg1 TITLE "Atualiza Nº Ordem de Produção"
+@ 25,010 SAY "Data Inicial: " SIZE 200,12
+@ 25,040 GET dDataI SIZE 40,12 //pict "@D"
+@ 65,090 BMPBUTTON TYPE 1 ACTION Ok()// Substituido pelo assistente de conversao do AP5 IDE em 14/06/00 ==> @ 29,193 BMPBUTTON TYPE 1 ACTION Execute(Browse2)
+@ 65,120 BMPBUTTON TYPE 2 ACTION Close(oDlg1)// Substituido pelo assistente de conversao do AP5 IDE em 14/06/00 ==> @ 29,228 BMPBUTTON TYPE 2 ACTION Execute(fvolta)
+ACTIVATE DIALOG oDlg1 CENTER
+Return
+
+Static Function Ok()
+
+Processa( {|| AtualizaNOP() })
+
+Close(oDlg1)
+Return
+
+
+Static Function AtualizaNOP()
+
+cDOC   := SPACE(03)
+nPRI   := 0
+
+
+Processa({|| RunCont() },"PROCESSANDO REGISTRO...")
+Return
+
+
+Static Function RunCont
+***********************
+dbSelectArea("SC2")
+dbSetOrder(8)
+dbgotop()
+DBseek(xFilial("SC2")+DTOS(dDATAI),.T.)
+ProcRegua(RecCount())
+WHILE !EOF()
+	//	IF SC2->C2_OPD4  =='          '
+	RecLock("SC2",.F.)
+	SC2->C2_OPD4 := SUBS(SC2->C2_NUM,1,6)+SUBS(SC2->C2_ITEM,1,2)+SUBS(SC2->C2_SEQUEN,1,3)
+	MSUNLOCK("SC2")
+	//	ENDIF
+	//DbSelectArea("SC2")
+	dbskip()
+	loop
+EndDo
+Return

@@ -1,0 +1,13 @@
+aponte um inventario com a quantidade que você quer, anterior a ultima movimentação datada
+
+Para ele funcionar a SB2 = SB8 = SBF devem estar iguais
+
+processe ele
+
+apontar é nas atualizações
+
+porcessar na miscelanea 
+
+documento AJUSTLF
+
+https://www.youtube.com/watch?v=rK0dAjBmpiA

@@ -1,0 +1,9 @@
+CF:
+
+RE? = Requisição (Saída de Produto do Armazém)
+
+DE? = Devolução (Entrada de Produto no Armazém)
+
+PR? = Produção (Entrada de Produto no Armazém)
+
+https://tdn.totvs.com/pages/releaseview.action?pageId=374314575

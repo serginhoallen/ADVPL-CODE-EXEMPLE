@@ -1,0 +1,94 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"name": "TOTVS Language Debug",
+			"program": "${command:AskForProgramName}",
+			"cwb": "${workspaceFolder}",
+			"smartclientBin": "E:\\ERP_CLIENT\\SmartClient X64 - Producao\\smartclient.exe",
+			"isMultiSession": true,
+			"enableTableSync": true,
+			"programArguments": [],
+			"enableMultiThread": true,
+			"enableProfile": true,
+			"isAccessibilityMode": false,
+			"doNotShowSplash": false,
+			"openglMode": false,
+			"dpiMode": false,
+			"language": "1",
+			"ignoreFiles": true
+		},
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"cwb": "${workspaceRoot}",
+			"name": "Douglas",
+			"smartclientBin": "C:\\Users\\douglas.bittencourt\\Documents\\SmartClient X64Homol\\smartclient.exe",
+			"program": "${command:AskForProgramName}",
+			"programArguments": [],
+			"enableMultiThread": true,
+			"enableProfile": true,
+			"isMultiSession": true,
+			"isAccessibilityMode": false,
+			"doNotShowSplash": false,
+			"openglMode": false,
+			"dpiMode": false,
+			"language": "1",
+			"ignoreFiles": false,
+			"enableTableSync": true
+		}
+	],
+	"lastPrograms": [
+		{
+			"label": "sigacom",
+			"description": "<nil>"
+		},
+		{
+			"label": "SIGAADV",
+			"description": "<nil>"
+		},
+		{
+			"label": "COMPILA",
+			"description": "<nil>"
+		},
+		{
+			"label": "SIGAMDI",
+			"description": "<nil>"
+		},
+		{
+			"args": [
+				" <",
+				"nil",
+				">"
+			],
+			"label": "sigacom",
+			"description": " < nil >"
+		},
+		{
+			"args": [],
+			"label": "sigafat",
+			"description": ""
+		},
+		{
+			"label": "sigafat",
+			"description": "<nil>"
+		},
+		{
+			"label": "SIGAEST"
+		},
+		{
+			"label": "sigaCFG"
+		},
+		{
+			"label": "SIGAatf",
+			"description": "<nil>"
+		},
+		{
+			"label": "SIGAFIS",
+			"description": "<nil>"
+		}
+	],
+	"lastProgramExecuted": "SIGAatf"
+}

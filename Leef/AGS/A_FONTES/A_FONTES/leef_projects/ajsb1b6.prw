@@ -1,0 +1,41 @@
+#include "Protheus.ch"
+#include "TOTVS.CH"
+
+USER FUNCTION AJSGFA
+
+	cQuery := "SELECT G1_COD AS GF_PRODUTO,G1_COMP AS GF_COMP"
+	cQuery += ",(SELECT G2_CODIGO FROM SG2010 (NOLOCK) WHERE G2_FILIAL = '020001' AND D_E_L_E_T_ <> '*' AND G2_CODIGO = '01' AND G2_PRODUTO = G1_COD) AS GF_ROTEIRO"
+	cQuery += ",(SELECT MIN(G2_OPERAC) FROM SG2010 (NOLOCK) WHERE G2_FILIAL = '020001' AND D_E_L_E_T_ <> '*' AND G2_CODIGO = '01' AND G2_PRODUTO = G1_COD) AS GF_OPERAC"
+	cQuery += ",G2_CODIGO AS GF_ROTEIRO"
+	cQuery += ",G2_OPERAC AS GF_OPERAC"
+	cQuery += ",MIN(G2_OPERAC) AS GF_OPERAC"
+	cQuery += "FROM SG1010 (NOLOCK) INNER JOIN SG2010 (NOLOCK) ON"
+	cQuery += "G1_FILIAL = G2_FILIAL AND G1_COD = G2_PRODUTO"
+	cQuery += "WHERE SG2010.D_E_L_E_T_ <> '*'"
+	cQuery += "AND SG1010.D_E_L_E_T_ <> '*'"
+	cQuery += "AND G1_FILIAL = '020001'"
+	cQuery += "AND G2_FILIAL = '020001'"
+	cQuery += "AND LEFT(G1_COMP,2) <> 'BN'"
+	cQuery += "AND LEFT(G1_COMP,3) <> 'MOD'"
+	cQuery += "AND G2_RECURSO IN ('101','102')"
+    memowrit("C:\TEMP\QRYGFLEEF.TXT",cQuery)
+	dbUseArea( .T., 'TOPCONN', TCGENQRY(,,cQuery), "TMPB1", .F., .T.)
+	Count to nRegistros
+	DbGoTop()
+	While !(TMPB1->(Eof()))
+		if RecLock("SGF",.T.)
+			SGF->GF_FILIAL :=xFilial("SGF")
+			SGF->GF_PRODUTO:=TMPB1->GF_PRODUTO
+ 			SGF->GF_COMP   :=TMPB1->GF_COMP
+			SGF->GF_ROTEIRO:=TMPB1->GF_ROTEIRO
+			SGF->GF_OPERAC :=TMPB1->GF_OPERAC
+			SGF->GF_ROTEIRO:=TMPB1->GF_ROTEIRO
+			SGF->GF_OPERAC :=TMPB1->GF_OPERAC
+			MsUnLock()
+		ENDIF
+		TMPB1->(DbSkip())
+	Enddo
+	SET DELETED ON
+	TMPB1->(DbCloseArea())
+Return
+

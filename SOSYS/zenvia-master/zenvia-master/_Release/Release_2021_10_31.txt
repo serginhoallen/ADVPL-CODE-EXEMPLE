@@ -1,0 +1,15 @@
+31/10/2021 - Guilherme 
+    Fontes:
+        Relacionados ao novo faturamento do Chargify
+            WS_SalesInvoce.PRW
+            FatCharg.PRW
+            EnvArquis.PRW
+            EnvFat.PRW 
+            FatZenvia.PRW
+            AMATR968.PRW 
+            MA410MNU.PRW
+    SIGACFG:
+        -- 
+    Patch:
+        --
+  

@@ -1,0 +1,574 @@
+#INCLUDE "TECR560.CH"
+#DEFINE CHRCOMP If(aReturn[4]==1,15,18)
+#INCLUDE "REPORT.CH"
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Fun‡„o    ³ TECR560  ³ Autor ³ Armando M. Tessaroli  ³ Data ³ 13/03/03 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o ³ Relatorio do Cadastro de Contatos e entidades associadas   ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Sintaxe   ³ TMKR010(void)                                              ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Uso		 ³ Relatorio Personalizavel									  ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ ATUALIZACOES SOFRIDAS DESDE A CONSTRUCAO INICIAL.                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ANALISTA  ³ DATA   ³ BOPS ³MOTIVO DA ALTERACAO                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Thiago H. ³06/07/06³99276 ³Desenvolvimento relatorio personalizavel R4.³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Function TECR560()
+Local oReport				// Objeto para geracao do relatorio
+Local aArea := GetArea()	// Salva a area
+
+If !FindFunction("TRepInUse") .OR. !TRepInUse()
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Executa versao anterior do fonte³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	TECR560R3()
+Else
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Variaveis utilizadas para parametros                         ³
+	//³ Mv_Par01           // Entidade                               ³
+	//³ Mv_Par02           // Do Contato                             ³
+	//³ Mv_Par03           // Ate o Contato                          ³
+	//³ Mv_Par04           // Status do Contato - Atualizado,Nao,Ambs³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	Pergunte("ATR560",.F.)
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Interface de impressao³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	oReport := TCR560RptDef()
+	oReport:PrintDialog()
+EndIf
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Restaura a area³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+RestArea( aArea )
+Return
+
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Programa  ³TECR560   ³ Autor ³ Kleber Dias Gomes     ³ Data ³ 17/06/02 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descricao ³Impressao da Relacao de Help-Desk.                          ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³Nenhum                                                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³Nenhum                                                      ³±±
+±±³          ³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³  Data    ³ Programador   ³Manutencao efetuada                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³          ³               ³                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Function TECR560R3()
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Define Variaveis                                                        ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Local Titulo  := OemToAnsi(STR0001) //"Relacao de Help-Desk"
+Local cDesc1  := OemToAnsi(STR0002) //"Este programa ira emitir a Relacao de Help-Desk conforme os "
+Local cDesc2  := OemToAnsi(STR0003) //"parametros solicitados."
+Local cDesc3  := OemToAnsi("") //""
+Local cString := "ABK"  // Alias utilizado na Filtragem
+Local lDic    := .F. 	// Habilita/Desabilita Dicionario
+Local lComp   := .T. 	// Habilita/Desabilita o Formato Comprimido/Expandido
+Local lFiltro := .T. 	// Habilita/Desabilita o Filtro
+Local wnrel   := "TECR560"  	// Nome do Arquivo utilizado no Spool
+Local nomeprog:= "TECR560"  	// nome do programa
+
+Private Tamanho := "G"	// P/M/G
+Private Limite  := 220	// 80/132/220
+Private aOrdem  := {}	// Ordem do Relatorio
+Private cPerg   := "ATR560"  // Pergunta do Relatorio
+Private aReturn := { STR0004, 1,STR0005, 1, 2, 1, "",1 } //"Zebrado"###"Administracao"
+						//[1] Reservado para Formulario
+						//[2] Reservado para N§ de Vias
+						//[3] Destinatario
+						//[4] Formato => 1-Comprimido 2-Normal
+						//[5] Midia   => 1-Disco 2-Impressora
+						//[6] Porta ou Arquivo 1-LPT1... 4-COM1...
+						//[7] Expressao do Filtro
+						//[8] Ordem a ser selecionada
+						//[9]..[10]..[n] Campos a Processar (se houver)
+
+Private lEnd    := .F.// Controle de cancelamento do relatorio
+Private m_pag   := 1  // Contador de Paginas
+Private nLastKey:= 0  // Controla o cancelamento da SetPrint e SetDefault
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Verifica as perguntas selecionadas                           ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Pergunte(cPerg,.F.)
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Variaveis utilizadas para parametros                         ³
+//³ mv_par01        //  Chamado De                               ³
+//³ mv_par02        //  Sequencia De                             ³
+//³ mv_par03        //  Chamado Ate                              ³
+//³ mv_par04        //  Sequencia Ate                            ³
+//³ mv_par05        //  Cliente De                               ³
+//³ mv_par06        //  Loja De                                  ³
+//³ mv_par07        //  Cliente Ate                              ³
+//³ mv_par08        //  Loja Ate                                 ³
+//³ mv_par09        //  Tecnico De                               ³
+//³ mv_par10        //  Tecnico Ate                              ³
+//³ mv_par11        //  Origem(1=Chamado;2=Redirecionamento;     |
+//|                            3=Reminder;4=Agrega conhecimento) |
+//³ mv_par12        //  Data Inicio                              ³
+//³ mv_par13        //  Ocorrencia                               ³
+//³ mv_par14        //  Situacao(1=Encerrado;2=Em Aberto)        ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Envia controle para a funcao SETPRINT                        ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+wnrel:=SetPrint(cString,wnrel,cPerg,@titulo,cDesc1,cDesc2,cDesc3,lDic,aOrdem,lComp,Tamanho,lFiltro)
+If ( nLastKey==27 )
+	dbSelectArea(cString)
+	dbSetOrder(1)
+	dbClearFilter()
+	Return
+Endif
+SetDefault(aReturn,cString)
+
+RptStatus({|lEnd| ImpDet(@lEnd,wnRel,cString,nomeprog,Titulo)},Titulo)
+
+Return(.T.)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Program   ³ ImpDet   ³ Autor ³ Kleber Dias Gomes     ³ Data ³17/06/2002³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Controle de Fluxo do Relatorio.                             ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³Nenhum                                                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³Nenhum                                                      ³±±
+±±³          ³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³   DATA   ³ Programador   ³Manutencao efetuada                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³20/03/06  ³Cleber M.      ³Bops 94289 - Tratamento para imprimir campo ³±±
+±±³          ³               ³Origem somente se estiver preenchido.       ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Static Function ImpDet(lEnd,wnrel,cString,nomeprog,Titulo)
+
+Local cKey		:= ""				//Chave de ordenacao da tabela
+Local lQuery	:=	.F.				//Indica se usa query (TopConnect)
+Local cAliasABK	:= ""				//Alias do arq. ABK
+Local cAliasSA1 := ""				//Alias do arq. SA1
+Local cAliasAA1 := ""				//Alias do arq. AA1
+Local cAliasAAG := ""				//Alias do arq. AAG
+Local cQuery	:= ""				//Conteudo da query a ser executada 
+Local aSituacao	:= {STR0006,STR0007} //"ENCERRADO"###"EM ABERTO"
+Local aOrigem	:= {STR0008,STR0009,STR0010,STR0011} //"CHAMADO"###"REDIRECIONAMENTO"###"REMINDER"###"AGREGA CONHECIMENTO"
+Local aStru		:= {}				//Array c/ estrutura do arq. ABK
+Local nStru		:= 0				//Indice do laco For...Next
+Local li		:= 100 				//Contador de Linhas
+Local cQuebra	:= ""				//Indica quebra por chamado no Relat.
+Local nLi		:= 0				//Nr. de linha
+Local bFiltro	:= { || .T. }		//Codeblock a ser executado
+
+//                                     1         2         3         4         5         6         7         8         9        10        11        12        13        14        15        16        17         18        19        20        21       22
+//                			 01234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890
+Local cCabec1 := STR0012 //	"NR.CHAMADO SEQ CLIENTE   NOME                                     TECNICO NOME                           OCOR.  DESCRICAO                      ORIGEM              T.ATEND. SITUACAO"
+Local cCabec2 := STR0013 //	"LAUDO"
+//							 XXXXXXXXXX XX  XXXXXX-XX XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX XXXXXX  XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX XXXXXX XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX XXXXXXXXXXXXXXXXXXX XXXX:XX  XXXXXXXXX
+//                           XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+
+dbSelectArea(cString)
+SetRegua(LastRec())
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Selecao dos registros validos para o processamento           ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+#IFDEF TOP
+
+	ABK->(dbSetOrder(1))
+	cKey:=ABK->(IndexKey())
+
+	lQuery := .T.
+
+	cAliasABK := CriaTrab(,.F.)
+	cAliasSA1 := cAliasABK
+	cAliasAA1 := cAliasABK	
+	cAliasAAG := cAliasABK
+	
+	cQuery	:= "SELECT ABK.*, A1_COD, A1_LOJA, A1_NOME, AA1_CODTEC, AA1_NOMTEC, AAG_CODPRB, AAG_DESCRI"
+	cQuery	+= " FROM "+RetSqlName("ABK")+" ABK, "+RetSqlName("SA1")+" SA1, "+RetSqlName("AA1")+" AA1, "+RetSqlName("AAG")+" AAG"
+	cQuery	+= " WHERE ABK_FILIAL='"+xFilial("ABK")+"'"
+	cQuery	+= " AND ABK_NRCHAM	>='"+MV_PAR01+"'"
+	cQuery	+= " AND ABK_NRCHAM	<='"+MV_PAR03+"'"
+	cQuery	+= " AND ABK_SEQ	>='"+MV_PAR02+"'"
+	cQuery	+= " AND ABK_SEQ	<='"+MV_PAR04+"'"
+	cQuery	+= " AND ABK_CODCLI	>='"+MV_PAR05+"'"
+	cQuery	+= " AND ABK_CODCLI	<='"+MV_PAR07+"'"
+	cQuery	+= " AND ABK_LOJA	>='"+MV_PAR06+"'"
+	cQuery	+= " AND ABK_LOJA	<='"+MV_PAR08+"'"
+	cQuery	+= " AND ABK_CODTEC	>='"+MV_PAR09+"'"
+	cQuery	+= " AND ABK_CODTEC	<='"+MV_PAR10+"'"
+	cQuery	+= If(MV_PAR11==5,""," AND ABK_ORIGEM	='"+AllTrim(Str(MV_PAR11))+"'")
+	cQuery	+= " AND ABK_CODPRB	>='"+MV_PAR12+"'"
+	cQuery	+= " AND ABK_CODPRB	<='"+MV_PAR13+"'"
+	cQuery	+= If(MV_PAR14==3,""," AND ABK_SITUAC	='"+AllTrim(Str(MV_PAR14))+"'")
+	cQuery	+= " AND A1_FILIAL	= '" + xFilial("SA1") + "'"
+	cQuery	+= " AND A1_COD		= ABK_CODCLI"
+	cQuery	+= " AND A1_LOJA	= ABK_LOJA"
+	cQuery	+= " AND AA1_FILIAL	= '" + xFilial("AA1") + "'"
+	cQuery	+= " AND AA1_CODTEC	= ABK_CODTEC"
+	cQuery	+= " AND AAG_FILIAL	= '" + xFilial("AAG") + "'"
+	cQuery	+= " AND AAG_CODPRB	= ABK_CODPRB"
+	cQuery	+= " AND ABK.D_E_L_E_T_=' '"
+	cQuery	+= " AND SA1.D_E_L_E_T_=' '"
+	cQuery	+= " AND AA1.D_E_L_E_T_=' '"
+	cQuery	+= " AND AAG.D_E_L_E_T_=' '"
+	cQuery	+= " ORDER BY "+SqlOrder(cKey)
+
+	cQuery := ChangeQuery(cQuery)
+
+	dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQuery),cAliasABK,.T.,.T.)
+
+	aStru := ABK->(dbStruct())
+	For nStru := 1 To Len(aStru)
+		If aStru[nStru,2] <> "C"
+			TcSetField(cAliasABK,aStru[nStru,1],aStru[nStru,2],aStru[nStru,3],aStru[nStru,4])
+		EndIf
+	Next nStru
+
+#ELSE
+	
+	cArqInd	:= CriaTrab(,.F.)
+	
+	cQuery	:= "ABK_FILIAL=='"+xFilial("ABK")+"'"
+	cQuery	+= ".AND. ABK_NRCHAM>='"+MV_PAR01+"'"
+	cQuery	+= ".AND. ABK_NRCHAM<='"+MV_PAR03+"'"
+	cQuery	+= ".AND. ABK_SEQ>='"+MV_PAR02+"'"
+	cQuery	+= ".AND. ABK_SEQ<='"+MV_PAR04+"'"
+	cQuery	+= ".AND. ABK_CODCLI>='"+MV_PAR05+"'"
+	cQuery	+= ".AND. ABK_CODCLI<='"+MV_PAR07+"'"
+	cQuery	+= ".AND. ABK_LOJA>='"+MV_PAR06+"'"
+	cQuery	+= ".AND. ABK_LOJA<='"+MV_PAR08+"'"
+	cQuery	+= ".AND. ABK_CODTEC>='"+MV_PAR09+"'"
+	cQuery	+= ".AND. ABK_CODTEC<='"+MV_PAR10+"'"
+	cQuery	+= If(MV_PAR11==5,"",".AND. ABK_ORIGEM=='"+AllTrim(Str(MV_PAR11))+"'")
+	cQuery	+= ".AND. ABK_CODPRB>='"+MV_PAR12+"'"
+	cQuery	+= ".AND. ABK_CODPRB<='"+MV_PAR13+"'"
+	cQuery	+= If(MV_PAR14==3,"",".AND. ABK_SITUAC=='"+AllTrim(Str(MV_PAR14))+"'")
+
+	ABK->(dbSetOrder(1))
+	cKey := ABK->(IndexKey())
+
+	cAliasABK := "ABK"
+	cAliasSA1 := "SA1"
+	cAliasAA1 := "AA1"
+	cAliasAAG := "AAG"
+
+	dbSelectArea("ABK")
+	IndRegua("ABK",cArqInd,cKey,,cQuery)
+	dbGotop()
+
+#ENDIF
+
+If !Empty( aReturn[7] )
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Constroi um code-block a partir do filtro do usuario. ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	bFiltro := &( " { || ( cAliasABK )->( " + aReturn[ 7 ] + " ) } " )
+EndIf
+
+dbSelectArea(cAliasABK)
+
+While ( !Eof() .AND. (cAliasABK)->ABK_FILIAL==xFilial("ABK") )
+
+	If lEnd
+		@ Prow()+1,001 PSAY STR0014 //"CANCELADO PELO OPERADOR"
+		Exit
+	EndIf
+
+	If Eval( bFiltro ) 
+		If ( li > 60 )
+			li := cabec(Titulo,cCabec1,cCabec2,nomeprog,Tamanho,CHRCOMP)
+			li++
+		EndIf
+	
+		If !lQuery
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³ Posiciona os itens                                           ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			dbSelectArea("SA1")
+			dbSetOrder(1)
+			MsSeek(xFilial("SA1")+(cAliasABK)->ABK_CODCLI)
+			dbSelectArea("AA1")
+			dbSetOrder(1)
+			MsSeek(xFilial("AA1")+(cAliasABK)->ABK_CODTEC)
+			dbSelectArea("AAG")
+			dbSetOrder(1)
+			MsSeek(xFilial("AAG")+(cAliasABK)->ABK_CODPRB)
+		EndIf
+	
+		If ( cQuebra <> (cAliasABK)->ABK_NRCHAM)
+			If li > 9
+				@ li, 000 PSAY Replicate("-", Limite)
+				li++
+			EndIf
+		EndIf
+		cQuebra := (cAliasABK)->ABK_NRCHAM
+		@ li,000 PSAY (cAliasABK)->ABK_NRCHAM
+		@ li,011 PSAY (cAliasABK)->ABK_SEQ
+		@ li,015 PSAY (cAliasSA1)->A1_COD+"-"+(cAliasSA1)->A1_LOJA
+		@ li,025 PSAY (cAliasSA1)->A1_NOME
+		@ li,066 PSAY (cAliasAA1)->AA1_CODTEC
+		@ li,074 PSAY (cAliasAA1)->AA1_NOMTEC
+		@ li,105 PSAY (cAliasAAG)->AAG_CODPRB
+		@ li,112 PSAY (cAliasAAG)->AAG_DESCRI
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Valida se o campo esta preenchido    ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If Val((cAliasABK)->ABK_ORIGEM) > 0
+			@ li,143 PSAY aOrigem[Val((cAliasABK)->ABK_ORIGEM)]
+		EndIf
+		@ li,163 PSAY (cAliasABK)->ABK_TEMPO
+		@ li,172 PSAY aSituacao[Val((cAliasABK)->ABK_SITUAC)]
+		li++
+	
+		cMemo		:= MSMM((cAliasABK)->ABK_CODMEM)
+		nMemCount	:= MlCount(cMemo,220)
+		nLi			:= 0
+		
+		If !Empty(nMemCount)
+			For nLi	:= 1 To nMemCount
+				cLinha	:= MemoLine(cMemo,220,nLi)
+				If li > 60
+					li := cabec(Titulo,cCabec1,cCabec2,nomeprog,Tamanho,CHRCOMP)
+					li++
+				EndIf
+				@ li,000 PSAY cLinha
+				li++
+			Next nLi
+		EndIf
+	EndIf
+	dbSelectArea(cAliasABK)
+	dbSkip()
+	IncRegua()
+EndDo
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Restaura a integriade da rotina                              ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+If lQuery
+	dbSelectArea(cAliasABK)
+	dbCloseArea()
+	dbSelectArea("ABK")
+Else
+	dbSelectArea(cAliasABK)
+	RetIndex("ABK")
+	FErase(cArqInd+OrdBagExt())	
+EndIf
+
+Set Device To Screen
+Set Printer To
+If ( aReturn[5] = 1 )
+	dbCommitAll()
+	OurSpool(wnrel)
+EndIf
+MS_FLUSH()
+
+dbSelectArea("ABK")
+RetIndex("ABK")
+
+Return(.T.)
+
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³TCR560RptDºAutor  ³Thiago Honorato     º Data ³  06/07/06   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³Funcao para informar as celulas que serao utilizadas no relaº±±
+±±º          ³latorio                                                     º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ SIGATEC                                                    º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function TCR560RptDef()
+Local oReport											// Objeto do relatorio
+Local oSection1											// Objeto da secao 1	
+Local cAlias1	:= "ABK"								// Pega o proximo Alias Disponivel
+Local aSituacao	:= {STR0006,STR0007} //"ENCERRADO"###"EM ABERTO"
+Local aOrigem	:= {STR0008,STR0009,STR0010,STR0011} //"CHAMADO"###"REDIRECIONAMENTO"###"REMINDER"###"AGREGA CONHECIMENTO"
+
+#IFDEF TOP
+	cAlias1		:= GetNextAlias()						// Pega o proximo Alias Disponivel
+#ENDIF	
+
+DEFINE REPORT oReport NAME "TECR560" TITLE STR0001 PARAMETER "ATR560" ACTION {|oReport| TCR560PrtRpt(oReport, cAlias1)} DESCRIPTION STR0001 + STR0002
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Definido a sessao PAI                     ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	DEFINE SECTION oSection1 OF oReport TITLE STR0016 TABLES "ABK","SA1","AA1","AAG" //"Cadastro de Clientes"
+	
+		DEFINE CELL NAME "ABK_NRCHAM" 	OF oSection1 ALIAS "ABK"
+		DEFINE CELL NAME "ABK_SEQ" 		OF oSection1 ALIAS "ABK"
+		DEFINE CELL NAME "NOME"			OF oSection1 TITLE STR0015 		SIZE 30 BLOCK {|| SA1->A1_COD+"-"+SA1->A1_LOJA }	//Nome
+		DEFINE CELL NAME "A1_NOME" 		OF oSection1 ALIAS "SA1"
+		DEFINE CELL NAME "AA1_CODTEC" 	OF oSection1 ALIAS "AA1"
+		DEFINE CELL NAME "AA1_NOMTEC" 	OF oSection1 ALIAS "AA1"
+		DEFINE CELL NAME "AAG_CODPRB" 	OF oSection1 ALIAS "AAG"
+		DEFINE CELL NAME "AAG_DESCRI" 	OF oSection1 ALIAS "AAG"
+		DEFINE CELL NAME "ABK_ORIGEM" 	OF oSection1 ALIAS "ABK" 		BLOCK {|| aOrigem[Val((cAlias1)->ABK_ORIGEM)] }	
+		DEFINE CELL NAME "ABK_TEMPO" 	OF oSection1 ALIAS "ABK"
+		DEFINE CELL NAME "ABK_SITUAC" 	OF oSection1 ALIAS "ABK" 		BLOCK {|| aSituacao[Val((cAlias1)->ABK_SITUAC)] }	
+		DEFINE CELL NAME "ABK_CODMEM" 	OF oSection1 ALIAS "ABK" 		BLOCK {|| MSMM(ABK_CODMEM) } 
+
+Return oReport 
+
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³TCR560PrtRptºAutor  ³Thiago Honorato     º Data ³  06/07/06   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³Funcao para impressao do relatorio personalizavel             º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ SIGATEC                                                      º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function TCR560PrtRpt(oReport, cAlias1)
+Local cWhere1		:= "%%" 							//expressao 1
+Local cWhere2		:= "%%"								//expressao 2
+Local oSection1		:= oReport:Section(1)		   		// Define a secao 1 do relatorio
+
+#IFDEF TOP
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Query da secao 1³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	DbSelectArea("ABK")
+	DbSetOrder(1)
+	
+	If MV_PAR11 == 5
+	    cWhere1 := "%%"
+	Else
+	    cWhere1 := "%ABK_ORIGEM ='" + AllTrim(Str(MV_PAR11)) +"' AND%"
+	Endif
+	
+	If MV_PAR14 == 3
+	    cWhere2 := "%%"
+	Else
+	    cWhere2 := "%ABK_SITUAC ='" + AllTrim(Str(MV_PAR14)) +"' AND%"
+	Endif
+	
+	MakeSqlExpr("TECR560")
+	
+	BEGIN REPORT QUERY oSection1
+	
+		BeginSql alias cAlias1
+			SELECT	 ABK_NRCHAM,		ABK_SEQ   ,		ABK_ORIGEM,		ABK_TEMPO,		
+					 ABK_SITUAC,		A1_COD    ,		A1_LOJA   ,		A1_NOME  ,		 
+					 AA1_CODTEC,		AA1_NOMTEC, 	AAG_CODPRB, 	AAG_DESCRI,
+					 ABK_CODMEM
+			FROM %table:ABK% ABK,%table:SA1% SA1, %table:AA1% AA1, %table:AAG% AAG
+			WHERE	ABK_FILIAL  = %xfilial:ABK%  	AND
+				 	ABK_NRCHAM >= %exp:MV_PAR01% 	AND
+				 	ABK_NRCHAM <= %exp:MV_PAR03% 	AND
+					ABK_SEQ    >= %exp:MV_PAR02% 	AND
+					ABK_SEQ	   <= %exp:MV_PAR04% 	AND
+					ABK_CODCLI >= %exp:MV_PAR05% 	AND
+					ABK_CODCLI <= %exp:MV_PAR07% 	AND
+					ABK_LOJA   >= %exp:MV_PAR06% 	AND
+					ABK_LOJA   <= %exp:MV_PAR08% 	AND
+					ABK_CODTEC >= %exp:MV_PAR09% 	AND
+					ABK_CODTEC <= %exp:MV_PAR10% 	AND
+					%exp:cWhere1%                	
+					ABK_CODPRB >= %exp:MV_PAR12% 	AND
+					ABK_CODPRB <= %exp:MV_PAR13% 	AND
+					%exp:cWhere2%                	
+					A1_FILIAL   = %xfilial:SA1%  	AND
+					A1_COD		= ABK_CODCLI     	AND
+					A1_LOJA		= ABK_LOJA		 	AND
+					AA1_FILIAL  = %xfilial:AA1%  	AND
+					AA1_CODTEC	= ABK_CODTEC	 	AND
+					AAG_FILIAL  = %xfilial:AAG%  	AND
+					AAG_CODPRB	= ABK_CODPRB	 	AND 					
+					ABK.%notDel%				 	AND				
+					SA1.%notDel%				 	AND				
+					AA1.%notDel%				 	AND				
+					AAG.%notDel%				 	
+			ORDER BY %ORDER:ABK%
+		EndSql
+	
+	END REPORT QUERY oSection1     
+	
+	If Val( ( cAlias1 )->ABK_ORIGEM ) == 0
+		oSection1:Cell("ABK_ORIGEM"):Hide()
+	Endif
+	
+	oSection1:SetLineBreak()
+	
+	oSection1:SetHeaderSection(.T.)		//Define que o header vai ser apresentado
+#ELSE
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Utilizar a funcao MakeAdvlExpr, somente quando for utilizar o range de parametros³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	MakeAdvplExpr("ATR560")
+	
+	DbSelectArea("ABK")
+	DbSetOrder(1)
+
+	cFiltro	:= "ABK_FILIAL=='"+xFilial("ABK")+"'"
+	cFiltro	+= ".AND. ABK_NRCHAM>='"+MV_PAR01+"'"
+	cFiltro	+= ".AND. ABK_NRCHAM<='"+MV_PAR03+"'"
+	cFiltro	+= ".AND. ABK_SEQ>='"+MV_PAR02+"'"
+	cFiltro	+= ".AND. ABK_SEQ<='"+MV_PAR04+"'"
+	cFiltro	+= ".AND. ABK_CODCLI>='"+MV_PAR05+"'"
+	cFiltro	+= ".AND. ABK_CODCLI<='"+MV_PAR07+"'"
+	cFiltro	+= ".AND. ABK_LOJA>='"+MV_PAR06+"'"
+	cFiltro	+= ".AND. ABK_LOJA<='"+MV_PAR08+"'"
+	cFiltro	+= ".AND. ABK_CODTEC>='"+MV_PAR09+"'"
+	cFiltro	+= ".AND. ABK_CODTEC<='"+MV_PAR10+"'"
+	cFiltro	+= If(MV_PAR11==5,"",".AND. ABK_ORIGEM=='"+AllTrim(Str(MV_PAR11))+"'")
+	cFiltro	+= ".AND. ABK_CODPRB>='"+MV_PAR12+"'"
+	cFiltro	+= ".AND. ABK_CODPRB<='"+MV_PAR13+"'"
+	cFiltro	+= If(MV_PAR14==3,"",".AND. ABK_SITUAC=='"+AllTrim(Str(MV_PAR14))+"'")	 
+
+	oSection1:SetFilter( cFiltro )	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Posiciona os itens                                           ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	TRPosition():New(oSection1,"SA1",1,{|| xFilial("SA1") + (cAlias1)->ABK_CODCLI + (cAlias1)->ABK_LOJA})
+	TRPosition():New(oSection1,"AA1",1,{|| xFilial("AA1") + (cAlias1)->ABK_CODTEC})
+	TRPosition():New(oSection1,"AAG",1,{|| xFilial("AAG") + (cAlias1)->ABK_CODPRB})
+	
+	oSection1:SetLineBreak()	
+	
+#ENDIF	
+
+oSection1:Print()
+
+Return

@@ -1,0 +1,148 @@
+Criar tabela customizada, com registro de movimento amarrando isso.
+
+Bolinha de status.
+Status orçamento em aberto
+Status de orçamento cancelados
+Status que foi consignados total
+Quando voltar, gerar documento de entrada e pedido de venda para ser faturado.
+Status que foi faturado parcial.
+Status que foi faturado total.
+
+Colocar no orçamento o motivo de cancelamento.
+
+Rotina AF personalizada, que faz tudo.
+
+Do orçamento > gerar pedido de venda > controlar o que já foi gerado (modificando o status)
+
+Numero de serie é único para cada faturamento.
+
+####### LEVANTAMENTO DOS PONTO DE ENTRADA ##########################################################################
+TABELA  DE ORÇAMENTOS:
+SCJ - CABEÇALHO - (EQUIVALENTE SC5)
+SCK - ITENS     - (EQUIVALENTE SC6)
+
+Definir Legendas (adicionar) 
+Pontos de Entradas - 
+
+-=##################  Mata415 - Orcamento (cad) #####################=- 
+### Ponto Entrada ### 
+MA415LEG
+#####################
+Local aCores := {	{ 'ENABLE'    , STR0052 },; //'Orcamento em Aberto'
+					{ 'DISABLE'   , STR0053 },; //'Orcamento Baixado'
+					{ 'BR_PRETO'  , STR0054 },; //'Orcamento Cancelado'
+					{ 'BR_AMARELO', STR0055 },; //'Orcamento nao Orcado'
+					{ 'BR_MARROM' , STR0078 }}  //'Orcamento bloqueado'
+
+### Ponto Entrada ### 
+MA415COR
+#####################
+Local aCores	:= {{'SCJ->CJ_STATUS=="A"', 'ENABLE'},;			 	    //Orcamento em Aberto
+            	    {'SCJ->CJ_STATUS=="B"', 'DISABLE'},;				//Orcamento Baixado
+            	    {'SCJ->CJ_STATUS=="C"', 'BR_PRETO'},;				//Orcamento Cancelado
+            	    {'SCJ->CJ_STATUS=="D"', 'BR_AMARELO'},;			    //Orcamento nao Orcado
+            	    {'SCJ->CJ_STATUS=="F"', 'BR_MARROM'}}				//Orcamento bloqueado
+/*  Personalizado AF - Jom */
+aadd(aCores,{'SCJ->CJ_STATUS=="G"', 'BR_CINZA' })    //G - Status que foi consignados total
+aadd(aCores,{'SCJ->CJ_STATUS=="H"', 'BR_VIOLETA' })  //H - Status que foi faturado parcial.
+aadd(aCores,{'SCJ->CJ_STATUS=="I"', 'BR_AZUL' })     //I - Status que foi faturado total.
+
+
+############## Customização ##########
+Para Criar  no CJ_STATUS
+##################################
+C - Status de orçamento cancelados   (MOTIVO -> ZCK_MOTCAN)   - Já existe, porem tem que ter motivo... Obrg.
+G - Status que foi consignados total
+     Como ? comparando a CK com C6 sendo que o numero de nota na C6 tem que estar  preenchido em
+	 todos os itens do orçamento (SCK).
+
+Quando voltar, gerar documento de entrada e pedido de venda para ser faturado.
+H - Status que foi faturado parcial.
+I - Status que foi faturado total.
+
+
+-=##################  Mata416 - Orcamento (Efetivar - PV) #####################=- 
+### Ponto Entrada ### 
+MA415LEG
+#####################
+Local aCores := {	{ 'ENABLE'    , STR0029 },; //'Orcamento em Aberto'
+					{ 'DISABLE'   , STR0030 },; //'Orcamento Baixado'
+					{ 'BR_PRETO'  , STR0031 },; //'Orcamento Cancelado' 	
+					{ 'BR_AMARELO', STR0032 },; //'Orcamento nao Orcado'
+					{ 'BR_MARROM' , "Orcamento bloqueado"}}
+//Ponto de Entrada para alterar cores da legenda   ?
+If ExistBlock("MA415LEG")
+	aCores := ExecBlock("MA415LEG",.F.,.F.,aCores)
+Endif
+
+
+### Ponto Entrada ### 
+MA416COR
+#####################
+Local aCores := {	{ 'SCJ->CJ_STATUS=="A"'	, 'ENABLE' 		},;
+					{ 'SCJ->CJ_STATUS=="B"'	, 'DISABLE'		},;
+					{ 'SCJ->CJ_STATUS=="C"'	, 'BR_PRETO'	},;
+					{ 'SCJ->CJ_STATUS=="D"'	, 'BR_AMARELO'	},;
+					{ 'SCJ->CJ_STATUS=="F"'	, 'BR_MARROM'	}}
+/*  Personalizado AF - Jom */
+aadd(aCores,{'SCJ->CJ_STATUS=="G"', 'BR_CINZA' })    //G - Status que foi consignados total
+aadd(aCores,{'SCJ->CJ_STATUS=="H"', 'BR_VIOLETA' })  //H - Status que foi faturado parcial.
+aadd(aCores,{'SCJ->CJ_STATUS=="I"', 'BR_AZUL' })     //I - Status que foi faturado total.
+
+
+
+
+######### ROTINAS A CRIAR - PROTECAO ########################
+# MATA410 
+-  Criar rotina no PV (validar) para verificar (caso entrem direto) se o Clinte tem Orçamentos pendente de efetivação.
+
+
+############# GERANDO ORÇAMENTO ############## MATA415 #####
+* Ver como validar as TES de contgrole de terceiros quando conter Paciente,códgio do médidoc no  CRM 
+* isto irá confirmar que se trata de uma consignação.
+
+############# EFETIVAR ORÇAMENTO ############# MATA416 #####
+# no PE MTA416PV - ao efetivar criar o PV 
+
+
+######## PARAMETROS ######
+Local lShowPV 	:= SuperGetMv("MV_FATTEPO",,.T.)  #### se apresenta o mata410 para gravar na efetivação do orçamento
+If SuperGetMV("MV_ORCSLIB",,.F.)     ### Se o PV de venda já "nasce" liberado.
+	Pergunte("MTA410",.F.)
+	lLibPV := MV_PAR01==1
+EndIf
+
+
+
+####################### PROCESSO ######################################
+NO PE MT4165PV (efetivando o orçamento e gerando PV - remessa em consignação)
+USAR A TES 580   - Remessa estoque em poder de terceiros 
+
+Quando o retorno (Já na AF)
+** Questionar o Guilherme   - A Nota de envio (saida) da mercadoria em poder de terceiro é feita dentro da AF  ? 
+** Retorno de Devoluçõa é FEtira na AF , usando a TES 065  
+O retorno é feito de dentro da AF ?  sem Sim ver como inlcuir a TES 05 para fazer a operaçã correta.
+A Saida usa a TES 919 , *** verificar.
+
+
+
+
+
+
+####### ADVPL MACRTO COM ALIAS ################
+ xAliaCJ = "SCJ"
+ (&xAliaCJ)->CJ_CRM   = NIL
+ (&xAliaCJ->CJ_CRM)   = NIL
+ xAliaCJ->CJ_CRM      = NIL
+ SCJ->CJ_CRM          = "33203 "
+ &xAliaCJ->CJ_CRM     = NIL
+ &xAliaCJ->(CJ_CRM)   = NIL
+ (&xAliaCJ)->(CJ_CRM) = NIL
+ &(xAliaCJ)->(CJ_CRM) = "33203 "
+ &(xAliaCJ)->CJ_CRM   = NIL
+########################################################
+ POREM COM VARIAVEL DE MEMORIA TEM QUE SER ASSIM ?
+ xAliaCJ:="M->"
+
+  &(xAliaCJ+"CJ_CRM")
+ ######################################

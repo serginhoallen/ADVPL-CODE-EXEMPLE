@@ -1,0 +1,10 @@
+17/11/2021 - Eduardo
+    Fontes: LP520.PRW      - AMBIENTE DEVELOP - Correção para dados nulos retornar 0
+            PayPalCC.prw   - Inclusão de User-Agent para novo padrão Zenvia.
+            EnvFat.prw     - Inclusão de User-Agent para novo padrão Zenvia.
+            CancelChar.prw - Inclusão de User-Agent para novo padrão Zenvia.
+            ArqReneg.prw   - Inclusão de User-Agent para novo padrão Zenvia.
+            ArqSubs.prw    - Inclusão de User-Agent para novo padrão Zenvia.
+            DetecPag.prw   - Inclusão de User-Agent para novo padrão Zenvia.
+            AMATR968.PRW   - 
+            FatZenvia.PRW  - 

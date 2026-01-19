@@ -1,0 +1,1375 @@
+Group Divibom
+   Version=7.0
+   VSSDB=
+   HasProperties=1
+   Properties
+      BeforeApply=
+      AfterApply=
+      Icon=
+      ID=
+      Version=
+      PalmName=
+      OutPut=
+   End
+   ProjectsCount=21
+   Project Gestao de Pessoal
+      FoldersCount=8
+      Folder Fontes
+         VSSPath=Fontes
+         FilesCount=26
+         File \Protheus10\protheus_data\fontes\ml_sus.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_adv.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_ape.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_aut.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_avp.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_car.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_cexp.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_ctpr.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_decl.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_djc.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_exp.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_expe.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_ficha.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_ftc.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_iat.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_invt.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_nivt.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_pdd.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_pde.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_pdf.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_pdm.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_pdt.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_acor.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_ct.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\lanc001.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_insse.prw
+             Type=T
+         End
+      End
+      Folder Relatorios
+         VSSPath=Nova Pasta2
+         FilesCount=7
+         File \Protheus10\protheus_data\fontes\ml_540.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_rhdep.PRW
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\gestao de pessoal\relatorios\ML_RPS.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\gestao de pessoal\relatorios\segdes.prx
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\gestao de pessoal\relatorios\ML_RHFUN.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\gestao de pessoal\relatorios\rh_esal.prw
+             Type=T
+         End
+         File \Protheus10\Protheus_Data\fontes\gestao de pessoal\relatorios\ML_IRU.prw
+             Type=T
+         End
+      End
+      Folder Pontos de Entrada
+         VSSPath=Nova Pasta3
+         FilesCount=0
+      End
+      Folder Plano Saude
+         VSSPath=Nova Pasta4
+         FilesCount=3
+         File \Protheus10\protheus_data\fontes\gestao de pessoal\fontes\rh_plasau.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\gestao de pessoal\fontes\lanc002.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\gestao de pessoal\fontes\ml_sz5.prw
+             Type=T
+         End
+      End
+      Folder Integracao Word
+         VSSPath=Nova Pasta5
+         FilesCount=1
+         File \Protheus10\protheus_data\fontes\gestao de pessoal\integracao word\DV_RW1.prw
+             Type=T
+         End
+      End
+      Folder Roteiro de Calculo
+         VSSPath=Nova Pasta6
+         FilesCount=2
+         File \Protheus10\protheus_data\fontes\gestao de pessoal\roteiro de calculo\padrao.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\gestao de pessoal\roteiro de calculo\PADRA2.prw
+             Type=T
+         End
+      End
+      Folder Rotinas Automaticas
+         VSSPath=Nova Pasta7
+         FilesCount=1
+         File \Protheus10\protheus_data\fontes\gestao de pessoal\rotinas automaticas\ML_ISF.prw
+             Type=T
+         End
+      End
+      Folder Serasa
+         VSSPath=Nova Pasta8
+         FilesCount=0
+      End
+   End
+   Project OMS
+      FoldersCount=8
+      Folder Fontes
+         VSSPath=Nova Pasta1
+         FilesCount=112
+         File \Protheus10\protheus_data\fontes\kfat050.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat021.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat021a.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\bacacons.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat001b.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat001a.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat001.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat001f.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat017.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat001c.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat005e.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat005a.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat005b.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat005c.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat005d.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat005.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat001d.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat018.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kd16007.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat035.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kd16008.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat049.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat042.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kd16018.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat015y.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat004.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_indeniz.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kd06rank.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat077.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\mata410.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat094.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat117.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat149.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat076.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kd16050.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\omsr020.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kd16019.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\consz8.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\conszy.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat102.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_vlcan.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_sz9.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kfat146.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\cons_tel.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_ftac.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_valcp.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\rel_cons.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kd16011.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_inde.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_libe.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_indpg.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_frequen.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_ft001.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_ft002.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_ft003.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_bxos.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_sz2.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_bollz.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_relind.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_carta.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_szg.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_szi.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_szj.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_szk.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\rel_con2.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_impcs.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\rel_con3.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\rel_szk.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_numind.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_ftgsp.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ped_vlcs.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_tralit.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_mcent.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_estim.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_szo.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_szov.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_szoi.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_szo1.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_szod.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_szp.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\om010lok.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_szq.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_avpof.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_ctrboni.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_pagboni.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_actboni.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_geren.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_16017.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_cance.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_cusgrp.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_marprd.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_szx.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_szz.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_noinv.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_demon.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_szw.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_szwv.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_szwi.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_szw2.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_szw1.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_szwd.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_szwc.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_devge.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_claro.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_cidad.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_etqcs.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_coord.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_cpg.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\testebla.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_reind.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_650.prw
+             Type=T
+         End
+         File \Protheus10\Protheus_Data\fontes\ajucns.prw
+             Type=T
+         End
+      End
+      Folder Consultas
+         VSSPath=Nova Pasta2
+         FilesCount=2
+         File \Protheus10\protheus_data\fontes\ml_cdep.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_prsc.PRW
+             Type=T
+         End
+      End
+      Folder Relatorios
+         VSSPath=Nova Pasta3
+         FilesCount=6
+         File \Protheus10\protheus_data\fontes\ML_BEST.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_best2.PRW
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_etqc.PRW
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_etqd.PRW
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\oms\relatorio\ML_ETQF.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\oms\relatorio\DW_GER.prw
+             Type=T
+         End
+      End
+      Folder Pontos de Entrada
+         VSSPath=Nova Pasta4
+         FilesCount=3
+         File \Protheus10\protheus_data\fontes\oms\ponto de entrada\MA030ROT.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\oms\ponto de entrada\ma030but.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\oms\ponto de entrada\OM090GRV.prw
+             Type=T
+         End
+      End
+      Folder Gatilhos
+         VSSPath=Nova Pasta5
+         FilesCount=2
+         File \Protheus10\protheus_data\fontes\vl_rot.PRW
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_a7c.PRW
+             Type=T
+         End
+      End
+      Folder Concorrencia
+         VSSPath=Nova Pasta6
+         FilesCount=3
+         File \Protheus10\protheus_data\fontes\oms\concorrencia\consulta\Con_ZH.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\oms\concorrencia\fonte\ML_ZZ3.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\oms\concorrencia\fonte\dv_szh.prw
+             Type=T
+         End
+      End
+      Folder Acumulados de Venda
+         VSSPath=Nova Pasta7
+         FilesCount=4
+         File \Protheus10\protheus_data\fontes\oms\acumulado de vendas\kfat133.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\oms\acumulado de vendas\kfat133a.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\oms\acumulado de vendas\kfat133b.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\oms\acumulado de vendas\kfat133c.prw
+             Type=T
+         End
+      End
+      Folder Movimentacao de Conservadoras
+         VSSPath=Nova Pasta8
+         FilesCount=4
+         File \Protheus10\protheus_data\fontes\oms\movimentacao de conservadoras\DV_MCS.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\oms\movimentacao de conservadoras\DV_MCE.prw
+             Type=T
+         End
+         File \Protheus10\Protheus_Data\fontes\oms\movimentacao de conservadoras\dv_mcons.prw
+             Type=T
+         End
+         File \Protheus10\Protheus_Data\fontes\oms\movimentacao de conservadoras\DV_GAT.prw
+             Type=T
+         End
+      End
+   End
+   Project PalmTop
+      FoldersCount=4
+      Folder Fontes
+         VSSPath=Nova Pasta1
+         FilesCount=9
+         File \Protheus10\protheus_data\fontes\kd16014.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_desc.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dv_mpalm.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_epalv.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_ipalv.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_esupe.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\vld_ctr.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\palm\fontes\ML_AFR.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\palm\fontes\ML_ESC.prw
+             Type=T
+         End
+      End
+      Folder Relatorios
+         VSSPath=Nova Pasta2
+         FilesCount=1
+         File \Protheus10\protheus_data\fontes\ml_vermet.prw
+             Type=T
+         End
+      End
+      Folder Util
+         VSSPath=Nova Pasta3
+         FilesCount=0
+      End
+      Folder Fontes New
+         VSSPath=Nova Pasta4
+         FilesCount=4
+         File \Protheus10\protheus_data\fontes\palm\ML_MIP.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\palm\ML_EXPV.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\palm\ML_PLM.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\palm\ML_EXSUP.prw
+             Type=T
+         End
+      End
+   End
+   Project Contabilidade
+      FoldersCount=1
+      Folder Fontes
+         VSSPath=Nova Pasta1
+         FilesCount=8
+         File \Protheus10\protheus_data\fontes\chkct2seq.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ctbcust.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_sz6.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_rct2.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_pa.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_ncc.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_ndf.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_ra.prw
+             Type=T
+         End
+      End
+   End
+   Project Financeiro
+      FoldersCount=3
+      Folder Fontes
+         VSSPath=Nova Pasta1
+         FilesCount=25
+         File \Protheus10\protheus_data\fontes\kd16001.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_bol.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\kd16005.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\credsul.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\matr540.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\lojr190.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_cnab.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_altcp.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_sci.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\vld_user.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\fa070tit.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\fina200.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_590.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\fa080tit.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\seqcnab2.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_170.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_572002.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_sldset.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_510.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_ldig.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\al_ven.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\al_ven1.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ML_FN560.PRW
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\MLFINR560.PRW
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\MLFINR565.PRW
+             Type=T
+         End
+      End
+      Folder Ponto de Entrada
+         VSSPath=Nova Pasta2
+         FilesCount=1
+         File \Protheus10\protheus_data\fontes\financeiro\ponto de entrada\mt100ge2.prw
+             Type=T
+         End
+      End
+      Folder Relatorios
+         VSSPath=Nova Pasta3
+         FilesCount=1
+         File \Protheus10\protheus_data\fontes\ml_cadcli.PRW
+             Type=T
+         End
+      End
+   End
+   Project Estoque
+      FoldersCount=2
+      Folder Fontes
+         VSSPath=Nova Pasta1
+         FilesCount=8
+         File \Protheus10\protheus_data\fontes\kest002.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_ctbes.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\difsaldo.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\acesaldo.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_marcon.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_usrmi.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_usrm2.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_prsd3.prw
+             Type=T
+         End
+      End
+      Folder Relatorios
+         VSSPath=Nova Pasta2
+         FilesCount=2
+         File \Protheus10\protheus_data\fontes\estoque_custos\relatorios\ML_MC2.PRW
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\estoque_custos\relatorios\ML_ETPA.prw
+             Type=T
+         End
+      End
+   End
+   Project Fiscal
+      FoldersCount=3
+      Folder Fontes
+         VSSPath=Nova Pasta1
+         FilesCount=3
+         File \Protheus10\protheus_data\fontes\ml_932.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_930.prw
+             Type=T
+         End
+         File \Protheus10\Protheus_Data\fontes\ml_931.prw
+             Type=T
+         End
+      End
+      Folder Pontos de Entrada
+         VSSPath=Nova Pasta2
+         FilesCount=0
+      End
+      Folder Relatorios
+         VSSPath=Nova Pasta3
+         FilesCount=0
+      End
+   End
+   Project Bacas
+      FoldersCount=1
+      Folder Fontes
+         VSSPath=Nova Pasta1
+         FilesCount=18
+         File \Protheus10\protheus_data\fontes\ajuind.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ajusf2.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ajuatf.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\pack.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ajunewcod.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ajufrq.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ajdesco.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\aitensnf.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\baccli.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\baccsv.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\bacadm.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ajucan.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\baccor.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\bacgli.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ajusc6.PRW
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\bacszm.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\bacszn.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\baca\AJUA1.prw
+             Type=T
+         End
+      End
+   End
+   Project Manutenção de Ativos
+      FoldersCount=3
+      Folder Relatorios
+         VSSPath=Nova Pasta1
+         FilesCount=11
+         File \Protheus10\protheus_data\fontes\manutencao de ativos\relatorios\mltr675.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\manutencao de ativos\relatorios\ev_cliuc.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\manutencao de ativos\relatorios\ev_como.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\manutencao de ativos\relatorios\EV_CONEST.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\manutencao de ativos\relatorios\ev_cons.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\manutencao de ativos\relatorios\ev_conscli.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\manutencao de ativos\relatorios\ev_oscons.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\manutencao de ativos\relatorios\ev_relcon.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\manutencao de ativos\relatorios\ML_CLICON.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\manutencao de ativos\relatorios\ML_780.PRW
+             Type=T
+         End
+         File \Protheus10\Protheus_Data\fontes\manutencao de ativos\relatorios\ML_OS.prw
+             Type=T
+         End
+      End
+      Folder Pontos de Entrada
+         VSSPath=Nova Pasta2
+         FilesCount=1
+         File \Protheus10\Protheus_Data\fontes\manutencao de ativos\pontos de entrada\MNTA4204.prw
+             Type=T
+         End
+      End
+      Folder Fontes
+         VSSPath=Nova Pasta3
+         FilesCount=2
+         File \Protheus10\protheus_data\fontes\manutencao de ativos\ev_inden.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\manutencao de ativos\cli_st9.prw
+             Type=T
+         End
+      End
+   End
+   Project Projeto DMIS
+      FoldersCount=3
+      Folder Fontes
+         VSSPath=Nova Pasta1
+         FilesCount=3
+         File \Protheus10\protheus_data\fontes\dmis\fontes\ev_cst9.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dmis\fontes\ml_dmis.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dmis\fontes\ml_szl.prw
+             Type=T
+         End
+      End
+      Folder metas
+         VSSPath=Nova Pasta2
+         FilesCount=9
+         File \Protheus10\protheus_data\fontes\dmis\metas\ML_METAX.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dmis\metas\ml_meta1.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dmis\metas\ml_meta2.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dmis\metas\ml_meta.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dmis\metas\ml_metac.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dmis\metas\ml_metad.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dmis\metas\ml_metai.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dmis\metas\ml_metap.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\dmis\metas\ml_metav.prw
+             Type=T
+         End
+      End
+      Folder Relatorios
+         VSSPath=Nova Pasta3
+         FilesCount=1
+         File \Protheus10\protheus_data\fontes\dmis\relatorios\confdmis.prw
+             Type=T
+         End
+      End
+   End
+   Project Cons. Sintegra
+      FoldersCount=1
+      Folder Fontes
+         VSSPath=Nova Pasta1
+         FilesCount=2
+         File \Protheus10\protheus_data\fontes\ml_csint.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_csinc.prw
+             Type=T
+         End
+      End
+   End
+   Project Call Center
+      FoldersCount=5
+      Folder Fontes
+         VSSPath=Nova Pasta1
+         FilesCount=6
+         File \Protheus10\protheus_data\fontes\ml_sincc.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\atuPros.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_nomcl.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_prsp.PRW
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\cons_sus.PRW
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\call center\ML_ZZ2.prw
+             Type=T
+         End
+      End
+      Folder Pontos de Entrada
+         VSSPath=Nova Pasta2
+         FilesCount=4
+         File \Protheus10\protheus_data\fontes\call center\ponto de entrada\tk260rot.prw
+             Type=T
+         End
+         File \Protheus10\Protheus_Data\fontes\call center\ponto de entrada\TMK260OK.prw
+             Type=T
+         End
+         File \Protheus10\Protheus_Data\fontes\call center\ponto de entrada\TMK260D.prw
+             Type=T
+         End
+         File \Protheus10\Protheus_Data\fontes\call center\ponto de entrada\TMK260.prw
+             Type=T
+         End
+      End
+      Folder Relatorios
+         VSSPath=Nova Pasta3
+         FilesCount=2
+         File \Protheus10\protheus_data\fontes\dv_prosp.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\ml_etqp.PRW
+             Type=T
+         End
+      End
+      Folder Consultas
+         VSSPath=Nova Pasta4
+         FilesCount=1
+         File \Protheus10\protheus_data\fontes\dv_dtvnc.PRW
+             Type=T
+         End
+      End
+      Folder Gatilhos
+         VSSPath=Nova Pasta5
+         FilesCount=1
+         File \Protheus10\protheus_data\fontes\call center\gatilhos\U030CGC.prw
+             Type=T
+         End
+      End
+   End
+   Project Util
+      FoldersCount=1
+      Folder fontes
+         VSSPath=Nova Pasta1
+         FilesCount=20
+         File \Protheus10\protheus_data\fontes\util\_UpLoad.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\util\ArqTrb.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\util\ch_bal.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\util\ch_liv.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\util\ch_raz.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\util\ch_rnf.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\util\GravaSX1.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\util\janela.PRW
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\util\ml_ajumt.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\util\OrdAuto.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\util\showarray.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\util\showtrb.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\util\SalvaAmb.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\util\ValPerg.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\util\ML_SRArea.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\util\ML_ETJ.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\util\ML_SE3.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\util\_QuebraTxt.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\util\MsRelToHtml.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\util\_Log.prw
+             Type=T
+         End
+      End
+   End
+   Project Faturamento
+      FoldersCount=4
+      Folder Fontes
+         VSSPath=Nova Pasta1
+         FilesCount=2
+         File \Protheus10\protheus_data\fontes\ml_nfdiv.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\AJUSNT.PRW
+             Type=T
+         End
+      End
+      Folder Relatorios
+         VSSPath=Nova Pasta2
+         FilesCount=3
+         File \Protheus10\protheus_data\fontes\faturamento\relatorio\ml_ped.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\faturamento\relatorio\ML_FCT.prw
+             Type=T
+         End
+         File \Protheus10\Protheus_Data\fontes\faturamento\relatorio\ml_550.prw
+             Type=T
+         End
+      End
+      Folder Pontos de Entrada
+         VSSPath=Nova Pasta3
+         FilesCount=8
+         File \Protheus10\protheus_data\fontes\faturamento\ponto de entrada\A410CONS.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\faturamento\ponto de entrada\sf2520e.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\faturamento\ponto de entrada\m460fim.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\faturamento\ponto de entrada\msd2460.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\faturamento\ponto de entrada\msd2520.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\faturamento\ponto de entrada\mta410.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\faturamento\ponto de entrada\mta410e.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\faturamento\ponto de entrada\sf2460i.prw
+             Type=T
+         End
+      End
+      Folder Gatilhos
+         VSSPath=Nova Pasta4
+         FilesCount=1
+         File \Protheus10\protheus_data\fontes\ml_lin.prw
+             Type=T
+         End
+      End
+   End
+   Project Controle Documentos
+      FoldersCount=3
+      Folder Fontes
+         VSSPath=Nova Pasta1
+         FilesCount=3
+         File \Protheus10\protheus_data\fontes\controle de documentos\fontes\ml_zz0.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\controle de documentos\fontes\ML_RtD.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\controle de documentos\fontes\ML_CnD.prw
+             Type=T
+         End
+      End
+      Folder Relatorios
+         VSSPath=Nova Pasta2
+         FilesCount=1
+         File \Protheus10\protheus_data\fontes\controle de documentos\relatorio\ml_prtdoc.prw
+             Type=T
+         End
+      End
+      Folder Consultas
+         VSSPath=Nova Pasta3
+         FilesCount=0
+      End
+   End
+   Project Vendas
+      FoldersCount=3
+      Folder Fontes
+         VSSPath=Nova Pasta1
+         FilesCount=0
+      End
+      Folder Relatorios
+         VSSPath=Nova Pasta2
+         FilesCount=1
+         File \Protheus10\protheus_data\fontes\ml_clfr.PRW
+             Type=T
+         End
+      End
+      Folder Ponto de Entrada
+         VSSPath=Nova Pasta3
+         FilesCount=0
+      End
+   End
+   Project TMS
+      FoldersCount=1
+      Folder Fontes
+         VSSPath=Nova Pasta1
+         FilesCount=1
+         File \Protheus10\protheus_data\fontes\tms\fontes\ML_LGC.prw
+             Type=T
+         End
+      End
+   End
+   Project Field Servide
+      FoldersCount=4
+      Folder Fontes
+         VSSPath=Nova Pasta1
+         FilesCount=2
+         File \Protheus10\protheus_data\fontes\field service\fontes\ML_FS1.prw
+             Type=T
+         End
+         File \Protheus10\protheus_data\fontes\field service\fontes\ML_FS2.prw
+             Type=T
+         End
+      End
+      Folder Relatorios
+         VSSPath=Nova Pasta2
+         FilesCount=1
+         File \Protheus10\Protheus_Data\fontes\field service\relatorios\MT_450.prw
+             Type=T
+         End
+      End
+      Folder Ponto de Entrada
+         VSSPath=Nova Pasta3
+         FilesCount=1
+         File \Protheus10\Protheus_Data\fontes\field service\ponto de entrada\tc450rot.prw
+             Type=T
+         End
+      End
+      Folder EDI
+         VSSPath=Nova Pasta4
+         FilesCount=0
+      End
+   End
+   Project NF-e
+      FoldersCount=1
+      Folder Fontes
+         VSSPath=Nova Pasta1
+         FilesCount=3
+         File \Protheus10\protheus_data\fontes\oms\Serasa\ML_C2S.prw
+             Type=T
+         End
+         File \Protheus10\Protheus_Data\fontes\nfe\danfeii.prw
+             Type=T
+         End
+         File \Protheus10\Protheus_Data\fontes\nfe\nfesefaz.prw
+             Type=T
+         End
+      End
+   End
+   Project Tmp
+      FoldersCount=1
+      Folder Fontes
+         VSSPath=Nova Pasta1
+         FilesCount=4
+         File \Protheus10\Protheus_Data\fontes\testes(excluir)\TST_PRF.prw
+             Type=T
+         End
+         File \Protheus10\Protheus_Data\fontes\TMP\AJU_SF3.prw
+             Type=T
+         End
+         File \Protheus10\Protheus_Data\fontes\TMP\PLA_VND.PRW
+             Type=T
+         End
+         File \Protheus10\Protheus_Data\fontes\TMP\PLA_CMP.PRW
+             Type=T
+         End
+      End
+   End
+   Project Gerencia
+      FoldersCount=1
+      Folder Relatorios
+         VSSPath=Nova Pasta1
+         FilesCount=1
+         File \Protheus10\Protheus_Data\fontes\gerencia\relatorios\ML_GN1.prw
+             Type=T
+         End
+      End
+   End
+End

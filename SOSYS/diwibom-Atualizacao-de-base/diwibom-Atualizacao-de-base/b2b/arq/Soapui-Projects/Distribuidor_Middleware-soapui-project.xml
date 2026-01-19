@@ -1,0 +1,1704 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:soapui-project id="3790ce18-dfcf-432c-82ff-669fa5516433" activeEnvironment="Default" name="Distribuidor => Middleware" resourceRoot="" soapui-version="5.3.0" abortOnError="false" runType="SEQUENTIAL" xmlns:con="http://eviware.com/soapui/config"><con:settings/><con:interface xsi:type="con:WsdlInterface" id="8efdf8c6-57dd-4f28-8b6a-09767ead1910" wsaVersion="NONE" name="TrackingServices" type="wsdl" bindingName="{http://www.accurate.com/acec/TrackingServices}TrackingServicesBinding" soapVersion="1_1" anonymous="optional" definition="file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/AcecServices/TrackingServices.wsdl" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:settings/><con:definitionCache type="TEXT" rootPart="file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/AcecServices/TrackingServices.wsdl"><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/AcecServices/TrackingServices.wsdl</con:url><con:content><![CDATA[<wsdl:definitions name="TrackingServices" targetNamespace="http://www.accurate.com/acec/TrackingServices" xmlns:client="http://www.accurate.com/acec/TrackingServices" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:err="http://www.accurate.com/acec/ErrorLog" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/">
+  <wsdl:types>
+    <xsd:schema>
+      <xsd:import namespace="http://www.accurate.com/acec/TrackingServices" schemaLocation="schemas/TrackingServices.xsd"/>
+      <xsd:import namespace="http://www.accurate.com/acec/ErrorLog" schemaLocation="schemas/ErrorLog.xsd"/>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="CaptureTrackingRequestMessage">
+    <wsdl:part name="payload" element="client:captureTrackingRequest"/>
+  </wsdl:message>
+  <wsdl:message name="CaptureTrackingResponseMessage">
+    <wsdl:part name="payload" element="client:captureTrackingResponse"/>
+  </wsdl:message>
+  <wsdl:message name="CaptureTrackingFaultMessage">
+    <wsdl:part name="payload" element="err:error"/>
+  </wsdl:message>
+  <wsdl:portType name="TrackingServices">
+    <wsdl:operation name="captureTracking">
+      <wsdl:input message="client:CaptureTrackingRequestMessage"/>
+      <wsdl:output message="client:CaptureTrackingResponseMessage"/>
+      <wsdl:fault name="captureTrackingFault" message="client:CaptureTrackingFaultMessage"/>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="TrackingServicesBinding" type="client:TrackingServices">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="captureTracking">
+      <soap:operation style="document" soapAction="captureTracking"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="captureTrackingFault">
+        <soap:fault name="captureTrackingFault" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="TrackingServicesMediator_ep">
+    <wsdl:port name="TrackingServices_pt" binding="client:TrackingServicesBinding">
+      <soap:address location="http://comp300.acc.br:11110/soa-infra/services/default/TrackingServices/TrackingServices"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>]]></con:content><con:type>http://schemas.xmlsoap.org/wsdl/</con:type></con:part><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/AcecServices/schemas/TrackingServices.xsd</con:url><con:content><![CDATA[<schema attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="http://www.accurate.com/acec/TrackingServices" xmlns:ts="http://www.accurate.com/acec/TrackingServices" xmlns:track="http://www.accurate.com/acec/Tracking" xmlns:err="http://www.accurate.com/acec/ErrorLog" xmlns="http://www.w3.org/2001/XMLSchema">
+  <import schemaLocation="ErrorLog.xsd" namespace="http://www.accurate.com/acec/ErrorLog"/>
+  <import schemaLocation="../../DataModel/AcecTracking.xsd" namespace="http://www.accurate.com/acec/Tracking"/>
+  <element name="captureTrackingRequest">
+    <complexType>
+      <sequence>
+        <element ref="track:trackingList"/>
+        <element name="storeId" minOccurs="1" type="string"/>
+        <element name="generateEventsInSameTransaction" minOccurs="0" type="boolean"/>
+      </sequence>
+    </complexType>
+  </element>
+  <element name="captureTrackingResponse">
+    <complexType>
+      <sequence>
+        <element minOccurs="1" maxOccurs="1" name="success" type="boolean"/>
+      </sequence>
+    </complexType>
+  </element>
+</schema>]]></con:content><con:type>http://www.w3.org/2001/XMLSchema</con:type></con:part><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/AcecServices/schemas/ErrorLog.xsd</con:url><con:content><![CDATA[<xs:schema targetNamespace="http://www.accurate.com/acec/ErrorLog" attributeFormDefault="unqualified" elementFormDefault="qualified" xmlns="http://www.accurate.com/acec/ErrorLog" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:complexType name="error">
+    <xs:sequence>
+      <xs:element name="date" type="xs:string"/>
+      <xs:element name="message" type="xs:string"/>
+      <xs:element minOccurs="0" name="summary" type="xs:string"/>
+      <xs:element minOccurs="0" name="detail" type="xs:string"/>
+      <xs:element minOccurs="0" name="code" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="error" type="error"/>
+</xs:schema>]]></con:content><con:type>http://www.w3.org/2001/XMLSchema</con:type></con:part><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/DataModel/AcecTracking.xsd</con:url><con:content><![CDATA[<schema attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="http://www.accurate.com/acec/Tracking" xmlns:track="http://www.accurate.com/acec/Tracking" xmlns:invoice="http://www.accurate.com/acec/InvoiceInfo" xmlns="http://www.w3.org/2001/XMLSchema">
+  <import schemaLocation="AcecInvoiceInfo.xsd" namespace="http://www.accurate.com/acec/InvoiceInfo"/>
+  <complexType name="SkuDeliveryTracking">
+    <sequence>
+      <element minOccurs="1" name="orderId" type="long">
+        <annotation>
+          <documentation>Id do pedido.</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="1" name="deliveryId" type="long">
+        <annotation>
+          <documentation>Id da entrega.</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="1" name="skuId" type="string">
+        <annotation>
+          <documentation>Id do SKU.</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="1" name="skuName" type="long">
+        <annotation>
+          <documentation>Descrição do SKU.</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="1" name="preparedQt" type="long">
+        <annotation>
+          <documentation>Quantidade preparada e pronta para despacho/retirada.</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="unitPrice" type="decimal">
+        <annotation>
+          <documentation>Valor unitário</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="totalPrice" type="decimal">
+        <annotation>
+          <documentation>Valor total.</documentation>
+        </annotation>
+      </element>
+      <element name="occurrenceDt" type="dateTime"/>
+    </sequence>
+  </complexType>
+  <complexType name="Tracking">
+    <sequence>
+      <element minOccurs="1" name="orderId" type="long">
+        <annotation>
+          <documentation>Id do pedido.</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="1" name="deliveryId" type="long">
+        <annotation>
+          <documentation>Id da entrega.</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="1" name="controlPointId" type="string">
+        <annotation>
+          <documentation>Código do ponto de controle.</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="1" name="controlPointNm" type="string">
+        <annotation>
+          <documentation>Descrição do ponto de controle.</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="1" name="occurrenceDt" type="dateTime">
+        <annotation>
+          <documentation>Data da ocorrência.</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="carrierId" type="long">
+        <annotation>
+          <documentation>Código da transportadora.</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="carrierNm" type="string">
+        <annotation>
+          <documentation>Nome da transportadora.</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="contractId" type="string">
+        <annotation>
+          <documentation>Código do contrato.</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="receiverNm" type="string">
+        <annotation>
+          <documentation>Nome do recebedor.</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="carrierMessage" type="string">
+        <annotation>
+          <documentation>Observação da transportadora.</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="adjustedDeliveryDt" type="date">
+        <annotation>
+          <documentation>Data de entrega, corrigida pelo evento.</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="CTRCNumber" type="string">
+        <annotation>
+          <documentation>Número do CTRC.</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="carrierURL" type="string">
+        <annotation>
+          <documentation>URL para consulta do pedido na transportadora.</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="invoiceURL" type="string">
+        <annotation>
+          <documentation>URL para recuperação de nota fiscal.</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" ref="invoice:invoiceInfo">
+        <annotation>
+          <documentation>Informações referentes a nota fiscal.</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="trackingPropertyList">
+        <complexType>
+          <sequence>
+            <element maxOccurs="unbounded" name="trackingProperty" type="track:trackingProperty"/>
+          </sequence>
+        </complexType>
+      </element>
+    </sequence>
+  </complexType>
+  <complexType name="trackingProperty">
+    <sequence>
+      <element name="trackingPropertyId" type="string">
+        <annotation>
+          <documentation>Id da propriedade do tracking.</documentation>
+        </annotation>
+      </element>
+      <element name="trackingPropertyValue" type="string">
+        <annotation>
+          <documentation>Valor da propriedade do tracking.</documentation>
+        </annotation>
+      </element>
+    </sequence>
+  </complexType>
+  <element name="tracking" type="track:Tracking"/>
+  <complexType name="trackingList">
+    <sequence>
+      <element minOccurs="0" maxOccurs="unbounded" ref="track:tracking"/>
+    </sequence>
+  </complexType>
+  <element name="trackingList" type="track:trackingList">
+    <annotation>
+      <documentation>Lista de trackings.</documentation>
+    </annotation>
+  </element>
+  <element name="skuDeliveryTracking" type="track:SkuDeliveryTracking"/>
+  <complexType name="SkuDeliveryTrackingList">
+    <sequence>
+      <element minOccurs="0" maxOccurs="unbounded" ref="track:skuDeliveryTracking"/>
+    </sequence>
+  </complexType>
+  <element name="skuDeliveryTrackingList" type="track:SkuDeliveryTrackingList">
+    <annotation>
+      <documentation>Lista de trackings.</documentation>
+    </annotation>
+  </element>
+</schema>]]></con:content><con:type>http://www.w3.org/2001/XMLSchema</con:type></con:part><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/DataModel/AcecInvoiceInfo.xsd</con:url><con:content><![CDATA[<schema attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="http://www.accurate.com/acec/InvoiceInfo" xmlns:invoice="http://www.accurate.com/acec/InvoiceInfo" xmlns="http://www.w3.org/2001/XMLSchema">
+  <complexType name="InvoiceInfo">
+    <sequence>
+      <element minOccurs="0" name="issuerDocumentNr" type="long">
+        <annotation>
+          <documentation>Issuer document number. (CNPJ Emissor)</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="invoiceNumber" type="long">
+        <annotation>
+          <documentation>Invoice Number</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="invoiceSerialNumber" type="string">
+        <annotation>
+          <documentation>Invoice Serial Number</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="invoiceEmissionDate" type="dateTime">
+        <annotation>
+          <documentation>Invoice emission date</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="invoiceEletronicKey" type="string">
+        <annotation>
+          <documentation>Invoice eletronic key. Used to print NFE.</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="objectDataList">
+        <complexType>
+          <sequence>
+            <element maxOccurs="unbounded" name="objectData" type="invoice:ObjectData"/>
+          </sequence>
+        </complexType>
+      </element>
+    </sequence>
+  </complexType>
+  <element name="invoiceInfo" type="invoice:InvoiceInfo"/>
+  <complexType name="ObjectData">
+    <sequence>
+      <element name="objectId" type="string">
+        <annotation>
+          <documentation>Object Id.</documentation>
+        </annotation>
+      </element>
+    </sequence>
+  </complexType>
+  <element name="objectData" type="invoice:ObjectData"/>
+</schema>]]></con:content><con:type>http://www.w3.org/2001/XMLSchema</con:type></con:part></con:definitionCache><con:endpoints><con:endpoint>http://comp300.acc.br:11110/soa-infra/services/default/TrackingServices/TrackingServices</con:endpoint></con:endpoints><con:operation id="abeb889a-bb2a-411d-9c35-f9b1e5387e9e" isOneWay="false" action="captureTracking" name="captureTracking" bindingOperationName="captureTracking" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="c12d0e37-c18c-45ac-b42c-8c9d6be9ba68" name="008-Limite_aprovado"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://${#Project#soa-domain}/b2b/tracking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:trac="http://www.accurate.com/acec/TrackingServices" xmlns:trac1="http://www.accurate.com/acec/Tracking" xmlns:inv="http://www.accurate.com/acec/InvoiceInfo">
+   <soapenv:Body>
+      <trac:captureTrackingRequest>
+         <trac1:trackingList>
+            <trac1:tracking>
+               <trac1:orderId>1686600</trac1:orderId>
+               <trac1:controlPointId>MAP</trac1:controlPointId>
+               <trac1:controlPointNm>Análise do limite de crédito aprovada.</trac1:controlPointNm>
+               <trac1:occurrenceDt>2015-09-23T15:18:21.058-03:00</trac1:occurrenceDt>
+            </trac1:tracking>
+         </trac1:trackingList>
+      </trac:captureTrackingRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:username>${#Project#user}</con:username><con:password>${#Project#pass}</con:password><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="captureTracking"/><con:wsrmConfig version="1.2"/></con:call><con:call id="4dc8241c-de00-461a-8d02-9de57aab0ab6" name="008-Limite_reprovado"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://${#Project#soa-domain}/b2b/tracking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:trac="http://www.accurate.com/acec/TrackingServices" xmlns:trac1="http://www.accurate.com/acec/Tracking" xmlns:inv="http://www.accurate.com/acec/InvoiceInfo">
+   <soapenv:Body>
+      <trac:captureTrackingRequest>
+         <trac1:trackingList>
+            <trac1:tracking>
+               <trac1:orderId>1686600</trac1:orderId>
+               <trac1:controlPointId>MNA</trac1:controlPointId>
+               <trac1:controlPointNm>Análise do limite de crédito reprovada.</trac1:controlPointNm>
+               <trac1:occurrenceDt>2015-09-23T15:18:21.058-03:00</trac1:occurrenceDt>
+            </trac1:tracking>
+         </trac1:trackingList>
+      </trac:captureTrackingRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:username>${#Project#user}</con:username><con:password>${#Project#pass}</con:password><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="captureTracking"/><con:wsrmConfig version="1.2"/></con:call><con:call id="69d35bb2-7fce-40d1-a93c-cde1b5199b65" name="007-Entrega_cancelada"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://${#Project#soa-domain}/b2b/tracking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:trac="http://www.accurate.com/acec/TrackingServices" xmlns:trac1="http://www.accurate.com/acec/Tracking" xmlns:inv="http://www.accurate.com/acec/InvoiceInfo">
+   <soapenv:Body>
+      <trac:captureTrackingRequest>
+         <trac1:trackingList>
+            <trac1:tracking>
+               <trac1:orderId>1686600</trac1:orderId>
+               <trac1:controlPointId>CAN</trac1:controlPointId>
+               <trac1:controlPointNm>Pedido cancelado.</trac1:controlPointNm>
+               <trac1:occurrenceDt>2015-09-23T15:18:21.058-03:00</trac1:occurrenceDt>
+            </trac1:tracking>
+         </trac1:trackingList>
+      </trac:captureTrackingRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:username>${#Project#user}</con:username><con:password>${#Project#pass}</con:password><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="captureTracking"/><con:wsrmConfig version="1.2"/></con:call><con:call id="f80c6f10-346b-4133-aa8a-b8c0b116d92c" name="006-Entrega_concluida"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://${#Project#soa-domain}/b2b/tracking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:trac="http://www.accurate.com/acec/TrackingServices" xmlns:trac1="http://www.accurate.com/acec/Tracking" xmlns:inv="http://www.accurate.com/acec/InvoiceInfo">
+   <soapenv:Body>
+      <trac:captureTrackingRequest>
+         <trac1:trackingList>
+            <trac1:tracking>
+               <trac1:orderId>1824997</trac1:orderId>
+               <trac1:controlPointId>ENT</trac1:controlPointId>
+               <trac1:controlPointNm>Entrega concluída.</trac1:controlPointNm>
+               <trac1:occurrenceDt>2015-09-23T15:18:21.058-03:00</trac1:occurrenceDt>
+            </trac1:tracking>
+         </trac1:trackingList>
+      </trac:captureTrackingRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:username>${#Project#user}</con:username><con:password>${#Project#pass}</con:password><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="captureTracking"/><con:wsrmConfig version="1.2"/></con:call><con:call id="3433c27b-4e12-4651-9cc1-8de729a73656" name="005-Entrega_em_andamento"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://${#Project#soa-domain}/b2b/tracking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:trac="http://www.accurate.com/acec/TrackingServices" xmlns:trac1="http://www.accurate.com/acec/Tracking" xmlns:inv="http://www.accurate.com/acec/InvoiceInfo">
+   <soapenv:Body>
+      <trac:captureTrackingRequest>
+         <trac1:trackingList>
+            <trac1:tracking>
+               <trac1:orderId>1824997</trac1:orderId>
+               <trac1:controlPointId>ETR</trac1:controlPointId>
+               <trac1:controlPointNm>Entregue a Transportadora</trac1:controlPointNm>
+               <trac1:occurrenceDt>2015-09-23T15:18:21.058-03:00</trac1:occurrenceDt>
+               <trac1:invoiceURL>https://nfe.fazenda.sp.gov.br/ConsultaNFe/consulta/publica/ConsultarNFe.aspx?chaveAcesso=35150919493442000145550010000063271811952743</trac1:invoiceURL>
+               <inv:invoiceInfo>
+                  <inv:issuerDocumentNr>41.177.215/0001-60</inv:issuerDocumentNr>
+                  <inv:invoiceNumber>91160</inv:invoiceNumber>
+                  <inv:invoiceSerialNumber>1</inv:invoiceSerialNumber>
+                  <inv:invoiceEmissionDate>2015-09-23T15:18:21.058-03:00</inv:invoiceEmissionDate>
+                  <inv:invoiceEletronicKey>35150919493442000145550010000063271811952743</inv:invoiceEletronicKey>
+                  <inv:objectDataList>
+                     <inv:objectData>
+                        <inv:objectId>DFV9798P95943BRS</inv:objectId>
+                     </inv:objectData>
+                  </inv:objectDataList>
+               </inv:invoiceInfo>
+            </trac1:tracking>
+         </trac1:trackingList>
+      </trac:captureTrackingRequest>
+   </soapenv:Body>
+</soapenv:Envelope>
+]]></con:request><con:credentials><con:username>${#Project#user}</con:username><con:password>${#Project#pass}</con:password><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="captureTracking"/><con:wsrmConfig version="1.2"/></con:call><con:call id="6d51e77e-48a9-4673-8198-faaa69847bf2" name="004-Finalização_do_faturamento"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://${#Project#soa-domain}/b2b/tracking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:trac="http://www.accurate.com/acec/TrackingServices" xmlns:trac1="http://www.accurate.com/acec/Tracking" xmlns:inv="http://www.accurate.com/acec/InvoiceInfo">
+   <soapenv:Body>
+      <trac:captureTrackingRequest>
+         <trac1:trackingList>
+            <trac1:tracking>
+               <trac1:orderId>1826292</trac1:orderId>
+               <trac1:controlPointId>FAT</trac1:controlPointId>
+               <trac1:controlPointNm>O pedido foi faturado. </trac1:controlPointNm>
+               <trac1:occurrenceDt>2016-10-21T15:18:21.058-03:00</trac1:occurrenceDt>
+            </trac1:tracking>
+         </trac1:trackingList>
+      </trac:captureTrackingRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:username>${#Project#user}</con:username><con:password>${#Project#pass}</con:password><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="captureTracking"/><con:wsrmConfig version="1.2"/></con:call><con:call id="d7371d29-167d-4871-8c8e-4f60e4175da6" name="001-Separacao_e_embalagem"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://${#Project#soa-domain}/b2b/tracking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:trac="http://www.accurate.com/acec/TrackingServices" xmlns:trac1="http://www.accurate.com/acec/Tracking" xmlns:inv="http://www.accurate.com/acec/InvoiceInfo">
+   <soapenv:Body>
+      <trac:captureTrackingRequest>
+         <trac1:trackingList>
+            <trac1:tracking>
+               <trac1:orderId>1826201</trac1:orderId>
+               <trac1:controlPointId>WMS</trac1:controlPointId>
+               <trac1:controlPointNm>Os produtos estão em separação e embalagem.</trac1:controlPointNm>
+               <trac1:occurrenceDt>2016-10-21T15:13:21.058-03:00</trac1:occurrenceDt>
+            </trac1:tracking>
+         </trac1:trackingList>
+      </trac:captureTrackingRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:username>${#Project#user}</con:username><con:password>${#Project#pass}</con:password><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="captureTracking"/><con:wsrmConfig version="1.2"/></con:call><con:call id="62421ea0-6c98-4aab-a4d8-f47b563902ff" name="002-Pedido_faturado"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://${#Project#soa-domain}/b2b/tracking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:trac="http://www.accurate.com/acec/TrackingServices" xmlns:trac1="http://www.accurate.com/acec/Tracking" xmlns:inv="http://www.accurate.com/acec/InvoiceInfo">
+   <soapenv:Body>
+      <trac:captureTrackingRequest>
+         <trac1:trackingList>
+            <trac1:tracking>
+               <trac1:orderId>1826292</trac1:orderId>
+               <trac1:controlPointId>NFS</trac1:controlPointId>
+               <trac1:controlPointNm>Nota fiscal emitida.</trac1:controlPointNm>
+               <trac1:occurrenceDt>2016-10-10T15:40:21.058-03:00</trac1:occurrenceDt>
+               <trac1:invoiceURL>https://nfe.fazenda.sp.gov.br/ConsultaNFe/consulta/publica/ConsultarNFe.aspx?chaveAcesso=35150919493442000145550010000063271811952743</trac1:invoiceURL>
+               <inv:invoiceInfo>
+                  <inv:issuerDocumentNr>41.177.215/0001-60</inv:issuerDocumentNr>
+                  <inv:invoiceNumber>91160</inv:invoiceNumber>
+                  <inv:invoiceSerialNumber>1</inv:invoiceSerialNumber>
+                  <inv:invoiceEmissionDate>2015-09-23T15:18:21.058-03:00</inv:invoiceEmissionDate>
+                  <inv:invoiceEletronicKey>35150919493442000145550010000063271811952743</inv:invoiceEletronicKey>
+                  <inv:objectDataList>
+                     <inv:objectData>
+                        <inv:objectId>DFV9798P95943BRS</inv:objectId>
+                     </inv:objectData>
+                  </inv:objectDataList>
+               </inv:invoiceInfo>
+               <trac1:skuDeliveryTrackingList>
+                  <trac1:skuDeliveryTracking>
+                     <trac1:skuId>7506306233348</trac1:skuId>
+                     <trac1:preparedQt>2</trac1:preparedQt>
+                     <trac1:unitPrice>10.06</trac1:unitPrice>
+                  </trac1:skuDeliveryTracking>
+                  <trac1:skuDeliveryTracking>
+                     <trac1:skuId>7891150018846</trac1:skuId>
+                     <trac1:preparedQt>2</trac1:preparedQt>
+                     <trac1:unitPrice>9.95</trac1:unitPrice>
+                  </trac1:skuDeliveryTracking>
+               </trac1:skuDeliveryTrackingList>
+            </trac1:tracking>
+         </trac1:trackingList>
+      </trac:captureTrackingRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:username>${#Project#user}</con:username><con:password>${#Project#pass}</con:password><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="captureTracking"/><con:wsrmConfig version="1.2"/></con:call><con:call id="4fb6192f-96c2-4007-9b79-d9e2ad84c787" name="003-Pedido_faturado_com_kit"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://${#Project#soa-domain}/b2b/tracking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:trac="http://www.accurate.com/acec/TrackingServices" xmlns:trac1="http://www.accurate.com/acec/Tracking" xmlns:inv="http://www.accurate.com/acec/InvoiceInfo">
+   <soapenv:Body>
+      <trac:captureTrackingRequest>
+         <trac1:trackingList>
+            <trac1:tracking>
+               <trac1:orderId>1826292</trac1:orderId>
+               <trac1:controlPointId>NFS</trac1:controlPointId>
+               <trac1:controlPointNm>Nota fiscal emitida.</trac1:controlPointNm>
+               <trac1:occurrenceDt>2016-10-10T15:40:21.058-03:00</trac1:occurrenceDt>
+               <trac1:invoiceURL>https://nfe.fazenda.sp.gov.br/ConsultaNFe/consulta/publica/ConsultarNFe.aspx?chaveAcesso=35150919493442000145550010000063271811952743</trac1:invoiceURL>
+               <inv:invoiceInfo>
+                  <inv:issuerDocumentNr>41.177.215/0001-60</inv:issuerDocumentNr>
+                  <inv:invoiceNumber>91161</inv:invoiceNumber>
+                  <inv:invoiceSerialNumber>1</inv:invoiceSerialNumber>
+                  <inv:invoiceEmissionDate>2015-09-23T15:18:21.058-03:00</inv:invoiceEmissionDate>
+                  <inv:invoiceEletronicKey>35150919493442000145550010000063271811952743</inv:invoiceEletronicKey>
+                  <inv:objectDataList>
+                     <inv:objectData>
+                        <inv:objectId>DFV9798P95943BRS</inv:objectId>
+                     </inv:objectData>
+                  </inv:objectDataList>
+               </inv:invoiceInfo>
+               <trac1:skuDeliveryTrackingList>
+                  <trac1:skuDeliveryTracking>
+                     <trac1:skuId>77941824</trac1:skuId>
+                     <trac1:preparedQt>10</trac1:preparedQt>
+                     <trac1:unitPrice>10.06</trac1:unitPrice>
+                     <trac1:kitSkuId>10013546</trac1:kitSkuId>
+                  </trac1:skuDeliveryTracking>
+                  <trac1:skuDeliveryTracking>
+                     <trac1:skuId>77941824</trac1:skuId>
+                     <trac1:preparedQt>1</trac1:preparedQt>
+                     <trac1:unitPrice>0.00</trac1:unitPrice>
+                     <trac1:kitSkuId>10013546</trac1:kitSkuId>
+                  </trac1:skuDeliveryTracking>
+               </trac1:skuDeliveryTrackingList>
+            </trac1:tracking>
+         </trac1:trackingList>
+      </trac:captureTrackingRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:username>${#Project#user}</con:username><con:password>${#Project#pass}</con:password><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="captureTracking"/><con:wsrmConfig version="1.2"/></con:call><con:call id="1c2cbecf-aff7-4a28-931e-92efe2d13a9f" name="009-Pedido-entregue-e-pago"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://${#Project#soa-domain}/b2b/tracking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:trac="http://www.accurate.com/acec/TrackingServices" xmlns:trac1="http://www.accurate.com/acec/Tracking" xmlns:inv="http://www.accurate.com/acec/InvoiceInfo">
+   <soapenv:Body>
+      <trac:captureTrackingRequest>
+         <trac1:trackingList>
+            <trac1:tracking>
+               <trac1:orderId>1824997</trac1:orderId>
+               <trac1:controlPointId>PAD</trac1:controlPointId>
+               <trac1:controlPointNm>Pedido entregue e pago</trac1:controlPointNm>
+               <trac1:occurrenceDt>2015-09-23T15:18:21.058-03:00</trac1:occurrenceDt>
+            </trac1:tracking>
+         </trac1:trackingList>
+      </trac:captureTrackingRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:username>${#Project#user}</con:username><con:password>${#Project#pass}</con:password><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="captureTracking"/><con:wsrmConfig version="1.2"/></con:call><con:call id="7a30df9d-c3e0-465a-b7e3-e92e6fbeca9f" name="010-Pedido-recusado-na-entrega"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://${#Project#soa-domain}/b2b/tracking</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:trac="http://www.accurate.com/acec/TrackingServices" xmlns:trac1="http://www.accurate.com/acec/Tracking" xmlns:inv="http://www.accurate.com/acec/InvoiceInfo">
+   <soapenv:Body>
+      <trac:captureTrackingRequest>
+         <trac1:trackingList>
+            <trac1:tracking>
+               <trac1:orderId>1824997</trac1:orderId>
+               <trac1:controlPointId>PDR</trac1:controlPointId>
+               <trac1:controlPointNm>Pedido recusado na entrega</trac1:controlPointNm>
+               <trac1:occurrenceDt>2015-09-23T15:18:21.058-03:00</trac1:occurrenceDt>
+            </trac1:tracking>
+         </trac1:trackingList>
+      </trac:captureTrackingRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:username>${#Project#user}</con:username><con:password>${#Project#pass}</con:password><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="captureTracking"/><con:wsrmConfig version="1.2"/></con:call></con:operation></con:interface><con:interface xsi:type="con:WsdlInterface" id="7f2cc3ac-ded1-4a48-8045-08b0ff901ecf" wsaVersion="NONE" name="CustomerServices" type="wsdl" bindingName="{http://www.accurate.com/acec/CustomerServices}CustomerServicesBinding" soapVersion="1_1" anonymous="optional" definition="file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/AcecServices/CustomerServices.wsdl" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:settings/><con:definitionCache type="TEXT" rootPart="file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/AcecServices/CustomerServices.wsdl"><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/AcecServices/CustomerServices.wsdl</con:url><con:content><![CDATA[<wsdl:definitions name="CustomerServices" targetNamespace="http://www.accurate.com/acec/CustomerServices" xmlns:cus="http://www.accurate.com/acec/CustomerServices" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <wsdl:types>
+    <xsd:schema xmlns="http://www.w3.org/2001/XMLSchema">
+      <xsd:import namespace="http://www.accurate.com/acec/CustomerServices" schemaLocation="schemas/CustomerServices.xsd"/>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="notifyCustomerCreationRequest">
+    <wsdl:part name="payload" element="cus:notifyCustomerCreationRequest"/>
+  </wsdl:message>
+  <wsdl:message name="notifyCustomerCreationResponse">
+    <wsdl:part name="payload" element="cus:notifyCustomerCreationResponse"/>
+  </wsdl:message>
+  <wsdl:message name="updateCustomerRequest">
+    <wsdl:part name="payload" element="cus:updateCustomerRequest"/>
+  </wsdl:message>
+  <wsdl:message name="updateCustomerResponse">
+    <wsdl:part name="payload" element="cus:updateCustomerResponse"/>
+  </wsdl:message>
+  <wsdl:portType name="CustomerServices">
+    <wsdl:operation name="notifyCustomerCreation">
+      <wsdl:input message="cus:notifyCustomerCreationRequest"/>
+      <wsdl:output message="cus:notifyCustomerCreationResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="updateCustomer">
+      <wsdl:input message="cus:updateCustomerRequest"/>
+      <wsdl:output message="cus:updateCustomerResponse"/>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="CustomerServicesBinding" type="cus:CustomerServices">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="notifyCustomerCreation">
+      <soap:operation style="document" soapAction="notifyCustomerCreation"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="updateCustomer">
+      <soap:operation style="document" soapAction="updateCustomer"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="CustomerServices">
+    <wsdl:port binding="cus:CustomerServicesBinding" name="CustomerServices_pt">
+      <soap:address location="https://ws-b2b-hcp.infracommerce.com.br/B2BServices/Customer"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>]]></con:content><con:type>http://schemas.xmlsoap.org/wsdl/</con:type></con:part><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/AcecServices/schemas/CustomerServices.xsd</con:url><con:content><![CDATA[<xs:schema version="1.0" targetNamespace="http://www.accurate.com/acec/CustomerServices" attributeFormDefault="unqualified" elementFormDefault="qualified" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:cli="http://www.accurate.com/acec/Customer">
+  <xs:import schemaLocation="../../DataModel/AcecCustomer.xsd" namespace="http://www.accurate.com/acec/Customer"/>
+  <xs:element name="notifyCustomerCreationRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="cli:customer"/>
+        <xs:element name="storeId" type="xs:string" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="notifyCustomerCreationResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="status" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="updateCustomerRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="cli:customer"/>
+        <xs:element name="storeId" type="xs:string" minOccurs="0"/>
+        <xs:element name="status" type="xs:string" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="updateCustomerResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="status" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>]]></con:content><con:type>http://www.w3.org/2001/XMLSchema</con:type></con:part><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/DataModel/AcecCustomer.xsd</con:url><con:content><![CDATA[<xs:schema attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="http://www.accurate.com/acec/Customer" jaxb:extensionBindingPrefixes="xjc" jaxb:version="1.0" xmlns="http://www.accurate.com/acec/Customer" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xjc="http://java.sun.com/xml/ns/jaxb/xjc" xmlns:jaxb="http://java.sun.com/xml/ns/jaxb">
+  <!--FORCE ALL CLASSES IMPLEMENTS SERIALIZABLE-->
+  <xs:annotation>
+    <xs:appinfo>
+      <jaxb:globalBindings generateIsSetMethod="true">
+        <xjc:serializable uid="1"/>
+      </jaxb:globalBindings>
+    </xs:appinfo>
+  </xs:annotation>
+  <xs:element name="customer" type="customer"/>
+  <xs:complexType name="customer">
+    <xs:sequence>
+      <xs:element name="customerId" type="xs:long">
+        <xs:annotation>
+          <xs:documentation>Identificação do cliente</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="customerType">
+        <xs:annotation>
+          <xs:documentation>Tipo do cliente (0-PF, 1-PJ)</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="PF"/>
+            <xs:enumeration value="PJ"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="title" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Tratamento/saudação (Ex: Sr., Sra., Dr., etc)</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="name" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Nome do cliente</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="lastName" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Sobrenome do cliente</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="email" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Email do cliente</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="documentNr" minOccurs="0" type="xs:long">
+        <xs:annotation>
+          <xs:documentation>Número do documento do cliente</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="mainAddressId" minOccurs="0" type="xs:long">
+        <xs:annotation>
+          <xs:documentation>Identificação do endereço principal do cliente</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="createDate" type="xs:dateTime">
+        <xs:annotation>
+          <xs:documentation>Data de criação do cliente</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="updateDate" minOccurs="0" type="xs:dateTime">
+        <xs:annotation>
+          <xs:documentation>Data da última atualização do cliente</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="gender" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Sexo (M - Masculino, F - Feminino)</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="M"/>
+            <xs:enumeration value="F"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="birthDate" minOccurs="0" type="xs:date">
+        <xs:annotation>
+          <xs:documentation>Data de nascimento</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="stateSubscription" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Inscrição Estadual (PJ)</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="status" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Status do cliente (0 - Inativo, 1 - Ativo)</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:int">
+            <xs:enumeration value="0"/>
+            <xs:enumeration value="1"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="representativeNm" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Nome do representante (PJ)</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="customerGroupId" type="xs:long">
+        <xs:annotation>
+          <xs:documentation>Identificação do grupo</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="optIn" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Indica se o cliente quer receber ofertas por email</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="N"/>
+            <xs:enumeration value="Y"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="partnerOptIn" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Indica se o cliente quer receber ofertas de parceiros por email</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="N"/>
+            <xs:enumeration value="Y"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="smsOptIn" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Indica se o cliente quer receber ofertas por sms</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="N"/>
+            <xs:enumeration value="Y"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="smsTrkOptIn" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Indica se o cliente quer receber status do pedido (tracking) por sms</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="N"/>
+            <xs:enumeration value="Y"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="orderSummaryInfo" type="orderSummaryInfo" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Informações sobre pedido resumidas</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="phoneList" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="phone" type="phoneType" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="addressList" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="address" type="addressType" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="customerLoyalty" type="customerLoyalty" minOccurs="0" maxOccurs="unbounded">
+        <xs:annotation>
+          <xs:documentation>Informações sobre Loyalty</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="lastVisitedStore" type="xs:string" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Informações sobre a ultima loja visitada</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="newsletterOptout" type="xs:string" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Unsubscribe newsletter url</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="partnerNewsletterOptout" type="xs:string" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Unsubscribe partner newsletter url</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="extraEmailList" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="email" type="emailType" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="phoneType">
+    <xs:sequence>
+      <xs:element name="phoneId" type="xs:long">
+        <xs:annotation>
+          <xs:documentation>Identificação do telefone</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="phoneTp">
+        <xs:annotation>
+          <xs:documentation>Tipo do telefone ( 0-Casa [HOME], 1-Trabalho
+                            [OFFICE], 2-Celular [MOBILE] )</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:int">
+            <xs:enumeration value="0"/>
+            <xs:enumeration value="1"/>
+            <xs:enumeration value="2"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="countryCd" minOccurs="0" type="xs:long">
+        <xs:annotation>
+          <xs:documentation>Código de discagem do país</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="areaCd" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Código de discagem local</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="phoneNr" minOccurs="0" type="xs:long">
+        <xs:annotation>
+          <xs:documentation>Número do telefone</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="encryptedPhoneNr" type="xs:string" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Telefone encriptografado do cliente</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="extension" minOccurs="0" type="xs:long">
+        <xs:annotation>
+          <xs:documentation>Ramal</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="status">
+        <xs:annotation>
+          <xs:documentation>Status do telefone (0 - Inativo, 1 - Ativo)</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:int">
+            <xs:enumeration value="0"/>
+            <xs:enumeration value="1"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="createDate" type="xs:dateTime">
+        <xs:annotation>
+          <xs:documentation>Data de criação do telefone</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="updateDate" minOccurs="0" type="xs:dateTime">
+        <xs:annotation>
+          <xs:documentation>Data da última atualização do telefone</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="customerLoyalty">
+    <xs:sequence>
+      <xs:element name="affiliationId" type="xs:string" minOccurs="0"/>
+      <xs:element name="custLoyaltyId" type="xs:long"/>
+      <xs:element name="providerId" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="addressType">
+    <xs:sequence>
+      <xs:element name="addressId" type="xs:long">
+        <xs:annotation>
+          <xs:documentation>Identificação do endereço do cliente</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="addressTp">
+        <xs:annotation>
+          <xs:documentation>Tipo do endereço (0-Pessoal [PERSONAL], 1-Presente
+                            [GIFT])</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:int">
+            <xs:enumeration value="0"/>
+            <xs:enumeration value="1"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="streetType" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Tipo de Logradouro (Rua, Avenida, Estrada)</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="status">
+        <xs:annotation>
+          <xs:documentation>Status do endereço do cliente (0 - Inativo, 1 -
+                            Ativo)</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:int">
+            <xs:enumeration value="0"/>
+            <xs:enumeration value="1"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="recipientNm" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Nome do contato no endereço</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="address" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Endereço</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="addressNr" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Número do endereço</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="additionalInfo" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Informações adicionais</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="quarter" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Bairro</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="city" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Cidade</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="state" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Estado</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="countryId" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Identificação do País</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="postalCdIntl" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Código Postal Internacional</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="reference" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Referência de entrega</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="friendlyNm" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Nome amigável do endereço</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="createDate" minOccurs="0" type="xs:dateTime">
+        <xs:annotation>
+          <xs:documentation>Data de criação do endereço</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="postalCd" minOccurs="0" type="xs:long">
+        <xs:annotation>
+          <xs:documentation>Código Postal (CEP)</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="updateDate" minOccurs="0" type="xs:dateTime">
+        <xs:annotation>
+          <xs:documentation>Data da última atualização do telefone</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="addressExtra1" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Endereço adicional 1</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="addressExtra2" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Endereço adicional 2</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="buildingNm" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Número do prédio</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="floor" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Número do andar</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="digicode" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Senha do interfone</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="lift" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Indica se existe elevador</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="N"/>
+            <xs:enumeration value="Y"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="intercom" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Indica se existe interfone</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="N"/>
+            <xs:enumeration value="Y"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="emailType">
+    <xs:sequence>
+      <xs:element name="emailId" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Identificação do email</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="emailTp">
+        <xs:annotation>
+          <xs:documentation>Tipo do email ( 0-Casa [HOME], 1-Trabalho [WORK] )</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:int">
+            <xs:enumeration value="0"/>
+            <xs:enumeration value="1"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="email" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Email do cliente</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="encryptedEmail" type="xs:string" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Email encriptografado do cliente</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="status">
+        <xs:annotation>
+          <xs:documentation>Status do email (0 - Inativo, 1 - Ativo)</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:int">
+            <xs:enumeration value="0"/>
+            <xs:enumeration value="1"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="createDate" type="xs:dateTime">
+        <xs:annotation>
+          <xs:documentation>Data de criação do email</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="updateDate" minOccurs="0" type="xs:dateTime">
+        <xs:annotation>
+          <xs:documentation>Data da última atualização do email</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="orderSummaryInfo">
+    <xs:sequence>
+      <xs:element name="orderCount" minOccurs="0" type="xs:long">
+        <xs:annotation>
+          <xs:documentation>Indica a quantidade de pedidos fechados</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="orderTotal" minOccurs="0" type="xs:decimal">
+        <xs:annotation>
+          <xs:documentation>Indica o valor total dos pedidos fechados</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="customerList" type="customerList"/>
+  <xs:complexType name="customerList">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" ref="customer"/>
+    </xs:sequence>
+  </xs:complexType>
+</xs:schema>]]></con:content><con:type>http://www.w3.org/2001/XMLSchema</con:type></con:part></con:definitionCache><con:endpoints><con:endpoint>https://ws-b2b-hcp.infracommerce.com.br/B2BServices/Customer</con:endpoint></con:endpoints><con:operation id="d7c3372d-2782-4db0-b1ce-40d3329017cf" isOneWay="false" action="notifyCustomerCreation" name="notifyCustomerCreation (N/A)" bindingOperationName="notifyCustomerCreation" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false"><con:settings/></con:operation><con:operation id="a835fd51-47dd-474f-a774-a80cc4c6b3b9" isOneWay="false" action="updateCustomer" name="updateCustomer" bindingOperationName="updateCustomer" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="5ea1b661-6496-445e-860b-7ead106d944f" name="Aprovar_cliente"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://${#Project#soa-domain}/b2b/customerStatus</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:cli="http://www.accurate.com/acec/Customer" xmlns:cus="http://www.accurate.com/acec/CustomerServices" xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/">
+	<soapenv:Header/>
+	<soapenv:Body>
+		<cus:updateCustomerRequest>
+			<cli:customer>
+				<cli:documentNr>9613651000121</cli:documentNr>
+			</cli:customer>
+			<cus:status>APV</cus:status>
+		</cus:updateCustomerRequest>
+	</soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:username>${#Project#user}</con:username><con:password>${#Project#pass}</con:password><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="updateCustomer"/><con:wsrmConfig version="1.2"/></con:call><con:call id="1cf80cb2-ecc5-4fba-8678-c9a2677c8856" name="Reprovar_cliente"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://${#Project#soa-domain}/b2b/customerStatus</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:cli="http://www.accurate.com/acec/Customer" xmlns:cus="http://www.accurate.com/acec/CustomerServices" xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/">
+	<soapenv:Header/>
+	<soapenv:Body>
+		<cus:updateCustomerRequest>
+			<cli:customer>
+				<cli:documentNr>9613651000121</cli:documentNr>
+			</cli:customer>
+			<cus:status>RPV</cus:status>
+		</cus:updateCustomerRequest>
+	</soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:username>${#Project#user}</con:username><con:password>${#Project#pass}</con:password><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="updateCustomer"/><con:wsrmConfig version="1.2"/></con:call></con:operation></con:interface><con:interface xsi:type="con:WsdlInterface" id="02ab79e9-9ff3-4da6-88b9-938912ec4b9a" wsaVersion="NONE" name="PriceServices" type="wsdl" bindingName="{br.com.accurate.acpr.priceservices}PriceServicePortBinding" soapVersion="1_1" anonymous="optional" definition="file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/AcecServices/PriceServices.wsdl" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:settings/><con:definitionCache type="TEXT" rootPart="file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/AcecServices/PriceServices.wsdl"><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/AcecServices/PriceServices.wsdl</con:url><con:content><![CDATA[<definitions targetNamespace="br.com.accurate.acpr.priceservices" name="PriceService" xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="br.com.accurate.acpr.priceservices" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/">
+  <types>
+    <xsd:schema>
+      <xsd:import namespace="br.com.accurate.acpr.priceservices" schemaLocation="schemas/PriceServices.xsd"/>
+    </xsd:schema>
+  </types>
+  <message name="addPrices">
+    <part name="parameters" element="tns:addPrices"/>
+  </message>
+  <message name="addPricesResponse">
+    <part name="parameters" element="tns:addPricesResponse"/>
+  </message>
+  <message name="EcadPriceServiceException">
+    <part name="fault" element="tns:ecadPriceServiceFault"/>
+  </message>
+  <message name="integrateProductPriceFromSku">
+    <part name="parameters" element="tns:integrateProductPriceFromSku"/>
+  </message>
+  <message name="integrateProductPriceFromSkuResponse">
+    <part name="parameters" element="tns:integrateProductPriceFromSkuResponse"/>
+  </message>
+  <portType name="PriceService">
+    <operation name="addPrices">
+      <input message="tns:addPrices"/>
+      <output message="tns:addPricesResponse"/>
+      <fault message="tns:EcadPriceServiceException" name="EcadPriceServiceException"/>
+    </operation>
+    <operation name="integrateProductPriceFromSku">
+      <input message="tns:integrateProductPriceFromSku"/>
+      <output message="tns:integrateProductPriceFromSkuResponse"/>
+      <fault name="EcadPriceServiceException" message="tns:EcadPriceServiceException"/>
+    </operation>
+  </portType>
+  <binding name="PriceServicePortBinding" type="tns:PriceService">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="document"/>
+    <operation name="addPrices">
+      <soap:operation soapAction=""/>
+      <input>
+        <soap:body use="literal"/>
+      </input>
+      <output>
+        <soap:body use="literal"/>
+      </output>
+      <fault name="EcadPriceServiceException">
+        <soap:fault name="EcadPriceServiceException" use="literal"/>
+      </fault>
+    </operation>
+    <operation name="integrateProductPriceFromSku">
+      <soap:operation soapAction=""/>
+      <input>
+        <soap:body use="literal"/>
+      </input>
+      <output>
+        <soap:body use="literal"/>
+      </output>
+      <fault name="EcadPriceServiceException">
+        <soap:fault name="EcadPriceServiceException" use="literal"/>
+      </fault>
+    </operation>
+  </binding>
+  <service name="PriceService">
+    <port name="PriceServicePort" binding="tns:PriceServicePortBinding">
+      <soap:address location="http://acecad:21410/AdminServicesWeb/PriceService"/>
+    </port>
+  </service>
+</definitions>]]></con:content><con:type>http://schemas.xmlsoap.org/wsdl/</con:type></con:part><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/AcecServices/schemas/PriceServices.xsd</con:url><con:content><![CDATA[<xs:schema version="1.0" targetNamespace="br.com.accurate.acpr.priceservices" jaxb:extensionBindingPrefixes="xjc" jaxb:version="1.0" xmlns:tns="br.com.accurate.acpr.priceservices" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:jaxb="http://java.sun.com/xml/ns/jaxb" xmlns:xjc="http://java.sun.com/xml/ns/jaxb/xjc">
+  <!--FORCE ALL CLASSES IMPLEMENTS SERIALIZABLE-->
+  <xs:annotation>
+    <xs:appinfo>
+      <jaxb:globalBindings generateIsSetMethod="true">
+        <xjc:serializable uid="1"/>
+      </jaxb:globalBindings>
+    </xs:appinfo>
+  </xs:annotation>
+  <!--addPrices operation-->
+  <xs:element name="addPrices" type="tns:addPrices"/>
+  <xs:element name="addPricesResponse" type="tns:addPricesResponse"/>
+  <xs:element name="ecadPriceServiceFault" type="tns:EcadPriceServiceException"/>
+  <xs:element name="product_list" type="tns:productList"/>
+  <xs:element name="product" type="tns:product"/>
+  <xs:element name="priceList" type="tns:priceList"/>
+  <xs:element name="price" type="tns:price"/>
+  <xs:complexType name="addPrices">
+    <xs:sequence>
+      <xs:element name="product_list" type="tns:productList" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="productList">
+    <xs:sequence>
+      <xs:element name="products" type="tns:product" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="product">
+    <xs:sequence>
+      <xs:element name="priceList" type="tns:priceList" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="productId" type="xs:int"/>
+  </xs:complexType>
+  <xs:complexType name="priceList">
+    <xs:sequence>
+      <xs:element name="price" type="tns:price" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="price">
+    <xs:sequence>
+      <xs:element name="priceType" type="xs:string" minOccurs="0"/>
+      <xs:element name="value" type="xs:decimal" minOccurs="0"/>
+      <xs:element name="defaultPrice" type="xs:decimal" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="addPricesResponse">
+    <xs:sequence>
+      <xs:element name="result" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="EcadPriceServiceException">
+    <xs:sequence>
+      <xs:element name="message" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <!--integrateProductPriceFromSku operation-->
+  <xs:element name="integrateProductPriceFromSku">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="sku_list" type="tns:skuList" minOccurs="1"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="integrateProductPriceFromSkuResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="result" type="xs:string" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="skuList" type="tns:skuList"/>
+  <xs:element name="sku" type="tns:sku"/>
+  <xs:element name="productPriceList" type="tns:productPriceList"/>
+  <xs:element name="productPrice" type="tns:productPrice"/>
+  <xs:complexType name="skuList">
+    <xs:sequence>
+      <xs:element name="sku" type="tns:sku" minOccurs="1" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="sku">
+    <xs:sequence>
+      <xs:element name="skuId" type="xs:string" minOccurs="1"/>
+      <xs:element name="productPriceList" type="tns:productPriceList" minOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="productPriceList">
+    <xs:sequence>
+      <xs:element name="productPrice" type="tns:productPrice" minOccurs="1" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="productPrice">
+    <xs:sequence>
+      <xs:element name="priceTp" type="xs:string" minOccurs="0"/>
+      <xs:element name="priceValue" type="xs:decimal" minOccurs="1"/>
+      <xs:element name="storeQualifiedId" minOccurs="0" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+</xs:schema>]]></con:content><con:type>http://www.w3.org/2001/XMLSchema</con:type></con:part></con:definitionCache><con:endpoints><con:endpoint>http://acecad:21410/AdminServicesWeb/PriceService</con:endpoint></con:endpoints><con:operation id="5eaef8dd-2c2e-4da4-afc6-ff98fa919147" isOneWay="false" action="" name="addPrices (N/A)" bindingOperationName="addPrices" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false"><con:settings/></con:operation><con:operation id="e4205255-f681-4c9f-8f4f-18b3a5e945d6" isOneWay="false" action="" name="integrateProductPriceFromSku" bindingOperationName="integrateProductPriceFromSku" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="ffba507b-cbad-4497-b0c0-a5f037994ae3" name="1-Preco_a_vista"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://${#Project#soa-domain}/b2b/price</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:br="br.com.accurate.acpr.priceservices">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <br:integrateProductPriceFromSku>
+         <sku_list>
+            <sku>
+               <skuId>1000050805300140000</skuId>
+               <productPriceList>
+                  <productPrice>
+                     <priceValue>179.8</priceValue>
+                     <priceTp>DFL</priceTp>
+                  </productPrice>
+               </productPriceList>
+            </sku>
+         </sku_list>
+      </br:integrateProductPriceFromSku>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:username>${#Project#user}</con:username><con:password>${#Project#pass}</con:password><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="br.com.accurate.acpr.priceservices/PriceService/integrateProductPriceFromSkuRequest"/><con:wsrmConfig version="1.2"/></con:call><con:call id="480a74f3-b113-497e-b909-bd0eda6f0efe" name="2-Preco_cartao_credito"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://${#Project#soa-domain}/b2b/price</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:br="br.com.accurate.acpr.priceservices">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <br:integrateProductPriceFromSku>
+         <sku_list>
+            <sku>
+               <skuId>1000050805300140000</skuId>
+               <productPriceList>
+                  <productPrice>
+                     <priceValue>179.8</priceValue>
+                     <priceTp>BCD</priceTp>
+                  </productPrice>
+               </productPriceList>
+            </sku>
+         </sku_list>
+      </br:integrateProductPriceFromSku>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:username>${#Project#user}</con:username><con:password>${#Project#pass}</con:password><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="br.com.accurate.acpr.priceservices/PriceService/integrateProductPriceFromSkuRequest"/><con:wsrmConfig version="1.2"/></con:call><con:call id="52368333-7cdf-4f9b-ac02-80d6f94b7e98" name="3-Preco_boleto_fat_7_dias"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://${#Project#soa-domain}/b2b/price</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:br="br.com.accurate.acpr.priceservices">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <br:integrateProductPriceFromSku>
+         <sku_list>
+            <sku>
+               <skuId>1000050805300140000</skuId>
+               <productPriceList>
+                  <productPrice>
+                     <priceValue>179.8</priceValue>
+                     <priceTp>CRL-7</priceTp>
+                  </productPrice>
+               </productPriceList>
+            </sku>
+         </sku_list>
+      </br:integrateProductPriceFromSku>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:username>${#Project#user}</con:username><con:password>${#Project#pass}</con:password><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="br.com.accurate.acpr.priceservices/PriceService/integrateProductPriceFromSkuRequest"/><con:wsrmConfig version="1.2"/></con:call><con:call id="0751d105-9470-4d65-b6d8-bf6d282320ca" name="4-Preco_boleto_fat_14_dias"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://${#Project#soa-domain}/b2b/price</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:br="br.com.accurate.acpr.priceservices">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <br:integrateProductPriceFromSku>
+         <sku_list>
+            <sku>
+               <skuId>1000050805300140000</skuId>
+               <productPriceList>
+                  <productPrice>
+                     <priceValue>179.8</priceValue>
+                     <priceTp>CRL-14</priceTp>
+                  </productPrice>
+               </productPriceList>
+            </sku>
+         </sku_list>
+      </br:integrateProductPriceFromSku>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:username>${#Project#user}</con:username><con:password>${#Project#pass}</con:password><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="br.com.accurate.acpr.priceservices/PriceService/integrateProductPriceFromSkuRequest"/><con:wsrmConfig version="1.2"/></con:call><con:call id="efe07a01-e17f-4f87-9a08-581e5a9771c9" name="5-Preco_boleto_fat_21_dias"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://${#Project#soa-domain}/b2b/price</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:br="br.com.accurate.acpr.priceservices">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <br:integrateProductPriceFromSku>
+         <sku_list>
+            <sku>
+               <skuId>1000050805300140000</skuId>
+               <productPriceList>
+                  <productPrice>
+                     <priceValue>179.8</priceValue>
+                     <priceTp>CRL-21</priceTp>
+                  </productPrice>
+               </productPriceList>
+            </sku>
+         </sku_list>
+      </br:integrateProductPriceFromSku>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:username>${#Project#user}</con:username><con:password>${#Project#pass}</con:password><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="br.com.accurate.acpr.priceservices/PriceService/integrateProductPriceFromSkuRequest"/><con:wsrmConfig version="1.2"/></con:call><con:call id="a6d0a1e8-39c3-4b71-b765-ee4fd7fa163f" name="6-Preco_boleto_fat_28_dias"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://${#Project#soa-domain}/b2b/price</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:br="br.com.accurate.acpr.priceservices">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <br:integrateProductPriceFromSku>
+         <sku_list>
+            <sku>
+               <skuId>1000050805300140000</skuId>
+               <productPriceList>
+                  <productPrice>
+                     <priceValue>179.8</priceValue>
+                     <priceTp>CRL-21</priceTp>
+                  </productPrice>
+               </productPriceList>
+            </sku>
+         </sku_list>
+      </br:integrateProductPriceFromSku>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:username>${#Project#user}</con:username><con:password>${#Project#pass}</con:password><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="br.com.accurate.acpr.priceservices/PriceService/integrateProductPriceFromSkuRequest"/><con:wsrmConfig version="1.2"/></con:call><con:call id="6081c4d2-d2dd-4f7a-9dc6-fa0c262053cc" name="7-Multiplos_precos"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://${#Project#soa-domain}/b2b/price</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:br="br.com.accurate.acpr.priceservices">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <br:integrateProductPriceFromSku>
+         <sku_list>
+            <sku>
+               <skuId>1000050805300140000</skuId>
+               <productPriceList>
+                  <productPrice>
+                     <priceValue>179.8</priceValue>
+                     <priceTp>DFL</priceTp>
+                  </productPrice>
+               </productPriceList>
+            </sku>
+            <sku>
+               <skuId>1000050805300140000</skuId>
+               <productPriceList>
+                  <productPrice>
+                     <priceValue>189.8</priceValue>
+                     <priceTp>CRL-7</priceTp>
+                  </productPrice>
+               </productPriceList>
+            </sku>
+            <sku>
+               <skuId>1000050805300140000</skuId>
+               <productPriceList>
+                  <productPrice>
+                     <priceValue>199.8</priceValue>
+                     <priceTp>CRL-14</priceTp>
+                  </productPrice>
+               </productPriceList>
+            </sku>
+            <sku>
+               <skuId>1000050805300140000</skuId>
+               <productPriceList>
+                  <productPrice>
+                     <priceValue>209.8</priceValue>
+                     <priceTp>CRL-21</priceTp>
+                  </productPrice>
+               </productPriceList>
+            </sku>
+            <sku>
+               <skuId>1000050805300140000</skuId>
+               <productPriceList>
+                  <productPrice>
+                     <priceValue>219.8</priceValue>
+                     <priceTp>CRL-28</priceTp>
+                  </productPrice>
+               </productPriceList>
+            </sku>
+         </sku_list>
+      </br:integrateProductPriceFromSku>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:username>${#Project#user}</con:username><con:password>${#Project#pass}</con:password><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="br.com.accurate.acpr.priceservices/PriceService/integrateProductPriceFromSkuRequest"/><con:wsrmConfig version="1.2"/></con:call></con:operation></con:interface><con:interface xsi:type="con:WsdlInterface" id="a3176c65-9a89-402f-a835-0565441e7094" wsaVersion="NONE" name="StockServices" type="wsdl" bindingName="{http://www.accurate.com/acec/StockServices}StockServicesBinding" soapVersion="1_1" anonymous="optional" definition="file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/AcecServices/StockServices.wsdl" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:settings/><con:definitionCache type="TEXT" rootPart="file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/AcecServices/StockServices.wsdl"><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/AcecServices/StockServices.wsdl</con:url><con:content><![CDATA[<wsdl:definitions name="StockServices" targetNamespace="http://www.accurate.com/acec/StockServices" xmlns:client="http://www.accurate.com/acec/StockServices" xmlns:error="http://www.accurate.com/acec/ErrorLog" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/">
+  <wsdl:types>
+    <xsd:schema>
+      <xsd:import namespace="http://www.accurate.com/acec/StockServices" schemaLocation="schemas/StockServices.xsd"/>
+      <xsd:import namespace="http://www.accurate.com/acec/ErrorLog" schemaLocation="schemas/ErrorLog.xsd"/>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="SetStockRequestMessage">
+    <wsdl:part name="payload" element="client:setStockRequest"/>
+  </wsdl:message>
+  <wsdl:message name="SetStockResponseMessage">
+    <wsdl:part name="payload" element="client:setStockResponse"/>
+  </wsdl:message>
+  <wsdl:message name="SetStockFaultMessage">
+    <wsdl:part name="payload" element="error:error"/>
+  </wsdl:message>
+  <wsdl:portType name="StockServices">
+    <wsdl:operation name="setStock">
+      <wsdl:input message="client:SetStockRequestMessage"/>
+      <wsdl:output message="client:SetStockResponseMessage"/>
+      <wsdl:fault name="setStockFault" message="client:SetStockFaultMessage"/>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="StockServicesBinding" type="client:StockServices">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="setStock">
+      <soap:operation style="document" soapAction="setStock"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="setStockFault">
+        <soap:fault name="setStockFault" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="StockServices">
+    <wsdl:port name="StockServices_pt" binding="client:StockServicesBinding">
+      <soap:address location="http://comp300.acc.br:11110/soa-infra/services/default/StockServices/StockServices_en"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>]]></con:content><con:type>http://schemas.xmlsoap.org/wsdl/</con:type></con:part><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/AcecServices/schemas/StockServices.xsd</con:url><con:content><![CDATA[<schema attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="http://www.accurate.com/acec/StockServices" xmlns:st="http://www.accurate.com/acec/Stock" xmlns:ss="http://www.accurate.com/acec/StockServices" xmlns="http://www.w3.org/2001/XMLSchema">
+  <import schemaLocation="../../DataModel/AcecStock.xsd" namespace="http://www.accurate.com/acec/Stock"/>
+  <complexType name="StockList">
+    <sequence>
+      <element name="Stock" type="st:stock" minOccurs="0" maxOccurs="unbounded"/>
+    </sequence>
+  </complexType>
+  <element name="setStockRequest">
+    <complexType>
+      <sequence>
+        <element name="stockList" type="ss:StockList"/>
+        <element name="orderAccountingFlag" type="boolean" minOccurs="0" default="false"/>
+        <element name="storeId" type="string" minOccurs="0"/>
+      </sequence>
+    </complexType>
+  </element>
+  <element name="setStockResponse">
+    <complexType>
+      <sequence>
+        <element name="result" type="string"/>
+      </sequence>
+    </complexType>
+  </element>
+  <element name="stock" type="st:stock"/>
+</schema>]]></con:content><con:type>http://www.w3.org/2001/XMLSchema</con:type></con:part><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/DataModel/AcecStock.xsd</con:url><con:content><![CDATA[<xs:schema attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="http://www.accurate.com/acec/Stock" jaxb:extensionBindingPrefixes="xjc" jaxb:version="1.0" xmlns="http://www.accurate.com/acec/Stock" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:jaxb="http://java.sun.com/xml/ns/jaxb" xmlns:xjc="http://java.sun.com/xml/ns/jaxb/xjc">
+  <!--FORCE ALL CLASSES IMPLEMENTS SERIALIZABLE-->
+  <xs:annotation>
+    <xs:appinfo>
+      <jaxb:globalBindings generateIsSetMethod="true">
+        <xjc:serializable uid="1"/>
+      </jaxb:globalBindings>
+    </xs:appinfo>
+  </xs:annotation>
+  <xs:complexType name="stock">
+    <xs:sequence>
+      <xs:element minOccurs="1" name="skuId" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Product identification</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element minOccurs="0" name="wareHouseId" type="xs:int">
+        <xs:annotation>
+          <xs:documentation>Corporate Branch ID</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element minOccurs="0" name="warehouseCnpj" type="xs:int">
+        <xs:annotation>
+          <xs:documentation>Corporate Branch CNPJ</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element minOccurs="1" name="stockType" type="xs:int">
+        <xs:annotation>
+          <xs:documentation>Stock Types:
+                1 – Physical
+                2 – Fake
+                3 – Crossdocking
+                4 – Pre-Sale</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element minOccurs="1" name="leadTime" type="xs:int">
+        <xs:annotation>
+          <xs:documentation>Delivery time (days)</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element minOccurs="1" name="quantity" type="xs:int">
+        <xs:annotation>
+          <xs:documentation>Quantity in stock</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element minOccurs="0" name="relativeStockFlag" type="xs:boolean">
+        <xs:annotation>
+          <xs:documentation>Flag indicating if the quantity field is absolute value or relative.</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element minOccurs="0" name="startDate" type="xs:dateTime">
+        <xs:annotation>
+          <xs:documentation>Start of the period of validity of this stock</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element minOccurs="0" name="endDate" type="xs:dateTime">
+        <xs:annotation>
+          <xs:documentation>End of the period of validity of this stock</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="stock" type="stock"/>
+  <xs:complexType name="stockList">
+    <xs:sequence>
+      <xs:element name="stock" type="stock" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="stockList" type="stockList"/>
+</xs:schema>]]></con:content><con:type>http://www.w3.org/2001/XMLSchema</con:type></con:part><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/AcecServices/schemas/ErrorLog.xsd</con:url><con:content><![CDATA[<xs:schema targetNamespace="http://www.accurate.com/acec/ErrorLog" attributeFormDefault="unqualified" elementFormDefault="qualified" xmlns="http://www.accurate.com/acec/ErrorLog" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:complexType name="error">
+    <xs:sequence>
+      <xs:element name="date" type="xs:string"/>
+      <xs:element name="message" type="xs:string"/>
+      <xs:element minOccurs="0" name="summary" type="xs:string"/>
+      <xs:element minOccurs="0" name="detail" type="xs:string"/>
+      <xs:element minOccurs="0" name="code" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="error" type="error"/>
+</xs:schema>]]></con:content><con:type>http://www.w3.org/2001/XMLSchema</con:type></con:part></con:definitionCache><con:endpoints><con:endpoint>http://comp300.acc.br:11110/soa-infra/services/default/StockServices/StockServices_en</con:endpoint></con:endpoints><con:operation id="23dc089e-f8ac-4bfd-9446-b92c55fc53f9" isOneWay="false" action="setStock" name="setStock" bindingOperationName="setStock" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="94867900-1041-47f5-84d1-fa91785c2ec6" name="estoque-disponivel"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://${#Project#soa-domain}/b2b/stock</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:stoc="http://www.accurate.com/acec/StockServices" xmlns:stoc1="http://www.accurate.com/acec/Stock">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <stoc:setStockRequest>
+         <stoc:stockList>
+            <stoc:Stock>
+               <stoc1:skuId>12345677</stoc1:skuId>
+               <stoc1:stockType>1</stoc1:stockType>
+            </stoc:Stock>
+         </stoc:stockList>
+      </stoc:setStockRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:username>${#Project#user}</con:username><con:password>${#Project#pass}</con:password><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="setStock"/><con:wsrmConfig version="1.2"/></con:call><con:call id="7a040239-7721-49ee-bf65-4f239d1f8ae2" name="estoque-indisponivel"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://${#Project#soa-domain}/b2b/stock</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:stoc="http://www.accurate.com/acec/StockServices" xmlns:stoc1="http://www.accurate.com/acec/Stock">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <stoc:setStockRequest>
+         <stoc:stockList>
+            <stoc:Stock>
+               <stoc1:skuId>12345677</stoc1:skuId>
+               <stoc1:stockType>0</stoc1:stockType>
+            </stoc:Stock>
+         </stoc:stockList>
+      </stoc:setStockRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:username>${#Project#user}</con:username><con:password>${#Project#pass}</con:password><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="setStock"/><con:wsrmConfig version="1.2"/></con:call></con:operation></con:interface><con:interface xsi:type="con:WsdlInterface" id="2be41c45-369a-4897-8517-a8715097713e" wsaVersion="NONE" name="VoucherServices" type="wsdl" bindingName="{http://www.accurate.com/acec/VoucherServices}VoucherServicesBinding" soapVersion="1_1" anonymous="optional" definition="file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/AcecServices/VoucherServices.wsdl" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:settings/><con:definitionCache type="TEXT" rootPart="file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/AcecServices/VoucherServices.wsdl"><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/AcecServices/VoucherServices.wsdl</con:url><con:content><![CDATA[<wsdl:definitions name="VoucherServices" targetNamespace="http://www.accurate.com/acec/VoucherServices" xmlns:vou="http://www.accurate.com/acec/VoucherServices" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <wsdl:types>
+    <xsd:schema xmlns="http://www.w3.org/2001/XMLSchema">
+      <xsd:import namespace="http://www.accurate.com/acec/VoucherServices" schemaLocation="schemas/VoucherServices.xsd"/>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="replaceVoucherRequest">
+    <wsdl:part name="payload" element="vou:replaceVoucherRequest"/>
+  </wsdl:message>
+  <wsdl:message name="replaceVoucherResponse">
+    <wsdl:part name="payload" element="vou:replaceVoucherResponse"/>
+  </wsdl:message>
+  <wsdl:portType name="VoucherServices">
+    <wsdl:operation name="replaceVoucher">
+      <wsdl:input message="vou:replaceVoucherRequest"/>
+      <wsdl:output message="vou:replaceVoucherResponse"/>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="VoucherServicesBinding" type="vou:VoucherServices">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="replaceVoucher">
+      <soap:operation style="document" soapAction="replaceVoucher"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="VoucherServices">
+    <wsdl:port binding="vou:VoucherServicesBinding" name="VoucherServices_pt">
+      <soap:address location="https://ws-b2b-hcp.infracommerce.com.br/B2BServices/Voucher"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>]]></con:content><con:type>http://schemas.xmlsoap.org/wsdl/</con:type></con:part><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/AcecServices/schemas/VoucherServices.xsd</con:url><con:content><![CDATA[<xs:schema version="1.0" targetNamespace="http://www.accurate.com/acec/VoucherServices" jaxb:extensionBindingPrefixes="xjc" jaxb:version="1.0" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:cou="http://www.accurate.com/acec/coupon" xmlns:jaxb="http://java.sun.com/xml/ns/jaxb" xmlns:xjc="http://java.sun.com/xml/ns/jaxb/xjc">
+  <!--FORCE ALL CLASSES IMPLEMENTS SERIALIZABLE-->
+  <xs:annotation>
+    <xs:appinfo>
+      <jaxb:globalBindings generateIsSetMethod="true">
+        <xjc:serializable uid="1"/>
+      </jaxb:globalBindings>
+    </xs:appinfo>
+  </xs:annotation>
+  <xs:import schemaLocation="../../DataModel/AcecCoupon.xsd" namespace="http://www.accurate.com/acec/coupon"/>
+  <xs:element name="replaceVoucherRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="cou:coupons" minOccurs="1"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="replaceVoucherResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="success" type="xs:boolean"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>]]></con:content><con:type>http://www.w3.org/2001/XMLSchema</con:type></con:part><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/DataModel/AcecCoupon.xsd</con:url><con:content><![CDATA[<schema attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="http://www.accurate.com/acec/coupon" xmlns:aceco="http://www.accurate.com/acec/coupon" xmlns="http://www.w3.org/2001/XMLSchema">
+  <complexType name="coupon">
+    <sequence>
+      <element name="couponId" type="string">
+        <annotation>
+          <documentation>Coupon Hash Number</documentation>
+        </annotation>
+      </element>
+      <element name="value" type="decimal">
+        <annotation>
+          <documentation>Coupon amount</documentation>
+        </annotation>
+      </element>
+      <element name="dueDate" type="date">
+        <annotation>
+          <documentation>Due Date</documentation>
+        </annotation>
+      </element>
+      <element name="status" type="string">
+        <annotation>
+          <documentation>Coupon Status: (A) Active (C) Cancelled or (R) Reactivated</documentation>
+        </annotation>
+      </element>
+      <element name="customerDocumentNr" type="decimal">
+        <annotation>
+          <documentation>Customer Document Number</documentation>
+        </annotation>
+      </element>
+      <element name="voucherType" type="string" minOccurs="0"/>
+      <element name="issuer" type="string" minOccurs="0"/>
+    </sequence>
+  </complexType>
+  <complexType name="coupons">
+    <sequence>
+      <element ref="aceco:coupon" maxOccurs="unbounded"/>
+    </sequence>
+  </complexType>
+  <element name="coupon" type="aceco:coupon"/>
+  <element name="coupons" type="aceco:coupons"/>
+</schema>]]></con:content><con:type>http://www.w3.org/2001/XMLSchema</con:type></con:part></con:definitionCache><con:endpoints><con:endpoint>https://ws-b2b-hcp.infracommerce.com.br/B2BServices/Voucher</con:endpoint></con:endpoints><con:operation id="f6a9616c-44cd-4850-8fbb-cb16d380b6d1" isOneWay="false" action="replaceVoucher" name="replaceVoucher" bindingOperationName="replaceVoucher" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="a7ef3d48-609b-46f7-a3d7-884efff92638" name="Atualizar_limite_de_credito"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://${#Project#soa-domain}/b2b/voucher</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:vou="http://www.accurate.com/acec/VoucherServices" xmlns:cou="http://www.accurate.com/acec/coupon">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <vou:replaceVoucherRequest>
+         <cou:coupons>
+            <cou:coupon>
+                <cou:customerDocumentNr>49985972000171</cou:customerDocumentNr>
+                <cou:value>1700.00</cou:value>
+            </cou:coupon>
+         </cou:coupons>
+      </vou:replaceVoucherRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:username>${#Project#user}</con:username><con:password>${#Project#pass}</con:password><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="replaceVoucher"/><con:wsrmConfig version="1.2"/></con:call></con:operation></con:interface><con:properties><con:property><con:name>soa-domain</con:name><con:value>ws-b2b-hcp.infracommerce.com.br</con:value></con:property><con:property><con:name>user</con:name><con:value>seu usuario</con:value></con:property><con:property><con:name>pass</con:name><con:value>sua senha</con:value></con:property></con:properties><con:wssContainer/><con:oAuth2ProfileContainer/><con:oAuth1ProfileContainer/><con:sensitiveInformation/></con:soapui-project>

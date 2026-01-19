@@ -1,0 +1,16 @@
+17/11/2021 - Guilherme
+    Fontes:
+        PayPalCC.prw   - Inclusão de User-Agent para novo padrão Zenvia.
+        EnvFat.prw     - Inclusão de User-Agent para novo padrão Zenvia.
+        CancelChar.prw - Inclusão de User-Agent para novo padrão Zenvia.
+        ArqReneg.prw   - Inclusão de User-Agent para novo padrão Zenvia.
+        ArqSubs.prw    - Inclusão de User-Agent para novo padrão Zenvia.
+        DetecPag.prw   - Inclusão de User-Agent para novo padrão Zenvia.
+        PE_FINA580.PRW - DEVELOP - Gravação do motivo de liberação.
+        PE_F580ADDB.PRW - DEVELOP - Adiciona o botão de liberação automático independente do parâmetro
+        PE_FA050GRV.PRW - DEVELOP - Libera títulos <> de PA sem passar pelo processo de liberação de pagamento.
+        BX_VOTORANTIM.PRW - Inclusão de mais uma validação do ID da movimentação para evitar baixas duplicadas da mesma movimentação.
+    SIGACFG:
+        E2_MTLIBER - Recebe as informações da liberação de pagamento Contas a Receber de PA's
+    Patch:
+        --

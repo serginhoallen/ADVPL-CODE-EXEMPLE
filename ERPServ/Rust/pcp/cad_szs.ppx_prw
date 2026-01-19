@@ -1,0 +1,21 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 16 "e:\protheus12\rdmake\crm\cad_szs.prw"
+Function U_CAD_SZS()
+
+
+
+
+
+Local cVldAlt := ".T."
+Local cVldExc := ".T."
+
+Private cString := "SZS"
+
+dbSelectArea("SZS")
+dbSetOrder(1)
+
+AxCadastro(cString,"Cadastro de Contatos",cVldExc,cVldAlt)
+
+Return

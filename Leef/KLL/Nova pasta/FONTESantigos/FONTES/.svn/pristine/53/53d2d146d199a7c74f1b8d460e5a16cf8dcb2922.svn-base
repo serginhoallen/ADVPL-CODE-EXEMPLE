@@ -1,0 +1,539 @@
+#INCLUDE 'TOTVS.CH'
+#INCLUDE "TOPCONN.CH"
+#INCLUDE 'MSEXCEL.ch'
+
+Static P_RECURSO   := 1
+Static P_DATAINI   := 2
+Static P_DATAFIM   := 3
+Static P_ORDEM     := 4
+Static P_OP        := 5
+Static P_CODPROD   := 6
+Static P_DESCPROD  := 7
+Static P_ROTEIRO   := 8
+Static P_OPERAC    := 9
+Static P_DESCOPER  := 10
+Static P_QUANT     := 11
+Static P_SETUP     := 12
+Static P_HORAINI   := 13
+Static P_HORAFIM   := 14
+Static P_RECSC2    := 15
+
+Static P_TAMARRAY  := 15
+
+User Function KLLA050()
+
+    Local oSize
+    Local oDlg
+
+    Private cTitulo :=  "Distribuição de O.P."
+    Private oListBox
+    Private bLine := {|| NIL }
+    Private cCodUsr := RetCodUsr()
+    Private nPrecisao := GETMV("MV_PRECISA")
+    // Posição das colunas serão as mesmas posições do array aDados, isso facilita no loop da impressão do relatório e a geração do arquivo em excel
+    Private aHeader := { "Recurso", "Prev. Início", "Prev. Final", "Ordem", "OP", "Produto", "Descrição", "Roteiro", "Operação", "Desc. Oper", "Quantidade", "Setup", "Hr. Inicio", "Hr. Fim" }
+
+
+    oSize := FwDefSize():New( .F. )
+    oSize:aMargins := { 3, 3, 3, 3 }
+	oSize:AddObject( "PRINCIPAL", 100, 80, .T., .T. )
+	oSize:AddObject( "OPCOES", 100, 10, .T., .T. )
+    oSize:lProp := .T.
+	oSize:Process()
+    
+    oDlg := MSDialog():New(oSize:aWindSize[1],oSize:aWindSize[2],oSize:aWindSize[3],oSize:aWindSize[4], cTitulo,,,,nOr(WS_VISIBLE,WS_POPUP),,,,,.T.)
+    
+    TButton():New(  oSize:GetDimension("OPCOES","LININI"),;
+                    oSize:GetDimension("OPCOES","COLINI"),;
+                    "Sair",oDlg,{|| oDlg:End() },;
+                    035,012,,,,.T.,,"",,,,.F. )
+    
+    TButton():New(  oSize:GetDimension("OPCOES","LININI"),;
+                    oSize:GetDimension("OPCOES","COLINI") + 75,;
+                    "Relatório",oDlg,{|u| Relatorio() },;
+                    035,012,,,,.T.,,"",,,,.F. )
+    
+    TButton():New(  oSize:GetDimension("OPCOES","LININI"),;
+                    oSize:GetDimension("OPCOES","COLINI") + 150,;
+                    "Exp. Excel",oDlg,{|u| ExpExcel() },;
+                    035,012,,,,.T.,,"",,,,.F. )
+    
+    TButton():New(  oSize:GetDimension("OPCOES","LININI"),;
+                    oSize:GetDimension("OPCOES","COLINI") + 225,;
+                    "Filtrar",oDlg,{|u| MsgRun( "Consultando as OP's...  Aguarde...", cTitulo, {|| CarregaDados()} ) },;
+                    035,012,,,,.T.,,"",,,,.F. )
+    
+    @ oSize:GetDimension("PRINCIPAL","LININI"), oSize:GetDimension("PRINCIPAL","COLINI") LISTBOX oListBox ;
+    Fields HEADER "Recurso", "Prev. Início", "Prev. Final", "Ordem", "OP", "Produto", "Descrição", "Roteiro", "Operação", "Desc. Oper", "Quantidade", "Setup", "Hr. Inicio", "Hr. Fim";
+    SIZE oSize:GetDimension("PRINCIPAL","XSIZE"), oSize:GetDimension("PRINCIPAL","YSIZE") ON DBLCLICK AltLinha() OF oDlg PIXEL
+    
+    MsgRun( "Consultando as OP's...  Aguarde...", cTitulo, {|| CarregaDados()} )
+
+    oDlg:Activate()
+
+Return
+
+
+
+Static Function CarregaDados()
+
+    Local cQuery    := ""
+    Local cAlias    := ""
+    Local cCalen    := Space(3)
+    Local cRecDe    := Space(6)
+    Local cRecAte   := "ZZZZZZ"
+    Local dData     := CtoD('') //dDataBase
+    Local nTemp     := 0
+    Local nQtdAloc  := 0
+    Local nDurTot   := 0
+    Local nDias     := 0
+    Local nInicio   := 1
+    Local nTamDia   := 1440/(60/nPrecisao)
+    Local aDados    := {}
+    Local aParamBox := {}
+    Local aRet      := {}
+
+    aAdd(aParamBox,{1,"Do Recurso" , cRecDe ,"","ExistCPO('SH1')","SH1","",50,.T.})
+    aAdd(aParamBox,{1,"Até Recurso", cRecAte,"",""               ,"SH1","",50,.T.})
+    aAdd(aParamBox,{1,"Data"       , dData  ,"",""               ,""   ,"",50,.F.})
+    aAdd(aParamBox,{1,"Calendário" , cCalen ,"","Vazio().Or.ExistCPO('SH7')","SH7","",50,.F.})
+
+    If !ParamBox( aParamBox, "Filtro", @aRet,,,,,,,cCodUsr,.T.,.T. )
+        Return
+    EndIf
+
+    dbSelectArea("SH7")
+    DbSetOrder(1)
+
+    cRecDe  := aRet[1]
+    cRecAte := aRet[2]
+    dData   := aRet[3]
+    cCalen  := aRet[4]
+
+    cQuery := "SELECT G2_RECURSO, C2_DATPRI, C2_DATPRF, C2_PRIOR, C2_NUM||C2_ITEM||C2_SEQUEN AS OP, C2_PRODUTO, B1_DESC "
+    cQuery +=      ", C2_ROTEIRO, H1_CALEND, G2_OPERAC, G2_DESCRI AS DESCOPER, C2_QUANT, SG2.G2_SETUP "
+    cQuery +=      ", SC2.R_E_C_N_O_ AS RECSC2, G2_TPOPER, G2_TEMPAD, G2_TEMORI, G2_LOTEPAD "
+    cQuery += "FROM " + RetSqlName("SC2") + " SC2 "
+    cQuery += "INNER JOIN " + RetSqlName("SB1") + " SB1 ON ( SB1.B1_FILIAL = '" + xFilial("SB1") + "' AND SC2.C2_PRODUTO = SB1.B1_COD AND SB1.D_E_L_E_T_ = ' ' ) "
+    cQuery += "INNER JOIN " + RetSqlName("SG2") + " SG2 ON ( SC2.C2_FILIAL = SG2.G2_FILIAL AND SC2.C2_ROTEIRO = SG2.G2_CODIGO AND SC2.C2_PRODUTO = SG2.G2_PRODUTO AND SG2.G2_RECURSO BETWEEN '" + cRecDe + "' AND '" + cRecAte + "' AND SG2.G2_ATIVADO <> '2' AND SG2.D_E_L_E_T_ = ' ' ) "
+    cQuery += "INNER JOIN " + RetSqlName("SH1") + " SH1 ON ( SC2.C2_FILIAL = SH1.H1_FILIAL AND SG2.G2_RECURSO = SH1.H1_CODIGO AND "
+    If !Empty( cCalen )
+        cQuery +=                                           "SH1.H1_CALEND = '" + cCalen + "' AND "
+    EndIf
+    cQuery +=                                               "SH1.D_E_L_E_T_ = ' ' ) "
+    cQuery += "WHERE SC2.D_E_L_E_T_ = ' ' "
+    cQuery += "AND SC2.C2_FILIAL = '" + xFilial("SC2") + "' "
+    cQuery += "AND SC2.C2_TPOP = 'F' "
+    cQuery += "AND SC2.C2_DATRF = ' ' "    
+
+    If !Empty( dData )
+        cQuery += "AND C2_DATPRI = '" + DtoS( dData ) + "' "
+    EndIf
+
+    cQuery += "ORDER BY G2_RECURSO, C2_DATPRI, C2_PRIOR, C2_NUM||C2_ITEM||C2_SEQUEN, C2_ROTEIRO, G2_OPERAC "
+    
+    //MemoWrit( "c:\temp\KLLA050.sql", cQuery )
+    cAlias := GetNextAlias()
+    dbUseArea( .T.,"TOPCONN", TcGenQry(,,cQuery),cAlias,.F.,.T. )
+    TcSetField((cAlias), "C2_DATPRI" , "D",  8, 0)
+    TcSetField((cAlias), "C2_DATPRF" , "D",  8, 0)
+    TcSetField((cAlias), "C2_QUANT"  , "N", 12, 2)
+    TcSetField((cAlias), "G2_SETUP"  , "N",  5, 2)
+    TcSetField((cAlias), "G2_TEMORI" , "N",  7, 4)
+    TcSetField((cAlias), "G2_TEMPAD" , "N",  5, 2)
+    TcSetField((cAlias), "G2_LOTEPAD", "N",  6, 0)
+
+    (cAlias)->( DbGoTop() )
+    While (cAlias)->( !EOF() )
+
+        cCalend  := ""
+        aCalend  := {}
+        nTemp    := 0
+        nQtdAloc := 0
+        nDurTot  := 0
+        nHoraIni := 0
+        nInicio  := 1
+
+        If (cAlias)->G2_TPOPER $ " /1"
+
+            nTemp := Round( (cAlias)->C2_QUANT * ( IIF( (cAlias)->G2_TEMPAD == 0, 1, (cAlias)->G2_TEMPAD) / IIF( (cAlias)->G2_LOTEPAD == 0, 1, (cAlias)->G2_LOTEPAD ) ),5 )
+
+        ElseIf (cAlias)->G2_TPOPER $ "2/3"
+
+            nTemp := IIF( (cAlias)->G2_TEMPAD == 0 , 1 , (cAlias)->G2_TEMPAD )
+
+        ElseIf (cAlias)->G2_TPOPER == "4"
+            
+            nQtdAloc := (cAlias)->C2_QUANT % IIF((cAlias)->G2_LOTEPAD == 0, 1, (cAlias)->G2_LOTEPAD)
+
+            nQtdAloc := Int( (cAlias)->C2_QUANT ) + IIF(nQtdAloc > 0,IIF((cAlias)->G2_LOTEPAD == 0, 1, (cAlias)->G2_LOTEPAD) - nQtdAloc, 0 )
+
+            nTemp := Round(nQtdAloc * ( IIF( (cAlias)->G2_TEMPAD == 0, 1, (cAlias)->G2_TEMPAD) / IIF( (cAlias)->G2_LOTEPAD == 0, 1, (cAlias)->G2_LOTEPAD ) ),5)
+
+        Endif
+
+        If SH7->( DbSeek(xFilial("SH7")+ (cAlias)->H1_CALEND ) )
+            cCalend := SH7->H7_ALOC
+        Endif
+
+        nweek := DOW( (cAlias)->C2_DATPRI )
+        nweek := nweek - 1 //O calendário do Protheus começa na segunda e a funçao DOW a semana começa no Domingo.
+
+        For nDias := 1 to 7
+            // carrego somente o dia da OP
+            If  nweek == nDias
+                AADD(aCalend,Substr(cCalend,nInicio,nTamDia)) //separa o calendário em dias da semana
+                Exit
+            Endif
+            nInicio += nTamDia
+        Next nDias
+
+        //hora inicial e final do calendário em número para cálculo.
+        For nDias := 1 To Len(aCalend)
+            If !Empty(aCalend[nDias])
+                nHoraIni := ((60/nPrecisao)/60)*(AT("X",Upper(aCalend[nDias]))-1)
+                nDurTot  := nHoraIni + (cAlias)->G2_SETUP + nTemp
+            Endif
+        Next nDias
+
+        AADD( aDados, { (cAlias)->G2_RECURSO, (cAlias)->C2_DATPRI, (cAlias)->C2_DATPRF, (cAlias)->C2_PRIOR, (cAlias)->OP, (cAlias)->C2_PRODUTO,;
+                        (cAlias)->B1_DESC, (cAlias)->C2_ROTEIRO, (cAlias)->G2_OPERAC, (cAlias)->DESCOPER, (cAlias)->C2_QUANT, (cAlias)->G2_SETUP,;
+                        HoraCT(nHoraIni), HoraCT(nDurTot), (cAlias)->RECSC2 } )
+
+
+        (cAlias)->( dbSkip() )
+    EndDo
+    (cAlias)->( DbCloseArea() )
+
+    If Len( aDados ) <= 0
+        AADD( aDados, Array( P_TAMARRAY ) )
+        aDados[1,P_DATAINI] := CtoD('')
+        aDados[1,P_DATAFIM] := CtoD('')
+        aDados[1,P_QUANT]   := 0
+        aDados[1,P_SETUP]   := 0
+    EndIf
+
+    
+    oListBox:setArray( aDados )
+    bLine := {|| { aDados[oListBox:nAt,P_RECURSO],;
+                    DtoC(aDados[oListBox:nAt,P_DATAINI]),;
+                    DtoC(aDados[oListBox:nAt,P_DATAFIM]),;
+                    aDados[oListBox:nAt,P_ORDEM],;
+                    Transform(AllTrim(aDados[oListBox:nAt,P_OP]),"@R 999999.99.9999"),;
+                    aDados[oListBox:nAt,P_CODPROD],;
+                    AllTrim(aDados[oListBox:nAt,P_DESCPROD]),;
+                    aDados[oListBox:nAt,P_ROTEIRO],;
+                    aDados[oListBox:nAt,P_OPERAC],;
+                    aDados[oListBox:nAt,P_DESCOPER],;
+                    Transform(aDados[oListBox:nAt,P_QUANT],"@E 999,999,999.99"),;
+                    Transform( aDados[oListBox:nAt,P_SETUP], "@E 99.99" ),;
+                    aDados[oListBox:nAt,P_HORAINI],;
+                    aDados[oListBox:nAt,P_HORAFIM] } }
+
+    oListBox:bLine := bLine
+    oListBox:nAt := 1
+    oListBox:SetFocus()
+
+Return
+
+
+Static Function AltLinha()
+    
+    Local aParam   := {}
+    Local aRet     := {}
+    Local nLin     := oListBox:nAt
+    Local cRec     := PadR( oListBox:aArray[nLin, P_RECURSO], 6 )
+    Local dPrevIni := oListBox:aArray[nLin, P_DATAINI]
+    Local dPrevFim := oListBox:aArray[nLin, P_DATAFIM]
+    Local cOrdem   := oListBox:aArray[nLin, P_ORDEM]
+
+    If Empty( cRec )
+        Return
+    Endif
+
+    aAdd(aParam,{1,"Recurso"     , cRec    ,"","ExistCPO('SH1')","SH1","",50,.T.})
+    aAdd(aParam,{1,"Prev. Inicio", dPrevIni,"",""               ,""   ,"",50,.T.})
+    aAdd(aParam,{1,"Prev. Final" , dPrevFim,"",""               ,""   ,"",50,.T.})
+    aAdd(aParam,{1,"Ordem"       , cOrdem  ,"",""               ,""   ,"",50,.T.})
+
+    If !ParamBox( aParam, "Distribuição", @aRet )
+        Return
+    EndIf
+
+    oListBox:aArray[nLin, P_RECURSO] := aRet[1]
+    oListBox:aArray[nLin, P_DATAINI] := aRet[2]
+    oListBox:aArray[nLin, P_DATAFIM] := aRet[3]
+    oListBox:aArray[nLin, P_ORDEM]   := aRet[4]
+
+    DbSelectArea("SC2")
+    DbGoTo( oListBox:aArray[nLin,P_RECSC2] )
+    RecLock( "SC2", .F. )
+        SC2->C2_RECURSO := oListBox:aArray[nLin, P_RECURSO]
+        SC2->C2_DATPRI  := oListBox:aArray[nLin, P_DATAINI]
+        SC2->C2_DATPRF  := oListBox:aArray[nLin, P_DATAFIM]
+        SC2->C2_PRIOR   := oListBox:aArray[nLin, P_ORDEM]
+    MsUnLock()
+
+    dbSelectArea("SH8")
+    DbSetOrder(1) // H8_FILIAL + H8_OP + H8_OPER + H8_DESDOBR
+    If DbSeek( xFilial("SH8") + oListBox:aArray[ nLin, P_OP ] + oListBox:aArray[ nLin, P_OPERAC ] )
+        RecLock("SH8", .F. )
+		    SH8->H8_RECURSO := oListBox:aArray[ nLin, P_RECURSO ]
+		    SH8->H8_DTINI   := oListBox:aArray[ nLin, P_DATAINI ]
+		    SH8->H8_HRINI   := oListBox:aArray[ nLin, P_HORAINI ]
+		    SH8->H8_DTFIM   := oListBox:aArray[ nLin, P_DATAFIM ]
+		    SH8->H8_HRFIM   := oListBox:aArray[ nLin, P_HORAFIM ]
+        MsUnLock()
+    Else
+        RecLock("SH8", .T. )
+            SH8->H8_FILIAL  := xFilial("SH8")
+		    SH8->H8_OP      := oListBox:aArray[ nLin, P_OP ]
+		    SH8->H8_OPER    := oListBox:aArray[ nLin, P_OPERAC ]
+		    SH8->H8_RECURSO := oListBox:aArray[ nLin, P_RECURSO ]
+		    SH8->H8_FERRAM  := ""
+		    SH8->H8_DTINI   := oListBox:aArray[ nLin, P_DATAINI ]
+		    SH8->H8_HRINI   := oListBox:aArray[ nLin, P_HORAINI ]
+		    SH8->H8_DTFIM   := oListBox:aArray[ nLin, P_DATAFIM ]
+		    SH8->H8_HRFIM   := oListBox:aArray[ nLin, P_HORAFIM ]
+		    SH8->H8_QUANT   := oListBox:aArray[ nLin, P_QUANT ]
+		    SH8->H8_CTRAB   := ""
+		    SH8->H8_ROTEIRO := oListBox:aArray[ nLin, P_ROTEIRO ]
+		    SH8->H8_SETUP   := oListBox:aArray[ nLin, P_SETUP ]
+        MsUnLock()
+    Endif
+ 
+    aSort( oListBox:aArray,,, { |x,y| x[P_RECURSO]+DtoS(x[P_DATAINI])+x[P_ORDEM]+x[P_OP]+x[P_ROTEIRO]+x[P_OPERAC] <;
+                                      y[P_RECURSO]+DtoS(y[P_DATAINI])+y[P_ORDEM]+y[P_OP]+y[P_ROTEIRO]+y[P_OPERAC] } )
+
+    oListBox:SetFocus()
+    oListBox:Refresh()
+
+Return
+
+
+Static Function HoraCT( nHora )
+    
+    Local cHora    := ""
+    Local cMinutos := ""
+
+    cHora := Alltrim( Transform( nHora, "@E 99.99" ) )
+
+    //Se o tamanho da hora for menor que 5, adiciona zeros a esquerda
+    If Len(cHora) < 5
+        cHora := Replicate('0', 5-Len(cHora)) + cHora
+    EndIf
+
+    //Fazendo tratamento para minutos
+    cMinutos := SubStr(cHora, At(',', cHora)+1, 2)
+    cMinutos := StrZero((Val(cMinutos)*60)/100, 2)
+
+    //Atualiza a hora com os novos minutos
+    cHora := SubStr(cHora, 1, At(',', cHora))+cMinutos
+
+    cHora := StrTran(cHora, ',', ':')
+
+Return( cHora )
+
+
+Static Function ExpExcel()
+
+    Local cDir := cGetFile(,"Selecione o Diretório...",1,"C:\Temp\",.F.,nOR( GETF_LOCALHARD, GETF_RETDIRECTORY),.F.)
+    Local cArq := "KLLA050.xls"
+    
+    MsgRun( "Gerando e Abrindo arquivo excel...  Aguarde...", cTitulo, {|| GeraXLS( cDir + cArq ) } )
+    
+Return
+
+Static Function GeraXLS( cDirArq )
+
+    Local oXls
+    Local oExcel     := FWMSEXCEL():New()
+    Local nLin       := 0
+    Local nCol       := 0
+    Local nLenHeader := 0
+    Local nHead      := 0
+    Local nAlign     := 0
+    Local nFormat    := 0
+    Local cRecOld    := ""
+    Local cAba       := ""
+    Local cTabela    := ""
+    Local aLinha  := {}
+
+    nLenHeader := Len( aHeader )
+
+    For nLin := 1 To Len( oListBox:aArray )
+
+        If cRecOld <> oListBox:aArray[ nLin, P_RECURSO ]
+
+            cAba := "Recurso " + AllTrim( oListBox:aArray[ nLin, P_RECURSO ] )
+            cTabela := "Ordens de Produção do " + cAba
+            oExcel:AddworkSheet( cAba )
+            
+            oExcel:AddTable( cAba, cTabela )
+
+            For nHead := 1 To nLenHeader
+
+                If ( nHead == P_DATAINI .Or. nHead == P_DATAFIM )
+                    nAlign  := 2
+                    nFormat := 4
+                ElseIf ( nHead == P_QUANT .Or. nHead == P_SETUP )
+                    nAlign  := 3
+                    nFormat := 2
+                Else
+                    nAlign  := 2
+                    nFormat := 1
+                EndIf
+
+                // nAlign -> Alinhamento da coluna ( 1-Left,2-Center,3-Right )
+                // nFormat -> Codigo de formatação ( 1-General,2-Number,3-Monetário,4-DateTime )
+                oExcel:AddColumn( cAba, cTabela, aHeader[nHead], nAlign, nFormat )
+            Next
+
+            cRecOld := oListBox:aArray[ nLin, P_RECURSO ]
+        Endif
+
+        aLinha := {}
+        aLinha := Array( nLenHeader )
+
+        For nCol := 1 To nLenHeader
+            If nCol == P_OP
+                aLinha[ nCol ] := Transform( oListBox:aArray[ nLin, nCol ],"@R 999999.99.9999" )
+            ElseIf nCol == P_QUANT
+                aLinha[ nCol ] := Transform( oListBox:aArray[ nLin, nCol ],"@E 999,999,999.99" )
+            ElseIf nCol == P_SETUP
+                aLinha[ nCol ] := Transform( oListBox:aArray[ nLin, nCol ], "@E 99.99" )
+            Else
+                aLinha[ nCol ] := oListBox:aArray[ nLin, nCol ]
+            EndIf
+        Next
+
+        oExcel:AddRow( cAba, cTabela, aLinha )
+
+    Next
+    
+    oExcel:SetLineHeight( 20 ) // Tamanho das Linhas
+    oExcel:SetLineVAlign( 2 ) // Alinhamento vertical das linhas será centralizado
+    oExcel:Activate()
+    oExcel:GetXMLFile( cDirArq )
+
+    oXls := MsExcel():New()
+    oXls:WorkBooks:Open( cDirArq  )
+    oXls:SetVisible(.T.)
+    oXls:Destroy()
+
+Return
+
+
+Static Function Relatorio()
+
+    Local Cabec1    := ""
+	Local Cabec2    := ""
+    Private cbTxt	:= ""
+    Private cbCont	:= ""
+    Private nOrdem 	:= 0
+    Private Tamanho	:= "G" 
+    Private Limite	:= 132
+    Private cImpri  := ""
+    Private nTotal  := 0
+    Private Titulo  := "Distribuição de Ordens de Produção por Recurso"
+    Private cDesc1  := "Esse relatório irá listar as Ordens de Produção "
+    Private cDesc2  := "separadas por Recursos."
+    Private cDesc3  := ""
+    Private aReturn	:= { "Zebrado", 1,"Administração", 1, 2, 1,"",1 }
+    Private NomeProg := "KLLA050" 
+    Private cPerg	 := ""
+    Private nLastKey := 0 
+	Private CONTFL   := 01
+	Private m_pag    := 01
+    Private nTipo    := 18
+    Private nLinPrt  := 99
+    Private wnrel 	 := "KLLA050"
+    Private cString  := ""
+    Private lAbortPrint := .F.
+
+    wnrel:=SetPrint(cString,wnrel,cPerg,Titulo,cDesc1,cDesc2,cDesc3,.F.,,,,,.F.)
+    If ( nLastKey == 27 .Or. LastKey() == 27 )
+        Return
+    Endif
+
+    SetDefault(aReturn,cString)
+    If ( nLastKey == 27 .Or. LastKey() == 27 )
+        Return
+    Endif
+
+    nTipo := If(aReturn[4]==1,15,18)
+    RptStatus({|| RunReport(Cabec1,Cabec2,Titulo,nLinPrt) },Titulo)
+
+Return
+
+Static Function RunReport(Cabec1,Cabec2,Titulo,nLinPrt)
+
+    Local nLBpos := 0
+    Local nLenAdados := Len( oListBox:aArray )
+    Local cRecOld  := ""
+
+    SetRegua( nLenAdados )
+    
+    For nLBpos := 1 To nLenAdados
+
+        If lAbortPrint
+            @nLinPrt,00 PSAY "*** CANCELADO PELO OPERADOR ***"
+            Exit
+        Endif
+
+	    //    If nLinPrt > 60 //55
+        If( nLinPrt > 60 .Or. cRecOld <> oListBox:aArray[ nLBpos, P_RECURSO ] )
+            Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+            nLinPrt := 6
+            @nLinPrt,002 psay aHeader[P_RECURSO]
+            @nLinPrt,012 psay aHeader[P_DATAINI]
+            @nLinPrt,025 psay aHeader[P_DATAFIM]
+            @nLinPrt,038 psay aHeader[P_ORDEM]
+            @nLinPrt,045 psay aHeader[P_OP]
+            @nLinPrt,060 psay aHeader[P_CODPROD]
+            @nLinPrt,077 psay aHeader[P_DESCPROD]
+            @nLinPrt,109 psay aHeader[P_ROTEIRO]
+            @nLinPrt,119 psay aHeader[P_OPERAC]
+            @nLinPrt,129 psay aHeader[P_DESCOPER]
+            @nLinPrt,150 psay aHeader[P_QUANT]
+            @nLinPrt,162 psay aHeader[P_SETUP]
+            @nLinPrt,170 psay aHeader[P_HORAINI]
+            @nLinPrt,183 psay aHeader[P_HORAFIM]
+            nLinPrt := nLinPrt + 1                                                                                  
+
+            cRecOld := oListBox:aArray[ nLBpos, P_RECURSO ]
+        Endif
+
+        IncRegua()
+
+        //          1         2         3         4         5         6         7         8         9         0         1         2         3         4         5         6         7         8         9
+        //01234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890
+        //  Recurso  Prev. Início  Prev. Final  Ordem  OP             Produto          Descrição                       Roteiro   Operação  Desc. Oper.          Quantidade  Setup   Hr. Inicio   Hr. Fim
+        //  123456    88/88/88      88/88/88    123   123456.99.9999  123456789012345  123456789012345678901234567890    99        99      123456789012345  999,999,999.99  99,99    99:99        99:99
+        
+        @nLinPrt,002 psay oListBox:aArray[ nLBpos, P_RECURSO ]
+        @nLinPrt,012 psay DtoC( oListBox:aArray[ nLBpos, P_DATAINI ] )
+        @nLinPrt,026 psay DtoC( oListBox:aArray[ nLBpos, P_DATAFIM ] )
+        @nLinPrt,038 psay oListBox:aArray[ nLBpos, P_ORDEM ] 
+        @nLinPrt,044 psay Transform( oListBox:aArray[ nLBpos, P_OP ], "@R 999999.99.9999" )
+        @nLinPrt,060 psay oListBox:aArray[ nLBpos, P_CODPROD ] 
+        @nLinPrt,077 psay Left( oListBox:aArray[ nLBpos, P_DESCPROD ], 30 )
+        @nLinPrt,111 psay oListBox:aArray[ nLBpos, P_ROTEIRO ] 
+        @nLinPrt,121 psay oListBox:aArray[ nLBpos, P_OPERAC ] 
+        @nLinPrt,129 psay Left( oListBox:aArray[ nLBpos, P_DESCOPER], 15 )
+        @nLinPrt,146 psay Transform( oListBox:aArray[ nLBpos, P_QUANT ], "@E 999,999,999.99" )
+        @nLinPrt,162 psay Transform( oListBox:aArray[ nLBpos, P_SETUP ], "@E 99.99" )
+        @nLinPrt,171 psay oListBox:aArray[ nLBpos, P_HORAINI ] 
+        @nLinPrt,184 psay oListBox:aArray[ nLBpos, P_HORAFIM ] 
+
+        nLinPrt := nLinPrt + 1
+	Next
+
+	SET DEVICE TO SCREEN
+	If aReturn[5]==1
+	   SET PRINTER TO
+	   OurSpool(wnrel)
+	Endif
+	MS_FLUSH()
+
+Return

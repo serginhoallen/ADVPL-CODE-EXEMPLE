@@ -1,0 +1,23 @@
+USE [HTTEC]
+GO
+
+/****** Object:  Table [dbo].[PRT_TMOV]    Script Date: 10/06/2016 10:22:57 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+SET ANSI_PADDING ON
+GO
+
+CREATE TABLE [dbo].[PRT_TMOV](
+	[CODIGO] [char](3) NULL,
+	[DESCRI] [char](15) NULL
+) ON [PRIMARY]
+
+GO
+
+SET ANSI_PADDING OFF
+GO
+

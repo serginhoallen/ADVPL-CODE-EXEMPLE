@@ -1,0 +1,27 @@
+#include 'protheus.ch'
+#include 'parmtype.ch'
+
+/*/{Protheus.doc} xConout
+Função que substitui a rotina original Conout
+
+@type function
+@author Rafael Scheibler
+@since 17/03/2021
+@version P12.1.25
+
+@return char
+/*/
+
+User function WMSGat103()
+
+Local cRet := ""
+Local aAreaSB1 := SB1->(GetArea())
+Local cCodProd := M->D1_COD
+
+    DbSelectArea("SB1")
+    DBSetOrder(1)
+    DBSeek(xFilial("SB1")+cCodProd)
+
+    IF SB1->B1_TIPOCQ == "Q"
+
+Return

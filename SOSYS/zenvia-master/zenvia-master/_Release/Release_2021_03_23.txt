@@ -1,0 +1,65 @@
+23/03/2021 - Guilherme Barrios
+
+Fontes:
+    BOL_BRASIL_ZENVIA
+    BANCOBRASIL
+    SO_SBORNUM 
+    SO_SFINA150 
+    PE_FA740BRW 
+    ENVARQUIS  
+    SANTANDER 
+    ITAU
+    BOLCAIXA
+    BOL_SANT_ZENVIA
+    BOL_ITAU_ZENVIA
+    BOL_CAIXA_ZENVIA
+    FATZENVIA
+	ZENWS100
+
+SIGACFG: 
+    Salvando campo já cadastrado
+    Criação de numeração automática Alias BBB010 -  tamanho 10
+
+Processo de automatização de um banco novo Zenvia
+	Criar pastas skyline hlg e prd 
+	
+	Alterar cfg do skyline: C:\Skyline\app\wtcm.ini
+        Alterar arquivo wtcm.ini do Skyline
+		Adicionar caixa saída e arquivos enviados do novo banco 
+			outbox(próximo outbox)=C:\Skyline\NovoBanco\Recebimento\Outbox\*.*[C:\Skyline\NovoBanco\Recebimento\Sentbox\]
+		
+	Adicionar nome do arquivo de saída que será enviado 
+		ZENVIA_CNAB400_NovoBanco_COBRET_*.*=ZENVIA_CNAB400_NovoBanco_COBRET_*.*@C:\Skyline\NovoBanco\Recebimento\Inbox\
+	
+	Buscar fontes para automatização
+		Geração de boleto (Todo cadastro do Chargify gera um contrato do Santander)
+			EnvArquis
+			FatZenvia - Fonte modificado para não gerar oPrint 
+			PE_FA740BRW 
+			ZenWS100 
+			Adicionar Alltrim(SZ1->Z1_BANCO)=='Código do NovoBanco'
+		Automatização CNAB
+			Remessa - Adicionar código do banco, conta e agencia
+				SO_SBORNUM - Adicionar dados do novo banco sem os DV de conta e agencia
+				SO_SFINA150 - Adicionar dados do novo banco sem os DV de conta e agencia
+			Retorno
+				F200VAR
+				F650VAR
+				NewBaixa
+		Adicionar dados do novo banco na SEE e SA6
+		
+    Para adicionar um banco novo no processo da Zenvia
+    	Criar os diretórios:
+    		C:\Skyline\NovoBanco
+    		C:\Skyline\NovoBanco\Pagamento
+    		C:\Skyline\NovoBanco\Recebimento\
+    		C:\Skyline\NovoBanco\Recebimento\Baixados
+    		C:\Skyline\NovoBanco\Recebimento\Envio
+    		C:\Skyline\NovoBanco\Recebimento\Outbox
+    		C:\Skyline\NovoBanco\Recebimento\Sentbox
+    		C:\Skyline\NovoBanco\Pagamento\Baixados
+    		C:\Skyline\NovoBanco\Pagamento\Envio
+    		C:\Skyline\NovoBanco\Pagamento\Outbox
+    		C:\Skyline\NovoBanco\Pagamento\Sentbox
+		
+

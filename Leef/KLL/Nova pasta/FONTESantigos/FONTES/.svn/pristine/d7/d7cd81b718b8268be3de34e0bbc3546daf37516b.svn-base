@@ -1,0 +1,27 @@
+#include 'protheus.ch'
+#include 'parmtype.ch'
+
+/*/{Protheus.doc} A010TOK
+Função de Validação para inclusão ou alteração do Produto.
+
+EM QUE PONTO: No início das validações após a confirmação da inclusão ou alteração, 
+antes da gravação do Produto; deve ser utilizado para validações adicionais para a 
+INCLUSÃO ou ALTERAÇÃO do Produto.
+
+@type function
+@author Rafael Scheibler
+@since 10/12/2020
+@version P12.1.25
+
+@return null
+/*/
+
+User Function A010TOK()
+
+Local lRet     := .t.
+
+IF INCLUI .AND. EMPTY(M->B1_DTCAD)
+    M->B1_DTCAD := dDataBase
+ENDIF
+
+Return lRet

@@ -1,0 +1,22 @@
+#include 'protheus.ch'
+#include 'parmtype.ch'
+
+/*/{Protheus.doc} MTA241DOC
+Ponto de Entrada bloquear o campo Documento para a Movimentação
+Interna.
+Definido como .F. (Não permite alterar)
+
+@type function
+@author Rafael Scheibler
+@since 05/02/2019
+@version P12.1.17
+
+@return null
+/*/
+
+//BLOQUEIA O CAMPO DOCUMENTO
+User Function MTA241DOC()
+
+Local _lRet := .f.
+
+Return(_lRet)

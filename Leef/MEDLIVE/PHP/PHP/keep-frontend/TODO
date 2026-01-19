@@ -1,0 +1,23 @@
+
+Todo:
+  ☐ Vinculo origem x 0corrências.
+
+Archive:
+  ✔ A consulta por número de ocorrência, não filtra ID (revisar filtro de demais campos) @done(21-02-12 16:39) @project(Todo)
+  ✔ Repetindo interação, no momento de confirmação da tarefa, não precisa apresentar interação. (rever número interações) ex: chamado 109 @done(21-02-15 14:25) @project(Todo)
+  ✔ Tornar campos obrigatórios nos dados do SAC (campos serão enviados pela Fran) @done(21-02-12 16:39) @project(Todo)
+  ✔ Criar tela para consulta de tarefas pendentes de chamados @done(21-02-12 17:30) @project(Todo)
+  ✔ Quando encerrar chamado, mostrar onde está pendente de atendimento. @done(21-02-24 11:43) @project(Todo)
+  ✔ Na tela de tarefas trazer id da tarefa, nota e id @done(21-02-12 17:04) @project(Todo)
+  ✘ No datagrid do SAC, colocar lupa para esquerda @cancelled(21-02-12 16:39) @project(Todo)
+  ✔ Criar campo Reembolso em dados de solução @done(21-02-12 16:55) @project(Todo)
+  ✔ Nf devolução não esta trazendo todas, não é possível digitar na mão. @done(21-02-12 16:39) @project(Todo)
+  ✔ Será necessário informar mais campos de nota @done(21-02-12 16:39) @project(Todo)
+  ✔ Quando informado nota, o valor da nota não fica visível na tela de edição. @done(21-02-12 16:39) @project(Todo)
+  ✔ Selecionar o tipo de responsável, e informar apenas 1. @done(21-02-12 16:39) @project(Todo)
+  ✔ Apresentar no cobrança quando clienmte possuir SAC, como era antigamente. @done(21-02-12 17:30) @project(Todo)
+  ✔ Tirar Descrição ocorrido na abertura do chamado @done(21-02-24 14:41) @project(Todo)
+  ✔ Calssifar chamado por Suporte e ocorrência @done(21-02-24 14:40) @project(Todo)
+  ✔ Mudar o nome do campo Origem para Setor de origem do problema @done(21-02-24 13:30) @project(Todo)
+  ✔ Campo Tipo de SAC, @done(21-02-24 14:41) @project(Todo)
+  ✔ Campo Prioridade @done(21-02-24 14:41) @project(Todo)

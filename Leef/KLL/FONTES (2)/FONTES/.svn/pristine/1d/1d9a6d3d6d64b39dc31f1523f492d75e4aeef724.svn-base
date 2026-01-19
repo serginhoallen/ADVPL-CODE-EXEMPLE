@@ -1,0 +1,155 @@
+#INCLUDE "TOTVS.CH"
+
+/*---------------------------------------------+
+| CRISTIANO OLIVEIRA | A200RVPI   | 10/09/2018 |
++--------------------+------------+------------|
+| ATALHO P/ ROTEIRO DE OPERACOES NA TECLA F10  |
++---------------------------------------------*/
+
+User Function A200RVPI()
+
+Local cRet := ""
+
+_cProduto := PARAMIXB[1] //(caractere) - Produto que a estrutura está sendo visualizada.
+_cRevProd := PARAMIXB[2] //(caractere) - Revisão do produto que a estrutura está sendo visualizada.
+_cProdPI  := PARAMIXB[3] //(caractere) - Produto intermediário a ter a revisão definida.
+_cRevPI   := PARAMIXB[4] //(caractere) - Revisão atual do produto intermediário (conforme campo B1_REVATU).
+
+	//Revisão a ser usada no PI
+	cRet := _cRevPI
+
+	//Tecla F10
+	SETKEY(VK_F10, {|| ROTEOPER() })
+
+	//Tecla F11
+	SETKEY(VK_F11, {|| xSaldoF11() })
+
+Return(cRet)
+
+//Tela para visualização de Saldo na tela
+Static Function xSaldoF11()
+
+Local aAreaSG1  := SG1->( GetArea() )
+
+Local cProduto := ""
+
+	// COMPONENTE POSICIONADO
+	nPosTree := oTree:CurrentNodeId
+	_cLinhaT := oTree:GetCargo() //Pega a chave da linha
+
+	nLenprod := TamSX3("G1_COD")[1]
+	nLenTRT  := TamSX3("G1_TRT")[1]
+	nPosINI  := nLenprod + nLenTRT + 1
+
+	if nPosTree = "0000001"
+		cProduto := ALLTRIM(SubStr(_cLinhaT, 1, TamSX3("G1_COD")[1]))
+	else
+		cProduto := ALLTRIM(SubStr(_cLinhaT, nPosIni, TamSX3("G2_PRODUTO")[1]))
+	ENDIF
+
+dbSelectArea("SB1")
+dbSetOrder(1)
+IF dbSeek(xFilial("SB1")+cProduto)
+
+	MaViewSB2(SB1->B1_COD)
+	
+Endif
+
+RestArea(aAreaSG1)
+
+Return
+
+//Tela do Roteiro de Operações - Ajuste novo Rafael Scheibler
+Static Function ROTEOPER()
+
+	Local oList
+	Local aLinha := {}
+	Local aListBox := {}
+	Local cProdSG1 := ""
+	Local cProdSG2 := ""
+	Local nPosTree := 0
+	Local cQrySG2  := ""
+
+	// PRODUTO ESTRUTURA
+	cProdSG1 := SG1->G1_COD
+
+	// COMPONENTE POSICIONADO
+	nPosTree := oTree:CurrentNodeId
+	_cLinhaT := oTree:GetCargo() //Pega a chave da linha
+
+	nLenprod := TamSX3("G1_COD")[1]
+	nLenTRT  := TamSX3("G1_TRT")[1]
+	nPosINI  := nLenprod + nLenTRT + 1
+
+	if nPosTree = "0000001"
+		cProdSG2 := ALLTRIM(SubStr(_cLinhaT, 1, TamSX3("G1_COD")[1]))
+	else
+		cProdSG2 := ALLTRIM(SubStr(_cLinhaT, nPosIni, TamSX3("G2_PRODUTO")[1]))
+	ENDIF
+
+	// ROTEIRO DE OPERACOES
+	cQrySG2 := " SELECT SG2.G2_CODIGO,              " + CRLF
+	cQrySG2 += "     	SG2.G2_PRODUTO,             " + CRLF
+	cQrySG2 += "     	SG2.G2_DESCRI,              " + CRLF
+	cQrySG2 += "     	SG2.G2_OPERAC,              " + CRLF
+	cQrySG2 += "     	SG2.G2_RECURSO,             " + CRLF
+	cQrySG2 += "     	SG2.G2_TEMORI,              " + CRLF
+	cQrySG2 += "     	SG2.G2_SETUP,               " + CRLF
+	cQrySG2 += "     	SG2.G2_MAOOBRA,             " + CRLF
+	cQrySG2 += "     	SG2.G2_FERRAM               " + CRLF
+	cQrySG2 += " FROM                            " + CRLF
+	cQrySG2 +=  	 RetSqlName("SG2") + " SG2   " + CRLF
+	cQrySG2 += " WHERE                           " + CRLF
+	cQrySG2 += "     SG2.G2_FILIAL = '" + xFilial("SG2") + "' " + CRLF
+	cQrySG2 += " AND SG2.G2_PRODUTO = '" + cProdSG2 + "' " + CRLF
+	cQrySG2 += " AND SG2.D_E_L_E_T_ <> '*'       " + CRLF
+
+	cQrySG2 += "ORDER BY SG2.G2_CODIGO,SG2.G2_OPERAC " + CRLF
+
+	dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQrySG2),"TMPSG2",.T.,.T.)
+
+	While TMPSG2->(!EOF())
+
+		AAdd( aLinha, {TMPSG2->G2_CODIGO ,TMPSG2->G2_PRODUTO ,TMPSG2->G2_DESCRI ,TMPSG2->G2_OPERAC ,TMPSG2->G2_RECURSO ,TMPSG2->G2_TEMORI ,TMPSG2->G2_SETUP ,TMPSG2->G2_MAOOBRA ,TMPSG2->G2_FERRAM })
+
+		TMPSG2->(DbSkip())
+	EndDo
+
+	TMPSG2->(DbCloseArea())
+
+    // CLONE
+    aListBox := ACLONE(aLinha)
+
+	// VERIFICA SE EXISTEM OPERACOES DE ROTEIROS PARA EXIBIR A TELA
+	If	Len(aListBox) > 0
+
+		oDlg := MSDialog():New(000, 000, 500, 900, "ROTEIRO DE OPERACAO" ,,,,,,,,,.T.,,,)
+
+		oFont  := TFont():New("Times New Roman",17,17,.T.,.F.,5,.T.,5,.T.,.F.)
+
+		@ 005,005	ListBox	oList;
+					Fields	Header "CODIGO", "PRODUTO", "DESCRICAO", "OPERACAO", "RECURSO", "TEMPO_ORI", "SETUP", "MAO_OBRA", "FERRAMENTA";
+					Size	440,240;
+					Pixel;
+					Of		oDlg
+
+		oList:SetArray(aListBox)
+		oList:bLine := { || {;
+							aListBox[oList:nAt,01],;
+							aListBox[oList:nAt,02],;
+   							aListBox[oList:nAt,03],;
+							aListBox[oList:nAt,04],;
+							aListBox[oList:nAt,05],;
+							aListBox[oList:nAt,06],;
+							aListBox[oList:nAt,07],;
+							aListBox[oList:nAt,08],;
+							aListBox[oList:nAt,09],;
+							}}
+		oList:Refresh()
+
+		oDlg:Activate( {||.T.} , , ,.T., , , )
+	Else
+		MSGALERT("NAO EXISTE ROTEIRO PARA ESTE COMPONENTE DA ESTRUTURA")
+	EndIf
+
+Return(Nil)

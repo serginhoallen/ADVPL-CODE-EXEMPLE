@@ -1,0 +1,54 @@
+#include 'protheus.ch'
+#include 'parmtype.ch'
+#INCLUDE "TOTVS.CH"
+#INCLUDE "TOPCONN.CH"
+#INCLUDE "TBICONN.CH"
+#INCLUDE "PARMTYPE.CH"
+#INCLUDE "FILEIO.CH"
+#INCLUDE "FWCOMMAND.CH"
+
+/*/{Protheus.doc} KLLR003
+Busca Estrutura e filhos ...
+
+@type function
+@author Rafael Scheibler
+@since 08/10/2021
+@version P12.1.25
+
+@return nil
+/*/
+User Function KLLR003
+
+Local cNum     := '1115023302'
+Local ncount   := "1"
+Local cQuery1  := ""
+Local xAlias   := "000"
+Local aAlias   := {}
+
+    //Query PAI
+    cQuery1 := "SELECT * FROM "+RetSqlName("SG1")+" WHERE D_E_L_E_T_ <> '*' AND G1_COD = '"+cNum+"' AND G1_FIM >= '"+DTOS(Date())+"' ORDER BY G1_TRT "
+    DbUseArea( .T., "TOPCONN", TcGenQry( Nil, Nil, cQuery ), xAlias , .F., .F. )
+
+    DBSelectArea(xAlias)
+    (xAlias)->(DBGotop())
+
+    aDados := {}
+
+    While (xAlias)->(!eof())
+
+        aadd(aDados,{"1",(xAlias)->G1_COD,(xAlias)->G1_COMP,(xAlias)->G1_TRT,"xAlias1"})
+
+        (xAlias)->(DBSkip())
+    EndDo
+
+Return
+
+
+Static Function xRetSQL(cCodigo)
+
+Local cRet := ""
+Local cTXT := "SELECT * FROM "+RetSqlName("SG1")+" WHERE D_E_L_E_T_ <> '*' AND G1_COD = '"+cCodigo+"' AND G1_FIM >= '"+DTOS(Date())+"' ORDER BY G1_TRT "
+
+
+
+Return 

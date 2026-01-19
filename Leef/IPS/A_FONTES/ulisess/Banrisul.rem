@@ -1,0 +1,60 @@
+Codigo Registro0010010"0"                                                         
+Codigo Remessa 0020020"1"                                                         
+Literal Remessa0030090"REMESSA"                                                   
+Brancos        0100260                                                            
+Cod. Cedente   0270380"670029971035"                                              
+Brancos        0390460                                                            
+Nome da empresa0470760Industria Petroquimica do Sul                               
+Constante      0770870"041BANRISUL"                                               
+Brancos        0880940                                                            
+Data Gravacao  0951000GravaData(DdataBase,.F.)                                    
+Brancos        1013940                                                            
+Constante      3954000"000001"                                                    
+Codigo Registro0010010"1"                                                         
+Brancos        0020170                                                            
+Codigo Cedente 0180290"670029971035"                                              
+Brancos        0300370                                                            
+Numero Titulo  0380620SE1->E1_PREFIXO+SE1->E1_NUM+SE1->E1_PARCELA                 
+Indent.Banco   0630720IIF(Se1->e1_OCORREN == "01" , "      " , SE1->E1_NUMBCO)    
+Mensagem Bloque0731040                                                            
+Brancos        1051070                                                            
+Carteira       1081080SE1->E1_SITUACAO                                            
+Ocorrencia     1091100IIF(EMPTY(SE1->E1_OCORREN),"01",SE1->E1_OCORREN)            
+Seu Numero     1111200SE1->E1_PREFIXO+SE1->E1_NUM+SE1->E1_PARCELA                 
+Data Vencto    1211260GRAVADATA(SE1->E1_VENCREA,.F.)                              
+Valor Titulo   1271392STRZERO(ROUND(SE1->E1_VALOR * 100,2),13)                    
+Banco Cobrador 1401420"041"                                                       
+Brancos        1431470                                                            
+Carteira       1481490"08"                                                        
+Aceite         1501500"N"                                                         
+Data Emissao   1511560GRAVADATA(SE1->E1_EMISSAO,.F.)                              
+Instrucao 1    1571580SE1->E1_INSTR1                                              
+Instrucao 2    1591600SE1->E1_INSTR2                                              
+Mora dia       1611610"0"                                                         
+Juros Mensal   1621732STRZERO(INT(SE1->E1_PORCJUR * SE1->E1_VALOR),12)            
+Data Desconto  1741790IF(!EMPTY(SE1->E1_DESCFIN), SE1->E1_VENCREA ," " )          
+Valor Desconto 1801922Space(13)                                                   
+Valor IOF      1932052Replicate("0",13)                                           
+Valor ABatiment2062182Replicate("0",13)                                           
+Tipo Sacado    2192200IF(LEN(ALLTRIM(SA1->A1_CGC))<14,01,02)                      
+Cgc\Cpf Sacado 2212340SA1->A1_CGC                                                 
+Nome Sacado    2352690SUBSTR(SA1->A1_NOME,1,35)                                   
+Brancos        2702740                                                            
+Endereco       2753090IF(Empty(SA1->A1_EndCob),SA1->A1_End,Sa1->A1_EndCob)        
+Brancos        3103210                                                            
+Taxa Multa     3223240"000"                                                       
+Num.Dias Multa 3253260"00"                                                        
+Cep Sacado     3273340If(Empty(SA1->A1_CepC), Sa1->A1_Cep, SA1->A1_CepC)          
+Cidade Cob     3353490If(Empty(SA1->A1_MunC), SA1->A1_Mun, SA1->A1_MunC)          
+Estado Cob     3503510IF(Empty(Sa1->A1_EstC), SA1->A1_ESt, Sa1->A1_EstC)          
+Tx. Pagto.Ant  3523550"0000"                                                      
+Brancos        3563560                                                            
+Vlr.Desconto   3573690Replicate("0",13)                                           
+No.Dias Protest370371 Space(2)                                                    
+Brancos        372394                                                             
+Numero Seq.    395400 InCrementa()                                                
+Codigo Registro0010010"9"                                                         
+Brancos        0020270                                                            
+Total Geral    0280402StrZero(Round(SomaValor(),2),13)                            
+Brancos        0413940                                                            
+Numero Sequncia3954000Incrementa()                                                

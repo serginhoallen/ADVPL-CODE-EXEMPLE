@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Rename resource &apos;Rust/Call Center/Untitled 1&apos; to &apos;Teste&apos;" description="Rename resource &apos;Untitled 1&apos;" flags="7" id="org.eclipse.ltk.core.refactoring.rename.resource" input="Call Center/Untitled 1" name="Teste" stamp="1359371604992" updateReferences="true"/>
+</session>

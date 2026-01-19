@@ -1,0 +1,17 @@
+#INCLUDE "TOTVS.CH"
+#INCLUDE "RESTFUL.CH"
+#Include "Protheus.ch"
+#Include "TopConn.ch"
+
+
+//ESTE TESTE É PARA VERIFICAR SE ESTA RETORNANDO A  NUMERACAO DE BOLETOS E DO AMR(USADO NA INTEGRACAO CRM)
+USER FUNCTION TESTEEN()
+
+
+cAmarra := GetSxeNum("AMR","AMR010")
+cBBB := GetSxeNum("BBB", "BBB010")
+cItau := GetSxeNum("NNU","NNU010")
+cSantander := GetSxeNum("NUM","NUM010")
+
+
+Return 

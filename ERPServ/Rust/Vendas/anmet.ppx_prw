@@ -1,0 +1,12 @@
+
+
+
+
+
+
+
+Function U_AnMet()
+
+axcadastro("SZ1","Metodos de Analise")
+
+return

@@ -1,0 +1,372 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PROTHEUS.CH "
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Dialog.ch"
+#line 28 "PROTHEUS.CH "
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Font.ch"
+#line 29 "PROTHEUS.CH "
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PTMenu.ch"
+#line 31 "PROTHEUS.CH "
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Print.ch"
+#line 33 "PROTHEUS.CH "
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Colors.ch"
+#line 35 "PROTHEUS.CH "
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Folder.ch"
+#line 37 "PROTHEUS.CH "
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\msobject.ch"
+#line 38 "PROTHEUS.CH "
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\VKey.ch"
+#line 42 "PROTHEUS.CH "
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\WinApi.ch"
+#line 44 "PROTHEUS.CH "
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCommand.ch"
+#line 47 "PROTHEUS.CH "
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCSS.CH"
+#line 50 "PROTHEUS.CH "
+#line 2 "e:\protheus12\rdmake\ti\cvfl0004.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWMVCDEF.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PARMTYPE.CH"
+#line 2 "FWMVCDEF.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWMBROWSE.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWBROWSE.CH"
+#line 3 "FWMBROWSE.CH"
+#line 4 "FWMVCDEF.CH"
+#line 4 "e:\protheus12\rdmake\ti\cvfl0004.prw"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Function U_CV4SEQCD(cTabSeq,cCpoSeq)
+
+Local aArea 	:= GetArea()
+Local cSeqRet   := ""
+
+cTabSeq := If( cTabSeq == nil, "", cTabSeq ) ;
+cCpoSeq := If( cCpoSeq == nil, "", cCpoSeq ) ;
+U_fMostraF(ProcName(),FunName())
+If !Empty(cTabSeq) .And.  !Empty(cCpoSeq)
+	cSeqRet := GetSXENum(cTabSeq,cCpoSeq)
+	ConfirmSX8()
+Else
+	cSeqRet   := ""
+EndiF
+
+
+RestArea(aArea)
+Return cSeqRet
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Function U_CV4CDSEQ(cTab)
+
+Local aArea 	:= GetArea()
+Local cCodRet   := ""
+
+cTab := If( cTab == nil, "", cTab ) ;
+
+
+If Alltrim(cTab) == "SA2"
+	cCodRet := GETCDSA2()
+EndIf
+
+
+If Alltrim(cTab) == "SA1"
+	cCodRet := GETCDSA1()
+EndIf
+
+
+If Alltrim(cTab) == "SC5"
+	cCodRet := GETCDSC5()
+EndIf
+
+RestArea(aArea)
+Return cCodRet
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function GETCDSA2()
+
+Local aArea 	:= GetArea()
+Local cCodRet   := ""
+Local cQuery	:= ""
+Local cArqTmp	:= GetNextAlias()
+
+cQuery	:= " SELECT MAX(A2_COD) A2_COD FROM "+RetSqlName("SA2")+Chr(13)+Chr(10)
+cQuery	+= " WHERE A2_FILIAL = '"+xFilial("SA2")+"' "+Chr(13)+Chr(10)
+cQuery	+= " AND SUBSTRING(A2_COD,1,1)  NOT IN('E','I','M','U') "+Chr(13)+Chr(10)
+cQuery	+= " AND D_E_L_E_T_ = ' ' "+Chr(13)+Chr(10)
+
+
+DbUseArea( .T.  , "TOPCONN" , TcGenQry(,,cQuery) , cArqTmp, .T. , .T. )
+
+If (cArqTmp)->(!Eof())
+	cCodRet := Soma1((cArqTmp)->A2_COD)
+
+	DbSelectArea("SA2")
+	DbSetOrder(1)
+	If SA2->(DbSeek(xFilial("SA2") +  cCodRet))
+		While SA2->(DbSeek(xFilial("SA2") +  cCodRet))
+			cCodRet 	:= Soma1(cCodRet)
+		EndDo
+	EndIf
+
+Else
+	cCodRet 	:= GETSX8NUM("SA2","A2_COD")
+	ConfirmSX8()
+EndIf
+
+(cArqTmp)->(DbCloseArea())
+
+RestArea(aArea)
+Return cCodRet
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function GETCDSC5()
+
+Local aArea 	:= GetArea()
+Local cCodSC5   := Alltrim(Posicione("SX6",1,xFilial("SC5")+"RU_CODSC5","X6_CONTEUD"))
+Local cNomLck	:= "pv"
+Local nHDL		:= 0
+Local nX		:= 0
+
+While !Semaforo( .T. ,@nHDL, cNomLck)
+	Sleep(3000)
+	nX++
+	If nX > 50
+		return ""
+	EndIf
+EndDo
+
+
+cCodSC5 := Soma1(cCodSC5)
+
+
+DbSelectArea("SC5")
+DbSetOrder(1)
+If SC5->(DbSeek(xFilial("SC5") + cCodSC5 ))
+	While SC5->(DbSeek(xFilial("SC5") + cCodSC5 ))
+		cCodSC5 := Soma1(cCodSC5)
+	EndDO
+EndIf
+
+DbSelectArea("SX6")
+DbSetOrder(1)
+If SX6->(DbSeek(xFilial("SC5") + "RU_CODSC5" ))
+	Reclock("SX6", .F. )
+	SX6->X6_CONTEUD := cCodSC5
+	SX6->(MsUnLock())
+EndIf
+
+
+Semaforo( .F. ,nHDL,cNomLck)
+
+RestArea(aArea)
+Return cCodSC5
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function GETCDSA1()
+
+Local aArea 	:= GetArea()
+Local cCodRet   := ""
+Local cQuery	:= ""
+Local cArqTmp	:= GetNextAlias()
+
+cQuery	:= " SELECT MAX(A1_COD) A1_COD FROM "+RetSqlName("SA1")+Chr(13)+Chr(10)
+cQuery	+= " WHERE D_E_L_E_T_ = ' ' "+Chr(13)+Chr(10)
+
+
+
+
+
+
+DbUseArea( .T.  , "TOPCONN" , TcGenQry(,,cQuery) , cArqTmp, .T. , .T. )
+
+If (cArqTmp)->(!Eof())
+	cCodRet := Soma1((cArqTmp)->A1_COD)
+
+	DbSelectArea("SA1")
+	DbSetOrder(1)
+	If SA1->(DbSeek(xFilial("SA1") +  cCodRet))
+		While SA1->(DbSeek(xFilial("SA1") +  cCodRet))
+			cCodRet 	:= Soma1(cCodRet)
+		EndDo
+	EndIf
+
+Else
+	cCodRet 	:= GETSX8NUM("SA1","A1_COD")
+	ConfirmSX8()
+EndIf
+
+(cArqTmp)->(DbCloseArea())
+
+RestArea(aArea)
+Return cCodRet
+
+
+Static Function MyNewSX6( cMvPar, xValor, cTipo, cDescP, cDescS, cDescE, lAlter )
+
+Local aAreaAtu	:= GetArea()
+Local lRecLock	:= .F. 
+Local xlReturn
+
+lAlter := If( lAlter == nil, .F. , lAlter ) ;
+U_fMostraF(ProcName(),FunName())
+If ( ValType( xValor ) == "D" )
+	If "" $ xValor
+		xValor := Dtoc( xValor, "ddmmyy" )
+	Else
+		xValor	:= Dtos( xValor )
+	Endif
+ElseIf ( ValType( xValor ) == "N" )
+	xValor	:= AllTrim( Str( xValor ) )
+ElseIf ( ValType( xValor ) == "L" )
+	xValor	:= If ( xValor , ".T.", ".F." )
+EndIf
+
+DbSelectArea("SX6")
+DbSetOrder(1)
+
+lRecLock := !MsSeek( Space( Len( X6_FIL ) ) + Padr( cMvPar, Len( X6_VAR ) ) )
+
+If lRecLock
+
+	RecLock( "SX6", lRecLock )
+
+	FieldPut( FieldPos( "X6_VAR" ), cMvPar )
+
+	FieldPut( FieldPos( "X6_TIPO" ), cTipo )
+
+	FieldPut( FieldPos( "X6_PROPRI" ), "U" )
+
+	If !Empty( cDescP )
+		FieldPut( FieldPos( "X6_DESCRIC" ), SubStr( cDescP, 1, Len( X6_DESCRIC ) ) )
+		FieldPut( FieldPos( "X6_DESC1" ), SubStr( cDescP, Len( X6_DESC1 ) + 1, Len( X6_DESC1 ) ) )
+		FieldPut( FieldPos( "X6_DESC2" ), SubStr( cDescP, ( Len( X6_DESC2 ) * 2 ) + 1, Len( X6_DESC2 ) ) )
+	EndIf
+
+	If !Empty( cDescS )
+		FieldPut( FieldPos( "X6_DSCSPA" ), cDescS )
+		FieldPut( FieldPos( "X6_DSCSPA1" ), SubStr( cDescS, Len( X6_DSCSPA1 ) + 1, Len( X6_DSCSPA1 ) ) )
+		FieldPut( FieldPos( "X6_DSCSPA2" ), SubStr( cDescS, ( Len( X6_DSCSPA2 ) * 2 ) + 1, Len( X6_DSCSPA2 ) ) )
+	EndIf
+
+	If !Empty( cDescE )
+		FieldPut( FieldPos( "X6_DSCENG" ), cDescE )
+		FieldPut( FieldPos( "X6_DSCENG1" ), SubStr( cDescE, Len( X6_DSCENG1 ) + 1, Len( X6_DSCENG1 ) ) )
+		FieldPut( FieldPos( "X6_DSCENG2" ), SubStr( cDescE, ( Len( X6_DSCENG2 ) * 2 ) + 1, Len( X6_DSCENG2 ) ) )
+	EndIf
+
+	If lRecLock .Or.  lAlter
+		FieldPut( FieldPos( "X6_CONTEUD" ), xValor )
+		FieldPut( FieldPos( "X6_CONTSPA" ), xValor )
+		FieldPut( FieldPos( "X6_CONTENG" ), xValor )
+	EndIf
+
+	MsUnlock()
+
+EndIf
+
+xlReturn := Posicione("SX6",1,xFilial("SX6")+cMvPar,"X6_CONTEUD" )
+
+RestArea( aAreaAtu )
+
+Return(xlReturn)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function Semaforo(lTipo,nHdl,cArq)
+Local lRet		:= .f. 
+Local cSemaf	:=	"SEMAFORO\"+cArq+".LCK"
+
+If lTipo
+	nHdl := MSFCREATE(cSemaf,1 + 16)
+	lRet := nHdl > 0
+Else
+	lRet :=	Fclose(nHdl)
+	Ferase(cSemaf)
+EndIf
+
+Return(lRet)

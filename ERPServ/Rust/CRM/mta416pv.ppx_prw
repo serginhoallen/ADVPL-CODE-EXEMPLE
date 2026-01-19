@@ -1,0 +1,53 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 15 "e:\protheus12\rdmake\ponto de entrada\mta416pv.prw"
+Function U_MTA416PV()
+Local nAux 	   := PARAMIXB
+local _nQTD2   := 0
+LOCAL aArea    := GetArea()
+
+
+M->C5_PROPOST:= SCJ->CJ_NUM
+
+DBSELECTAREA("SCK")
+_aCols[nAux][05] :=  CK_QTDVEN
+_aCols[nAux][06] :=  CK_UM
+_aCols[nAux][08] :=  CK_PRCVEN
+_aCols[nAux][10] :=  CK_QTDVEN
+
+_aCols[nAux][22] :=  CK_UNSVEN
+
+
+cQuery := "SELECT B1_POSIPI POSIPI, B1_RLEMB01 EMB, B1_CONV CONV, B1_TIPCONV TIPCONV "
+cQuery += "FROM " + retsqlname("SB1")
+cQuery += " WHERE B1_COD = '" + _aCols[nAux][2] + "' AND D_E_L_E_T_ <> '*'"
+
+cQuery := ChangeQuery(cQuery)
+dbUseArea( .T. ,"TOPCONN",TcGenQry(,,cQuery),"SQ1", .T. , .T. )
+dbselectarea("SQ1")
+SQ1->(dbgotop())
+
+_aCols[nAux][04] := SQ1->POSIPI
+_aCols[nAux][07] := substr(SQ1->EMB,3,4)
+
+
+
+
+
+
+
+
+
+
+
+DbCloseArea()
+
+RestArea(aArea)
+
+
+
+
+
+
+Return Nil

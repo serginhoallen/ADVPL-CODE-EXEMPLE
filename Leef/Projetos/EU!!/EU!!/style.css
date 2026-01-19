@@ -1,0 +1,92 @@
+body{
+   background-image: linear-gradient(to right, rgb(100, 46, 91), rgb(211, 62, 62));
+   
+}
+
+
+h1{
+    color: wheat;
+    font-family: 'Chivo Mono', monospace;
+    text-align: center;
+
+}
+
+p1{
+    color: wheat;
+    font-family: 'Chivo Mono', monospace;
+    text-align: center;
+    display: block;
+    margin: 0 auto;
+
+}
+
+p2{
+    color: wheat;
+    font-family: 'Chivo Mono', monospace;
+    text-align: center;
+    display: block;
+    margin: 0 auto;
+  }
+
+p3{
+    color: wheat;
+    font-family: 'Chivo Mono', monospace;
+    text-align: center;
+    display: block;
+    margin: 0 auto;
+}
+
+p4{
+    text-align: justify;
+    text-indent: 600px
+}
+
+p5{
+height: 600px;
+}
+
+
+h1{
+    color: wheat;
+    font-family: 'Chivo Mono', monospace;
+    text-align: center;
+    display: block;
+    margin: 0 auto;
+}
+
+h2{
+    color: wheat;
+    font-family: 'Chivo Mono', monospace;
+    text-align: center;
+    display: block;
+    margin: 0 auto;
+}
+
+li{
+    color: wheat;
+    font-family: 'Chivo Mono', monospace;
+    text-align: center;
+    display: block;
+    margin: 0 auto;
+}
+
+h3{ text-align: center;}
+
+ins{text-align: center;}
+
+
+
+.foto{
+    left: 250px;
+    border-radius: 50px;
+    width:325px;
+    justify-content: center;
+    align-items: center;
+    display: block;
+    margin: 0 auto;
+}
+
+.js{
+border-radius: 50px;
+
+}

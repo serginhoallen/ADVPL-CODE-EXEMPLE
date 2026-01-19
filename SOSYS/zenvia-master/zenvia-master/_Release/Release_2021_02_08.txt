@@ -1,0 +1,14 @@
+08/02/2021 - Guilherme Barrios
+    FONTES: 
+        PE_M460FIM - Ajuste na importação de xml da TV
+	    PE_F200TIT - Retirado FAT e SUB de detecção de pagamento. Serviço ainda inexistente
+	    SO_LerXml - Criado série e produto novos para a importação de xml da TV. Série = 'RSC' e Produto = '001756'
+	    F200VAR - Ocorrência bancária do Santander não altera a ocorrência 93
+	    NewBaixa - Reseta o ambiente ao finalizar as baixas dos arquivos
+	    FatZenvia - Modificação de retorno em caso de não encontrar título
+	    EnvArquis - Retirando o envio de parcela para geração da fatura (Deve ser modificado para aceitar no futuro)
+		CONSULTA_FT - Fonte de relatório para a Jéssica da tabela SFT
+	SIGACFG:
+        Criado série de nota fiscal 'RSC' para importações de XML da TV 
+        Atualização de Helps - Christian
+        

@@ -1,0 +1,374 @@
+#INCLUDE 'TOTVS.CH'
+#INCLUDE "TOPCONN.CH"
+#INCLUDE 'Report.ch'
+
+#DEFINE P_RECURSO   1
+#DEFINE P_DATAINI   2
+#DEFINE P_DATAFIM   3
+#DEFINE P_ORDEM     4
+#DEFINE P_OP        5
+#DEFINE P_CODPROD   6
+#DEFINE P_DESCPROD  7
+#DEFINE P_ROTEIRO   8
+#DEFINE P_OPERAC    9
+#DEFINE P_DESCOPER  10
+#DEFINE P_QUANT     11
+#DEFINE P_SETUP     12
+#DEFINE P_HORAINI   13
+#DEFINE P_HORAFIM   14 // Esse será o último campo impresso !! Qualquer alteração nas posições do array deverá ser verificado também na Impressão conforme a variavel nLenHeader 
+#DEFINE P_RECSC2    15
+
+#DEFINE P_TAMARRAY  15
+
+User Function KLLA030()
+
+    Local oSize
+    Local oDlg
+    Local oBrowse
+
+    Private aHeaders := {}
+    Private bLine := {|| NIL }
+
+    oSize := FwDefSize():New( .F. )
+    oSize:aMargins := { 3, 3, 3, 3 }
+	oSize:AddObject( "PRINCIPAL", 100, 80, .T., .T. )
+	oSize:AddObject( "OPCOES", 100, 10, .T., .T. )
+    oSize:lProp := .T.
+	oSize:Process()
+    
+    oDlg := MSDialog():New(oSize:aWindSize[1],oSize:aWindSize[2],oSize:aWindSize[3],oSize:aWindSize[4], "Distribuição de O.P.",,,,nOr(WS_VISIBLE,WS_POPUP),,,,,.T.)
+    
+    TButton():New(  oSize:GetDimension("OPCOES","LININI"),;
+                    oSize:GetDimension("OPCOES","COLINI"),;
+                    "Sair",oDlg,{|| oDlg:End() },;
+                    035,012,,,,.T.,,"",,,,.F. )
+    
+    TButton():New(  oSize:GetDimension("OPCOES","LININI"),;
+                    oSize:GetDimension("OPCOES","COLINI") + 75,;
+                    "Exportar",oDlg,{|u| Exportar(oBrowse) },;
+                    035,012,,,,.T.,,"",,,,.F. )
+    
+    TButton():New(  oSize:GetDimension("OPCOES","LININI"),;
+                    oSize:GetDimension("OPCOES","COLINI") + 150,;
+                    "Filtrar",oDlg,{|u| CarregaDados(@oBrowse) },;
+                    035,012,,,,.T.,,"",,,,.F. )
+    
+    oBrowse := TWBrowse():New(  oSize:GetDimension("PRINCIPAL","LININI"),;
+                                oSize:GetDimension("PRINCIPAL","COLINI"),;
+                                oSize:GetDimension("PRINCIPAL","XSIZE"),;
+                                oSize:GetDimension("PRINCIPAL","YSIZE"),,,,oDlg,,,,,{||},,,,,,,.F.,,.T.,,.F.,,, )
+
+    CarregaDados(@oBrowse)
+
+    oDlg:Activate()
+
+Return
+
+
+
+Static Function CarregaDados( oBrowse )
+
+    Local cQuery    := ""
+    Local cAlias    := ""
+    Local cCalen    := Space(3)
+    Local cRecDe    := Space(6)
+    Local cRecAte   := "ZZZZZZ"
+    Local dData     := CtoD('') //dDataBase
+    Local aDados    := {}
+    Local aParamBox := {}
+    Local aRet      := {}
+
+    aAdd(aParamBox,{1,"Do Recurso" , cRecDe ,"","ExistCPO('SH1')","SH1","",50,.T.})
+    aAdd(aParamBox,{1,"Até Recurso", cRecAte,"",""               ,"SH1","",50,.T.})
+    aAdd(aParamBox,{1,"Data"       , dData  ,"",""               ,""   ,"",50,.F.})
+    aAdd(aParamBox,{1,"Calendário" , cCalen ,"","Vazio().Or.ExistCPO('SH7')","SH7","",50,.F.})
+
+    If !ParamBox( aParamBox, "Filtro", @aRet,,,,,,,ProcName(1),.T.,.T. )
+        Return
+    EndIf
+
+    cRecDe  := aRet[1]
+    cRecAte := aRet[2]
+    dData   := aRet[3]
+    cCalen  := aRet[4]
+
+    // cQuery := "SELECT C2_RECURSO, C2_DATPRI, C2_DATPRF, C2_PRIOR, C2_NUM||'.'||C2_ITEM||'.'||C2_SEQUEN AS OP, C2_PRODUTO, B1_DESC "
+    cQuery := "SELECT C2_RECURSO, C2_DATPRI, C2_DATPRF, C2_PRIOR, C2_NUM||C2_ITEM||C2_SEQUEN AS OP, C2_PRODUTO, B1_DESC "
+    cQuery +=      ", C2_ROTEIRO, C2_OPERAC, VI_DESCRI AS DESCOPER, C2_QUANT, '' AS SETUP, C2_HORAJI, C2_HORAJF, SC2.R_E_C_N_O_ AS RECSC2 "
+    cQuery += "FROM " + RetSqlName("SC2") + " SC2 "
+    cQuery += "INNER JOIN " + RetSqlName("SB1") + " SB1 ON ( SC2.C2_PRODUTO = SB1.B1_COD AND SB1.D_E_L_E_T_ = ' ' ) "
+    cQuery += "LEFT OUTER JOIN " + RetSqlName("SVI") + " SVI ON ( SC2.C2_OPERAC = SVI.VI_CODIGO AND SVI.D_E_L_E_T_ = ' ' ) "
+    cQuery += "WHERE SC2.D_E_L_E_T_ = ' ' "
+    cQuery += "AND C2_FILIAL = '" + xFilial("SC2") + "' "
+    cQuery += "AND C2_RECURSO BETWEEN '" + cRecDe + "' AND '" + cRecAte + "' "
+    
+    If !Empty( dData )
+        cQuery += "AND C2_DATPRI = '" + DtoS( dData ) + "' "
+    EndIf
+
+    If !Empty( cCalen )
+        cQuery += "AND C2_RECURSO IN ( SELECT H1_CODIGO FROM " + RetSqlName("SH1") + " WHERE H1_CALEND = '" + cCalen + "' AND D_E_L_E_T_ = ' ' ) "
+    EndIf
+    cQuery += "ORDER BY C2_RECURSO, C2_DATPRI, C2_PRIOR "
+    
+    MemoWrit( "c:\temp\klla030.sql", cQuery )
+    TCQuery cQuery New Alias ( cAlias := GetNextAlias() )
+    TcSetField((cAlias), "C2_DATPRI", "D", 8, 0)
+    TcSetField((cAlias), "C2_DATPRF", "D", 8, 0)
+    TcSetField((cAlias), "C2_QUANT" , "N", 12, 2)
+
+    While (cAlias)->( !EOF() )
+        AADD( aDados, { (cAlias)->C2_RECURSO, (cAlias)->C2_DATPRI, (cAlias)->C2_DATPRF, (cAlias)->C2_PRIOR, (cAlias)->OP, (cAlias)->C2_PRODUTO,;
+                        (cAlias)->B1_DESC, (cAlias)->C2_ROTEIRO, (cAlias)->C2_OPERAC, (cAlias)->DESCOPER, (cAlias)->C2_QUANT, (cAlias)->SETUP,;
+                        (cAlias)->C2_HORAJI, (cAlias)->C2_HORAJF, (cAlias)->RECSC2 } )
+
+
+        (cAlias)->( dbSkip() )
+    EndDo
+    (cAlias)->( DbCloseArea() )
+
+    If Len( aDados ) <= 0
+        AADD( aDados, Array( P_TAMARRAY ) )
+        aDados[1,P_DATAINI] := CtoD('')
+        aDados[1,P_DATAFIM] := CtoD('')
+        aDados[1,P_QUANT]   := 0
+    EndIf
+
+    aHeaders := { "Recurso", "Prev. Início", "Prev. Final", "Ordem", "OP", "Produto", "Descrição", "Roteiro", "Operação", "Desc. Oper", "Quantidade", "Setup", "Hr. Inicio", "Hr. Fim" }
+    bLine := {||{aDados[oBrowse:nAt,P_RECURSO],;
+                         DtoC(aDados[oBrowse:nAt,P_DATAINI]),;
+                         DtoC(aDados[oBrowse:nAt,P_DATAFIM]),;
+                         aDados[oBrowse:nAt,P_ORDEM],;
+                         Transform(AllTrim(aDados[oBrowse:nAt,P_OP]),"@R 999999.99.9999"),;
+                         aDados[oBrowse:nAt,P_CODPROD],;
+                         AllTrim(aDados[oBrowse:nAt,P_DESCPROD]),;
+                         aDados[oBrowse:nAt,P_ROTEIRO],;
+                         aDados[oBrowse:nAt,P_OPERAC],;
+                         aDados[oBrowse:nAt,P_DESCOPER],;
+                         Transform(aDados[oBrowse:nAt,P_QUANT],"@E 999,999,999.99"),;
+                         aDados[oBrowse:nAt,P_SETUP],;
+                         aDados[oBrowse:nAt,P_HORAINI],;
+                         aDados[oBrowse:nAt,P_HORAFIM] } }
+
+    oBrowse:setArray( aDados )
+    oBrowse:aHeaders := aHeaders
+    oBrowse:bLine := bLine
+    oBrowse:bLDblClick := {|o| AltLinha( oBrowse )}
+    oBrowse:nAt := 1
+    
+Return
+
+
+Static Function AltLinha( oBrowse )
+    
+    Local aDados   := {}
+    Local aParam   := {}
+    Local aRet     := {}
+    Local nLin     := oBrowse:nAt
+    Local cRec     := PadR( oBrowse:aArray[nLin, P_RECURSO], 6 )
+    Local dPrevIni := oBrowse:aArray[nLin, P_DATAINI]
+    Local dPrevFim := oBrowse:aArray[nLin, P_DATAFIM]
+    Local cOrdem   := PadR( oBrowse:aArray[nLin, P_ORDEM], 6 )
+
+    aAdd(aParam,{1,"Recurso"     , cRec    ,"","ExistCPO('SH1')","SH1","",50,.T.})
+    aAdd(aParam,{1,"Prev. Inicio", dPrevIni,"",""               ,""   ,"",50,.T.})
+    aAdd(aParam,{1,"Prev. Final" , dPrevFim,"",""               ,""   ,"",50,.T.})
+    aAdd(aParam,{1,"Ordem"       , cOrdem  ,"",""               ,""   ,"",50,.T.})
+
+    If !ParamBox( aParam, "Distribuição", @aRet )
+        Return
+    EndIf
+
+    // DbSelectArea("SC2")
+    // DbGoTo( oBrowse:aArray[nLin,P_RECSC2] )
+    // RecLock( "SC2", .F. )
+    //     SC2->C2_RECURSO := aRet[1]
+    //     SC2->C2_DATPRI  := aRet[2]
+    //     SC2->C2_DATPRF  := aRet[3]
+    //     SC2->C2_PRIOR   := aRet[4]
+    // MsUnLock()
+
+    // Atualizar o array com os novos valores
+    aDados := {}
+    aDados := aClone( oBrowse:aArray )
+
+    aDados[nLin, P_RECURSO] := aRet[1]
+    aDados[nLin, P_DATAINI] := aRet[2]
+    aDados[nLin, P_DATAFIM] := aRet[3]
+    aDados[nLin, P_ORDEM]   := aRet[4]
+
+    // Ordenar os dados
+    If Len( aDados ) > 1
+        aDados := aSort( aDados,,, { |x,y| x[P_RECURSO]+DtoS(x[P_DATAINI])+x[P_ORDEM] < y[P_RECURSO]+DtoS(y[P_DATAINI])+y[P_ORDEM] } )
+    EndIf
+    oBrowse:setArray( aDados )
+    oBrowse:bLine := bLine
+    oBrowse:Refresh()
+
+Return
+
+
+
+Static Function Exportar( oBrowse )
+
+    Local aDados  := aClone( oBrowse:aArray )
+    Local aHeader := aClone( oBrowse:aHeaders )
+    Local oReport
+    Local oSection 
+    Local oBreak
+    Local nLen := Len(aHeader)
+    Local nX   := 0
+    Local cBreak := ""
+
+
+    If Len( aDados ) <= 0
+        MsgInfo('Não existem informações a serem impressas.', "Sem Dados")
+        Return
+    Endif
+
+    // oReport := xDefArray( aDados, aCab )
+    /*
+    +-------------------------------------+
+    | Método construtor da classe TReport |
+    +-------------------------------------+
+    New(cReport,cTitle,uParam,bAction,cDescription,lLandscape,uTotalText,lTotalInLine,cPageTText,lPageTInLine,lTPageBreak,nColSpace)
+    
+    cReport            - Nome do relatório. Exemplo: MATR010
+    cTitle            - Título do relatório
+    uParam            - Parâmetros do relatório cadastrado no Dicionário de Perguntas (SX1). Também pode ser utilizado bloco de código para parâmetros customizados.
+    bAction            - Bloco de código que será executado quando o usuário confirmar a impressão do relatório
+    cDescription    - Descrição do relatório
+    lLandscape        - Aponta a orientação de página do relatório como paisagem
+    uTotalText        - Texto do totalizador do relatório, podendo ser caracter ou bloco de código
+    lTotalInLine    - Imprime as células em linha
+    cPageTText        - Texto do totalizador da página
+    lPageTInLine    - Imprime totalizador da página em linha
+    lTPageBreak        - Quebra página após a impressão do totalizador
+    nColSpace        - Espaçamento entre as colunas
+    
+    Retorno    Objeto
+    */
+    oReport := TReport():New( "KLLA030", "Distribuição de OPs", , {|oReport| xImprArray( oReport, aDados, nLen )}, "Distribuição de OP's entre os recursos.", .T./*lLandscape*/ )
+    
+    DEFINE SECTION oSection OF oReport TITLE "Distribuição de OPs" TOTAL IN COLUMN
+    
+    For nX := 1 To nLen
+        DEFINE CELL NAME "CEL"+Alltrim(Str(nX)) OF oSection SIZE 20 TITLE aHeader[nX]
+        If nX == 1
+            cBreak := "CEL"+Alltrim(Str(nX))
+        EndIf
+    Next nX
+    
+    /*
+    +---------------------------------------+    
+    | Define o espaçamento entre as colunas |
+    +---------------------------------------+
+    SetColSpace(nColSpace,lPixel)
+
+    nColSpace    - Tamanho do espaçamento
+    lPixel        - Aponta se o tamanho será calculado em pixel
+    */
+    oSection:SetColSpace(0)
+    
+    // Quantidade de linhas a serem saltadas antes da impressão da seção
+    oSection:nLinesBefore := 2
+    
+    oBreak := TRBreak():New(oSection,{|| cBreak },{|| "Quantidade para o Recurso" })
+    TRFunction():New(oSection:Cell(cBreak),"Quantidade para o Recurso","COUNT",oBreak,,"@E 999999",,.F.,.F.)
+    oSection:SetHeaderBreak(.T.)
+
+    /*
+    +--------------------------------------------------------------------------------------------------------------+
+    | Define que a impressão poderá ocorrer emu ma ou mais linhas no caso das colunas exederem o tamanho da página |
+    +--------------------------------------------------------------------------------------------------------------+
+    SetLineBreak(lLineBreak)
+    
+    lLineBreak - Se verdadeiro, imprime em uma ou mais linhas
+    */
+    oSection:SetLineBreak(.T.)
+
+    oReport:PrintDialog()
+
+Return
+
+Static Function xImprArray( oReport, aDados, nLenHeader )
+
+    Local oSection := oReport:Section(1) // Retorna objeto da classe TRSection (seção). Tipo Caracter: Título da seção. Tipo Numérico: Índice da seção segundo a ordem de criação dos componentes TRSection.
+    Local nX := 0
+    Local nY := 0
+    
+    /*
+    +-----------------------------------------------------+
+    | Define o limite da régua de progressão do relatório |
+    +-----------------------------------------------------+
+    SetMeter(nTotal)
+    
+    nTotal - Limite da régua
+
+    */
+    oReport:SetMeter( Len( aDados ) )    
+    oSection:SetHeaderSection(.T.)
+    
+    /*
+    +---------------------------------------------------------------------+
+    | Inicializa as configurações e define a primeira página do relatório |
+    +---------------------------------------------------------------------+
+    Init()
+    
+    Não é necessário executar o método Init se for utilizar o método Print, já que estes fazem o controle de inicialização e finalização da impressão.
+    */
+    oSection:Init()
+    
+    For nX := 1 To Len( aDados )
+        // Retorna se o usuário cancelou a impressão do relatório
+        If oReport:Cancel()
+            Exit
+        EndIf
+        
+        For nY := 1 To Len(aDados[ nX ])
+            
+
+            // Somente vai carregar os dados que estão no cabelho
+            // até a posição do P_HORAFIM, depois disso não deve imprimir 
+            If nY > nLenHeader
+                Exit            
+            Endif
+
+            If ValType( aDados[ nX, nY ] ) == 'D'
+               // Cell() - Retorna o objeto da classe TRCell (célula) baseado. Tipo Caracter: Nome ou título do objeto. Tipo Numérico: Índice do objeto segundo a ordem de criação dos componentes TRCell.
+               // SetBlock() - Define o bloco de código que retornará o conteúdo de impressão da célula. Definindo o bloco de código para a célula, esta não utilizara mais o nome mais o alias para retornar o conteúdo de impressão.
+               oSection:Cell("CEL"+Alltrim(Str(nY))):SetBlock( &("{ || '" + Dtoc(aDados[ nX, nY ]) + "'}") )
+            Elseif ValType( aDados[ nX, nY ] ) == 'N'
+               oSection:Cell("CEL"+Alltrim(Str(nY))):SetBlock( &("{ || '" + TransForm(aDados[ nX, nY ],'@E 999,999,999.99') + "'}") )
+            Else
+               oSection:Cell("CEL"+Alltrim(Str(nY))):SetBlock( &("{ || '" + aDados[ nX, nY ] + "'}") )
+            Endif
+            
+        Next
+        
+        
+        
+        // Incrementa a régua de progressão do relatório
+        oReport:IncMeter()
+        
+        /*
+        +------------------------------------------------+
+        | Imprime a linha baseado nas células existentes |
+        +------------------------------------------------+
+        PrintLine(lEvalPosition,lParamPage,lExcel)
+        
+        lEvalPosition    - Força a atualização do conteúdo das células 
+        lParamPage        - Aponta que é a impressão da página de parâmetros
+        lExcel            - Aponta que é geração em planilha
+
+        */
+        oSection:PrintLine()
+    Next
+    
+    /*
+    Finaliza a impressão do relatório, imprime os totalizadores, fecha as querys e índices temporários, entre outros tratamentos do componente.
+    Não é necessário executar o método Finish se for utilizar o método Print, já que este faz o controle de inicialização e finalização da impressão.
+    */
+    oSection:Finish()
+
+Return

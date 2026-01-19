@@ -1,0 +1,403 @@
+#INCLUDE "TOTVS.ch"
+#INCLUDE "TOPCONN.ch"
+
+STATIC P_TIPO       := 01
+STATIC P_NUM        := 02
+STATIC P_EMISSAO    := 03
+STATIC P_CODPROD    := 04
+STATIC P_DESCPROD   := 05
+STATIC P_ITEM       := 06
+STATIC P_CODFOR     := 07
+STATIC P_NOMEFOR    := 08
+STATIC P_DTPREV     := 09
+STATIC P_QUANT      := 10
+STATIC P_SALDO      := 11
+STATIC P_RECREG     := 12
+STATIC P_QUANTTOT   := 13
+
+/*/{Protheus.doc} KLLC020
+Gerenciamento de Pedidos Firmes Excedentes
+@type function
+@version 12.1.25
+@author Jorge Alberto - Solutio
+@since 23/04/2021
+/*/
+User Function KLLC020()
+
+    Local oSize     
+
+    Private oBrowse
+    Private aDados      := {}
+    Private cTitulo     := "Gerenciamento de Pedidos Firmes Excedentes"
+    Private cFornDe     := ""
+    Private cFornAte    := ""
+    Private cCodMRPDe   := ""
+    Private cPljMRPDe   := ""
+    Private cPljMRPAte  := ""
+    Private dEmisDe     := CtoD('')
+    Private dEmisAte    := CtoD('')
+    Private cCdPrdDe    := ""
+    Private cCdPrdAte   := ""
+    Private cTpProdDe   := ""
+    Private cTpProdAte  := ""
+
+    SetKey(VK_F12, {|| FiltrarDados(),, oBrowse:nAt := 1, oBrowse:Refresh() } )
+
+    oSize := FwDefSize():New( .F. )
+    oSize:aMargins := { 3, 3, 3, 3 }
+	oSize:AddObject( "GERAL" , 100, 90, .T., .T. )
+	oSize:AddObject( "OPCOES", 100, 10, .T., .T. )
+    oSize:lProp := .T.
+	oSize:Process()
+    
+    oDlg := MSDialog():New(oSize:aWindSize[1],oSize:aWindSize[2],oSize:aWindSize[3],oSize:aWindSize[4], cTitulo,,,,nOr(WS_VISIBLE,WS_POPUP),,,,,.T.)
+    
+    TButton():New(  oSize:GetDimension("OPCOES","LININI"),;
+                    oSize:GetDimension("OPCOES","COLINI"),;
+                    "Sair",oDlg,{|| oDlg:End() },;
+                    035,012,,,,.T.,,"",,,,.F. )
+    
+    TButton():New(  oSize:GetDimension("OPCOES","LININI"),;
+                    oSize:GetDimension("OPCOES","COLINI") + 75,;
+                    "Relatório",oDlg,{|u| Relatorio() },;
+                    035,012,,,,.T.,,"",,,,.F. )
+
+    oBrowse := TWBrowse():New(  oSize:GetDimension("GERAL","LININI"),;
+                                oSize:GetDimension("GERAL","COLINI"),;
+                                oSize:GetDimension("GERAL","XSIZE"),;
+                                oSize:GetDimension("GERAL","YSIZE"),,,,oDlg,,,,,{||},,,,,,,.F.,,.T.,,.F.,,, )
+
+    // Chama o Pergunte() e carrega os dados encontrados ou não
+    FiltrarDados()
+    
+    oDlg:Activate()
+
+    SetKey(VK_F12, {||NIL} )
+Return
+
+
+/*/{Protheus.doc} FiltrarDados
+Chamar a tela dos parâmetros e carregar o array com os registros localizados ( PC e/ou OP ).
+@type function
+@version 12.1.25
+@author Jorge Alberto - Solutio
+@since 23/04/2021
+/*/
+Static Function FiltrarDados()
+
+    Local nLin    := 0
+    Local nQtdTot := 0
+    Local cAliQry := ""
+    Local cQuery  := ""
+
+    If Pergunte("KLLC020",.T.)
+
+        cAliQry     := GetNextAlias()
+
+        cFornDe     := MV_PAR01
+        cFornAte    := MV_PAR02
+        cCodMRPDe   := MV_PAR03
+        cCodMRPAte  := MV_PAR04
+        cPljMRPDe   := MV_PAR05
+        cPljMRPAte  := MV_PAR06
+        dEmisDe     := MV_PAR07
+        dEmisAte    := MV_PAR08
+        cCdPrdDe    := MV_PAR09
+        cCdPrdAte   := MV_PAR10
+        cTpProdDe   := MV_PAR11
+        cTpProdAte  := MV_PAR12
+        
+      
+        cQuery := "SELECT 'OP' TIPO, C2_NUM||'.'||C2_ITEM||'.'||C2_SEQUEN AS NUM, C2_EMISSAO EMISSAO, C2_PRODUTO CODPROD, B1_DESC DESCPROD, '' ITEM, '' CODFOR, '' NOMEFOR, C2_DATPRI DATPREV, C2_QUANT QUANT, C2_QUANT - C2_QUJE SALDO, SC2.R_E_C_N_O_ AS RECREG "
+        cQuery += "FROM " + RetSQLName("SC2") + " SC2 "
+        cQuery += "INNER JOIN " + RetSQLName("SB1") + " SB1 ON (SB1.B1_FILIAL = '" + xFilial('SB1') + "' AND SC2.C2_PRODUTO = SB1.B1_COD AND "
+        cQuery +=                                               "SB1.B1_PLMRP BETWEEN '" + cPljMRPDe + "' AND '" + cPljMRPAte + "' AND "
+        cQuery +=                                               "SB1.B1_TIPO BETWEEN '" + cTpProdDe + "' AND '" + cTpProdAte + "' AND "
+        cQuery +=                                               "SB1.D_E_L_E_T_ = ' ') "
+        cQuery += "WHERE SC2.D_E_L_E_T_ = ' ' "
+        cQuery += "AND SC2.C2_FILIAL = '" + xFilial('SC2') + "' "
+        cQuery += "AND SC2.C2_SEQMRP BETWEEN '" + cCodMRPDe + "' AND '" + cCodMRPAte + "' "
+        cQuery += "AND SC2.C2_PRODUTO BETWEEN '" + cCdPrdDe + "' AND '" + cCdPrdAte + "' "
+        cQuery += "AND SC2.C2_EMISSAO BETWEEN '" + DtoS(dEmisDe) + "' AND '" + DtoS(dEmisAte) + "' "
+        cQuery += "AND SC2.C2_TPOP = 'F' "
+        cQuery += "AND SC2.C2_DATRF = ' ' "
+        cQuery += "AND SC2.C2_QUANT - SC2.C2_QUJE > 0 "
+        
+        cQuery += "UNION ALL "
+        
+        cQuery += "SELECT CASE C7_TIPO WHEN 1 THEN 'PC' ELSE 'AE' END TIPO, C7_NUM NUM, C7_EMISSAO EMISSAO, C7_PRODUTO CODPROD, B1_DESC DESCPROD, C7_ITEM ITEM, SC7.C7_FORNECE CODFOR, SA2.A2_NOME NOMEFOR, C7_DATPRF DATPREV, C7_QUANT QUANT, C7_QUANT - C7_QUJE SALDO, SC7.R_E_C_N_O_ AS RECREG "
+        cQuery += "FROM " + RetSQLName("SC7") + " SC7 "
+        cQuery += "INNER JOIN " + RetSQLName("SA2") + " SA2 ON (SA2.A2_FILIAL = '" + xFilial('SA2') + "' AND SA2.A2_COD = SC7.C7_FORNECE AND SA2.A2_LOJA = SC7.C7_LOJA AND SA2.D_E_L_E_T_ = ' ') "
+        cQuery += "INNER JOIN " + RetSQLName("SB1") + " SB1 ON (SB1.B1_FILIAL = '" + xFilial('SB1') + "' AND SC7.C7_PRODUTO = SB1.B1_COD AND "
+        cQuery +=                                               "SB1.B1_PLMRP BETWEEN '" + cPljMRPDe + "' AND '" + cPljMRPAte + "' AND "
+        cQuery +=                                               "SB1.B1_TIPO BETWEEN '" + cTpProdDe + "' AND '" + cTpProdAte + "' AND "
+        cQuery +=                                               "SB1.D_E_L_E_T_ = ' ') "
+        cQuery += "WHERE SC7.D_E_L_E_T_ = ' ' "
+        cQuery += "AND SC7.C7_FILIAL = '" + xFilial('SC7') + "' "
+        cQuery += "AND SC7.C7_SEQMRP BETWEEN '" + cCodMRPDe + "' AND '" + cCodMRPAte + "' "
+        cQuery += "AND SC7.C7_FORNECE BETWEEN '" + cFornDe + "' AND '" + cFornAte + "' "
+        cQuery += "AND SC7.C7_PRODUTO BETWEEN '" + cCdPrdDe + "' AND '" + cCdPrdAte + "' "
+        cQuery += "AND SC7.C7_EMISSAO BETWEEN '" + DtoS(dEmisDe) + "' AND '" + DtoS(dEmisAte) + "' "
+        cQuery += "AND SC7.C7_RESIDUO <> 'S' "
+        cQuery += "AND SC7.C7_ENCER = ' ' "
+        cQuery += "AND SC7.C7_QUANT - SC7.C7_QUJE > 0 "
+        cQuery += "ORDER BY EMISSAO, TIPO, NUM, ITEM "
+        
+        Memowrit( "c:\temp\kllC020.sql", cQuery )
+
+        dbUseArea( .T.,"TOPCONN", TcGenQry(,,cQuery),cAliQry,.F.,.T. )
+        TcSetField((cAliQry), "EMISSAO", "D", 8, 0)
+        TcSetField((cAliQry), "DATPREV", "D", 8, 0)
+        TcSetField((cAliQry), "QUANT", "N", 12, 2)
+        TcSetField((cAliQry), "SALDO", "N", 12, 2)
+        aDados := {}
+
+        while (cAliQry)->( !EOF() )
+
+            nQtdTot := (cAliQry)->QUANT
+            nPos := aScan( aDados, {|x| x[P_CODPROD] == (cAliQry)->CODPROD } )
+
+            // Se o produto já existe então irá somar para ser usado na impressão
+            If nPos > 0
+                nQtdTot := aDados[nPos,P_QUANTTOT] + (cAliQry)->QUANT
+                
+                For nLin := 1 To Len( aDados )
+                    If aDados[nLin,P_CODPROD] == (cAliQry)->CODPROD
+                        aDados[nLin,P_QUANTTOT] += (cAliQry)->QUANT
+                    Endif
+                Next
+            Endif
+
+            AADD( aDados, { (cAliQry)->TIPO,;
+                            (cAliQry)->NUM,;
+                            (cAliQry)->EMISSAO,;
+                            (cAliQry)->CODPROD,;
+                            AllTrim( (cAliQry)->DESCPROD ),;
+                            (cAliQry)->ITEM,;
+                            (cAliQry)->CODFOR,;
+                            (cAliQry)->NOMEFOR,;
+                            (cAliQry)->DATPREV,;
+                            (cAliQry)->QUANT,;
+                            (cAliQry)->SALDO,;
+                            (cAliQry)->RECREG,;
+                            nQtdTot;
+                            } )
+
+            (cAliQry)->( DbSkip() )
+        enddo
+        (cAliQry)->( DbCloseArea() )
+
+        If Len( aDados ) <= 0
+            AADD( aDados, Array( 11, '' ) )
+        Endif
+
+        oBrowse:setArray( aDados )
+        oBrowse:aHeaders  := {"Tipo","Num","Emissão","Produto","Descrição","Item","Fornecedor","Nome","Data Prev.","Quantidade","Saldo" }
+        oBrowse:bLine := {||{   aDados[oBrowse:nAt,P_TIPO],;
+                                aDados[oBrowse:nAt,P_NUM],;
+                                aDados[oBrowse:nAt,P_EMISSAO],;
+                                aDados[oBrowse:nAt,P_CODPROD],;
+                                aDados[oBrowse:nAt,P_DESCPROD],;
+                                aDados[oBrowse:nAt,P_ITEM],;
+                                aDados[oBrowse:nAt,P_CODFOR],;
+                                aDados[oBrowse:nAt,P_NOMEFOR],;
+                                aDados[oBrowse:nAt,P_DTPREV],;
+                                Transform(aDados[oBrowse:nAt,P_QUANT],"@E 999999999.99"),;
+                                Transform(aDados[oBrowse:nAt,P_SALDO],"@E 999999999.99");
+                                } }
+        oBrowse:bLDblClick := {|| MsgRun( "Abrindo registro ! Aguarde...", cTitulo, {|| VisualReg( oBrowse:nAt ) } ) }
+        oBrowse:nAt := 1
+    Endif
+    
+Return()
+
+
+/*/{Protheus.doc} VisualReg
+Visualizar o registro posicionado
+@type function
+@version 12.1.25
+@author Jorge Alberto - Solutio
+@since 23/04/2021
+@param nLin, numeric, Linha posicionada
+/*/
+Static Function VisualReg( nLin )
+
+    Private cCadastro 
+
+    If Empty( aDados[nLin,P_TIPO] )
+        Return
+    Endif
+
+    If aDados[nLin,P_TIPO] == "OP"
+        DbSelectArea("SC2")
+        DbGoto( aDados[nLin,P_RECREG] )
+
+        cCadastro := "Consulta a Ordem de Produção"
+        A650View("SC2",RecNo(),2)
+    Else
+        DbSelectArea("SC7")
+        DbGoto( aDados[nLin,P_RECREG] )
+
+        Private aRotina   := {}
+        Private l120Auto  := .F. //-- Variavel utilizada pelo MATA120
+        Private nTipoPed  := 1   //-- Variavel utilizada pelo MATA120
+        cCadastro := "Consulta ao Pedido de Compra"
+        INCLUI := .F.
+        ALTERA := .F.
+
+        //--Monta o aRotina para compatibilizacao
+        AAdd( aRotina, { '' , '' , 0, 1 } )
+        AAdd( aRotina, { '' , '' , 0, 2 } )
+        AAdd( aRotina, { '' , '' , 0, 3 } )
+        AAdd( aRotina, { '' , '' , 0, 4 } )
+        AAdd( aRotina, { '' , '' , 0, 5 } )
+
+        A120Pedido(Alias(),RecNo(),2)
+    Endif
+
+Return
+
+
+/*/{Protheus.doc} Relatorio
+Impressão dos dados que estão na tela
+@type function
+@version 12.1.25
+@author Jorge Alberto - Solutio 
+@since 23/04/2021
+/*/
+Static Function Relatorio()
+    
+    Local aBkpDados  := aClone(aDados)
+    Local Cabec1     := " Produto           Descrição                                                                Qtd.Prev.     Qtd.Necess      Diferença"
+	Local Cabec2     := ""
+
+    Private cbTxt	 := ""
+    Private cbCont	 := ""
+    Private nOrdem 	 := 0
+    Private Tamanho	 := "M"
+    Private Limite	 := 80
+    Private cImpri   := ""
+    Private nTotal   := 0
+    Private Titulo   := cTitulo
+    Private cDesc1   := "Listagem do " + cTitulo
+    Private cDesc2   := ""
+    Private cDesc3   := ""
+    Private aReturn	 := { "Zebrado", 1,"Administração", 2/*Retrato*/, 2, 1,"",1 }
+    Private NomeProg := "KLLC020"
+    Private cPerg	 := ""
+    Private nLastKey := 0 
+	Private CONTFL   := 01
+	Private m_pag    := 01
+    Private nTipo    := 18
+    Private nLinPrt  := 99
+    Private wnrel 	 := "KLLC020"
+    Private cString  := ""
+    Private lAbortPrint := .F.
+
+    Begin Sequence
+
+        wnrel := SetPrint(cString,wnrel,cPerg,Titulo,cDesc1,cDesc2,cDesc3,.F.,,,,,.F.)
+        If ( nLastKey == 27 .Or. LastKey() == 27 )
+            Break
+        Endif
+
+        SetDefault(aReturn,cString)
+        If ( nLastKey == 27 .Or. LastKey() == 27 )
+            Break
+        Endif
+
+        nTipo := If(aReturn[4]==1,15,18)
+        RptStatus({|| RunReport(Cabec1,Cabec2,Titulo,nLinPrt) },Titulo)
+
+    End Sequence
+
+    aDados := aClone(aBkpDados)
+    
+Return
+
+
+
+/*/{Protheus.doc} RunReport
+Processamento do array aDados para a impressão no relatório
+@type function
+@version 12.1.25
+@author Jorge Alberto - Solutio
+@since 23/04/2021
+@param Cabec1, character, Cabeçalho 1
+@param Cabec2, character, Cabeçalho 2
+@param Titulo, character, Título
+@param nLinPrt, numeric, Linha do relatório
+/*/
+Static Function RunReport(Cabec1,Cabec2,Titulo,nLinPrt)
+
+    Local cProd     := "xyz"
+    Local nDif      := 0
+    Local nLin      := 0
+    Local nLnPrt    := 999
+    Local nTotLin   := Len(aDados)
+
+    aSort( aDados,,,{ |x,y| x[P_CODPROD] + x[P_TIPO] + x[P_NUM] + x[P_DTPREV] < y[P_CODPROD] + y[P_TIPO] + y[P_NUM] + y[P_DTPREV] } )
+
+    SetRegua( nTotLin )
+    
+    For nLin := 1 To nTotLin
+
+        If nLnPrt > 60
+            Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+            nLnPrt := 8
+
+            cProd := "xyz"
+        Endif
+
+        If cProd <> aDados[nLin,P_CODPROD]
+
+            If nLin > 1
+                nLnPrt += 2
+            Endif
+
+            //          1         2         3         4         5         6         7         8         9         100       110       120       130
+            //01234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890
+            //Produto      Descrição                                                                      Qtd.Prev.     Qtd.Necess      Diferença
+            //0000000001 - aaaaaaaaaaaaaaaaaaaaaaaaaaassss                                             999999999.99   999999999.99   999999999.99
+            //             Doc             Fornecedor                                  Data Prev.         Qtd.Prev.
+            //             999999.99.999   999999 - bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb     01/10/2021      999999999.99
+
+            @nLnPrt,001 psay aDados[nLin,P_CODPROD] + " " + Left(aDados[nLin,P_DESCPROD],90)
+            
+            @nLnPrt,089 psay Transform( aDados[nLin,P_QUANTTOT],"@E 999999999.99" )
+
+            @nLnPrt,104 psay Transform( 0,"@E 999999999.99" )
+
+            nDif := aDados[nLin,P_QUANTTOT] - 0
+
+            @nLnPrt,119 psay Transform( nDif,"@E 999999999.99" )
+            nLnPrt += 1
+
+            @nLnPrt,001 psay "             Doc             Fornecedor                                  Data Prev.         Qtd.Prev."
+            nLnPrt += 1
+            
+            cProd := aDados[nLin,P_CODPROD]
+        Endif
+
+        @nLnPrt,014 psay aDados[nLin,P_TIPO] + " " + aDados[nLin,P_NUM]
+
+        If !Empty( aDados[nLin,P_CODFOR])
+            @nLnPrt,030 psay aDados[nLin,P_CODFOR] + " - " + Left(aDados[nLin,P_NOMEFOR],31)
+        Endif
+
+        @nLnPrt,074 psay DtoC(aDados[nLin,P_DTPREV])
+
+        @nLnPrt,089 psay Transform( aDados[nLin,P_QUANT],"@E 999999999.99" )
+        nLnPrt += 1
+
+        IncRegua()
+    Next
+
+	SET DEVICE TO SCREEN
+	If aReturn[5]==1
+	   SET PRINTER TO
+	   OurSpool(wnrel)
+	Endif
+	MS_FLUSH()
+
+Return

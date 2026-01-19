@@ -1,0 +1,513 @@
+object frmOs: TfrmOs
+  Left = 235
+  Height = 629
+  Top = 95
+  Width = 1231
+  Caption = 'Registro de M.O. em Ordem de Serviço'
+  ClientHeight = 629
+  ClientWidth = 1231
+  KeyPreview = True
+  OnCreate = FormCreate
+  OnKeyPress = FormKeyPress
+  OnShow = FormShow
+  Position = poScreenCenter
+  LCLVersion = '2.0.6.0'
+  WindowState = wsMaximized
+  object Label1: TLabel
+    Left = 624
+    Height = 18
+    Top = 16
+    Width = 40
+    Caption = 'O.S.'
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -16
+    Font.Name = 'Courier New'
+    Font.Pitch = fpFixed
+    Font.Quality = fqDraft
+    Font.Style = [fsBold]
+    ParentColor = False
+    ParentFont = False
+  end
+  object Label2: TLabel
+    Left = 552
+    Height = 18
+    Top = 48
+    Width = 120
+    Caption = 'Funcionário:'
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -16
+    Font.Name = 'Courier New'
+    Font.Pitch = fpFixed
+    Font.Quality = fqDraft
+    Font.Style = [fsBold]
+    ParentColor = False
+    ParentFont = False
+  end
+  object edtOs: TEdit
+    Left = 688
+    Height = 26
+    Top = 16
+    Width = 112
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -16
+    Font.Name = 'Courier New'
+    Font.Pitch = fpFixed
+    Font.Quality = fqDraft
+    Font.Style = [fsBold]
+    ParentFont = False
+    ReadOnly = True
+    TabOrder = 1
+  end
+  object edtFunc: TEdit
+    Left = 688
+    Height = 26
+    Top = 48
+    Width = 112
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -16
+    Font.Name = 'Courier New'
+    Font.Pitch = fpFixed
+    Font.Quality = fqDraft
+    Font.Style = [fsBold]
+    ParentFont = False
+    ReadOnly = True
+    TabOrder = 2
+  end
+  object Label3: TLabel
+    Left = 248
+    Height = 18
+    Top = 16
+    Width = 120
+    Caption = 'Cód Barras: '
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -16
+    Font.Name = 'Courier New'
+    Font.Pitch = fpFixed
+    Font.Quality = fqDraft
+    Font.Style = [fsBold]
+    ParentColor = False
+    ParentFont = False
+  end
+  object edtCodBarra: TEdit
+    Left = 248
+    Height = 26
+    Top = 48
+    Width = 208
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -16
+    Font.Name = 'Courier New'
+    Font.Pitch = fpFixed
+    Font.Quality = fqDraft
+    Font.Style = [fsBold]
+    MaxLength = 12
+    OnExit = edtCodBarraExit
+    OnKeyPress = edtCodBarraKeyPress
+    ParentFont = False
+    TabOrder = 0
+  end
+  object Label5: TLabel
+    Left = 32
+    Height = 18
+    Top = 88
+    Width = 310
+    Caption = 'Ordens do Dia ou Em Atendimento'
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -16
+    Font.Name = 'Courier New'
+    Font.Pitch = fpFixed
+    Font.Quality = fqDraft
+    Font.Style = [fsBold]
+    ParentColor = False
+    ParentFont = False
+  end
+  object dbgEmAtend: TDBGrid
+    Left = 0
+    Height = 472
+    Top = 112
+    Width = 1208
+    Anchors = [akTop, akLeft, akRight, akBottom]
+    Color = clWindow
+    Columns = <    
+      item
+        Title.Caption = 'Ordem'
+        Width = 72
+        FieldName = 'ZO_ORDEM'
+      end    
+      item
+        Title.Caption = 'Recurso'
+        Width = 80
+        FieldName = 'ZO_CODIGO'
+      end    
+      item
+        Title.Caption = 'Inicio'
+        Width = 120
+        FieldName = 'ZODTINICI'
+      end    
+      item
+        Title.Caption = 'Hr.Inicio'
+        FieldName = 'ZO_HOINICI'
+      end    
+      item
+        Title.Caption = 'Dt.Fim'
+        Width = 120
+        FieldName = 'ZODTFIM'
+      end    
+      item
+        Title.Caption = 'Hr.Fim'
+        FieldName = 'ZO_HOFIM'
+      end    
+      item
+        Title.Caption = 'Cod.Bem'
+        FieldName = 'TJ_CODBEM'
+      end    
+      item
+        Title.Caption = 'Descrição do Bem'
+        Width = 400
+        FieldName = 'T9_NOME'
+      end    
+      item
+        Title.Caption = 'Funcionário'
+        Width = 250
+        FieldName = 'T1_NOME'
+      end>
+    DataSource = dtsSZO
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -16
+    Font.Name = 'Courier New'
+    Font.Pitch = fpFixed
+    Font.Quality = fqDraft
+    ParentFont = False
+    ReadOnly = True
+    TabOrder = 4
+    TitleFont.CharSet = ANSI_CHARSET
+    TitleFont.Color = clBlack
+    TitleFont.Height = -16
+    TitleFont.Name = 'Courier New'
+    TitleFont.Pitch = fpFixed
+    TitleFont.Quality = fqDraft
+    OnDrawColumnCell = dbgEmAtendDrawColumnCell
+  end
+  object btnSai: TButton
+    Left = 560
+    Height = 25
+    Top = 592
+    Width = 75
+    Anchors = [akRight, akBottom]
+    Caption = 'Sai'
+    OnClick = btnSaiClick
+    TabOrder = 5
+  end
+  object edtNomFun: TEdit
+    Left = 808
+    Height = 26
+    Top = 48
+    Width = 408
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -16
+    Font.Name = 'Courier New'
+    Font.Pitch = fpFixed
+    Font.Quality = fqDraft
+    Font.Style = [fsBold]
+    ParentFont = False
+    ReadOnly = True
+    TabOrder = 3
+  end
+  object Panel1: TPanel
+    Left = 1014
+    Height = 34
+    Top = 592
+    Width = 194
+    Anchors = [akRight, akBottom]
+    ClientHeight = 34
+    ClientWidth = 194
+    TabOrder = 6
+    object lbltEmUso: TLabel
+      Left = 32
+      Height = 15
+      Top = 9
+      Width = 22
+      Caption = 'U = '
+      ParentColor = False
+    end
+  end
+  object Image1: TImage
+    Left = 16
+    Height = 66
+    Top = 8
+    Width = 202
+    Stretch = True
+  end
+  object btnAjuda: TButton
+    Left = 8
+    Height = 25
+    Top = 592
+    Width = 75
+    Anchors = [akRight, akBottom]
+    Caption = '?'
+    OnClick = btnAjudaClick
+    TabOrder = 7
+  end
+  object btnTesta: TButton
+    Left = 832
+    Height = 25
+    Top = 592
+    Width = 123
+    Anchors = [akRight, akBottom]
+    Caption = 'Força Gravação'
+    OnClick = btnTestaClick
+    TabOrder = 8
+  end
+  object btnAtualiza: TButton
+    Left = 287
+    Height = 25
+    Top = 594
+    Width = 75
+    Anchors = [akRight, akBottom]
+    Caption = 'Atualiza'
+    OnClick = btnAtualizaClick
+    TabOrder = 9
+  end
+  object ZConnOs: TZConnection
+    ControlsCodePage = cCP_UTF8
+    AutoEncodeStrings = True
+    Properties.Strings = (
+      'AutoEncodeStrings=ON'
+    )
+    AutoCommit = False
+    Port = 0
+    Database = 'Provider=SQLOLEDB.1;Password=@Integra!;Persist Security Info=True;User ID=Integra_Protheus;Initial Catalog=P12;Data Source=192.168.0.10'
+    Protocol = 'ado'
+    left = 184
+    top = 448
+  end
+  object qrySZO: TZQuery
+    Connection = ZConnOs
+    SQL.Strings = (
+      'SELECT ZO_FILIAL, ZO_ORDEM, ZO_CODIGO, CAST(ZO_DTINICI AS DATETIME) AS ZODTINICI'
+      ' , ZO_HOINICI, ZO_DTINICI'
+      ' , ZODTFIM=CASE ZO_DTFIM WHEN '''' THEN NULL ELSE CAST(ZO_DTFIM  AS DATETIME) END'
+      ' , ZO_DTFIM'
+      ' , ZO_HOFIM, ZO_TIPOREG'
+      ' ,TJ_CODBEM'
+      ' ,T9_NOME'
+      ' ,T1_NOME'
+      ', ZO.R_E_C_N_O_ AS R_E_C_N_O_'
+      ', ZO_PLANO'
+      ' FROM SZO010 ZO'
+      'WITH (NOLOCK)'
+      ' LEFT JOIN STJ010 TJ ON (ZO_FILIAL=TJ_FILIAL AND ZO_ORDEM=TJ_ORDEM AND TJ.D_E_L_E_T_='' '')'
+      ' LEFT JOIN ST9010 T9 ON (TJ_FILIAL=T9_FILIAL AND TJ_CODBEM=T9_CODBEM AND T9.D_E_L_E_T_='' '')'
+      'LEFT JOIN ST1010 T1 ON (SUBSTRING(ZO_FILIAL,1,2)=T1_FILIAL AND ZO_CODIGO=T1_CODFUNC AND T1.D_E_L_E_T_='' '')'
+      ' WHERE ZO_DTINICI>=CONVERT(VARCHAR,DATEADD(DD,-5,GETDATE()),112)'
+      ' AND (ZO_DTFIM='''' OR ZO_DTFIM>=CONVERT(VARCHAR,DATEADD(DD,-5,GETDATE()),112))'
+      ' AND ZO_FILIAL=:ZOFILIAL'
+      ' AND ZO_TIPOREG=''M'''
+      ' AND ZO.D_E_L_E_T_='' '''
+      ' ORDER BY ZODTFIM'
+    )
+    Params = <    
+      item
+        DataType = ftUnknown
+        Name = 'ZOFILIAL'
+        ParamType = ptUnknown
+      end>
+    left = 128
+    top = 176
+    ParamData = <    
+      item
+        DataType = ftUnknown
+        Name = 'ZOFILIAL'
+        ParamType = ptUnknown
+      end>
+    object qrySZOZO_FILIAL: TStringField
+      FieldKind = fkData
+      FieldName = 'ZO_FILIAL'
+      Index = 0
+      LookupCache = False
+      ProviderFlags = [pfInUpdate, pfInWhere]
+      ReadOnly = True
+      Required = False
+      Size = 6
+    end
+    object qrySZOZO_ORDEM: TStringField
+      FieldKind = fkData
+      FieldName = 'ZO_ORDEM'
+      Index = 1
+      LookupCache = False
+      ProviderFlags = [pfInUpdate, pfInWhere]
+      ReadOnly = True
+      Required = False
+      Size = 6
+    end
+    object qrySZOZO_CODIGO: TStringField
+      FieldKind = fkData
+      FieldName = 'ZO_CODIGO'
+      Index = 2
+      LookupCache = False
+      ProviderFlags = [pfInUpdate, pfInWhere]
+      ReadOnly = True
+      Required = False
+      Size = 15
+    end
+    object qrySZOZODTINICI: TDateTimeField
+      FieldKind = fkData
+      FieldName = 'ZODTINICI'
+      Index = 3
+      LookupCache = False
+      ProviderFlags = [pfInUpdate, pfInWhere]
+      ReadOnly = True
+      Required = False
+    end
+    object qrySZOZO_HOINICI: TStringField
+      FieldKind = fkData
+      FieldName = 'ZO_HOINICI'
+      Index = 4
+      LookupCache = False
+      ProviderFlags = [pfInUpdate, pfInWhere]
+      ReadOnly = True
+      Required = False
+      Size = 5
+    end
+    object qrySZOZODTFIM: TDateTimeField
+      FieldKind = fkData
+      FieldName = 'ZODTFIM'
+      Index = 5
+      LookupCache = False
+      ProviderFlags = [pfInUpdate, pfInWhere]
+      ReadOnly = True
+      Required = False
+    end
+    object qrySZOZO_DTFIM: TStringField
+      FieldKind = fkData
+      FieldName = 'ZO_DTFIM'
+      Index = 6
+      LookupCache = False
+      ProviderFlags = [pfInUpdate, pfInWhere]
+      ReadOnly = True
+      Required = False
+      Size = 8
+    end
+    object qrySZOZO_HOFIM: TStringField
+      FieldKind = fkData
+      FieldName = 'ZO_HOFIM'
+      Index = 7
+      LookupCache = False
+      ProviderFlags = [pfInUpdate, pfInWhere]
+      ReadOnly = True
+      Required = False
+      Size = 5
+    end
+    object qrySZOZO_TIPOREG: TStringField
+      FieldKind = fkData
+      FieldName = 'ZO_TIPOREG'
+      Index = 8
+      LookupCache = False
+      ProviderFlags = [pfInUpdate, pfInWhere]
+      ReadOnly = True
+      Required = False
+      Size = 1
+    end
+    object qrySZOTJ_CODBEM: TStringField
+      FieldKind = fkData
+      FieldName = 'TJ_CODBEM'
+      Index = 9
+      LookupCache = False
+      ProviderFlags = [pfInUpdate, pfInWhere]
+      ReadOnly = True
+      Required = False
+      Size = 16
+    end
+    object qrySZOT9_NOME: TStringField
+      FieldKind = fkData
+      FieldName = 'T9_NOME'
+      Index = 10
+      LookupCache = False
+      ProviderFlags = [pfInUpdate, pfInWhere]
+      ReadOnly = True
+      Required = False
+      Size = 250
+    end
+    object qrySZOT1_NOME: TStringField
+      FieldKind = fkData
+      FieldName = 'T1_NOME'
+      Index = 11
+      LookupCache = False
+      ProviderFlags = [pfInUpdate, pfInWhere]
+      ReadOnly = True
+      Required = False
+      Size = 40
+    end
+    object qrySZOR_E_C_N_O_: TLargeintField
+      FieldKind = fkData
+      FieldName = 'R_E_C_N_O_'
+      Index = 12
+      LookupCache = False
+      ProviderFlags = [pfInUpdate, pfInWhere]
+      ReadOnly = False
+      Required = True
+    end
+    object qrySZOZO_PLANO: TStringField
+      FieldKind = fkData
+      FieldName = 'ZO_PLANO'
+      Index = 13
+      LookupCache = False
+      ProviderFlags = [pfInUpdate, pfInWhere]
+      ReadOnly = False
+      Required = True
+      Size = 6
+    end
+    object qrySZOZO_DTINICI: TStringField
+      FieldKind = fkData
+      FieldName = 'ZO_DTINICI'
+      Index = 14
+      LookupCache = False
+      ProviderFlags = [pfInUpdate, pfInWhere]
+      ReadOnly = False
+      Required = True
+      Size = 8
+    end
+  end
+  object dtsSZO: TDataSource
+    DataSet = qrySZO
+    left = 184
+    top = 176
+  end
+  object qryAux: TZQuery
+    Connection = ZConnOs
+    Params = <>
+    left = 376
+    top = 184
+  end
+  object TimerEmUso: TTimer
+    Enabled = False
+    OnTimer = TimerEmUsoTimer
+    left = 952
+    top = 24
+  end
+  object qryRecno: TZReadOnlyQuery
+    Connection = ZConnOs
+    Params = <>
+    left = 456
+    top = 184
+  end
+  object TimerAtualiza: TTimer
+    Interval = 5000
+    OnTimer = TimerAtualizaTimer
+    left = 865
+    top = 25
+  end
+  object UniqueInstance1: TUniqueInstance
+    Enabled = True
+    left = 560
+    top = 200
+  end
+end

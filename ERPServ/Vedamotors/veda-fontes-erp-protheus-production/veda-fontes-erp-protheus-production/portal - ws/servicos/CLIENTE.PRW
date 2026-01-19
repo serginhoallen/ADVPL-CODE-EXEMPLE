@@ -1,0 +1,159 @@
+#INCLUDE "PROTHEUS.CH"
+#INCLUDE "APWEBSRV.CH"  
+#INCLUDE "TOPCONN.CH"
+
+WSSERVICE  CLIENTE
+	WSDATA BRWCLIENTE	AS ARRAY OF CLIENTEVIEW
+	WSDATA PAGELEN      	AS INTEGER OPTIONAL
+   	WSDATA PAGEFIRST   	AS INTEGER OPTIONAL
+   	WSDATA DESCRILIKE  	AS STRING  OPTIONAL
+   	WSDATA CODELIKE    		As STRING  OPTIONAL
+   	WSDATA NOMELIKE    		As STRING  OPTIONAL
+   	WSDATA CNPJLIKE    		As STRING  OPTIONAL
+   	WSDATA CODCLIENTE		AS STRING
+	WSDATA CODLOJA			AS STRING
+	WSDATA CODVEND			AS STRING
+	WSDATA F3SEL				AS STRING
+	WSDATA WsNull  				AS STRING OPTIONAL
+	WSMETHOD GETCLIENTE   
+ENDWSSERVICE    
+
+WSSTRUCT CLIENTEVIEW
+	WSDATA CODIGO			AS STRING 
+	WSDATA LOJA		   		AS STRING  
+	WSDATA NOME	  		AS STRING 
+	WSDATA FANTASIA	  		AS STRING 
+	WSDATA CNPJ	  		AS STRING 
+	WSDATA CONDPAG		AS STRING 
+	WSDATA TABELA	  		AS STRING 
+	WSDATA TPFRETE  		AS STRING   
+	WSDATA TRANSP		AS STRING 
+	WSDATA PROTEST		AS STRING
+	WSDATA RISCO		AS STRING
+	WSDATA DESC1	 		AS FLOAT 
+	WSDATA DESC2	 		AS FLOAT 
+	WSDATA DESC3	 		AS FLOAT 
+	WSDATA DESC4	 		AS FLOAT 
+	WSDATA DESC5	 		AS FLOAT 
+	WSDATA ENDERECO 		AS STRING OPTIONAL 
+	WSDATA CIDADE 		AS STRING OPTIONAL     
+	WSDATA ESTADO 		AS STRING OPTIONAL 
+	WSDATA EMAIL 		AS STRING OPTIONAL
+ENDWSSTRUCT  
+
+WSMETHOD GETCLIENTE WSRECEIVE CODVEND,CODCLIENTE,CODLOJA,CODELIKE,DESCRILIKE,NOMELIKE,CNPJLIKE,PAGELEN,PAGEFIRST,F3SEL  WSSEND BRWCLIENTE WSSERVICE CLIENTE 
+
+    	Local nX       := 0
+		Local nY       := 0
+		DEFAULT ::PAGELEN  		:= 0
+		DEFAULT ::PAGEFIRST		:= 0
+		
+		::BRWCLIENTE:=setF3Sel(::F3SEL)          
+        nX:=Len(::BRWCLIENTE)
+        cQuery	:= "SELECT A1_COD, A1_LOJA, A1_NOME, A1_NREDUZ, A1_CGC, A1_COND, A1_TABELA, A1_TPFRET, A1_DESC1, A1_DESC2, A1_DESC3, A1_DESC4, A1_TRANSP, A1_PROTEST, A1_RISCO, A1_END, A1_EST, A1_MUN, A1_BAIRRO, A1_CEP, A1_PESSOA, A1_EMAIL "
+		cQuery	+= "FROM "+RetSqlName("SA1")+" A1 "
+		cQuery	+= "WHERE "
+		if !Empty(::CODELIKE)
+			cQuery  += "A1_COD LIKE '%"+::CODELIKE+"%' AND "
+		EndIf		
+		If !Empty(::DESCRILIKE)
+			cQuery  += "A1_NOME LIKE '%"+::DESCRILIKE+"%' AND "
+		EndIf		  
+		if !Empty(::NOMELIKE)
+			cQuery  += "A1_NREDUZ LIKE '%"+::NOMELIKE+"%' AND "
+		EndIf		
+		if !Empty(::CNPJLIKE)
+			cQuery  += "A1_CGC LIKE '%"+::CNPJLIKE+"%' AND "
+		EndIf		
+		if !Empty(::CODCLIENTE) .OR. !Empty(::CODLOJA)
+			cQuery  += "A1_COD = '"+::CODCLIENTE+"' AND A1_LOJA = '"+::CODLOJA+"' AND "
+		EndIf	   
+		if !Empty(::F3SEL)           
+			cQuery  += "A1_COD+A1_LOJA <> '"+::F3SEL+"' AND "
+		EndIf	
+		cQuery	+= "A1_FILIAL  = '"+XFILIAL("SA1")+"'  AND "
+		cQuery	+= "A1_VEND = '"+::CODVEND+"' AND A1.D_E_L_E_T_=' '  "
+		cQuery	+= "ORDER BY A1_COD, A1_LOJA " 
+		cQuery	:= ChangeQuery(cQuery)   
+		If !Empty(Select("QRY"))
+           dbSelectArea("QRY")
+           dbCloseArea()
+        EndIf
+        TCQuery cQuery NEW ALIAS "QRY"  
+        dbSelectArea("QRY")
+        dbGotop()         
+        While QRY->(!EOF())
+        	nY++			
+			If ::PAGEFIRST==0 .Or. nY >= ::PAGEFIRST
+				Aadd(::BRWCLIENTE,WsClassNew("CLIENTEVIEW"))
+				nX++
+				::BRWCLIENTE[nX]:CODIGO:=QRY->A1_COD 
+	        	::BRWCLIENTE[nX]:LOJA:=QRY->A1_LOJA
+	        	::BRWCLIENTE[nX]:NOME:=StrTran(StrTran(QRY->A1_NOME,";",""),"'","")
+	        	::BRWCLIENTE[nX]:FANTASIA:=StrTran(StrTran(QRY->A1_NREDUZ,";",""),"'","")
+	        	::BRWCLIENTE[nX]:CNPJ:=Transform(QRY->A1_CGC,Substr(PicPes(QRY->A1_PESSOA),1,len(PicPes(QRY->A1_PESSOA))-2))   
+	        	::BRWCLIENTE[nX]:CONDPAG:=QRY->A1_COND
+	        	::BRWCLIENTE[nX]:TABELA:=QRY->A1_TABELA
+	        	::BRWCLIENTE[nX]:TPFRETE:=QRY->A1_TPFRET      
+	        	::BRWCLIENTE[nX]:TRANSP:=QRY->A1_TRANSP   
+	        	::BRWCLIENTE[nX]:PROTEST:=QRY->A1_PROTEST
+	        	::BRWCLIENTE[nX]:RISCO:=QRY->A1_RISCO
+	        	::BRWCLIENTE[nX]:DESC1:=QRY->A1_DESC1	        	
+	        	::BRWCLIENTE[nX]:DESC2:=QRY->A1_DESC2	        	
+	        	::BRWCLIENTE[nX]:DESC3:=QRY->A1_DESC3	        	
+	        	::BRWCLIENTE[nX]:DESC4:=QRY->A1_DESC4	        	
+	        	::BRWCLIENTE[nX]:DESC5:=Posicione("SE4",1,xFilial("SE4")+QRY->A1_COND,"E4_DESCPED")   
+	        	::BRWCLIENTE[nX]:ENDERECO:=ALLTRIM(QRY->A1_END)+" - " +ALLTRIM(QRY->A1_BAIRRO)+" - "+ALLTRIM(Transform(QRY->A1_CEP,"@R 99999-999")) 
+	        	::BRWCLIENTE[nX]:ESTADO:=QRY->A1_EST   
+	        	::BRWCLIENTE[nX]:CIDADE:=QRY->A1_MUN	
+	        	::BRWCLIENTE[nX]:EMAIL:=QRY->A1_EMAIL        	
+	        	If nX >= ::PAGELEN .And. ::PAGELEN <> 0
+					Exit
+				EndIf
+	        EndIf	
+        	QRY->(dbSkip())
+        EndDo
+	
+Return (.T.)           
+
+Static Function setF3Sel(cSel)
+ 
+	BRWCLIENTE:={}   
+	If Empty(cSel)
+		Return BRWCLIENTE 
+	EndIf
+	cQuery	:= "SELECT A1_COD, A1_LOJA, A1_NOME, A1_NREDUZ, A1_CGC, A1_COND, A1_TABELA, A1_TPFRET, A1_DESC1, A1_DESC2, A1_DESC3, A1_DESC4, A1_TRANSP, A1_PROTEST, A1_RISCO, A1_PESSOA "
+	cQuery	+= "FROM "+RetSqlName("SA1")+" A1 "
+	cQuery	+= "WHERE "
+	cQuery  += "A1_COD+A1_LOJA = '"+cSel+"' AND "
+	cQuery	+= "A1_FILIAL  = '"+XFILIAL("SA1")+"'  AND "   
+	cQuery  += "A1.D_E_L_E_T_  <> '*' "      
+	cQuery	:= ChangeQuery(cQuery)      
+	If !Empty(Select("QRY"))
+ 		dbSelectArea("QRY")
+   		dbCloseArea()
+     EndIf
+     TCQuery cQuery NEW ALIAS "QRY"   
+     dbSelectArea("QRY")
+     dbGotop()  
+     If QRY->(!EOF())           
+	    Aadd(BRWCLIENTE,WsClassNew("CLIENTEVIEW"))
+		BRWCLIENTE[1]:CODIGO:=QRY->A1_COD 
+	 	BRWCLIENTE[1]:LOJA:=QRY->A1_LOJA
+	    BRWCLIENTE[1]:NOME:=StrTran(StrTran(QRY->A1_NOME,";",""),"'","")
+	    BRWCLIENTE[1]:FANTASIA:=StrTran(StrTran(QRY->A1_NREDUZ,";",""),"'","")
+	    BRWCLIENTE[1]:CNPJ:=Transform(QRY->A1_CGC,Substr(PicPes(QRY->A1_PESSOA),1,len(PicPes(QRY->A1_PESSOA))-2)) 
+	    BRWCLIENTE[1]:CONDPAG:=QRY->A1_COND
+	    BRWCLIENTE[1]:TABELA:=QRY->A1_TABELA
+	    BRWCLIENTE[1]:TPFRETE:=QRY->A1_TPFRET      
+	    BRWCLIENTE[1]:TRANSP:=QRY->A1_TRANSP   
+	    BRWCLIENTE[1]:PROTEST:=QRY->A1_PROTEST
+	    BRWCLIENTE[1]:RISCO:=QRY->A1_RISCO
+	    BRWCLIENTE[1]:DESC1:=QRY->A1_DESC1	        	
+	    BRWCLIENTE[1]:DESC2:=QRY->A1_DESC2	        	
+	    BRWCLIENTE[1]:DESC3:=QRY->A1_DESC3	        	
+	    BRWCLIENTE[1]:DESC4:=QRY->A1_DESC4	        	
+	    BRWCLIENTE[1]:DESC5:=Posicione("SE4",1,xFilial("SE4")+QRY->A1_COND,"E4_DESCPED")	        
+     EndIf
+
+Return BRWCLIENTE

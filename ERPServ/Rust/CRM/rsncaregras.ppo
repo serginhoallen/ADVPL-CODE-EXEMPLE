@@ -1,0 +1,495 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Dialog.ch"
+#line 28 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Font.ch"
+#line 29 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PTMenu.ch"
+#line 31 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Print.ch"
+#line 33 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Colors.ch"
+#line 35 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Folder.ch"
+#line 37 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\msobject.ch"
+#line 38 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\VKey.ch"
+#line 42 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\WinApi.ch"
+#line 44 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCommand.ch"
+#line 47 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCSS.CH"
+#line 50 "Protheus.ch"
+#line 12 "e:\protheus12\rdmake\estoque\rsncaregras.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\RwMake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "RwMake.ch"
+#line 13 "e:\protheus12\rdmake\estoque\rsncaregras.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\TopConn.ch"
+#line 15 "e:\protheus12\rdmake\estoque\rsncaregras.prw"
+Function U_RsnCARegras()
+
+Local lWorkLoad
+
+Private lInverte := .F. 
+Static cGetMark  := GetMark()
+
+Begin Sequence
+
+   If WorkSZ1->(RecCount()) = 0
+
+      Processa({|| lWorkLoad := WorkLoad()}, "Aguarde", "Carregando Metodos de Análise")
+
+      If !lWorkLoad
+         Iif(FindFunction("APMsgAlert"), APMsgAlert("Não foram encontrados registros de Metodos de Analises (ZM) em tabelas genericas (SX5).", "Atenção"), MsgAlert("Não foram encontrados registros de Metodos de Analises (ZM) em tabelas genericas (SX5).", "Atenção"))
+         Break
+      EndIf
+
+   EndIf
+
+   DialogSelect()
+
+end
+
+Return(Nil)
+
+
+
+
+
+
+
+
+
+
+
+
+Function U_WorkCreate(cAlias)
+
+Local cRet
+Local aStruct
+Local aGetArea := GetArea()
+
+Begin Sequence
+
+   If SM0->M0_CODIGO <> "02" .and.  SM0->M0_CODIGO <> "04" .AND.  SM0->M0_CODIGO <> "05"
+      Break
+   EndIf
+
+   Do Case
+
+      Case cAlias == "WorkSZ1"
+
+
+
+
+
+
+
+         aStruct := { { "Z1_FLAG",   "C", 02, 00 }, { "Z1_CODMET", "C", 06, 00 }, { "Z1_DSCMET", "C", 60, 00 }, { "Z1_MI",     "C", 10, 00 }, { "Z1_MF",     "C", 10, 00 }, { "Z1_UM",     "C", 02, 00 }, { "Z1_DESCPO", "C", 40, 00 } }
+
+      Case cAlias == "WorkSZ2"
+
+
+         aStruct := { { "Z2_LOTE",   "C", 13, 00 }, { "Z2_QUANT",  "N", 12, 02 } }
+
+   EndCase
+
+
+
+
+   cRet := CriaTrab(aStruct, .T. )
+
+
+
+
+   dbUseArea( .T. ,, cRet, cAlias, .F. , .F. )
+
+end
+
+RestArea(aGetArea)
+
+Return(cRet)
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function WorkLoad()
+
+Local aGetArea := GetArea()
+Local lRet     := .F. 
+Local cSQL
+
+Begin Sequence
+
+
+
+
+   cSQL := "SELECT "
+   cSQL += "COUNT(*) AS _ROWCOUNT "
+
+   cSQL += "FROM "
+   cSQL += RetSQLName("SX5") + " AS SX5 "
+
+   cSQL += "WHERE "
+   cSQL += "SX5.X5_FILIAL = '"+xFilial("SX5")+"' AND "
+   cSQL += "SX5.X5_TABELA = 'ZM' AND "
+   cSQL += "SX5.D_E_L_E_T_ <> '*' "
+
+   dbUseArea(.T., "TOPCONN", TCGENQRY(,,cSQL), "RecordSet" , .F. , .T. )
+
+   If RecordSet->_ROWCOUNT = 0
+      Break
+   EndIf
+
+   ProcRegua(RecordSet->_ROWCOUNT)
+
+   RecordSet->(dbCloseArea())
+
+
+
+
+   cSQL := "SELECT "
+   cSQL += "SX5.X5_CHAVE, "
+   cSQL += "SX5.X5_DESCRI, "
+   cSQL += "SZ1.Z1_MI, "
+   cSQL += "SZ1.Z1_MF, "
+   cSQL += "SZ1.Z1_UM, "
+   cSQL += "SAH.AH_DESCPO, "
+   cSQL += "SZ1.Z1_FLAG "
+
+   cSQL += "FROM "
+   cSQL += RetSQLName("SX5") + " AS SX5 "
+
+   cSQL += "LEFT OUTER JOIN "
+   cSQL += RetSQLName("SZ1") + " AS SZ1 "
+   cSQL += "ON '"+xFilial("SZ1")+"'+'"+M->B1_COD+"'+SX5.X5_CHAVE+SX5.D_E_L_E_T_ = SZ1.Z1_FILIAL+SZ1.Z1_CODPRO+SZ1.Z1_CODMET+SZ1.D_E_L_E_T_ "
+
+   cSQL += "LEFT OUTER JOIN "
+   cSQL += RetSQLName("SAH") + " AS SAH "
+   cSQL += "ON '"+xFilial("SAH")+"'+SZ1.Z1_UM+SZ1.D_E_L_E_T_ = SAH.AH_FILIAL+SAH.AH_UNIMED+SAH.D_E_L_E_T_ "
+
+   cSQL += "WHERE "
+   cSQL += "SX5.X5_FILIAL = '"+xFilial("SX5")+"' AND "
+   cSQL += "SX5.X5_TABELA = 'ZM' AND "
+   cSQL += "SX5.D_E_L_E_T_ <> '*' "
+
+   dbUseArea(.T., "TOPCONN", TCGENQRY(,,cSQL), "RecordSet" , .F. , .T. )
+
+   TCSetField("RecordSet", "Z1_FLAG", "L", 1, 0)
+
+   While RecordSet->(!Eof())
+
+      WorkSZ1->(dbAppend())
+      WorkSZ1->Z1_CODMET := RecordSet->X5_CHAVE
+      WorkSZ1->Z1_DSCMET := RecordSet->X5_DESCRI
+      WorkSZ1->Z1_MI     := RecordSet->Z1_MI
+      WorkSZ1->Z1_MF     := RecordSet->Z1_MF
+      WorkSZ1->Z1_UM     := RecordSet->Z1_UM
+      WorkSZ1->Z1_DESCPO := RecordSet->AH_DESCPO
+      WorkSZ1->Z1_FLAG   := If(RecordSet->Z1_FLAG, cGetMark, "")
+
+      RecordSet->(dbSkip())
+
+   End
+
+   RecordSet->(dbCloseArea())
+
+   lRet := .T. 
+
+end
+
+RestArea(aGetArea)
+
+Return(lRet)
+
+
+
+
+
+
+
+
+
+
+
+
+
+Function U_WorkErase(cAlias,cWkFileName)
+
+Begin Sequence
+
+   If SM0->M0_CODIGO <> "02" .and.  SM0->M0_CODIGO <> "04" .and.  SM0->M0_CODIGO <> "05"
+      Break
+   EndIf
+
+
+
+
+   (cAlias)->(dbCloseArea())
+
+
+
+
+   fErase(cWkFileName+GetDBExtention())
+
+end
+
+Return(Nil)
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function DialogSelect()
+
+Local oDlg
+Local aWkSZ1Fields
+Local nOpc         := 0
+Local bOk          := {|| nOpc := 1, oDlg:End()}
+Local bCancel      := {|| nOpc := 0, oDlg:End()}
+Local aGetArea     := GetArea()
+Local cWorkSZ1Bak
+
+
+
+
+Local oMsSelect
+
+Begin Sequence
+
+   dbSelectArea("WorkSZ1")
+
+
+
+
+   cWorkSZ1Bak := CriaTrab(, .F. )
+   __dbCopy("cWorkSZ1Bak" , { },,,,,.F., )
+
+
+
+
+
+
+
+
+
+   aWkSZ1Fields := {{ "Z1_FLAG",                "", " "               }, { {|| WorkSZ1->Z1_CODMET }, "", "Metodo"          }, { {|| WorkSZ1->Z1_DSCMET }, "", "Descrição"       }, { {|| WorkSZ1->Z1_MI     }, "", "Metrica Inicial" }, { {|| WorkSZ1->Z1_MF     }, "", "Metrica Final"   }, { {|| WorkSZ1->Z1_DESCPO }, "", "Unid.Medida"     }}
+
+   WorkSZ1->(dbGoTop())
+
+   oDlg = MsDialog():New( 00, 00, 400, 852, "Associação dos Metodos de Analises",,,.F.,,,,, oMainWnd,.T.,, ,.F. )
+
+   oMsSelect := MsSelect():New("WorkSZ1", "Z1_FLAG",, aWkSZ1Fields, @lInverte, @cGetMark, {16, 04, 197, 424})
+   oMsSelect:bAval := {|| FlagMark()}
+
+   oDlg:Activate( oDlg:bLClicked, oDlg:bMoved, oDlg:bPainted,.T.,,,{|Self|EnchoiceBar(oDlg,bOk,bCancel)}, oDlg:bRClicked, )
+
+
+
+
+   If nOpc = 0
+
+      WorkSZ1->(__dbZap())
+      __dbApp("cWorkSZ1Bak" , { },,,,,.F., )
+
+
+
+
+      fErase(cWorkSZ1Bak+GetDBExtention())
+
+   EndIf
+
+end
+
+RestArea(aGetArea)
+
+Return(Nil)
+
+
+
+
+
+
+
+
+
+
+
+Static Function FlagMark()
+
+Begin Sequence
+
+   Do Case
+
+      Case WorkSZ1->Z1_FLAG == cGetMark
+
+         WorkSZ1->Z1_FLAG := ""
+
+      OtherWise
+
+         If DialogEdit()
+            WorkSZ1->Z1_FLAG := cGetMark
+         EndIf
+
+   end
+
+end
+
+Return(Nil)
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function DialogEdit()
+
+Local bOk     := {|| lRet := .T. , If(ValidEdit(), oDlg:End(),)}
+Local bCancel := {|| lRet := .F. , oDlg:End()}
+Local lRet    := .F. 
+Local oFontBold
+Local oDlg
+
+
+
+
+Private oGetMI, cGetMI
+Private oGetMF, cGetMF
+Private oGetUM, cGetUM
+Private oGetDSCUM, cGetDSCUM
+
+Begin Sequence
+
+
+
+
+   cGetMI    := WorkSZ1->Z1_MI
+   cGetMF    := WorkSZ1->Z1_MF
+   cGetUM    := WorkSZ1->Z1_UM
+   cGetDSCUM := WorkSZ1->Z1_DESCPO
+
+   oDlg = MsDialog():New( 00, 00, 140, 560, "Regra",,,.F.,,,,, oMainWnd,.T.,, ,.F. )
+
+   oFontBold := TFont():New("Arial", -11,,, .T. ,,,,, .F. )
+
+    TSay():New( 17, 05,{||  "Metodo"},oDlg,, oFontBold,.F.,.F.,.F.,.T.,,,,,.F.,.F.,.F.,.F.,.F.,.F. )
+    TSay():New( 25, 06,{||  WorkSZ1->Z1_CODMET},oDlg,,,.F.,.F.,.F.,.T.,,,,,.F.,.F.,.F.,.F.,.F.,.F. )
+
+    TSay():New( 17, 39,{||  "Descrição"},oDlg,, oFontBold,.F.,.F.,.F.,.T.,,,,,.F.,.F.,.F.,.F.,.F.,.F. )
+    TSay():New( 25, 40,{||  WorkSZ1->Z1_DSCMET},oDlg,,,.F.,.F.,.F.,.T.,,,,,.F.,.F.,.F.,.F.,.F.,.F. )
+
+    TSay():New( 39, 05,{||  "Medida Inicial"},oDlg,, oFontBold,.F.,.F.,.F.,.T.,,,,,.F.,.F.,.F.,.F.,.F.,.F. )
+    oGetMI := TGet():New( 47, 05, { | u | If( PCount() == 0, cGetMI, cGetMI := u ) },oDlg, 50, 09, X3Picture("Z1_MI"),,,,,.F.,,.T.,,.F.,,.F.,.F.,,.F.,.F. ,,"cGetMI",,,, )
+
+    TSay():New( 39, 59,{||  "Medida Final"},oDlg,, oFontBold,.F.,.F.,.F.,.T.,,,,,.F.,.F.,.F.,.F.,.F.,.F. )
+    oGetMF := TGet():New( 47, 59, { | u | If( PCount() == 0, cGetMF, cGetMF := u ) },oDlg, 50, 09, X3Picture("Z1_MF"),,,,,.F.,,.T.,,.F.,,.F.,.F.,,.F.,.F. ,,"cGetMF",,,, )
+
+    TSay():New( 39, 115,{||  "UM"},oDlg,, oFontBold,.F.,.F.,.F.,.T.,,,,,.F.,.F.,.F.,.F.,.F.,.F. )
+    oGetUM := TGet():New( 47, 115, { | u | If( PCount() == 0, cGetUM, cGetUM := u ) },oDlg, 20, 09, "@!",{||  (Vazio() .and. gatilho_UM()) .or. (ExistCpo("SAH",cGetUM,1) .and. gatilho_UM())},,,,.F.,,.T.,,.F.,,.F.,.F.,,.F.,.F. ,"SAH","cGetUM",,,, )
+
+    TSay():New( 39, 139,{||  "Descrição"},oDlg,, oFontBold,.F.,.F.,.F.,.T.,,,,,.F.,.F.,.F.,.F.,.F.,.F. )
+    oGetDscUM := TGet():New( 47, 139, { | u | If( PCount() == 0, cGetDscUM, cGetDscUM := u ) },oDlg, 130, 09, "@!",,,,,.F.,,.T.,,.F.,{||  .F. },.F.,.F.,,.F.,.F. ,,"cGetDscUM",,,, )
+
+   oDlg:Activate( oDlg:bLClicked, oDlg:bMoved, oDlg:bPainted,.T.,,,{|Self|EnchoiceBar(oDlg,bOk,bCancel)}, oDlg:bRClicked, )
+
+   If lRet
+
+      WorkSZ1->Z1_MI     := cGetMI
+      WorkSZ1->Z1_MF     := cGetMF
+      WorkSZ1->Z1_UM     := cGetUM
+      WorkSZ1->Z1_DESCPO := cGetDscUM
+
+      If Empty(cGetMI) .or.  Empty(cGetMF) .or.  Empty(cGetUM)
+         lRet := .F. 
+      EndIf
+
+   EndIf
+
+end
+
+Return(lRet)
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function gatilho_UM()
+
+Begin Sequence
+
+   If Empty(cGetUM)
+      cGetDscUM := ""
+   Else
+      cGetDscUM := GetAdvFVal("SAH", "AH_DESCPO", xFilial("SAH")+cGetUM, 1, "")
+   EndIf
+
+end
+
+Return( .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function ValidEdit()
+
+Local lRet := .F. 
+
+Begin Sequence
+
+   Do Case
+
+      Case Empty(cGetMI) .and.  Empty(cGetMF) .and.  Empty(cGetUM)
+         lRet := .T. 
+
+      Case !Empty(cGetMI) .and.  !Empty(cGetMF) .and.  !Empty(cGetUM)
+         lRet := .T. 
+
+      OtherWise
+         Iif(FindFunction("APMsgStop"), APMsgStop("Dados Incompletos.", "Atenção"), MsgStop("Dados Incompletos.", "Atenção"))
+
+   end
+
+end
+
+Return(lRet)

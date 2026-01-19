@@ -1,0 +1,376 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\fivewin.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Dialog.ch"
+#line 28 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Font.ch"
+#line 29 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PTMenu.ch"
+#line 31 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Print.ch"
+#line 33 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Colors.ch"
+#line 35 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Folder.ch"
+#line 37 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\msobject.ch"
+#line 38 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\VKey.ch"
+#line 42 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\WinApi.ch"
+#line 44 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCommand.ch"
+#line 47 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCSS.CH"
+#line 50 "PROTHEUS.CH"
+#line 3 "fivewin.ch"
+#line 19 "e:\protheus12\rdmake\ponto eletronico\gpe001r.prw"
+Function U_GPE001R()
+Local	_cQuery		:= ""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Private	aAreaSRJ	:= SRJ->(GetArea()), cPerg		:= "GPE01R", cPerg2		:= "GPE1RA", oFont06 	:= TFont():New("Arial",9,06, .T. , .T. ,5, .T. ,5, .T. , .F. ), oFont10 	:= TFont():New("Arial",9,10, .T. , .T. ,5, .T. ,5, .T. , .F. ), oFont13 	:= TFont():New("Arial",9,13, .T. , .T. ,5, .T. ,5, .T. , .F. ), oFont14 	:= TFont():New("Arial",9,14, .T. , .T. ,5, .T. ,5, .T. , .F. ), oFont17 	:= TFont():New("Arial",9,17, .T. , .T. ,5, .T. ,5, .T. , .F. ), oFont20 	:= TFont():New("Arial",9,20, .T. , .T. ,5, .T. ,5, .T. , .F. ), cArqTemp	:= Criatrab(Nil, .F. ), nLin		:= 105, nCol		:= 30, nLinBar		:= 0, nColBar		:= 0, nPrint		:= 1, nImpresso	:= 1, aDados		:= {}, lExec		:= .f. 
+
+
+
+
+
+Private	aCpoBro 	:=	{	{"RA_OK",,OemToAnsi(" "),"  "}, {"RA_MAT",,OemToAnsi("Matricula"),"@!"}, {"RA_NOME",,OemToAnsi("Nome"),"@!"}	}, lInverte	:= .t. , cMarca    	:= GetMark()
+
+
+
+
+		AjustaSX1()
+
+
+
+
+		Pergunte(cPerg, .t. )
+
+		Private	cMatIni	:= mv_par01,				cMatFim	:= mv_par02
+				lManual	:= (Empty(cMatIni) .and. Empty(cMatFim))
+
+		If	( lManual )
+			While	Pergunte(cPerg2, .t. )
+					aAdd(aDados,{mv_par01,mv_par02,mv_par03,mv_par04,mv_par05,mv_par06,mv_par07})
+					If	! Iif(FindFunction("APMsgYesNo"), APMsgYesNo(OemToAnsi("Deseja continuar e imprimir outro ?"),), (cMsgYesNo:="MsgYesNo", &cMsgYesNo.(OemToAnsi("Deseja continuar e imprimir outro ?"),)))
+						Exit
+					EndIf
+			End
+		EndIf
+
+		If	( ! lManual )
+
+
+
+
+			_cQuery	:= "SELECT SRA.RA_FILIAL, SRA.RA_MAT, SRA.RA_NOME, SRA.RA_CIC, SRA.RA_RG, "
+			_cQuery	+= "SRA.RA_ADMISSA, SRA.RA_CODFUNC, SRA.RA_APELIDO, '  ' RA_OK "
+			_cQuery	+= "FROM " + RetSqlName("SRA") + " SRA "
+			_cQuery	+= "WHERE SRA.RA_FILIAL = '" + xFilial("SRA") + "' "
+			_cQuery	+= "AND SRA.RA_MAT >= '" + cMatIni + "' AND SRA.RA_MAT <= '" + cMatFim + "' "
+			_cQuery	+= "AND SRA.D_E_L_E_T_ <> '*'"
+			_cQuery	+= "ORDER BY SRA.RA_FILIAL, SRA.RA_MAT "
+			_cQuery := ChangeQuery(_cQuery)
+			DbUseArea( .T. ,"TOPCONN",TCGenQry(,,_cQuery),"TRA", .F. , .T. )
+
+			TcSetField("TRA","RA_ADMISSA","D")
+			TRA->(DbGoTop())
+
+			__dbCopy(cArqTemp , { },,,,,.F., )
+
+			TRA->(DbCloseArea())
+
+			DbUseArea( .t. ,,cArqTemp,"TRA",Nil, .f. )
+			TRA->(DbGoTop())
+
+			oDlg = MsDialog():New( 001, 001, 400, 360, OemToAnsi("Seleção dos Funcionários"),,,.F.,,,,, oMainWnd,.T.,, ,.F. )
+		 	oMark:=MsSelect():New("TRA","RA_OK",,aCpoBro,@lInverte,@cMarca,{5,5,165,175})
+			oMark:oBrowse:Refresh()
+			 SButton():New( 180, 100,01,{||  (lExec:= .T. ,oDlg:End())}, oDlg,.T.,,)
+			 SButton():New( 180, 130,02,{||  (lExec:= .F. ,oDlg:End())}, oDlg,.T.,,)
+			oDlg:Activate( oDlg:bLClicked, oDlg:bMoved, oDlg:bPainted,.T.,,,, oDlg:bRClicked, )
+
+
+
+
+			If	( ! lExec )
+				TRA->(DbCloseArea())
+				Ferase(cArqTemp+GetDbExtension())
+				Return
+			EndIf
+
+			TRA->(DbGoTop())
+
+
+
+
+			If	TRA->( Eof() )
+				Help("",1,"GPE001R",,OemToAnsi("Nenhum funcionário encontrado."),1)
+				TRA->(DbCloseArea())
+				Return
+			Else
+				While	TRA->( ! Eof() )
+
+
+
+
+
+
+
+
+
+
+
+						If	TRA->(Marked("RA_OK"))
+							aAdd(aDados,{TRA->RA_MAT, Iif(Empty(TRA->RA_APELIDO),TRA->RA_NOME,TRA->RA_APELIDO), TRA->RA_CIC, TRA->RA_RG, TRA->RA_ADMISSA, TRA->RA_CODFUNC, TRA->RA_NOME})
+						EndIf
+					TRA->(DbSkip())
+				End
+				TRA->(DbCloseArea())
+			EndIf
+
+			Ferase(cArqTemp+GetDbExtension())
+
+        EndIf
+
+		If	( Len(aDados) == 0 )
+			Help("",1,"GPE001R",,OemToAnsi("Nenhum registro marcado. "),1)
+			Return
+		EndIf
+
+
+
+
+		oPr:=TMSPrinter():New("Impressão de Cartões Ponto")
+		oPr:SetPortrait()
+
+		While	( nImpresso <= Len(aDados) )
+
+
+
+
+				oPr:StartPage()
+
+				nCol := 30
+				nLin := 105
+
+				For nx:=1 to 3
+
+					For nf:=1 to 3
+
+						If	( nImpresso <= Len(aDados) )
+
+
+
+
+							oPr:SayBitmap(nLin,nCol,GetSrvProfString("Startpath","")+"rtlibgpe.bmp",780,1060)
+							oPr:Say(nLin+795,nCol+395,AllTrim(SubStr(aDados[nImpresso][2],1,15)),oFont20,nCol+395,,,2)
+							If	Len(aDados[nImpresso][6]) <= 6
+								DbSelectArea("SRJ")
+								SRJ->(DbSetOrder(1))
+								If	SRJ->(DbSeek(xFilial("SRJ")+aDados[nImpresso][6]))
+									oPr:Say(nLin+930,nCol+395,Capital(SRJ->RJ_DESC),oFont14,nCol+395,,,2)
+								EndIf
+							Else
+								oPr:Say(nLin+930,nCol+395,aDados[nImpresso][6],oFont14,nCol+395,,,2)
+							EndIf
+
+							nImpresso++
+							nPrint++
+
+							nCol += 782
+
+						EndIf
+
+					next
+
+					nCol := 30
+					nLin += 1100
+
+				next
+
+				oPr:EndPage()
+
+
+
+
+				oPr:StartPage()
+
+				nCol 	:= 30
+				nLin 	:= 105
+				nLinBar	:= 4.30
+				nColBar	:= 0.80
+				nImpresso := nImpresso - (nPrint-1)
+				nPrint	:= 1
+
+				For nx:=1 to 3
+
+					For nf:=1 to 3
+
+						If	( nImpresso <= Len(aDados) )
+
+							oPr:SayBitmap(nLin,nCol,GetSrvProfString("Startpath","")+"rtlicgpe.bmp",0780,1060)
+
+							oPr:Box(nLin+075,nCol+040,nLin+175,nCol+710)
+							oPr:Say(nLin+080,nCol+060,"Nome:",oFont06)
+							oPr:Say(nLin+110,nCol+060,aDados[nImpresso][7],oFont10)
+
+							oPr:Box(nLin+195,nCol+040,nLin+295,nCol+390)
+							oPr:Say(nLin+200,nCol+060,"C.P.F:",oFont06)
+							oPr:Say(nLin+240,nCol+060,TransForm(aDados[nImpresso][3],"@R 999.999.999-99"),oFont10)
+							oPr:Box(nLin+195,nCol+410,nLin+295,nCol+710)
+							oPr:Say(nLin+200,nCol+430,"R.G.:",oFont06)
+							oPr:Say(nLin+240,nCol+430,aDados[nImpresso][4],oFont10)
+
+							oPr:Box(nLin+315,nCol+040,nLin+415,nCol+460)
+							oPr:Say(nLin+320,nCol+060,"Loja do Grupo:",oFont06)
+							oPr:Say(nLin+360,nCol+060,AllTrim(Capital(SM0->M0_CIDCOB))+"/"+AllTrim(SM0->M0_ESTCOB),oFont10)
+							oPr:Box(nLin+315,nCol+430,nLin+415,nCol+710)
+							oPr:Say(nLin+320,nCol+450,"Admissão:",oFont06)
+							oPr:Say(nLin+360,nCol+450,Dtoc(aDados[nImpresso][5]),oFont10)
+
+							oPr:Box(nLin+625,nCol+040,nLin+720,nCol+710)
+							oPr:Say(nLin+625,nCol+060,OemToAnsi("Fone Emergência:"),oFont06)
+							oPr:Say(nLin+655,nCol+210,"(66) 511-8800",oFont17)
+							oPr:Say(nLin+745,nCol+310,SubStr(aDados[nImpresso][1],2,Len(aDados[nImpresso][1])),oFont14)
+
+							MsBar("CODE3_9",nLinBar,nColBar,SubStr(aDados[nImpresso][1],2,Len(aDados[nImpresso][1])),oPr, .f. ,,,0.0254,0.91,,,"A", .f. )
+
+							nImpresso++
+
+							nCol += 782
+							nColBar += 3.3
+
+						EndIf
+
+					next
+
+					nCol := 30
+					nLin += 1100
+
+					nColBar := 0.80
+					nLinBar += 4.68
+
+				next
+
+				oPr:EndPage()
+
+		End
+
+
+
+
+		oPr:EndPage()
+		oPr:Preview()
+
+
+
+
+		RestArea(aAreaSRJ)
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function AjustaSX1()
+
+
+Local	aRegs   := {}, _sAlias := Alias(), nX
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		aAdd(aRegs,{cPerg,"01","Matricula Inicial  ?","Matricula Inicial  ?","Matricula Inicial  ?","mv_ch1","C", 6,0,1,"G","","mv_par01","","","","SRA",""})
+		aAdd(aRegs,{cPerg,"02","Matricula Final    ?","Matricula Final    ?","Matricula Final    ?","mv_ch2","C", 6,0,0,"G","","mv_par02","","","","SRA",""})
+
+		aAdd(aRegs,{cPerg2,"01","Matricula          ?","Matricula          ?","Matricula          ?","mv_ch1","C", 6,0,1,"G","","mv_par01","","","","",""})
+		aAdd(aRegs,{cPerg2,"02","Apelido            ?","Apelido            ?","Apelido            ?","mv_ch2","C",14,0,0,"G","","mv_par02","","","","",""})
+		aAdd(aRegs,{cPerg2,"03","C.P.F.             ?","C.P.F.             ?","C.P.F.             ?","mv_ch3","C",14,0,0,"G","","mv_par03","","","","",""})
+		aAdd(aRegs,{cPerg2,"04","R.G.               ?","R.G.               ?","R.G.               ?","mv_ch4","C",12,0,0,"G","","mv_par04","","","","",""})
+		aAdd(aRegs,{cPerg2,"05","Admissao           ?","Admissao           ?","Admissao           ?","mv_ch5","D", 8,0,0,"G","","mv_par05","","","","",""})
+		aAdd(aRegs,{cPerg2,"06","Desc. Funcao       ?","Desc. Funcao       ?","Desc. Funcao       ?","mv_ch6","C",22,0,0,"G","","mv_par06","","","","",""})
+		aAdd(aRegs,{cPerg2,"07","Nome Completo      ?","Nome Completo      ?","Nome Completo      ?","mv_ch6","C",26,0,0,"G","","mv_par07","","","","",""})
+
+		DbSelectArea("SX1")
+		SX1->(DbSetOrder(1))
+		For nX:=1 to Len(aRegs)
+			If	RecLock("SX1",Iif(!SX1->(DbSeek(aRegs[nx][01]+aRegs[nx][02])), .t. , .f. ))
+				_FIELD->SX1->X1_GRUPO := aRegs[nx][01]
+				_FIELD->SX1->X1_ORDEM := aRegs[nx][02]
+				_FIELD->SX1->X1_PERGUNTE := aRegs[nx][03]
+				_FIELD->SX1->X1_PERSPA := aRegs[nx][04]
+				_FIELD->SX1->X1_PERENG := aRegs[nx][05]
+				_FIELD->SX1->X1_VARIAVL := aRegs[nx][06]
+				_FIELD->SX1->X1_TIPO := aRegs[nx][07]
+				_FIELD->SX1->X1_TAMANHO := aRegs[nx][08]
+				_FIELD->SX1->X1_DECIMAL := aRegs[nx][09]
+				If	( ! Found() )
+					_FIELD->SX1->X1_PRESEL := aRegs[nx][10]
+				EndIf
+				_FIELD->SX1->X1_GSC := aRegs[nx][11]
+				_FIELD->SX1->X1_VALID := aRegs[nx][12]
+				_FIELD->SX1->X1_VAR01 := aRegs[nx][13]
+				_FIELD->SX1->X1_DEF01 := aRegs[nx][14]
+				_FIELD->SX1->X1_DEF02 := aRegs[nx][15]
+				_FIELD->SX1->X1_DEF03 := aRegs[nx][16]
+				_FIELD->SX1->X1_F3 := aRegs[nx][17]
+				MsUnlock("SX1")
+			Else
+				Help("",1,"REGNOIS")
+			EndIf
+		next
+
+Return

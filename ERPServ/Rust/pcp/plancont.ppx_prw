@@ -1,0 +1,38 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 17 "e:\protheus12\rdmake\planilha\plancont.prw"
+Function U_PlanCont(_cLote,_cConta,_cCusto)
+_nvalor := 0
+
+
+
+
+
+
+
+
+dbSelectArea("SI2")
+dbSetOrder(5)
+dbGotop()
+dbSeek(xFilial("SI2")+_cConta)
+While !eof() .and.  _cConta == alltrim(SI2->I2_CREDITO)
+	If SI2->I2_LOTE == _cLote .and.  SI2->I2_CCC = _cCusto
+		_nValor = _nValor + SI2->I2_VALOR
+	EndIf
+dbSkip()
+EndDo
+
+
+dbSelectArea("SI2")
+dbSetOrder(4)
+dbGotop()
+dbSeek(xFilial("SI2")+_cConta)
+While !eof() .and.  _cConta == alltrim(SI2->I2_DEBITO)
+	If SI2->I2_LOTE == _cLote .and.  SI2->I2_CCD = _cCusto
+		_nValor = _nValor - SI2->I2_VALOR
+	EndIf
+	dbSkip()
+EndDo
+
+Return(_nvalor)

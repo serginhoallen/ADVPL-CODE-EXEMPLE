@@ -1,0 +1,238 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 2 "e:\protheus12\rdmake\faturamento\matr9001.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\topconn.ch"
+#line 22 "e:\protheus12\rdmake\faturamento\matr9001.prw"
+Function U_MATR9001()
+
+
+
+
+
+Local cDesc1         := "Este programa tem como objetivo imprimir um resumo "
+Local cDesc2         := "do cadastro dos produtos conforme parametrização."
+Local cDesc3         := ""
+Local cPict          := ""
+Local titulo         := "CADASTRO DE PRODUTOS"
+Local nLin           := 80
+
+
+
+Local Cabec1         := "CODIGO      GRUPO DESCRICAO                                      		TIPO      UN      CLAS.FIS      ALIQ.IPI      GR.TRIB      CEST      MVASP      ORIGEM      %IMPOST      DT.CADASTRO     Conta                 C.Custo"
+Local Cabec2         := "                                                           "
+Local aOrd           := {}
+Private lAbortPrint  := .F. 
+Private CbTxt        := ""
+Private limite       := 220
+Private tamanho      := "G"
+Private nomeprog     := "MATR9001"
+Private nTipo        := 18
+Private aReturn      := { "Zebrado", 1, "Administracao", 2, 2, 1, "", 1}
+Private nLastKey     := 0
+PRIVATE M_PAG        := 1
+Private cPerg        := "MATR9001"
+Private wnrel        := "MATR9001"
+Private cString      := "SB1"
+Private nCont        := 1
+
+dbSelectArea("SB1")
+dbSetOrder(1)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ValidPerg()
+
+pergunte(cPerg, .F. )
+
+
+
+
+
+wnrel := SetPrint(cString,NomeProg,cPerg ,@titulo,cDesc1,cDesc2,cDesc3, .F. ,aOrd, .T. ,Tamanho)
+
+If nLastKey == 27
+	Return
+Endif
+
+SetDefault(aReturn,cString)
+
+If nLastKey == 27
+	Return
+Endif
+
+nTipo := If(aReturn[4]==1,15,18)
+
+
+
+
+
+RptStatus({|| RunReport(Cabec1,Cabec2,Titulo,nLin) },Titulo)
+
+PRO->(dbCloseArea())
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function RunReport(Cabec1,Cabec2,Titulo,nLin)
+
+Local nOrdem
+local cAlias := alias()
+local nInd := indexord()
+local nRec := recno()
+local l_cont := .T. 
+LOCAL c_DC  := SPACE(6)
+LOCAL c_CC  := SPACE(9)
+LOCAL cFILIAL := SPACE(2)
+
+
+
+
+
+cSQL := "SELECT B1_COD CODI, B1_GRUPO GRUP, B1_DESC DESCR, B1_TIPO TIPO, B1_UM UNID, B1_SEGUM SEGU, B1_POSIPI POSI, B1_IPI IPI, "
+cSQL += "       B1_GRTRIB GRTR, B1_PICMRET PICM, B1_ORIGEM ORIG, B1_IMPNCM IMP ,B1_DTCAD DATR, B1_CEST CEST, B1_CONTA, B1_CC "
+cSQL += "FROM " + retsqlname("SB1") + " B1 "
+cSQL += "WHERE B1_COD  BETWEEN '" + (MV_PAR01) + "' AND '" + (MV_PAR02) + "' AND "
+cSQL += "      B1_GRUPO BETWEEN '" + (MV_PAR03) + "' AND '" + (MV_PAR04) + "' AND "
+cSQL += "      B1_TIPO BETWEEN '" + (MV_PAR05) + "' AND '" + (MV_PAR06) + "' AND "
+cSQL += "      B1_ORIGEM BETWEEN '" + (MV_PAR07) + "' AND '" + (MV_PAR08) + "' AND "
+cSQL += "      B1_DTCAD BETWEEN '" + DTOS(MV_PAR09) + "' AND '" + DTOS(MV_PAR10) + "' AND "
+cSQL += "      B1.D_E_L_E_T_ <> '*' AND B1.B1_MSBLQL <> '1'"
+cSQL += "ORDER BY B1_COD, B1_DESC"
+
+dbUseArea( .T. , "TOPCONN", TcGenQry(,,cSQL), "PRO", .F. , .T. )
+dbEval( { || nCont := nCont + 1 })
+SetRegua(nCont)
+PRO->(dbGotop())
+
+
+
+
+
+If lAbortPrint
+	PrintOut(nLin,00,"*** CANCELADO PELO OPERADOR ***",)
+	RETURN
+Endif
+
+
+
+
+
+IncRegua()
+
+
+
+
+SetPrc(0,0)
+While !EOF()
+
+	If nLin >= 75
+		Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+		nLin := 8
+	Endif
+
+
+
+
+
+    PrintOut(nlin,00,PRO->CODI,("99.99.999XX"))
+    PrintOut(nlin,12,PRO->GRUP,("@R 9999"))
+    PrintOut(NLIN,18,PRO->DESCR,("@!"))
+    PrintOut(nlin,65,PRO->TIPO,("XX"))
+    PrintOut(NLIN,75,PRO->UNID,("XX"))
+    PrintOut(nlin,83,PRO->POSI,("9999999999"))
+    PrintOut(NLIN,97,PRO->IPI,("@E 999.99"))
+    PrintOut(nlin,113,PRO->GRTR,("999"))
+    PrintOut(nlin,122,PRO->CEST,("9999999999"))
+    PrintOut(NLIN,132,PRO->PICM,("@E 9999.99"))
+    PrintOut(nlin,147,PRO->ORIG,("9"))
+    PrintOut(nlin,157,PRO->IMP,("@E 99.99"))
+    PrintOut(NLIN,172,SUBSTR(PRO->DATR,7,2)+"/"+SUBSTR(PRO->DATR,5,2)+"/"+SUBSTR(PRO->DATR,3,2),)
+
+    PrintOut(nlin,186,PRO->B1_CONTA,(X3PICTURE("CT1_CONTA")))
+    PrintOut(nlin,208,PRO->B1_CC,(X3PICTURE("CTT_CUSTO")))
+
+    nlin++
+
+	DBSKIP()
+
+ENDDO
+
+
+
+
+
+Set( 20, "SCREEN" )
+
+
+
+
+
+If aReturn[5]==1
+	dbCommitAll()
+	Set( 24, "" )
+	OurSpool(wnrel)
+Endif
+
+MS_FLUSH()
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+STATIC FUNCTION VALIDPERG()
+
+Local aArea := GetArea()
+PutSx1(cPerg,"01"	,"PRODUTO DE      ?","PRODUTO DE  	  ?","PRODUTO DE  	    ?","MV_CH1","C",15,00,00,"G","" ,"","","","mv_par01",""		  ,""		   ,""   		,"        "	," "		," "		," "			,"","","","","","","","","","","","","")
+PutSx1(cPerg,"02"	,"PRODUTO ATE	  ?","PRODUTO ATE     ?","PRODUTO ATE	    ?","MV_CH2","C",15,00,00,"G","" ,"","","","mv_par02",""		  ,""		   ,""   		,"        "	," "		,""			,""				,"","","","","","","","","","","","","")
+PutSx1(cPerg,"03"	,"GRUPO DE	  	  ?","GRUPO DE	      ?","GRUPO DE    	    ?","MV_CH3","C",04,00,00,"G","" ,"","","","mv_par03",""		  ,""		   ,""   		,"        "	," "		,""			,""				,"","","","","","","","","","","","","")
+PutSx1(cPerg,"04"	,"GRUPO ATE	  	  ?","GRUPO ATE       ?","GRUPO ATE   	    ?","MV_CH4","C",04,00,00,"G","" ,"","","","mv_par04",""		  ,""		   ,""   		,"        "	," "		,""			,""				,"","","","","","","","","","","","","")
+PutSx1(cPerg,"05"	,"TIPO DE         ?","TIPO DE         ?","TIPO DE           ?","MV_CH5","C",02,00,00,"G","" ,"","","","mv_par05",""		  ,""		   ,""   		,"        "	," "		," "		," "			,"","","","","","","","","","","","","")
+PutSx1(cPerg,"06"	,"TIPO ATE   	  ?","TIPO ATE   	  ?","TIPO ATE          ?","MV_CH6","C",02,00,00,"G","" ,"","","","mv_par06",""		  ,""		   ,""   		,"        "	," "		,""			,""				,"","","","","","","","","","","","","")
+PutSx1(cPerg,"07"	,"ORIGEM DE   	  ?","ORIGEM DE       ?","ORIGEM DE         ?","MV_CH7","C",01,00,00,"G","" ,"","","","mv_par07",""		  ,""		   ,""   		,"        "	," "		,""			,""				,"","","","","","","","","","","","","")
+PutSx1(cPerg,"08"	,"ORIGEM ATE   	  ?","ORIGEM ATE      ?","ORIGEM ATE        ?","MV_CH8","C",01,00,00,"G","" ,"","","","mv_par08",""		  ,""		   ,""   		,"        "	," "		,""			,""				,"","","","","","","","","","","","","")
+PutSx1(cPerg,"09"	,"DT.CADASTRO DE  ?","DT.CADASTRO DE  ?","DT.CADASTRO DE    ?","MV_CH9","D",08,00,00,"G","" ,"","","","mv_par09",""		  ,""		   ,""   		,"20130101" ," "		,""			,""				,"","","","","","","","","","","","","")
+PutSx1(cPerg,"10"	,"DT.CADASTRO ATE ?","DT.CADASTRO ATE ?","DT.CADASTRO ATÉ   ?","MV_CH10","D",08,00,00,"G","" ,"","","","mv_par10",""	  ,""		   ,""   		,"20133112" ," "		,""			,""				,"","","","","","","","","","","","","")
+
+RestArea(aArea)
+RETURN

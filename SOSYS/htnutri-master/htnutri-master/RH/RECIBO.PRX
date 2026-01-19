@@ -1,0 +1,923 @@
+//{HT} ================================================================================
+//{HT} 000042 = User Function Recibo(lTerminal,cFilTerminal,cMatTerminal,cMesAnoRef,nRecTipo,cSemanaTerminal)
+//{HT} 000232 = Static Function R030Imp(lEnd,WnRel,cString,cMesAnoRef,lTerminal)
+//{HT} 000716 = Static Function fImpreGraf()
+//{HT} 000739 = Static Function fCabecG()   // Cabecalho do Recibo Zebrado
+//{HT} 000817 = Static Function fLancaG()
+//{HT} 000870 = Static Function PerSemana() // Pesquisa datas referentes a semana.
+//{HT} 000902 = Static Function fInicia(cString,nTipoRel)
+//{HT} 000913 = static function piccgc(sCgc)
+//{HT} ================================================================================
+#INCLUDE "GPER1030.CH"
+#INCLUDE "RWMAKE.CH"
+#INCLUDE "PROTHEUS.CH"
+#IFNDEF CRLF
+   #DEFINE CRLF ( chr(13)+chr(10) )
+#ENDIF
+///*
+//ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+//±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+//±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+//±±³Fun‡…o    ³Recibo    ³ Autor ³ R.H. - Ze Maria         ³ Data ³ 14.03.95 ³±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+//±±³Descri‡…o ³ Emissao de Recibos de Pagamento                              ³±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+//±±³Sintaxe   ³ GPER030(void)                                                ³±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+//±±³Parametros³                                                              ³±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+//±±³ Uso      ³ Generico                                                     ³±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+//±±³         ATUALIZACOES SOFRIDAS DESDE A CONSTRU€AO INICIAL.               ³±±±±±±±±±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄ¿±±
+//±±³Programador ³ Data   ³ Chd./Requisito ³  Motivo da Alteracao                     ³±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+//±±³ Ademar Jr. ³22/03/13|Requisito:      ³-Unificacao dos fontes da fase padrao com ³±±
+//±±³            ³        ³RHU210_09_13    ³ a fase 4 (localizacoes).                 ³±±
+//±±³            ³        ³                ³                                          ³±±
+//±±ÀÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+//±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+//ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+//*/
+User Function Recibo(lTerminal,cFilTerminal,cMatTerminal,cMesAnoRef,nRecTipo,cSemanaTerminal)
+   //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+   //³ Define Variaveis Locais (Basicas)                            ³
+   //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+   Local cString:="SRA"        // alias do arquivo principal (Base)
+   Local aOrd   := {STR0001,STR0002,STR0003,STR0004,STR0005,STR0177,STR0178} //"Matricula"###"C.Custo"###"Nome"###"Chapa"###"C.Custo + Nome"###"Depto."###"Depto. + Nome"
+   Local cDesc1 := STR0006  //"Emiss„o de Recibos de Pagamento."
+   Local cDesc2 := STR0007  //"Ser  impresso de acordo com os parametros solicitados pelo"
+   Local cDesc3 := STR0008  //"usu rio."
+   Local aDriver:= ReadDriver(.T.)
+   //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+   //³ Define Variaveis Locais (Programa)                           ³
+   //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+   Local nExtra,cIndCond,cIndRc
+   Local Baseaux := "S", cDemit := "N"
+   Local cHtml  := ""
+   Private cMes := ""
+   Private cAno    := ""
+   //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+   //³ Define o numero da linha de impressão como 0                 ³
+   //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+   SetPrc(0,0)
+   //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+   //³ Define Variaveis Private(Basicas)                            ³
+   //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+   Private aReturn  := {STR0009, 1,STR0010, 2, 2, 1, "",1 } //"Zebrado"###"Administra‡„o"
+   Private nomeprog :="GPER030"
+   Private aLinha   := { }
+   Private nLastKey := 0
+   Private cPerg    :="GPER030" //"GPR030"
+   Private cSem_De  := "  /  /    "
+   Private cSem_Ate := "  /  /    "
+   Private nAteLim , nBaseFgts , nFgts , nBaseIr , nBaseIrFe
+   Private cCompac := aDriver[1]
+   Private cNormal := aDriver[2]
+   //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+   //³ Define Variaveis Private(Programa)                           ³
+   //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+   Private aLanca     := {}
+   Private aProve     := {}
+   Private aDesco     := {}
+   Private aBases     := {}
+   Private aInfo      := {}
+   Private aCodFol    := {}
+   Private li         := _PROW()
+   Private Titulo     := "RECIBO DE PAGAMENTO DE SALARIO"
+   Private lEnvioOk   := .F.
+   Private lRetCanc   := .t.
+   Private cIRefSem   := GetMv("MV_IREFSEM",,"S")
+   Private aPerAberto := {}
+   Private aPerFechado:= {}
+   Private cProcesso  := "" // Armazena o processo selecionado na Pergunte GPR040 (mv_par01).
+   Private cRoteiro   := "" // Armazena o Roteiro selecionado na Pergunte GPR040 (mv_par02).
+   Private cPeriodo   := "" // Armazena o Periodo selecionado na Pergunte GPR040 (mv_par03).
+   Private cCcto      := ""
+   Private cCond      := ""
+   Private cRot       := ""
+   Private lDepSf     := Iif(SRA->(FieldPos("RA_DEPSF"))>0,.T.,.F.)
+   Private lLpt1      := .F.
+   Private lFase4     := (cPaisLoc $ "ANG|ARG|COL|PTG|VEN")
+   //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+   //³ Define Variaveis da Impressao Grafica                        ³
+   //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+   Private oPrint
+   Private oArial08  := TFont():New("Courier New",08,08,,.F.,,,,.T.,.F.)//Normal
+   Private oArial08N := TFont():New("Courier New",08,08,,.T.,,,,.T.,.F.)//Negrito
+   Private oArial10  := TFont():New("Courier New",10,10,,.F.,,,,.T.,.F.)//Normal
+   Private oArial10N := TFont():New("Courier New",10,10,,.T.,,,,.T.,.F.)//Negriot
+   Private oArial12N := TFont():New("Courier New",12,12,,.T.,,,,.T.,.F.)//Negriot
+   Private Semana
+   Private cSemana
+   //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+   //³ Envia controle para a funcao SETPRINT                        ³
+   //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+   wnrel:="GPERMAC"            //Nome Default do relatorio em Disco
+   //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+   //³ Verifica se o programa foi chamado do terminal - TCF         ³
+   //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+   lTerminal := If( lTerminal == Nil, .F., lTerminal )
+   IF !( lTerminal )
+      wnrel:=SetPrint(cString,wnrel,cPerg,Titulo,cDesc1,cDesc2,cDesc3,.F.,aOrd)
+   Else
+      If Select("SRC")>0
+         SRC->(DbCloseArea())
+      EndIf
+   EndIF
+   //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+   //³ Define a Ordem do Relatorio                                  ³
+   //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+   nOrdem := IF( !( lTerminal ), aReturn[8] , 1 )
+   //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+   //³ Verifica as perguntas selecionadas                           ³
+   //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+   Pergunte(cPerg, .F.)
+   //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+   //³ Carregando variaveis mv_par?? para Variaveis do Sistema.     ³
+   //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+   cSemanaTerminal := IF( Empty( cSemanaTerminal ) , Space( Len( SRC->RC_SEMANA ) ) , cSemanaTerminal )
+   cProcesso  := IF( !( lTerminal ), mv_par01 , cProcTerminal  )   //Processo
+   cRoteiro   := IF( !( lTerminal ), mv_par02 , nRecTipo   ) //Emitir Recibos(Roteiro)
+   cPeriodo   := IF( !( lTerminal ), mv_par03 , cPerTerminal  )   //Periodo
+   Semana     := IF( !( lTerminal ), mv_par04 , cSemanaTerminal ) //Numero da Semana
+   cSemana    := Semana
+   //Carregar os periodos abertos (aPerAberto) e/ou
+   // os periodos fechados (aPerFechado), dependendo
+   // do periodo (ou intervalo de periodos) selecionado
+   RetPerAbertFech(cProcesso ,; // Processo selecionado na Pergunte.
+   cRoteiro ,; // Roteiro selecionado na Pergunte.
+   cPeriodo ,; // Periodo selecionado na Pergunte.
+   Semana  ,; // Numero de Pagamento selecionado na Pergunte.
+   NIL   ,; // Periodo Ate - Passar "NIL", pois neste relatorio eh escolhido apenas um periodo.
+   NIL   ,; // Numero de Pagamento Ate - Passar "NIL", pois neste relatorio eh escolhido apenas um numero de pagamento.
+   @aPerAberto ,; // Retorna array com os Periodos e NrPagtos Abertos
+   @aPerFechado ) // Retorna array com os Periodos e NrPagtos Fechados
+   // Retorna o mes e o ano do periodo selecionado na pergunte.
+   AnoMesPer( cProcesso ,; // Processo selecionado na Pergunte.
+   cRoteiro ,; // Roteiro selecionado na Pergunte.
+   cPeriodo ,; // Periodo selecionado na Pergunte.
+   @cMes  ,; // Retorna o Mes do Processo + Roteiro + Periodo selecionado
+   @cAno  ,; // Retorna o Ano do Processo + Roteiro + Periodo selecionado
+   Semana   ) // Retorna a Semana do Processo + Roteiro + Periodo selecionado
+   dDataRef := CTOD("01/" + cMes + "/" + cAno)
+   nTipRel    := IF( !( lTerminal ), mv_par05 , 3    ) //Tipo de Recibo (Pre/Zebrado/EMail)
+   cFilDe     := IF( !( lTerminal ), mv_par06,cFilTerminal  ) //Filial De
+   cFilAte    := IF( !( lTerminal ), mv_par07,cFilTerminal  ) //Filial Ate
+   cCcDe      := IF( !( lTerminal ), mv_par08,SRA->RA_CC  ) //Centro de Custo De
+   cCcAte     := IF( !( lTerminal ), mv_par09,SRA->RA_CC  ) //Centro de Custo Ate
+   cMatDe     := IF( !( lTerminal ), mv_par10,cMatTerminal  ) //Matricula Des
+   cMatAte    := IF( !( lTerminal ), mv_par11,cMatTerminal  ) //Matricula Ate
+   cNomDe     := IF( !( lTerminal ), mv_par12,SRA->RA_NOME  ) //Nome De
+   cNomAte    := IF( !( lTerminal ), mv_par13,SRA->RA_NOME  ) //Nome Ate
+   ChapaDe    := IF( !( lTerminal ), mv_par14,SRA->RA_CHAPA ) //Chapa De
+   ChapaAte   := IF( !( lTerminal ), mv_par15,SRA->RA_CHAPA ) //Chapa Ate
+   Mensag1    := mv_par16            //Mensagem 1
+   Mensag2    := mv_par17           //Mensagem 2
+   Mensag3    := mv_par18           //Mensagem 3
+   cSituacao  := IF( !( lTerminal ),mv_par19, fSituacao( NIL , .F. ) ) //Situacoes a Imprimir
+   cCategoria := IF( !( lTerminal ),mv_par20, fCategoria( NIL , .F. )) //Categorias a Imprimir
+   cBaseAux   := IF( !( lTerminal ),If(mv_par21 == 1,"S","N"),"S") //Imprimir Bases
+   cDeptoDe   := IF( !( lTerminal ),mv_par22,SRA->RA_DEPTO  ) //Depto. De
+   cDeptoAte  := IF( !( lTerminal ),mv_par23,SRA->RA_DEPTO  ) //Depto. Ate
+   If nTipRel == 1 .AND. cPaisLoc = "BOL"
+      nTipRel := 2
+   Endif
+   If aReturn[5] == 1 .and. nTipRel == 1
+      li := 0
+   EndIf
+   cMesAnoRef := StrZero(Month(dDataRef),2) + StrZero(Year(dDataRef),4)
+   If aReturn[5] == 3 //Impressao Direta na Porta
+      lLpt1 := .T.
+   EndIf
+   IF !( lTerminal )
+      //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+      //³ Inicializa Impressao                                         ³
+      //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+      If ! fInicia(cString,nTipRel)
+         Return
+      Endif
+   EndIF
+   DbSelectArea( "SRA" )
+   IF nTipRel==3
+      IF lTerminal
+         cHtml := R030Imp(.F.,wnRel,cString,cMesAnoRef,lTerminal)
+         If Select("SRC")>0
+            SRC->(DbCloseArea())
+         EndIf
+      Else
+         ProcGPE({|lEnd| R030IMP(@lEnd,wnRel,cString,cMesAnoRef,.f.)},,,.T.)  // Chamada do Processamento
+      EndIF
+   Else
+      RptStatus({|lEnd| R030Imp(@lEnd,wnRel,cString,cMesAnoRef,.f.)},Titulo)  // Chamada do Relatorio
+   EndIF
+Return( IF( lTerminal , cHtml , NIL ) )
+///*
+//ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+//±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+//±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+//±±³Fun‡…o    ³ R030IMP  ³ Autor ³ R.H. - Ze Maria       ³ Data ³ 14.03.95 ³±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+//±±³Descri‡…o ³ Processamento Para emissao do Recibo                       ³±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+//±±³Sintaxe   ³ R030Imp(lEnd,WnRel,cString,cMesAnoRef,lTerminal)     ³±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+//±±³Parametros³                                                            ³±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+//±±³ Uso      ³ Generico                                                   ³±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+//±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+//ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+//*/
+Static Function R030Imp(lEnd,WnRel,cString,cMesAnoRef,lTerminal)
+   //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+   //³ Define Variaveis Locais (Basicas)                            ³
+   //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+   Local lIgual                 //Vari vel de retorno na compara‡ao do SRC
+   Local cArqNew                //Vari vel de retorno caso SRC # SX3
+   Local aOrdBag     := {}
+   Local cArqMov     := ""
+   Local aCodBenef   := {}
+   Local aTInss   := {}
+   Local cAcessaSR1  := &("{ || " + ChkRH("GPER030","SR1","2") + "}")
+   Local cAcessaSRA  := &("{ || " + ChkRH("GPER030","SRA","2") + "}")
+   Local cAcessaSRC  := &("{ || " + ChkRH("GPER030","SRC","2") + "}")
+   Local cAcessaSRD  := &("{ || " + ChkRH("GPER030","SRD","2") + "}")
+   Local cNroHoras   := &("{ || If(aVerbasFunc[nReg,5] > 0 .And. cIRefSem == 'S', aVerbasFunc[nReg,5], aVerbasFunc[nReg,6]) }")
+   Local cHtml    := ""
+   Local nHoras      := 0
+   Local nMes, nAno
+   Local nX
+   Local nBInssPA   := 0 //Teto da base de INSS dos pro-labores/autonomos
+   Local dDataLibRh
+   Local nTcfDadt  := if(lTerminal,getmv("MV_TCFDADT",,0),0)  // indica o dia a partir do qual esta liberada a consulta ao TCF
+   Local nTcfDfol  := if(lTerminal,getmv("MV_TCFDFOL",,0),0)  // indica a quantidade de dias a somar ou diminuir no ultimo dia do mes corrente para liberar a consulta do TCF
+   Local nTcfD131  := if(lTerminal,getmv("MV_TCFD131",,0),0)  // indica o dia a partir do qual esta liberada a consulta ao TCF
+   Local nTcfD132  := if(lTerminal,getmv("MV_TCFD132",,0),0)  // indica o dia a partir do qual esta liberada a consulta ao TCF
+   Local nTcfDext  := if(lTerminal,getmv("MV_TCFDEXT",,0),0)  // indica o dia a partir do qual esta liberada a consulta ao TCF
+   Local lNaoChkDFol := ( valtype(ntcfdfol)=="C" .And. Empty(alltrim(nTcfDFol)) )
+   Local nReg    := 0
+   Local cPerAnt   := ""
+   Local aVerbasFunc := {}
+   Private nGera  := 0
+   Private tamanho     := "M"
+   Private limite  := 132
+   Private cDtPago     := ""
+   Private cPict1  := "@E 999,999,999.99"
+   Private cPict2  := "@E 99,999,999.99"
+   Private cPict3  := "@E 999,999.99"
+   Private cTipoRot  := PosAlias("SRY", cRoteiro, SRA->RA_FILIAL, "RY_TIPO")
+   Private nSalario := 0
+   //-Ordem 1 -> RCA_FILIAL+RCA_MNEMON
+   If FPOSREG("RCA", 1, XFILIAL("RCA")+"RHDECIMAIS")
+      nDec := Val(Alltrim(RCA->RCA_CONTEU))
+   Else
+      nDec := MsDecimais(1)
+   EndIf
+   If nDec = 0
+      cPict1 := "@E 99,999,999,999"
+      cPict2  := "@E 9,999,999,999"
+      cPict3  := "@E 99,999,999"
+   Endif
+   If cPaisLoc == "ARG"
+      nMes := Month(dDataRef) - 1
+      nAno := Year(dDataRef)
+      If nMes == 0
+         nMes := 12
+         nAno := nAno - 1
+      Endif
+      If nMes < 0
+         nMes := 12 - ( nMes * -1 )
+         nAno := nAno - 1
+      Endif
+      dbSelectArea( "RCH")
+      dbSetOrder(6)
+      dbSeek(xFilial("RCH") + cProcesso + cRoteiro + Transform(nAno,"9999") + Transform(nMes,"99"))
+      If Eof()
+         dbSeek(xFilial("RCH") + cProcesso + Space(GetSx3Cache( "RCH_ROTEIR", "X3_TAMANHO" )) +Transform(nAno,"9999") + Transform(nMes,"99"))
+      EndIF
+      If !Eof()
+         cPerAnt := RCH->RCH_PER + RCH->RCH_NUMPAG
+      EndIf
+   Endif
+   //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+   //³ Selecionando a Ordem de impressao escolhida no parametro.    ³
+   //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+   dbSelectArea( "SRA")
+   IF !( lTerminal )
+      If nOrdem == 1   //"Matricula"
+         dbSetOrder(1)
+      ElseIf nOrdem == 2  //"C.Custo"
+         dbSetOrder(2)
+      ElseIf nOrdem == 3  //"Nome"
+         dbSetOrder(3)
+      Elseif nOrdem == 4  //"Chapa"
+         cArqNtx  := CriaTrab(NIL,.f.)
+         cIndCond :="RA_Filial + RA_Chapa + RA_Mat"
+         IndRegua("SRA",cArqNtx,cIndCond,,,STR0012)  //"Selecionando Registros..."
+      ElseIf nOrdem == 5  //"C.Custo + Nome"
+         dbSetOrder(8)
+      ElseIf nOrdem == 6  //"Depto"
+         dbSetOrder(21)
+      ElseIf nOrdem == 7  //"Depto. + Nome"
+         dbSetOrder(22)
+      Endif
+      dbGoTop()
+      If nTipRel == 2
+         @ LI,00 PSAY AvalImp(Limite)
+      Endif
+   EndIF
+   //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+   //³ Selecionando o Primeiro Registro e montando Filtro.          ³
+   //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+   If nOrdem == 1 .or. lTerminal
+      cInicio := "SRA->RA_FILIAL + SRA->RA_MAT"
+      IF !( lTerminal )
+         dbSeek(cFilDe + cMatDe,.T.)
+         cFim    := cFilAte + cMatAte
+      Else
+         cFim    := &(cInicio)
+      EndIF
+   ElseIf nOrdem == 2
+      dbSeek(cFilDe + cCcDe + cMatDe,.T.)
+      cInicio  := "SRA->RA_FILIAL + SRA->RA_CC + SRA->RA_MAT"
+      cFim     := cFilAte + cCcAte + cMatAte
+   ElseIf nOrdem == 3
+      dbSeek(cFilDe + cNomDe + cMatDe,.T.)
+      cInicio := "SRA->RA_FILIAL + SRA->RA_NOME + SRA->RA_MAT"
+      cFim    := cFilAte + cNomAte + cMatAte
+   ElseIf nOrdem == 4
+      dbSeek(cFilDe + ChapaDe + cMatDe,.T.)
+      cInicio := "SRA->RA_FILIAL + SRA->RA_CHAPA + SRA->RA_MAT"
+      cFim    := cFilAte + ChapaAte + cMatAte
+   ElseIf nOrdem == 5
+      dbSeek(cFilDe + cCcDe + cNomDe,.T.)
+      cInicio  := "SRA->RA_FILIAL + SRA->RA_CC + SRA->RA_NOME"
+      cFim     := cFilAte + cCcAte + cNomAte
+   ElseIf nOrdem == 6
+      dbSeek(cFilDe + cDeptoDe + cMatDe,.T.)
+      cInicio  := "SRA->RA_FILIAL + SRA->RA_DEPTO + SRA->RA_MAT"
+      cFim     := cFilAte + cDeptoAte + cMatAte
+   ElseIf nOrdem == 7
+      dbSeek(cFilDe + cDeptoDe + cNomDe,.T.)
+      cInicio  := "SRA->RA_FILIAL + SRA->RA_DEPTO + SRA->RA_NOME"
+      cFim     := cFilAte + cDeptoAte + cNomAte
+   Endif
+   dbSelectArea("SRA")
+   //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+   //³ Carrega Regua Processamento                                  ³
+   //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+   #IFDEF TOP
+      cAliasTMP := "QNRO"
+      BeginSql alias cAliasTMP
+         SELECT COUNT(*) as NROREG
+         FROM %table:SRA% SRA
+         WHERE      SRA.RA_FILIAL BETWEEN %exp:cFilDe%   AND %exp:cFilAte%
+         AND SRA.RA_MAT    BETWEEN %exp:cMatDe%   AND %exp:cMatAte%
+         AND SRA.RA_CC     BETWEEN %exp:cCCDe%    AND %exp:cCCAte%
+         AND SRA.RA_DEPTO  BETWEEN %exp:cDeptoDe% AND %exp:cDeptoAte%
+         AND SRA.%notDel%
+      EndSql
+      nRegProc := (cAliasTMP)->(NROREG)
+      ( cAliasTMP )->( dbCloseArea() )
+      IF nTipRel # 3
+         SetRegua(nRegProc) // Total de elementos da regua
+      Else
+         IF !( lTerminal )
+            GPProcRegua(nRegProc)// Total de elementos da regua
+         EndIF
+      EndIF
+      dbSelectArea("SRA")
+   #ELSE
+      IF nTipRel # 3
+         SetRegua(RecCount()) // Total de elementos da regua
+      Else
+         IF !( lTerminal )
+            GPProcRegua(RecCount())// Total de elementos da regua
+         EndIF
+      EndIF
+      dbSelectArea("SRA")
+   #ENDIF
+   TOTVENC:= TOTDESC:= FLAG:= CHAVE := 0
+   Desc_Fil := Desc_End := DESC_CC:= DESC_FUNC:= ""
+   Desc_Comp := Desc_Est := Desc_Cid:= ""
+   DESC_MSG1 := DESC_MSG2:= DESC_MSG3:= Space(01)
+   cFilialAnt := Space(FWGETTAMFILIAL)
+   Vez   := 0
+   OrdemZ  := 0
+   If nTipRel == 4 .and. !( lTerminal )   // == 2
+      If cPaisLoc=="BRA" //"PTG"
+         oPrint:= TMSPrinter():New(Titulo)//Emissao de Recibos de Pagamentos
+         oPrint:SetPortrait()            //Define que a impressao deve ser RETRATO//
+      Endif
+   Endif
+   While SRA->( !Eof() .And. &cInicio <= cFim )
+      //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+      //³ Movimenta Regua Processamento                                ³
+      //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+      IF !( lTerminal )
+         IF nTipRel # 3
+            IncRegua()  // Anda a regua
+         ElseIF !( lTerminal )
+            GPIncProc(SRA->RA_FILIAL+" - "+SRA->RA_MAT+" - "+SRA->RA_NOME)
+         EndIF
+         If lEnd
+            @Prow()+1,0 PSAY cCancel
+            Exit
+         Endif
+         //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+         //³ Consiste Parametrizacao do Intervalo de Impressao            ³
+         //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+         If (SRA->RA_CHAPA < ChapaDe)   .Or. (SRA->RA_CHAPa > ChapaAte) .Or. ;
+            (SRA->RA_NOME < cNomDe)    .Or. (SRA->RA_NOME > cNomAte)   .Or. ;
+            (SRA->RA_MAT < cMatDe)     .Or. (SRA->RA_MAT > cMatAte)    .Or. ;
+            (SRA->RA_CC < cCcDe)       .Or. (SRA->RA_CC > cCcAte)      .Or. ;
+            (SRA->RA_DEPTO < cDeptoDe) .Or. (SRA->RA_DEPTO > cDeptoAte)
+            SRA->(dbSkip(1))
+            Loop
+         EndIf
+      EndIF
+      aLanca:={}         // Zera Lancamentos
+      aProve:={}         // Zera Lancamentos
+      aDesco:={}         // Zera Lancamentos
+      aBases:={}         // Zera Lancamentos
+      nAteLim := nBaseFgts := nFgts := nBaseIr := nBaseIrFe := 0.00
+      Ordem_rel := 1     // Ordem dos Recibos
+      //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+      //³ Verifica Data Demissao         ³
+      //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+      cSitFunc := SRA->RA_SITFOLH
+      dDtPesqAf:= CTOD("01/" + Left(cMesAnoRef,2) + "/" + Right(cMesAnoRef,4),"DDMMYY")
+      If cSitFunc == "D" .And. (!Empty(SRA->RA_DEMISSA) .And. MesAno(SRA->RA_DEMISSA) > MesAno(dDtPesqAf))
+         cSitFunc := " "
+      Endif
+      //-Busca o Salario Base do Funcionario
+      nSalario := fBuscaSal(dDataRef,,,.F.)
+      If nSalario == 0
+         nSalario := SRA->RA_SALARIO
+      EndIf
+      IF !( lTerminal )
+         //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+         //³ Consiste situacao e categoria dos funcionarios        |
+         //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+         If !( cSitFunc $ cSituacao ) .OR.  ! ( SRA->RA_CATFUNC $ cCategoria )
+            SRA->(dbSkip())
+            Loop
+         Endif
+         If cSitFunc $ "D" .And. Mesano(SRA->RA_DEMISSA) # Mesano(dDataRef)
+            SRA->(dbSkip())
+            Loop
+         Endif
+         //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+         //³ Consiste controle de acessos e filiais validas     |
+         //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+         If !(SRA->RA_FILIAL $ fValidFil()) .Or. !Eval(cAcessaSRA)
+            SRA->(dbSkip())
+            Loop
+         EndIf
+      EndIF
+      If SRA->RA_Filial # cFilialAnt
+         If ! Fp_CodFol(@aCodFol,Sra->Ra_Filial) .Or. ! fInfo(@aInfo,Sra->Ra_Filial)
+            Exit
+         Endif
+         Desc_Fil := If( lLpt1, fTAcento(aInfo[3]), aInfo[3] )
+         Desc_End := If( lLpt1, fTAcento(aInfo[4]), aInfo[4] ) // Dados da Filial
+         Desc_CGC := aInfo[8]
+         DESC_MSG1:= DESC_MSG2:= DESC_MSG3:= Space(01)
+         Desc_Est := Substr(fDesc("SX5","12"+If( lLpt1, fTAcento(aInfo[6]), aInfo[6] ),"X5DESCRI()"),1,12)
+         Desc_Comp:= If( lLpt1, fTAcento(aInfo[14]), aInfo[14] ) // Complemento Cobranca
+         Desc_Cid := If( lLpt1, fTAcento(aInfo[5]), aInfo[5] )
+      End_Compl:= aInfo[4] + " " + aInfo[13] + " " + aInfo[05] + " " +;
+      aInfo[06] + " " + aInfo[07]//endereço + bairro + cidade + estado + cep
+      Desc_EndC:= If( lLpt1, fTAcento( End_Compl ), End_Compl )
+      // MENSAGENS
+      If !Empty(MENSAG1)
+         If FPHIST82(SRA->RA_FILIAL, "06", RHTamFilial(SRA->RA_FILIAL)+MENSAG1)
+            DESC_MSG1 := Left(SRX->RX_TXT,30)
+         ElseIf FPHIST82(SRA->RA_FILIAL, "06", RhTamFilial(Space(FWGETTAMFILIAL))+MENSAG1)
+            DESC_MSG1 := Left(SRX->RX_TXT,30)
+         Endif
+      Endif
+      If !Empty(MENSAG2)
+         If FPHIST82(SRA->RA_FILIAL, "06", RHTamFilial(SRA->RA_FILIAL)+MENSAG2)
+            DESC_MSG2 := Left(SRX->RX_TXT,30)
+         ElseIf FPHIST82(SRA->RA_FILIAL, "06",  RhTamFilial(Space(FWGETTAMFILIAL))+MENSAG2)
+            DESC_MSG2 := Left(SRX->RX_TXT,30)
+         Endif
+      Endif
+      If !Empty(MENSAG3)
+         If FPHIST82(SRA->RA_FILIAL, "06", RHTamFilial(SRA->RA_FILIAL)+MENSAG3)
+            DESC_MSG3 := Left(SRX->RX_TXT,30)
+         ElseIf FPHIST82(SRA->RA_FILIAL, "06",  RhTamFilial(Space(FWGETTAMFILIAL))+MENSAG3)
+            DESC_MSG3 := Left(SRX->RX_TXT,30)
+         Endif
+      Endif
+      dbSelectArea("SRA")
+      cFilialAnt := SRA->RA_FILIAL
+   Endif
+   Totvenc := Totdesc := 0
+   //Carrega tabela de INSS para utilizacao nos pro-labores/autonomos
+   If !cPaisLoc $ "CHI|PAR" .AND. !lFase4
+      Car_inss(@aTInss,MesAno(dDataRef))
+   EndIf
+   If Len(aTinss) > 0
+      nBInssPA := aTinss[Len(aTinss),1]
+   EndIf
+   //Retorna as verbas do funcionario, de acordo com os periodos selecionados
+   aVerbasFunc := RetornaVerbasFunc( SRA->RA_FILIAL     ,; // Filial do funcionario corrente
+   SRA->RA_MAT        ,; // Matricula do funcionario corrente
+   NIL        ,; //
+   cRoteiro        ,; // Roteiro selecionado na pergunte
+   NIL          ,; // Array com as verbas que deverão ser listadas. Se NIL retorna todas as verbas.
+   aPerAberto        ,; // Array com os Periodos e Numero de pagamento abertos
+   aPerFechado         ) // Array com os Periodos e Numero de pagamento fechados
+   If cRoteiro <> "EXT"
+      For nReg := 1 to Len(aVerbasFunc)
+         If (Len(aPerAberto) > 0 .AND. !Eval(cAcessaSRC)) .OR. (Len(aPerFechado) > 0 .AND. !Eval(cAcessaSRD)) .Or.;
+            ( aVerbasFunc[nReg,7] <= 0 )
+            dbSkip()
+            Loop
+         EndIf
+         If cPaisLoc $ "ANG*PER" .AND. cBaseAux = "N"
+            if PosSrv( aVerbasFunc[nReg,3] , SRA->RA_FILIAL , "RV_TIPOCOD" ) $ "34"
+               dbSkip()
+               Loop
+            Endif
+         Endif
+         If PosSrv( aVerbasFunc[nReg,3] , SRA->RA_FILIAL , "RV_TIPOCOD" ) == "1"
+            If cPaisLoc == "PAR" .and. Eval(cNroHoras) = 30
+               LocGHabRea(Ctod("01/"+SubStr(DTOC(dDataRef),4)), Ctod(StrZero(F_ULTDIA(dDataRef),2)+"/"+Strzero(Month(dDataRef),2)+"/"+right(str(Year(dDataRef)),2),"ddmmyy"),@nHoras)
+            Else
+               nHoras := aVerbasFunc[nReg,6] //-Eval(cNroHoras)
+            Endif
+            fSomaPdRec("P",aVerbasFunc[nReg,3],nHoras,aVerbasFunc[nReg,7])
+            TOTVENC += aVerbasFunc[nReg,7]
+            If cPaisLoc == "BOL"       //soma Horas Extras para localizacao Bolivia
+               If PosSrv(aVerbasFunc[nReg,3], SRA->RA_FILIAL, "RV_HE") == "S"
+                  nHraExtra:= nHraExtra + aVerbasFunc[nReg,6]
+               Endif
+               //Soma a verba de Horas Trabalhadas no Domingo id 0779
+               If (aVerbasFunc[nReg,3] == aCodFol[779,1])
+                  nPagoDom:= nPagoDom + aVerbasFunc[nReg,6]
+               Endif
+            Endif
+         Elseif SRV->RV_TIPOCOD == "2"
+            fSomaPdRec("D",aVerbasFunc[nReg,3],aVerbasFunc[nReg,6],aVerbasFunc[nReg,7])
+            TOTDESC += aVerbasFunc[nReg,7]
+         Elseif SRV->RV_TIPOCOD $ "3/4"
+            //No Paraguai imprimir somente o valor liquido
+            If cPaisLoc <> "PAR" .Or. (aVerbasFunc[nReg,3] == aCodFol[047,1])
+               fSomaPdRec("B",aVerbasFunc[nReg,3],aVerbasFunc[nReg,6],aVerbasFunc[nReg,7])
+            Endif
+         Endif
+         If (aVerbasFunc[nReg,3] $ aCodFol[10,1]+'*'+aCodFol[15,1]+'*'+aCodFol[27,1])
+            nBaseIr += aVerbasFunc[nReg,7]
+         ElseIf (aVerbasFunc[nReg,3] $ aCodFol[13,1]+'*'+aCodFol[19,1])
+            nAteLim += aVerbasFunc[nReg,7]
+            // BASE FGTS SAL, 13.SAL E DIF DISSIDIO E DIF DISSIDIO 13
+         Elseif aVerbasFunc[nReg,3] $ aCodFol[108,1]+'*'+aCodFol[17,1]+'*'+ aCodFol[337,1]+'*'+aCodFol[398,1]
+            nBaseFgts += aVerbasFunc[nReg,7]
+            // VALOR FGTS SAL, 13.SAL E DIF DISSIDIO E DIF.DISSIDIO 13
+         Elseif aVerbasFunc[nReg,3] $ aCodFol[109,1]+'*'+aCodFol[18,1]+'*'+aCodFol[339,1]+'*'+aCodFol[400,1]
+            nFgts += aVerbasFunc[nReg,7]
+         Elseif (aVerbasFunc[nReg,3] == aCodFol[16,1])
+            nBaseIrFe += aVerbasFunc[nReg,7]
+         Endif
+      Next nReg
+   Elseif cRoteiro == "EXT"
+      dbSelectArea("SR1")
+      dbSetOrder(1)
+      If dbSeek( SRA->RA_FILIAL + SRA->RA_MAT )
+         While !Eof() .And. SRA->RA_FILIAL + SRA->RA_MAT == SR1->R1_FILIAL + SR1->R1_MAT
+            If Semana # "99"
+               If SR1->R1_SEMANA # Semana
+                  dbSkip()
+                  Loop
+               Endif
+            Endif
+            If !Eval(cAcessaSR1)
+               dbSkip()
+               Loop
+            EndIf
+            If PosSrv( SR1->R1_PD , SRA->RA_FILIAL , "RV_TIPOCOD" ) == "1"
+               fSomaPdRec("P",SR1->R1_PD,SR1->R1_HORAS,SR1->R1_VALOR)
+               TOTVENC = TOTVENC + SR1->R1_VALOR
+            Elseif SRV->RV_TIPOCOD == "2"
+               fSomaPdRec("D",SR1->R1_PD,SR1->R1_HORAS,SR1->R1_VALOR)
+               TOTDESC = TOTDESC + SR1->R1_VALOR
+            Elseif SRV->RV_TIPOCOD $ "3/4"
+               fSomaPdRec("B",SR1->R1_PD,SR1->R1_HORAS,SR1->R1_VALOR)
+            Endif
+            dbskip()
+         Enddo
+      Endif
+   Endif
+   If cPaisLoc == "ARG"
+      dbSelectArea("SRD")
+      If dbSeek(SRA->RA_FILIAL + SRA->RA_MAT + cProcesso + cRoteiro + cPerAnt)
+         cDtPago := dtoc(SRD->RD_DATPGT)
+      Endif
+   Endif
+   dbSelectArea("SRA")
+   If TOTVENC = 0 .And. TOTDESC = 0
+      dbSkip()
+      Loop
+   Endif
+   If Vez == 0 .And. cTipoRot == "1" //--> Verifica se for FOLHA.
+      PerSemana() // Carrega Datas referentes a Semana.
+   EndIf
+   If nTipRel == 1 .and. !( lTerminal )
+      fImpressao()   // Impressao do Recibo de Pagamento
+      IF !( lTerminal )
+         If Vez = 0  .and. nTipRel # 3  .and. aReturn[5] # 1
+            //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+            //³ Descarrega teste de impressao                                ³
+            //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+            fImpTeste(cString)
+            If !lRetCanc
+               Exit
+            Endif
+            TotDesc := TotVenc := 0
+            If nTipRel = 2
+               Loop
+            Endif
+         ENDIF
+      EndIF
+   ElseIf nTipRel == 4 .and. !( lTerminal )   //==2
+      For nX := 1 to If(cPaisLoc <> "ARG",1,2)
+         If cPaisLoc=="BRA"   //"BRA" //"PTG"
+            fImpreGraf()
+         Else
+            fImpreZebr()
+         Endif
+      Next nX
+      ASize(AProve,0)
+      ASize(ADesco,0)
+      ASize(aBases,0)
+   ElseIf nTipRel == 3 .or. lTerminal
+      cHtml := fSendDPgto(lTerminal)   //Monta o corpo do e-mail e envia-o
+   Endif
+   dbSelectArea("SRA")
+   SRA->( dbSkip() )
+   TOTDESC := TOTVENC := 0
+   nGera++
+EndDo
+If nTipRel == 4 .and. !( lTerminal )  // == 2
+   If cPaisLoc=="BRA" //"PTG"
+      oPrint:Preview()
+   Endif
+Endif
+IF !( lTerminal ).And.cPaisLoc<>"BRA" //"PTG"
+   //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+   //³ Termino do relatorio                                         ³
+   //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+   dbSelectArea("SRC")
+   dbSetOrder(1)          // Retorno a ordem 1
+   dbSelectArea("SRD")
+   dbSetOrder(1)          // Retorno a ordem 1
+   dbSelectArea("SRA")
+   SET FILTER TO
+   RetIndex("SRA")
+   If !(Type("cArqNtx") == "U")
+      fErase(cArqNtx + OrdBagExt())
+   Endif
+   Set Device To Screen
+   If lEnvioOK
+      APMSGINFO(STR0042)
+   ElseIf nTipRel== 3
+      APMSGINFO(STR0043)
+   EndIf
+   SeTPgEject(.F.)
+   nlin:= 0
+   If aReturn[5] = 1 .and. nTipRel # 3
+      Set Printer To
+      Commit
+      ourspool(wnrel)
+   Endif
+   MS_FLUSH()
+EndIF
+Return( cHtml )
+///*
+//ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+//±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+//±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+//±±³Fun‡…o    ³fImpreGraf³ Autor ³ SSERVICE    ³ Data ³ 05.05.08 ³±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+//±±³Descri‡…o ³ IMRESSAO DO RECIBO FORMULARIO GRAFICO                      ³±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+//±±³Sintaxe   ³ fImpreGraf()                                               ³±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+//±±³Parametros³                                                            ³±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+//±±³ Uso      ³ Generico                                                   ³±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+//±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+//ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß*/
+Static Function fImpreGraf()
+   Local nConta    := nContr := nContrT:=0
+   fCabecG()
+   fLancaG(nConta)
+   fCabecG()
+   fLancaG(nConta)
+Return Nil
+///*
+//ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+//±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+//±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+//±±³Fun‡…o    ³fCabecG   ³ Autor ³ SSERVICE              ³ Data ³ 04.05.08 ³±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+//±±³Descri‡…o ³ IMRESSAO Cabe‡alho Grafico                                 ³±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+//±±³Sintaxe   ³ fCabecG()                                                  ³±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+//±±³Parametros³                                                            ³±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+//±±³ Uso      ³ Generico                                                   ³±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+//±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+//ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß*/
+Static Function fCabecG()   // Cabecalho do Recibo Zebrado
+   Local cCodFunc  := ""  //-- codigo da Funcao do funcionario
+   Local cDescFunc  := ""  //-- Descricao da Funcao do Funcionario
+   Local cStartPath := GetSrvProfString("Startpath","")
+   Local cLogo := GetSrvProfString("Startpath","") + "clw_oleo.jpg"
+   oPrint:StartPage()
+   //================================================================
+   //Box do Cabecalho recibo de vencimento
+   //oPrint:Box(20,400,320,2350)
+   oPrint:SayBitmap(020,100,cLogo,250,355)
+   oPrint:Say(030,1000,titulo,oArial12N)
+   oPrint:say ( 100, 600, SM0->M0_NOMECOM, oArial10N)
+   oPrint:say ( 150, 600, Alltrim(SM0->M0_ENDENT) + "  BAIRRO:  " + SM0->M0_BAIRENT, oArial10N)
+   oPrint:say ( 200, 600, Trim ( SM0->M0_CIDENT ) + " - " + SM0->M0_ESTENT + " - CEP:" + Transform(SM0->M0_CEPENT, "@R 99999-999"), oArial10N)
+   oPrint:say ( 250, 600, "CNPJ: " + Transform(SM0->M0_CGC, "@R 99.999.999/9999-99") + "     I.E.: " + Transform(SM0->M0_INSC, "@R 999.999.999.999"), oArial10N)
+   //================================================================
+   //Box Mensagem
+   oPrint:Box(0380,0015,0660,1000)
+   oPrint:Say(0390,0030,"MENSAGEM",oArial08N)
+   oPrint:Line(0430,0015,0430,1000)
+   nMsg:=450
+   If !Empty(DESC_MSG1)
+      oPrint:Say(nMsg,0030,DESC_MSG1  ,oArial08 )
+      nMsg+=60
+   Endif
+   If !Empty(DESC_MSG2)
+      oPrint:Say(nMsg,0030,DESC_MSG2  ,oArial08 )
+      nMsg+=60
+   Endif
+   If !Empty(DESC_MSG3)
+      oPrint:Say(nMsg,0030,DESC_MSG3  ,oArial08 )
+   Endif
+   //================================================================
+   //Box da categoria
+   oPrint:Box(0670,0015,0790,2350)
+   oPrint:Line(0730,0015,0730,2350)
+   oPrint:Line(0670,0200,0790,0200)
+   oPrint:Line(0670,1000,0790,1000)
+   oPrint:Line(0670,1460,0790,1460)
+   oPrint:Line(0670,1930,0790,1930)
+   oPrint:Say(0680,0030,STR0154,oArial08N)//N.EMPR
+   oPrint:Say(0680,0210,"SALARIO BASE",oArial08N)
+   oPrint:Say(0680,1010,STR0156,oArial08N)//DEP. IRS
+   oPrint:Say(0680,1470,STR0157,oArial08N)//N.BENEFICIARIO
+   oPrint:Say(0680,1940,STR0158,oArial08N)//N.CONTRIBUINTE
+   cCodCat:=""
+   oPrint:Say(0740,0030,SRA->RA_CHAPA ,oArial08)
+   oPrint:Say(0740,0210,TRANSFORM(SRA->RA_SALARIO,"@E 999,999.99") ,oArial08)
+   oPrint:Say(0740,1010,SRA->RA_DEPIR ,oArial08)
+   oPrint:Say(0740,1470,""    ,oArial08)
+   oPrint:Say(0740,1940,SRA->RA_CIC  ,oArial08)
+   //================================================================
+   //Box Informacoes do Funcionario
+   oPrint:Box(0380,1010,0660,2350)
+   oPrint:Say(0400,1025,"Matricula.: "+SRA->RA_MAT,oArial10N)
+   oPrint:Say(0450,1025,"Nome......: "+IIF(!EMPTY(SRA->RA_NOMECMP),SRA->RA_NOMECMP,SRA->RA_NOME),oArial10N)
+   oPrint:Say(0500,1025,"Centro de Custo: "+SRA->RA_CC+"-"+DescCc(SRA->RA_CC,SRA->RA_FILIAL),oArial08)
+   oPrint:Say(0550,1025,MesExtenso(MONTH(dDataRef))+"/"+STR(YEAR(dDataRef),4),oArial08)   //Mes e Ano de de Referencia
+   fBuscaFunc(dDataRef, @cCodFunc, @cDescFunc   )
+   oPrint:Say(0600,1025,"Funcao.........: "+cCodFunc+" - "+cDescFunc,oArial08)
+   //==============================================================================
+Return Nil
+///*
+//ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+//±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+//±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+//±±³Fun‡…o    ³fLancaG() ³ Autor ³ SSERVICE              ³ Data ³ 04.05.08 ³±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+//±±³Descri‡…o ³ IMRESSAO Detalhe do Grafico                                ³±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+//±±³Sintaxe   ³ flancaG()                                                  ³±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+//±±³Parametros³                                                            ³±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+//±±³ Uso      ³ Generico                                                   ³±±
+//±±ÃÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+//±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+//ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß*/
+Static Function fLancaG()
+   Local nCont     := 0
+   //Local nCont1    := 0
+   Local nValidos  := 0
+   //Local nTam  := 0
+   nTermina := Max(Max(LEN(aProve),LEN(aDesco)),LEN(aBases))
+   //Box do Detalhe do Recibo de vencimento
+   oPrint:Box(0800,0015,2100,2350)
+   oPrint:Line(0860,0015,0860,2350)
+   oPrint:Line(0800,0800,2100,0800)
+   oPrint:Line(0800,1600,2100,1600)
+   oPrint:Say(0810,0040,STR0159,oArial08N)//P R O V E N T O S
+   oPrint:Say(0810,0810,STR0028,oArial08N)//D E S C O N T O S
+   oPrint:Say(0810,1610,STR0029,oArial08N)//B A S E S
+   nLinDet:=870
+   For nCont := 1 To nTermina
+      IF nCont <= Len(aProve)
+         oPrint:Say(nLinDet,0040,aProve[nCont,1],oArial08)
+         oPrint:Say(nLinDet,0450,TRANSFORM(aProve[nCont,2],'999.99')+TRANSFORM(aProve[nCont,3],cPict3),oArial08)
+      ENDIF
+      IF nCont <= Len(aDesco)
+         oPrint:Say(nLinDet,0810,aDesco[nCont,1],oArial08)
+         oPrint:Say(nLinDet,1250,TRANSFORM(aDesco[nCont,2],'999.99')+TRANSFORM(aDesco[nCont,3],cPict3),oArial08)
+      ENDIF
+      IF nCont <= Len(aBases)
+         oPrint:Say(nLinDet,1610,aBases[nCont,1],oArial08)
+         oPrint:Say(nLinDet,2050,TRANSFORM(aBases[nCont,2],'999.99')+TRANSFORM(aBases[nCont,3],cPict3),oArial08)
+      Endif
+      //====================================================
+      //---- Soma 1 nos nValidos e Linha
+      //====================================================
+      nValidos ++
+      nLinDet+=40
+      If nLinDet>=2060
+         nLinDet+=40
+         oPrint:Say(nLinDet,2200,STR0030,oArial08)
+         oPrint:EndPage()
+         fCabecG()
+         nValidos := 0
+      Endif
+   Next nCont
+   oPrint:Box(2110,0015,2400,2350)
+   oPrint:Say(2120,0040,STR0160,oArial08N)//TOTAL BRUTO
+   oPrint:Say(2120,0300,SPACE(10)+TRANS(TOTVENC,cPict1),oArial08N)
+   oPrint:Say(2120,0810,STR0161,oArial08N)//TOTAL DESCONTOS
+   oPrint:Say(2120,1090,SPACE(10)+TRANS(TOTDESC,cPict1),oArial08N)
+   oPrint:Say(2120,1610,STR0162,oArial08N)//LIQUIDO A RECEBER
+   oPrint:Say(2120,1890,TRANS((TOTVENC-TOTDESC),cPict1),oArial12N)
+   oPrint:Say(2180,0040,"Deposito Bancario [Banco : "+substr(SRA->RA_BCDEPSA,1,3)+" Agencia: "+substr(SRA->RA_BCDEPSA,4,5)+" Conta : "+SRA->RA_CTDEPSA+"]",oArial08N)
+   oPrint:Say(2260,0040,"DECLARO TER RECEBIDO A IMPORTANCIA LIQUIDA DISCRIMINADA NESTE RECIBO.",oArial10N)
+   oPrint:Say(2340,0040,"Data: "+DTOC(RCH->RCH_DTPAGO)+SPACE(10)+"Assinatura: "+replicate("_",60),oArial10N)
+   oPrint:EndPage()
+Return Nil
+//***********************************************************************
+Static Function PerSemana() // Pesquisa datas referentes a semana.
+   ********************
+   Local cChaveSem := ""
+   dbSelectArea( "RCF" )
+   dbsetorder(1)
+   If !Empty(Semana)
+      cChaveSem := StrZero(Year(dDataRef),4)+StrZero(Month(dDataRef),2)+SRA->RA_TNOTRAB
+      If !dbSeek(xFilial("RCF") + cChaveSem + Semana, .T. )
+         cChaveSem := StrZero(Year(dDataRef),4)+StrZero(Month(dDataRef),2)+"@@@"   // era "   " helmut
+         If !dbSeek(xFilial("RCF") + cChaveSem + Semana  )
+            HELP( " ",1,"GPCALEND",  )      //--Nao existe periodo cadastrado
+            Return(NIL)
+         Endif
+      Endif
+      cSem_De  := DtoC(RCF->RCF_DTINI,'DDMMYY')
+      cSem_Ate := DtoC(RCF->RCF_DTFIM,'DDMMYY')
+   EndIf
+Return Nil
+///*
+//ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+//±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+//±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+//±±ºPrograma  ³fInicia   ºAutor  ³Natie               º Data ³  04/12/01   º±±
+//±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+//±±ºDesc.     ³Inicializa parametros para impressao                        º±±
+//±±º          ³                                                            º±±
+//±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+//±±ºUso       ³ AP5                                                        º±±
+//±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+//±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+//ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+//*/
+Static Function fInicia(cString,nTipoRel)
+   If LastKey() = 27 .Or. nLastKey = 27
+      Return  .F.
+   Endif
+   If nTipoRel# 3
+      SetDefault(aReturn,cString)
+   Endif
+   If LastKey() = 27 .OR. nLastKey = 27
+      Return .F.
+   Endif
+Return .T.
+static function piccgc(sCgc)
+   local temp:=alltrim(scgc)
+   if len(temp)==11
+      temp:=left(temp,3)+"."+substr(temp,4,3)+"."+substr(temp,7,3)+"-"+right(temp,2)
+   elseif len(temp)==14
+      temp:=left(temp,2)+"."+substr(temp,3,3)+"."+substr(temp,6,3)+"/"+substr(temp,9,4)+"-"+substr(temp,13,2)
+   else
+      temp:="xx.xxx.xxx/xxxx-xx"
+   endif
+return temp

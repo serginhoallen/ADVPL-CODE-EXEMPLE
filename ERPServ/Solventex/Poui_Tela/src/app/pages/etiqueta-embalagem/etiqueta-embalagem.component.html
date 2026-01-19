@@ -1,0 +1,24 @@
+<div class="po-row">
+    <po-breadcrumb
+    [p-items]="[
+        { label: 'Gerenciador', link: '' },
+        { label: 'Etiqueta Embalagem', link: '' }
+    ]"
+    >
+    </po-breadcrumb>
+</div>
+<po-loading-overlay [hidden]="!isLoading"></po-loading-overlay>
+<po-widget>
+    <div class="po-row">
+        <po-input class="po-md-6" name="codigo"    p-clean p-label="Código" [(ngModel)]="etiqueta().codigo" (p-blur)="onInputChange()" [p-upper-case]="true"></po-input>
+        <po-input class="po-md-6" name="descricao" p-clean p-label="Descrição" [(ngModel)]="etiqueta().descricao"></po-input>
+    </div>
+    <div class="po-row">
+        <po-combo class="po-md-6" name="numLote"    p-label="Nr Lote" [p-options]="options" [ngModel]="etiqueta().lote"  (ngModelChange)="etiqueta().lote = $event"> </po-combo>
+        <po-input class="po-md-6" name="qtdImp"  p-clean p-label="Qtd Impressões" [(ngModel)]="etiqueta().qtdImp"></po-input>
+    </div>
+    <div class="po-row">
+        <po-button class="po-md-2" p-label="Imprimir" (p-click)="onClick()"> </po-button>
+    </div>
+
+</po-widget>

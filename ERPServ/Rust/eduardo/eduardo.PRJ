@@ -1,0 +1,30 @@
+Group Eduardo
+   Version=7.0
+   VSSDB=
+   HasProperties=1
+   Properties
+      BeforeApply=
+      AfterApply=
+      Icon=
+      ID=
+      Version=
+      PalmName=
+      OutPut=
+   End
+   ProjectsCount=1
+   Project Vendas
+      FoldersCount=2
+      Folder Fontes
+         VSSPath=Fontes
+         FilesCount=1
+         File \Protheus8\rdmake\Eduardo\Fontes\Vendas\MAPVENDAS.prw
+             Type=T
+         End
+      End
+      Folder Definições
+         VSSPath=Definições
+         FilesCount=0
+      End
+   End
+   BatchBuild_Item0=Administracao · Descrição da Configuração
+End

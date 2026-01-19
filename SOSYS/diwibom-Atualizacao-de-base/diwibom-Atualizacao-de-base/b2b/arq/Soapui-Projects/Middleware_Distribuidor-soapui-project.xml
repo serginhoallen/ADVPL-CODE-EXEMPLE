@@ -1,0 +1,3665 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:soapui-project id="84e4a444-318b-4b0a-95a6-394d06ea4332" activeEnvironment="Default" name="Middleware => Distribuidor" resourceRoot="" soapui-version="5.1.3" abortOnError="false" runType="SEQUENTIAL" xmlns:con="http://eviware.com/soapui/config"><con:settings/><con:interface xsi:type="con:WsdlInterface" id="942aaee3-acb6-492c-96bb-1aa7fd2da3cd" wsaVersion="NONE" name="CustomerServices" type="wsdl" bindingName="{http://www.accurate.com/acec/CustomerServices}CustomerServicesBinding" soapVersion="1_1" anonymous="optional" definition="file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/AcecServices/CustomerServices.wsdl" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:settings/><con:definitionCache type="TEXT" rootPart="file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/AcecServices/CustomerServices.wsdl"><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/AcecServices/CustomerServices.wsdl</con:url><con:content><![CDATA[<wsdl:definitions name="CustomerServices" targetNamespace="http://www.accurate.com/acec/CustomerServices" xmlns:cus="http://www.accurate.com/acec/CustomerServices" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <wsdl:types>
+    <xsd:schema xmlns="http://www.w3.org/2001/XMLSchema">
+      <xsd:import namespace="http://www.accurate.com/acec/CustomerServices" schemaLocation="schemas/CustomerServices.xsd"/>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="notifyCustomerCreationRequest">
+    <wsdl:part name="payload" element="cus:notifyCustomerCreationRequest"/>
+  </wsdl:message>
+  <wsdl:message name="notifyCustomerCreationResponse">
+    <wsdl:part name="payload" element="cus:notifyCustomerCreationResponse"/>
+  </wsdl:message>
+  <wsdl:message name="updateCustomerRequest">
+    <wsdl:part name="payload" element="cus:updateCustomerRequest"/>
+  </wsdl:message>
+  <wsdl:message name="updateCustomerResponse">
+    <wsdl:part name="payload" element="cus:updateCustomerResponse"/>
+  </wsdl:message>
+  <wsdl:portType name="CustomerServices">
+    <wsdl:operation name="notifyCustomerCreation">
+      <wsdl:input message="cus:notifyCustomerCreationRequest"/>
+      <wsdl:output message="cus:notifyCustomerCreationResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="updateCustomer">
+      <wsdl:input message="cus:updateCustomerRequest"/>
+      <wsdl:output message="cus:updateCustomerResponse"/>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="CustomerServicesBinding" type="cus:CustomerServices">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="notifyCustomerCreation">
+      <soap:operation style="document" soapAction="notifyCustomerCreation"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="updateCustomer">
+      <soap:operation style="document" soapAction="updateCustomer"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="CustomerServices">
+    <wsdl:port binding="cus:CustomerServicesBinding" name="CustomerServices_pt">
+      <soap:address location="https://ws-b2b-hcp.infracommerce.com.br/B2BServices/Customer"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>]]></con:content><con:type>http://schemas.xmlsoap.org/wsdl/</con:type></con:part><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/AcecServices/schemas/CustomerServices.xsd</con:url><con:content><![CDATA[<xs:schema version="1.0" targetNamespace="http://www.accurate.com/acec/CustomerServices" attributeFormDefault="unqualified" elementFormDefault="qualified" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:cli="http://www.accurate.com/acec/Customer">
+  <xs:import schemaLocation="../../DataModel/AcecCustomer.xsd" namespace="http://www.accurate.com/acec/Customer"/>
+  <xs:element name="notifyCustomerCreationRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="cli:customer"/>
+        <xs:element name="storeId" type="xs:string" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="notifyCustomerCreationResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="status" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="updateCustomerRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="cli:customer"/>
+        <xs:element name="storeId" type="xs:string" minOccurs="0"/>
+        <xs:element name="status" type="xs:string" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="updateCustomerResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="status" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>]]></con:content><con:type>http://www.w3.org/2001/XMLSchema</con:type></con:part><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/DataModel/AcecCustomer.xsd</con:url><con:content><![CDATA[<xs:schema attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="http://www.accurate.com/acec/Customer" jaxb:extensionBindingPrefixes="xjc" jaxb:version="1.0" xmlns="http://www.accurate.com/acec/Customer" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xjc="http://java.sun.com/xml/ns/jaxb/xjc" xmlns:jaxb="http://java.sun.com/xml/ns/jaxb">
+  <!--FORCE ALL CLASSES IMPLEMENTS SERIALIZABLE-->
+  <xs:annotation>
+    <xs:appinfo>
+      <jaxb:globalBindings generateIsSetMethod="true">
+        <xjc:serializable uid="1"/>
+      </jaxb:globalBindings>
+    </xs:appinfo>
+  </xs:annotation>
+  <xs:element name="customer" type="customer"/>
+  <xs:complexType name="customer">
+    <xs:sequence>
+      <xs:element name="customerId" type="xs:long">
+        <xs:annotation>
+          <xs:documentation>Identificação do cliente</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="customerType">
+        <xs:annotation>
+          <xs:documentation>Tipo do cliente (0-PF, 1-PJ)</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="PF"/>
+            <xs:enumeration value="PJ"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="title" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Tratamento/saudação (Ex: Sr., Sra., Dr., etc)</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="name" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Nome do cliente</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="lastName" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Sobrenome do cliente</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="email" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Email do cliente</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="documentNr" minOccurs="0" type="xs:long">
+        <xs:annotation>
+          <xs:documentation>Número do documento do cliente</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="mainAddressId" minOccurs="0" type="xs:long">
+        <xs:annotation>
+          <xs:documentation>Identificação do endereço principal do cliente</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="createDate" type="xs:dateTime">
+        <xs:annotation>
+          <xs:documentation>Data de criação do cliente</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="updateDate" minOccurs="0" type="xs:dateTime">
+        <xs:annotation>
+          <xs:documentation>Data da última atualização do cliente</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="gender" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Sexo (M - Masculino, F - Feminino)</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="M"/>
+            <xs:enumeration value="F"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="birthDate" minOccurs="0" type="xs:date">
+        <xs:annotation>
+          <xs:documentation>Data de nascimento</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="stateSubscription" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Inscrição Estadual (PJ)</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="status" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Status do cliente (0 - Inativo, 1 - Ativo)</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:int">
+            <xs:enumeration value="0"/>
+            <xs:enumeration value="1"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="representativeNm" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Nome do representante (PJ)</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="customerGroupId" type="xs:long">
+        <xs:annotation>
+          <xs:documentation>Identificação do grupo</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="optIn" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Indica se o cliente quer receber ofertas por email</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="N"/>
+            <xs:enumeration value="Y"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="partnerOptIn" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Indica se o cliente quer receber ofertas de parceiros por email</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="N"/>
+            <xs:enumeration value="Y"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="smsOptIn" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Indica se o cliente quer receber ofertas por sms</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="N"/>
+            <xs:enumeration value="Y"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="smsTrkOptIn" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Indica se o cliente quer receber status do pedido (tracking) por sms</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="N"/>
+            <xs:enumeration value="Y"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="orderSummaryInfo" type="orderSummaryInfo" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Informações sobre pedido resumidas</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="phoneList" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="phone" type="phoneType" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="addressList" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="address" type="addressType" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="customerLoyalty" type="customerLoyalty" minOccurs="0" maxOccurs="unbounded">
+        <xs:annotation>
+          <xs:documentation>Informações sobre Loyalty</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="lastVisitedStore" type="xs:string" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Informações sobre a ultima loja visitada</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="newsletterOptout" type="xs:string" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Unsubscribe newsletter url</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="partnerNewsletterOptout" type="xs:string" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Unsubscribe partner newsletter url</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="extraEmailList" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="email" type="emailType" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="phoneType">
+    <xs:sequence>
+      <xs:element name="phoneId" type="xs:long">
+        <xs:annotation>
+          <xs:documentation>Identificação do telefone</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="phoneTp">
+        <xs:annotation>
+          <xs:documentation>Tipo do telefone ( 0-Casa [HOME], 1-Trabalho
+                            [OFFICE], 2-Celular [MOBILE] )</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:int">
+            <xs:enumeration value="0"/>
+            <xs:enumeration value="1"/>
+            <xs:enumeration value="2"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="countryCd" minOccurs="0" type="xs:long">
+        <xs:annotation>
+          <xs:documentation>Código de discagem do país</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="areaCd" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Código de discagem local</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="phoneNr" minOccurs="0" type="xs:long">
+        <xs:annotation>
+          <xs:documentation>Número do telefone</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="encryptedPhoneNr" type="xs:string" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Telefone encriptografado do cliente</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="extension" minOccurs="0" type="xs:long">
+        <xs:annotation>
+          <xs:documentation>Ramal</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="status">
+        <xs:annotation>
+          <xs:documentation>Status do telefone (0 - Inativo, 1 - Ativo)</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:int">
+            <xs:enumeration value="0"/>
+            <xs:enumeration value="1"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="createDate" type="xs:dateTime">
+        <xs:annotation>
+          <xs:documentation>Data de criação do telefone</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="updateDate" minOccurs="0" type="xs:dateTime">
+        <xs:annotation>
+          <xs:documentation>Data da última atualização do telefone</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="customerLoyalty">
+    <xs:sequence>
+      <xs:element name="affiliationId" type="xs:string" minOccurs="0"/>
+      <xs:element name="custLoyaltyId" type="xs:long"/>
+      <xs:element name="providerId" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="addressType">
+    <xs:sequence>
+      <xs:element name="addressId" type="xs:long">
+        <xs:annotation>
+          <xs:documentation>Identificação do endereço do cliente</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="addressTp">
+        <xs:annotation>
+          <xs:documentation>Tipo do endereço (0-Pessoal [PERSONAL], 1-Presente
+                            [GIFT])</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:int">
+            <xs:enumeration value="0"/>
+            <xs:enumeration value="1"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="streetType" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Tipo de Logradouro (Rua, Avenida, Estrada)</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="status">
+        <xs:annotation>
+          <xs:documentation>Status do endereço do cliente (0 - Inativo, 1 -
+                            Ativo)</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:int">
+            <xs:enumeration value="0"/>
+            <xs:enumeration value="1"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="recipientNm" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Nome do contato no endereço</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="address" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Endereço</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="addressNr" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Número do endereço</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="additionalInfo" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Informações adicionais</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="quarter" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Bairro</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="city" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Cidade</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="state" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Estado</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="countryId" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Identificação do País</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="postalCdIntl" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Código Postal Internacional</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="reference" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Referência de entrega</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="friendlyNm" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Nome amigável do endereço</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="createDate" minOccurs="0" type="xs:dateTime">
+        <xs:annotation>
+          <xs:documentation>Data de criação do endereço</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="postalCd" minOccurs="0" type="xs:long">
+        <xs:annotation>
+          <xs:documentation>Código Postal (CEP)</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="updateDate" minOccurs="0" type="xs:dateTime">
+        <xs:annotation>
+          <xs:documentation>Data da última atualização do telefone</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="addressExtra1" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Endereço adicional 1</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="addressExtra2" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Endereço adicional 2</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="buildingNm" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Número do prédio</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="floor" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Número do andar</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="digicode" minOccurs="0" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Senha do interfone</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="lift" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Indica se existe elevador</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="N"/>
+            <xs:enumeration value="Y"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="intercom" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Indica se existe interfone</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="N"/>
+            <xs:enumeration value="Y"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="emailType">
+    <xs:sequence>
+      <xs:element name="emailId" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Identificação do email</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="emailTp">
+        <xs:annotation>
+          <xs:documentation>Tipo do email ( 0-Casa [HOME], 1-Trabalho [WORK] )</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:int">
+            <xs:enumeration value="0"/>
+            <xs:enumeration value="1"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="email" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Email do cliente</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="encryptedEmail" type="xs:string" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Email encriptografado do cliente</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="status">
+        <xs:annotation>
+          <xs:documentation>Status do email (0 - Inativo, 1 - Ativo)</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:int">
+            <xs:enumeration value="0"/>
+            <xs:enumeration value="1"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="createDate" type="xs:dateTime">
+        <xs:annotation>
+          <xs:documentation>Data de criação do email</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="updateDate" minOccurs="0" type="xs:dateTime">
+        <xs:annotation>
+          <xs:documentation>Data da última atualização do email</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="orderSummaryInfo">
+    <xs:sequence>
+      <xs:element name="orderCount" minOccurs="0" type="xs:long">
+        <xs:annotation>
+          <xs:documentation>Indica a quantidade de pedidos fechados</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="orderTotal" minOccurs="0" type="xs:decimal">
+        <xs:annotation>
+          <xs:documentation>Indica o valor total dos pedidos fechados</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="customerList" type="customerList"/>
+  <xs:complexType name="customerList">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" ref="customer"/>
+    </xs:sequence>
+  </xs:complexType>
+</xs:schema>]]></con:content><con:type>http://www.w3.org/2001/XMLSchema</con:type></con:part></con:definitionCache><con:endpoints><con:endpoint>https://ws-b2b-hcp.infracommerce.com.br/B2BServices/Customer</con:endpoint></con:endpoints><con:operation id="82bc4905-da05-46b9-88f4-ca6c32034f4b" isOneWay="false" action="notifyCustomerCreation" name="notifyCustomerCreation" bindingOperationName="notifyCustomerCreation" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="38a2e510-02c5-47a3-a256-8551ff6f27ee" name="cliente_criado_ou_atualizado"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;entry key="Authorization" value="Basic dW5pbGV2ZXI6RGFnQDIwMTY=" xmlns="http://eviware.com/soapui/config"/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>${#Project#end_servico_customer}</con:endpoint><con:request><![CDATA[<soapenv:Envelope
+    xmlns:cli="http://www.accurate.com/acec/Customer"
+    xmlns:cus="http://www.accurate.com/acec/CustomerServices"
+    xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/">
+    <soapenv:Header/>
+    <soapenv:Body>
+        <cus:notifyCustomerCreationRequest>
+			<customer xmlns="http://www.accurate.com/acec/Customer">
+				<name>MUNICIPIO DE ABAIARA</name>
+				<email>thiago.santos@infracommerce.com.br</email>
+				<documentNr>7411531000116</documentNr>
+				<createDate>2017-01-06T17:24:09.964Z</createDate>
+				<stateSubscription/>
+				<representativeNm>Teste infracommerce</representativeNm>
+				<phoneList>
+					<phone>
+						<phoneTp>1</phoneTp>
+						<areaCd>11</areaCd>
+						<phoneNr>98521165</phoneNr>
+					</phone>
+					<phone>
+						<phoneTp>2</phoneTp>
+						<areaCd>11</areaCd>
+						<phoneNr>984563212</phoneNr>
+					</phone>
+				</phoneList>
+				<addressList>
+					<address>
+						<recipientNm>MUNICIPIO DE ABAIARA</recipientNm>
+						<address>R Expedito Oliveira Neves</address>
+						<addressNr>70</addressNr>
+						<additionalInfo>-</additionalInfo>
+						<quarter>Centro</quarter>
+						<city>Abaiara</city>
+						<state>CE</state>
+						<postalCd>63240000</postalCd>
+					</address>
+				</addressList>
+			</customer>
+        </cus:notifyCustomerCreationRequest>
+    </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:username/><con:password/><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="notifyCustomerCreation"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="5665cb33-1ba3-4c43-8754-05ab447d2a87" isOneWay="false" action="updateCustomer" name="updateCustomer (N/A)" bindingOperationName="updateCustomer" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/></con:operation></con:interface><con:interface xsi:type="con:WsdlInterface" id="78eec379-9b6d-46a1-be99-ada9f3d3d3af" wsaVersion="NONE" name="OrderServices" type="wsdl" bindingName="{http://www.accurate.com/acec/AcecBOSOAIntegration/BOOrderIntegration}BOOrderIntegrationBinding" soapVersion="1_1" anonymous="optional" definition="file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/ErpServices/OrderIntegration.wsdl" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:settings/><con:definitionCache type="TEXT" rootPart="file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/ErpServices/OrderIntegration.wsdl"><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/ErpServices/OrderIntegration.wsdl</con:url><con:content><![CDATA[<wsdl:definitions name="BOOrderIntegration" targetNamespace="http://www.accurate.com/acec/AcecBOSOAIntegration/BOOrderIntegration" xmlns:client="http://www.accurate.com/acec/AcecBOSOAIntegration/BOOrderIntegration" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/">
+  <wsdl:types>
+    <xsd:schema>
+      <xsd:import namespace="http://www.accurate.com/acec/AcecBOSOAIntegration/BOOrderIntegration" schemaLocation="schemas/BOOrderIntegration.xsd"/>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="integrateOrderRequestMessage">
+    <wsdl:part name="payload" element="client:integrateOrderRequest"/>
+  </wsdl:message>
+  <wsdl:message name="integrateOrderResponseMessage">
+    <wsdl:part name="payload" element="client:integrateOrderResponse"/>
+  </wsdl:message>
+  <wsdl:portType name="BOOrderIntegration">
+    <wsdl:operation name="integrateOrder">
+      <wsdl:input message="client:integrateOrderRequestMessage"/>
+      <wsdl:output message="client:integrateOrderResponseMessage"/>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="BOOrderIntegrationBinding" type="client:BOOrderIntegration">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="integrateOrder">
+      <soap:operation style="document" soapAction="integrateOrder"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="BOOrderIntegration">
+    <wsdl:port name="BOOrderIntegration" binding="client:BOOrderIntegrationBinding">
+      <soap:address location="http://comp300.acc.br:11110/soa-infra/services/default/AbacosOrderServices/BOOrderIntegration"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>]]></con:content><con:type>http://schemas.xmlsoap.org/wsdl/</con:type></con:part><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/ErpServices/schemas/BOOrderIntegration.xsd</con:url><con:content><![CDATA[<schema attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="http://www.accurate.com/acec/AcecBOSOAIntegration/BOOrderIntegration" xmlns="http://www.w3.org/2001/XMLSchema" xmlns:aceco="http://www.accurate.com/acec/order">
+  <import schemaLocation="../../DataModel/AcecOrder.xsd" namespace="http://www.accurate.com/acec/order"/>
+  <element name="integrateOrderRequest">
+    <complexType>
+      <sequence>
+        <element ref="aceco:order"/>
+      </sequence>
+    </complexType>
+  </element>
+  <element name="integrateOrderResponse">
+    <complexType>
+      <sequence>
+        <element name="status" type="string"/>
+        <element name="message" type="string"/>
+      </sequence>
+    </complexType>
+  </element>
+</schema>]]></con:content><con:type>http://www.w3.org/2001/XMLSchema</con:type></con:part><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/DataModel/AcecOrder.xsd</con:url><con:content><![CDATA[<!--@author: Wesley Akio Imamura - Accurate Software-->
+<schema attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="http://www.accurate.com/acec/order" jaxb:extensionBindingPrefixes="xjc" jaxb:version="1.0" xmlns:aceco="http://www.accurate.com/acec/order" xmlns="http://www.w3.org/2001/XMLSchema" xmlns:invoice="http://www.accurate.com/acec/InvoiceInfo" xmlns:jaxb="http://java.sun.com/xml/ns/jaxb" xmlns:xjc="http://java.sun.com/xml/ns/jaxb/xjc">
+  <import schemaLocation="AcecInvoiceInfo.xsd" namespace="http://www.accurate.com/acec/InvoiceInfo"/>
+  <!--IMPORTANTE: Quando for gerar as entidades JAXB desse XSD, 
+  deve-se gerar tambem as entidades do AcecInvoiceInfo.xsd no mesmo 
+  pacote JAR.
+  Para isso selecione ambos os arquivos quando executar o wizard
+  de geracao-->
+  <!--FORCE ALL CLASSES IMPLEMENTS SERIALIZABLE-->
+  <annotation>
+    <appinfo>
+      <jaxb:globalBindings generateIsSetMethod="true">
+        <xjc:serializable uid="1"/>
+      </jaxb:globalBindings>
+    </appinfo>
+  </annotation>
+  <element name="order" type="aceco:order"/>
+  <element name="deliveries" type="aceco:deliveries"/>
+  <complexType name="order">
+    <annotation>
+      <documentation>Pedido</documentation>
+    </annotation>
+    <sequence>
+      <element name="orderId" type="string">
+        <annotation>
+          <documentation>Id do pedido</documentation>
+        </annotation>
+      </element>
+      <element name="customerId" type="string">
+        <annotation>
+          <documentation>Id do cliente</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="partnerId" type="string">
+        <annotation>
+          <documentation>Id do parceiro</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="1" name="totalAmount" type="decimal">
+        <annotation>
+          <documentation>Valor total do pedido, já com descontos, frete, etc</documentation>
+        </annotation>
+      </element>
+      <element name="totalDiscountAmount" type="decimal">
+        <annotation>
+          <documentation>Valor total dos descontos aplicados ao Pedido</documentation>
+        </annotation>
+      </element>
+      <element name="totalLoyaltyCreditEarningAmount" type="decimal">
+        <annotation>
+          <documentation>Valor total dos créditos de loyalty do pedido</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="partnerOrderId" type="string">
+        <annotation>
+          <documentation>Id do pedido no parceiro</documentation>
+        </annotation>
+      </element>
+      <element name="purchaseDate" type="dateTime">
+        <annotation>
+          <documentation>Data e hora da geração do pedido</documentation>
+        </annotation>
+      </element>
+      <element name="visitorIp" type="string">
+        <annotation>
+          <documentation>IP do cliente</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="visitorId" type="string">
+        <annotation>
+          <documentation>Id para rastreamento de cliente anônimo (não autenticado)</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="salesOperatorId" type="string">
+        <annotation>
+          <documentation>Id do operador de venda</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="sessionCreationDate" type="dateTime">
+        <annotation>
+          <documentation>Data/Hora da criação da sessão</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="applicationVersion" type="string">
+        <annotation>
+          <documentation>Versão da aplicação que gerou o pedido</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="listId" type="string">
+        <annotation>
+          <documentation>Identificador da lista que originou o pedido (lista de casamento, desejos, etc)</documentation>
+        </annotation>
+      </element>
+      <element name="saleChannel" type="string">
+        <annotation>
+          <documentation>Canal de venda</documentation>
+        </annotation>
+      </element>
+      <element name="shopId" type="string">
+        <annotation>
+          <documentation>Identificador da loja fisica</documentation>
+        </annotation>
+      </element>
+      <element name="leader" type="string">
+        <annotation>
+          <documentation>Lider da loja fisica</documentation>
+        </annotation>
+      </element>
+      <element name="orderType">
+        <annotation>
+          <documentation>Tipo do pedido (normal, presenteado, outros)</documentation>
+        </annotation>
+        <simpleType>
+          <restriction base="string">
+            <enumeration value="NORMAL"/>
+            <enumeration value="PRESENT"/>
+            <enumeration value="OTHER"/>
+          </restriction>
+        </simpleType>
+      </element>
+      <element minOccurs="0" name="brandId" type="string">
+        <annotation>
+          <documentation>Id da marca</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="storeId" type="string">
+        <annotation>
+          <documentation>Id da loja</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="orderMasterId" type="string">
+        <annotation>
+          <documentation>Id do pedido mestre</documentation>
+        </annotation>
+      </element>
+      <element name="deliveries" type="aceco:deliveries">
+        <annotation>
+          <documentation>Lista de entregas</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="orderPropertyList">
+        <complexType>
+          <sequence>
+            <element maxOccurs="unbounded" name="orderProperty" type="aceco:orderProperty"/>
+          </sequence>
+        </complexType>
+      </element>
+      <element name="customer" type="aceco:customer">
+        <annotation>
+          <documentation>Endereço de cobrança, endereço principal do cliente</documentation>
+        </annotation>
+      </element>
+      <element name="billingAddress" type="aceco:address">
+        <annotation>
+          <documentation>Endereço de cobrança, endereço principal do cliente</documentation>
+        </annotation>
+      </element>
+      <element name="paymentList">
+        <annotation>
+          <documentation>Informações de meios de pagamento utilizados nesse pedido</documentation>
+        </annotation>
+        <complexType>
+          <sequence>
+            <element maxOccurs="unbounded" name="payment" type="aceco:payment">
+              <annotation>
+                <documentation>Pagamento específico</documentation>
+              </annotation>
+            </element>
+          </sequence>
+        </complexType>
+      </element>
+      <element minOccurs="0" name="freightChargedAmount" type="decimal">
+        <annotation>
+          <documentation>Valor final do frete</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="freightActualAmount" type="decimal">
+        <annotation>
+          <documentation>Valor nominal do frete (sem descontos e abatimentos, com margem comercial)</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="freightCommercialAmount" type="decimal">
+        <annotation>
+          <documentation>Valor somente da margem comercial</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="countDistinctSku" type="integer">
+        <annotation>
+          <documentation>Número de sku distintos no fechamento de pedido</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="orderOwnerTp" type="integer">
+        <annotation>
+          <documentation>Owner of the Order - 1 (Default - Order from Ckout) - 2 (External - Order integrated by WS)</documentation>
+        </annotation>
+      </element>
+      <element name="shopInfo" type="aceco:shopInfo" minOccurs="0">
+        <annotation>
+          <documentation>Shop info</documentation>
+        </annotation>
+      </element>
+    </sequence>
+  </complexType>
+  <complexType name="orderLine">
+    <annotation>
+      <documentation>Linha do pedido</documentation>
+    </annotation>
+    <sequence>
+      <element name="orderLineId" type="string">
+        <annotation>
+          <documentation>Id da linha do pedido</documentation>
+        </annotation>
+      </element>
+      <element name="sku" type="string">
+        <annotation>
+          <documentation>SKU do produto</documentation>
+        </annotation>
+      </element>
+      <element name="skuIdOrigin" type="string">
+        <annotation>
+          <documentation>SKU Origem do produto</documentation>
+        </annotation>
+      </element>
+      <element name="skuType" type="string">
+        <annotation>
+          <documentation>Tipo do produto</documentation>
+        </annotation>
+      </element>
+      <element name="quantity" type="int">
+        <annotation>
+          <documentation>Quantidade de itens nessa linha</documentation>
+        </annotation>
+      </element>
+      <element name="measureUnit" type="string">
+        <annotation>
+          <documentation>Unidade de medida do produto (PIECE, KG, L)</documentation>
+        </annotation>
+      </element>
+      <element name="catalogListPrice" type="decimal">
+        <annotation>
+          <documentation>Valor unitário do produto no catálogo</documentation>
+        </annotation>
+      </element>
+      <element name="listPrice" type="decimal">
+        <annotation>
+          <documentation>Valor unitário de catálogo do produto</documentation>
+        </annotation>
+      </element>
+      <element name="salePrice" type="decimal">
+        <annotation>
+          <documentation>Valor unitário de venda do produto</documentation>
+        </annotation>
+      </element>
+      <element name="replenishmentInfo" type="aceco:replenishmentInfo" minOccurs="0">
+        <annotation>
+          <documentation>Lista de informações do stock</documentation>
+        </annotation>
+      </element>
+      <element name="unconditionalDiscountAmount" type="decimal">
+        <annotation>
+          <documentation>Valor total dos descontos incondicionais aplicados à linha</documentation>
+        </annotation>
+      </element>
+      <element name="conditionalDiscountAmount" type="decimal">
+        <annotation>
+          <documentation>Valor total dos descontos condicionais aplicados à linha</documentation>
+        </annotation>
+      </element>
+      <element name="roundingDiscountAmount" type="decimal">
+        <annotation>
+          <documentation>Valor total dos arredondamentos de descontos aplicados à linha</documentation>
+        </annotation>
+      </element>
+      <element name="loyaltyCreditEarningAmount" type="decimal">
+        <annotation>
+          <documentation>Valor total de créditos de loyalty da linha</documentation>
+        </annotation>
+      </element>
+      <element name="roundingLoyaltyCreditEarningAmount" type="decimal">
+        <annotation>
+          <documentation>Valor total dos arredondamentos de créditos de loyalty da linha</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="promotionList">
+        <annotation>
+          <documentation>Lista de promoções aplicadas para essa linha</documentation>
+        </annotation>
+        <complexType>
+          <sequence>
+            <element maxOccurs="unbounded" name="promotion" type="aceco:promotion">
+              <annotation>
+                <documentation>Lista de promoções aplicacadas</documentation>
+              </annotation>
+            </element>
+          </sequence>
+        </complexType>
+      </element>
+      <element minOccurs="0" name="loyaltyCreditList">
+        <annotation>
+          <documentation>Lista de créditos do programa de fidelidade para essa linha</documentation>
+        </annotation>
+        <complexType>
+          <sequence>
+            <element maxOccurs="unbounded" name="loyaltyCredit" type="aceco:loyaltyCredit">
+              <annotation>
+                <documentation>Lista de Créditos do programa de fidelidade aplicacadas</documentation>
+              </annotation>
+            </element>
+          </sequence>
+        </complexType>
+      </element>
+      <element name="freight" type="aceco:freight">
+        <annotation>
+          <documentation>Informações de frete</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="leadTime" type="int">
+        <annotation>
+          <documentation>Prazo que o fornecedor leva para entregar a mercadoria ao CD</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="giftCard" type="aceco:giftCard">
+        <annotation>
+          <documentation>Dados do cartão de presente</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="giftWrap" type="aceco:giftWrap">
+        <annotation>
+          <documentation>Dados de embalagem para presente</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="kitSkuId" type="string">
+        <annotation>
+          <documentation>SKU do kit, caso essa linha seja parte de um</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="kitSkuName" type="string">
+        <annotation>
+          <documentation>Nome do kit, caso essa linha seja parte de um</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="kitQuantity" type="int">
+        <annotation>
+          <documentation>Quantidade de kits, caso essa linha seja parte de um</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="reference">
+        <annotation>
+          <documentation>Lista de referência cruzada: sku x garantia, garantia x sku, sku x brinde, brinde x sku</documentation>
+        </annotation>
+        <complexType>
+          <sequence>
+            <element maxOccurs="unbounded" name="skuId" type="string">
+              <annotation>
+                <documentation>Sku de referência</documentation>
+              </annotation>
+            </element>
+          </sequence>
+        </complexType>
+      </element>
+      <element minOccurs="0" name="catalogId" type="string">
+        <annotation>
+          <documentation>Id do catálogo que originou a adição do produto na sacola</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="catalogReference" type="string">
+        <annotation>
+          <documentation>Referência a posição do produto no catálogo</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="orderLinePropertyList">
+        <complexType>
+          <sequence>
+            <element maxOccurs="unbounded" name="orderLineProperty" type="aceco:orderLineProperty"/>
+          </sequence>
+        </complexType>
+      </element>
+      <element name="inventoryType" type="string">
+        <annotation>
+          <documentation>Tipo da reserva</documentation>
+        </annotation>
+      </element>
+      <element name="service" type="boolean">
+        <annotation>
+          <documentation>Se é um serviço ou não</documentation>
+        </annotation>
+      </element>
+      <element name="skuName" type="string">
+        <annotation>
+          <documentation>Nome do sku</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="productBrandName" type="string">
+        <annotation>
+          <documentation>Nome da marca do produto</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="itemTotalFinancialExpense" type="decimal">
+        <annotation>
+          <documentation>Valor total das despesas financeira do item (juros). Valor não setado pelo Checkout</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="itemLevelList">
+        <annotation>
+          <documentation>Lista de Categoria principal(main) do Site(vendas) para esse Item</documentation>
+        </annotation>
+        <complexType>
+          <sequence>
+            <element maxOccurs="unbounded" name="itemLevel" type="aceco:level">
+              <annotation>
+                <documentation>Lista de Categoria principal(main) do Site(vendas) para esse Item</documentation>
+              </annotation>
+            </element>
+          </sequence>
+        </complexType>
+      </element>
+      <element minOccurs="0" name="itemLevelErpList">
+        <annotation>
+          <documentation>Lista de Categoria principal(main) do Site(vendas) para esse Item</documentation>
+        </annotation>
+        <complexType>
+          <sequence>
+            <element maxOccurs="unbounded" name="itemLevel" type="aceco:level">
+              <annotation>
+                <documentation>Lista de Categoria principal(main) do Site(vendas) para esse Item</documentation>
+              </annotation>
+            </element>
+          </sequence>
+        </complexType>
+      </element>
+    </sequence>
+  </complexType>
+  <element name="replenishment" type="aceco:replenishmentInfo"/>
+  <complexType name="replenishmentInfo">
+    <sequence minOccurs="1">
+      <element name="quantity" type="string"/>
+      <element name="stockStartDate" type="dateTime"/>
+    </sequence>
+  </complexType>
+  <element name="tracking" type="aceco:tracking"/>
+  <complexType name="tracking">
+    <annotation>
+      <documentation>Tracking</documentation>
+    </annotation>
+    <sequence>
+      <element minOccurs="0" name="trackingId" type="string">
+        <annotation>
+          <documentation>Id do tracking</documentation>
+        </annotation>
+      </element>
+      <element name="trackingCode" type="string">
+        <annotation>
+          <documentation>Codigo do tracking</documentation>
+        </annotation>
+      </element>
+      <element name="trackingDate" type="dateTime">
+        <annotation>
+          <documentation>Data e hora do tracking</documentation>
+        </annotation>
+      </element>
+      <element name="trackingStep" type="string">
+        <annotation>
+          <documentation>Passo do tracking</documentation>
+        </annotation>
+      </element>
+      <element name="trackingTitle" type="string">
+        <annotation>
+          <documentation>Título do tracking</documentation>
+        </annotation>
+      </element>
+      <element name="trackingMessage" type="string">
+        <annotation>
+          <documentation>Mensagem do tracking</documentation>
+        </annotation>
+      </element>
+      <element name="trackingStepStatus" type="string">
+        <annotation>
+          <documentation>Status do Passo do tracking</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="adjustedDeliveryDt" type="dateTime">
+        <annotation>
+          <documentation>Data atualizada de entrega</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="carrierURL" type="string">
+        <annotation>
+          <documentation>URL para consulta do pedido na transportadora</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="invoiceURL" type="string">
+        <annotation>
+          <documentation>URL para recuperação da nota fiscal</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" ref="invoice:invoiceInfo">
+        <annotation>
+          <documentation>Informações referentes a nota fiscal.</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="trackingPropertyList">
+        <complexType>
+          <sequence>
+            <element maxOccurs="unbounded" name="trackingProperty" type="aceco:trackingProperty"/>
+          </sequence>
+        </complexType>
+      </element>
+    </sequence>
+  </complexType>
+  <element name="skuDeliveryTracking" type="aceco:skuDeliveryTracking"/>
+  <complexType name="skuDeliveryTracking">
+    <annotation>
+      <documentation>Sku Tracking for a given order</documentation>
+    </annotation>
+    <sequence>
+      <element minOccurs="1" name="skuId" type="string">
+        <annotation>
+          <documentation>SKU ID</documentation>
+        </annotation>
+      </element>
+      <element name="skuName" type="string">
+        <annotation>
+          <documentation>Nome do SKU</documentation>
+        </annotation>
+      </element>
+      <element name="preparedQt" type="long">
+        <annotation>
+          <documentation>Quantidade preparada e pronta para despacho/retirada</documentation>
+        </annotation>
+      </element>
+      <element name="unitPrice" type="decimal" minOccurs="0">
+        <annotation>
+          <documentation>Valor unitário</documentation>
+        </annotation>
+      </element>
+      <element name="totalPrice" type="decimal" minOccurs="0">
+        <annotation>
+          <documentation>Valor total</documentation>
+        </annotation>
+      </element>
+    </sequence>
+  </complexType>
+  <complexType name="giftWrap">
+    <annotation>
+      <documentation>Embalagem de Presente</documentation>
+    </annotation>
+    <sequence>
+      <element name="from" type="string">
+        <annotation>
+          <documentation>Nome "De:" na embalagem de presente</documentation>
+        </annotation>
+      </element>
+      <element name="to" type="string">
+        <annotation>
+          <documentation>Nome "Para:" na embalagem de presente</documentation>
+        </annotation>
+      </element>
+      <element name="giftWrapType" type="string">
+        <annotation>
+          <documentation>tipo de embalagem</documentation>
+        </annotation>
+      </element>
+      <element name="giftWrapPrice" type="decimal">
+        <annotation>
+          <documentation>Valor de venda da embalagem. (Para a integração valor da despesa do item)</documentation>
+        </annotation>
+      </element>
+    </sequence>
+  </complexType>
+  <complexType name="giftCard">
+    <annotation>
+      <documentation>Cartão de presente</documentation>
+    </annotation>
+    <sequence>
+      <element name="from" type="string">
+        <annotation>
+          <documentation>Nome "De:" no cartão</documentation>
+        </annotation>
+      </element>
+      <element name="to" type="string">
+        <annotation>
+          <documentation>Nome "Para:" no cartão</documentation>
+        </annotation>
+      </element>
+      <element name="message" type="string">
+        <annotation>
+          <documentation>Mensagem no cartão</documentation>
+        </annotation>
+      </element>
+    </sequence>
+  </complexType>
+  <element name="abstractPayment" type="aceco:abstractPayment">
+    <annotation>
+      <documentation>Informações de pagamento geral</documentation>
+    </annotation>
+  </element>
+  <complexType name="abstractPayment">
+    <annotation>
+      <documentation>Dados de pagamento genéricos</documentation>
+    </annotation>
+    <sequence>
+      <element name="paymentId" type="string">
+        <annotation>
+          <documentation>Id do pagamento sequencial.</documentation>
+        </annotation>
+      </element>
+      <element name="transactionId" type="string">
+        <annotation>
+          <documentation>Transaction Id</documentation>
+        </annotation>
+      </element>
+      <element name="paymentType" type="string">
+        <annotation>
+          <documentation>Tipos de pagamento (CREDIT_CARD, BILL, VOUCHER, FINANCE, etc )</documentation>
+        </annotation>
+      </element>
+      <element name="paymentKey" type="string">
+        <annotation>
+          <documentation>ID de Pagamentos, Ex VISA, DEBT</documentation>
+        </annotation>
+      </element>
+      <element name="documentNumber" type="string">
+        <annotation>
+          <documentation>Número de referência(código voucher, número financiamento)</documentation>
+        </annotation>
+      </element>
+      <element name="value" type="decimal">
+        <annotation>
+          <documentation>Valor do pagamento</documentation>
+        </annotation>
+      </element>
+      <element name="interestRate" type="decimal">
+        <annotation>
+          <documentation>Taxa de juros</documentation>
+        </annotation>
+      </element>
+      <element name="interestAmount" type="decimal">
+        <annotation>
+          <documentation>Valor absoluto dos juros</documentation>
+        </annotation>
+      </element>
+      <element name="dueDate" type="dateTime">
+        <annotation>
+          <documentation>Data de vencimento</documentation>
+        </annotation>
+      </element>
+      <element name="status" type="string">
+        <annotation>
+          <documentation>Estado do pagamento</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="bankCode" type="integer">
+        <annotation>
+          <documentation>Código do banco</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="agencyCode" type="integer">
+        <annotation>
+          <documentation>Código da agência</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="accountNumber" type="integer">
+        <annotation>
+          <documentation>Código da conta corrente</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="paymentPropertyList">
+        <complexType>
+          <sequence>
+            <element maxOccurs="unbounded" name="paymentProperty" type="aceco:paymentProperty"/>
+          </sequence>
+        </complexType>
+      </element>
+    </sequence>
+  </complexType>
+  <!--Fim Abstract Payment-->
+  <complexType name="payment">
+    <choice>
+      <element ref="aceco:abstractPayment"/>
+      <element ref="aceco:creditCardPayment"/>
+      <element ref="aceco:cieloPayment"/>
+      <element ref="aceco:sipsPayment"/>
+    </choice>
+  </complexType>
+  <!--Pagamento com cartao de Credito-->
+  <element name="creditCardPayment" type="aceco:creditCardPayment">
+    <annotation>
+      <documentation>Informações de pagamento com cartão de crédito</documentation>
+    </annotation>
+  </element>
+  <complexType name="creditCardPayment">
+    <complexContent mixed="false">
+      <extension base="aceco:abstractPayment">
+        <sequence>
+          <element name="cardHoldersName" type="string">
+            <annotation>
+              <documentation>Nome exatamente como escrito no cartão</documentation>
+            </annotation>
+          </element>
+          <element name="brand" type="string">
+            <annotation>
+              <documentation>Bandeira</documentation>
+            </annotation>
+          </element>
+          <element name="numberOfInstallments" type="integer">
+            <annotation>
+              <documentation>Número de parcelas</documentation>
+            </annotation>
+          </element>
+          <element name="encriptedCreditCardNumber" type="string">
+            <annotation>
+              <documentation>Número criptografado do cartão de crédito</documentation>
+            </annotation>
+          </element>
+          <element name="encriptedExpirationDate" type="string">
+            <annotation>
+              <documentation>Número criptografado da data de vencimento do cartão de crédito. Formato do valor descriptografado mm/aaaa. Exemplo: 10/2009</documentation>
+            </annotation>
+          </element>
+          <element minOccurs="0" name="encriptedCardSecurityCode" type="string">
+            <annotation>
+              <documentation>Número criptografado do código de segurança do cartão</documentation>
+            </annotation>
+          </element>
+          <element name="maskedCreditCardNumber" type="string">
+            <annotation>
+              <documentation>Número com mascara do cartão de crédito 6Dig - 999999*******</documentation>
+            </annotation>
+          </element>
+          <element minOccurs="1" name="cardVerificationCode">
+            <annotation>
+              <documentation>Situação do código de segurança</documentation>
+            </annotation>
+            <simpleType>
+              <restriction base="integer">
+                <enumeration value="1">
+                  <annotation>
+                    <documentation>Capturado</documentation>
+                  </annotation>
+                </enumeration>
+                <enumeration value="2">
+                  <annotation>
+                    <documentation>Ilegível</documentation>
+                  </annotation>
+                </enumeration>
+                <enumeration value="3">
+                  <annotation>
+                    <documentation>Ausente</documentation>
+                  </annotation>
+                </enumeration>
+              </restriction>
+            </simpleType>
+          </element>
+        </sequence>
+      </extension>
+    </complexContent>
+  </complexType>
+  <!--FIM Pagamento com cartao de Credito-->
+  <!--Pagamento Cielo (verified By Visa)-->
+  <element name="cieloPayment" type="aceco:cieloPayment">
+    <annotation>
+      <documentation>Informações de pagamento pela Cielo (cartão de débito)</documentation>
+    </annotation>
+  </element>
+  <complexType name="cieloPayment">
+    <complexContent mixed="false">
+      <extension base="aceco:abstractPayment">
+        <sequence>
+          <element name="approvalCode" type="integer">
+            <annotation>
+              <documentation>Código de aprovação da Cielo</documentation>
+            </annotation>
+          </element>
+          <element name="approvalDateTime" type="dateTime">
+            <annotation>
+              <documentation>Data/hora da aprovação</documentation>
+            </annotation>
+          </element>
+          <element name="eci" type="integer">
+            <annotation>
+              <documentation>Eletronic Commerce Indicator: indicador de nível de segurança da transação</documentation>
+            </annotation>
+          </element>
+          <element name="lr" type="integer">
+            <annotation>
+              <documentation>Código do motivo da aprovação na Cielo</documentation>
+            </annotation>
+          </element>
+          <element name="arp" type="string">
+            <annotation>
+              <documentation>Código de aprovação na Cielo</documentation>
+            </annotation>
+          </element>
+          <element name="pan" type="string">
+            <annotation>
+              <documentation/>
+            </annotation>
+          </element>
+          <element name="nsu" type="string">
+            <annotation>
+              <documentation>Número sequencial de aprovação</documentation>
+            </annotation>
+          </element>
+          <element name="cardHoldersName" type="string">
+            <annotation>
+              <documentation>Nome exatamente como escrito no cartão</documentation>
+            </annotation>
+          </element>
+          <element name="brand" type="string">
+            <annotation>
+              <documentation>Bandeira</documentation>
+            </annotation>
+          </element>
+          <element name="encriptedCardNumber" type="string">
+            <annotation>
+              <documentation>Número criptografado do cartão de débito</documentation>
+            </annotation>
+          </element>
+          <element name="encriptedExpirationDate" type="string">
+            <annotation>
+              <documentation>Número criptografado da data de vencimento do cartão de débito. Formato do valor descriptografado mm/aaaa. Exemplo: 10/2009</documentation>
+            </annotation>
+          </element>
+          <element minOccurs="0" name="encriptedCardSecurityCode" type="string">
+            <annotation>
+              <documentation>Número criptografado do código de segurança do cartão</documentation>
+            </annotation>
+          </element>
+          <element name="maskedCardNumber" type="string">
+            <annotation>
+              <documentation>Número com mascara do cartão de débito 6Dig - 999999*******</documentation>
+            </annotation>
+          </element>
+          <element minOccurs="1" name="cardVerificationCode">
+            <annotation>
+              <documentation>Situação do código de segurança</documentation>
+            </annotation>
+            <simpleType>
+              <restriction base="integer">
+                <enumeration value="1">
+                  <annotation>
+                    <documentation>Capturado</documentation>
+                  </annotation>
+                </enumeration>
+                <enumeration value="2">
+                  <annotation>
+                    <documentation>Ilegível</documentation>
+                  </annotation>
+                </enumeration>
+                <enumeration value="3">
+                  <annotation>
+                    <documentation>Ausente</documentation>
+                  </annotation>
+                </enumeration>
+              </restriction>
+            </simpleType>
+          </element>
+        </sequence>
+      </extension>
+    </complexContent>
+  </complexType>
+  <!--FIM Pagamento Cielo (verified By Visa)-->
+  <!--SIPS Payment (ATOS)-->
+  <element name="sipsPayment" type="aceco:sipsPayment">
+    <annotation>
+      <documentation>ATOS SIPS Payment</documentation>
+    </annotation>
+  </element>
+  <complexType name="sipsPayment">
+    <complexContent mixed="false">
+      <extension base="aceco:abstractPayment">
+        <sequence>
+          <element name="authorizationId" type="string">
+            <annotation>
+              <documentation>Payment authorization code</documentation>
+            </annotation>
+          </element>
+          <element name="bankResponseCode" type="integer">
+            <annotation>
+              <documentation>Bank authorization response code</documentation>
+            </annotation>
+          </element>
+          <element name="maskedCreditCardNumber" type="string">
+            <annotation>
+              <documentation>Masked Credit Card Number - XXXX**********YY</documentation>
+            </annotation>
+          </element>
+          <element name="cvvFlag" type="integer">
+            <annotation>
+              <documentation>Field returned in the response in the case of a payment with a card having a check number. Refer to APPENDIX B.</documentation>
+            </annotation>
+          </element>
+          <element name="cvvResponseCode" type="string">
+            <annotation>
+              <documentation>Field returned in the response in the case of a payment with a card having a check number. Refer to APPENDIX B.</documentation>
+            </annotation>
+          </element>
+          <element name="paymentCertificate" type="string">
+            <annotation>
+              <documentation>Field returned in the response in case an authorisation request is accepted. The value in this field is calculated from the elements of the transaction and certifies that the authorisation request has been processed by SIPS.</documentation>
+            </annotation>
+          </element>
+          <element name="paymentDateTime" type="dateTime">
+            <annotation>
+              <documentation>Data/hora do pagamento</documentation>
+            </annotation>
+          </element>
+          <element name="billingType" type="string">
+            <annotation>
+              <documentation>Tipo do pagamento - CB, VISA, MASTERCARD, PASSCARD, PASSMASTERCARD, AMEX</documentation>
+            </annotation>
+          </element>
+          <element name="responseCode" type="string">
+            <annotation>
+              <documentation>Field returned in the response and containing the code of the SIPS Server’s response. Refer to APPENDIX G.</documentation>
+            </annotation>
+          </element>
+          <element name="transactionCondition" type="string">
+            <annotation>
+              <documentation>Contains the payment authentication result. 3D_SUCCESS, 3D_FAILURE, 3D_ERROR, 3D_NOTENROLLED, 3D_ATTEMPT, SSL. Refer to APPENDIX J</documentation>
+            </annotation>
+          </element>
+          <element name="currencyCode" type="string">
+            <annotation>
+              <documentation>Codigo da moeda de pagamento baseado no ISO-4217 - Alpha 3. Ex: EUR, USD, BRL</documentation>
+            </annotation>
+          </element>
+          <element name="transmitionDateTime" type="dateTime">
+            <annotation>
+              <documentation>Data/hora da transmissao</documentation>
+            </annotation>
+          </element>
+        </sequence>
+      </extension>
+    </complexContent>
+  </complexType>
+  <!--FIM SIPS Payment (ATOS)-->
+  <!--FRETE-->
+  <complexType name="freight">
+    <sequence>
+      <element minOccurs="0" name="chargedAmount" type="decimal">
+        <annotation>
+          <documentation>Valor final do frete</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="actualAmount" type="decimal">
+        <annotation>
+          <documentation>Valor nominal do frete (sem descontos e abatimentos, com margem comercial)</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="commercialAmount" type="decimal">
+        <annotation>
+          <documentation>Valor somente da MargemComercial</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="freightTime" type="integer">
+        <annotation>
+          <documentation>Tempo de frete em dias</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="pickupLeadTime" type="integer">
+        <annotation>
+          <documentation>Tempo de CD em dias</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="logisticContract" type="string">
+        <annotation>
+          <documentation>Contrato logístico</documentation>
+        </annotation>
+      </element>
+      <element name="expectedDeliveryDate" type="date">
+        <annotation>
+          <documentation>Data da entrega prometida</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="adjustedDeliveryDate" type="date">
+        <annotation>
+          <documentation>Data da entrega ajustada (ajustada na saída do caminhão)</documentation>
+        </annotation>
+      </element>
+    </sequence>
+  </complexType>
+  <!--FIM FRETE-->
+  <complexType name="deliveries">
+    <sequence>
+      <element minOccurs="0" maxOccurs="unbounded" name="delivery" type="aceco:delivery">
+        <annotation>
+          <documentation>Lista de entregas</documentation>
+        </annotation>
+      </element>
+    </sequence>
+  </complexType>
+  <complexType name="delivery">
+    <sequence>
+      <element name="deliveryId" type="string">
+        <annotation>
+          <documentation>Identificador único de entrega, composto a partir do identificador do pedido. Para pedido nro 01-123, nro de entrega é 01-123-1, 01-123-2, etc.</documentation>
+        </annotation>
+      </element>
+      <element name="orderId" type="string">
+        <annotation>
+          <documentation>ID do pedido dessa entrega. Redundante para permitir trafegar a entrega de maneira independente</documentation>
+        </annotation>
+      </element>
+      <element name="deliveryType" type="string">
+        <annotation>
+          <documentation>Tipo da entrega (normal, expressa, econômica, garantida, agendada, etc.)</documentation>
+        </annotation>
+      </element>
+      <element name="relatedDeliveryId" type="string">
+        <annotation>
+          <documentation>ID da entrega relacionada (por exemplo o ID da entrega cancelada com essa nova entrega)</documentation>
+        </annotation>
+      </element>
+      <element name="status" type="string">
+        <annotation>
+          <documentation>Estado da entrega</documentation>
+        </annotation>
+      </element>
+      <element name="totalAmount" type="decimal">
+        <annotation>
+          <documentation>Valor total da entrega, já com descontos, frete, etc.</documentation>
+        </annotation>
+      </element>
+      <element name="totalDiscountAmount" type="decimal">
+        <annotation>
+          <documentation>Valor total dos descontos aplicados à entrega</documentation>
+        </annotation>
+      </element>
+      <element name="discountRoundingAmount" type="decimal">
+        <annotation>
+          <documentation>Valor dos arredondamentos de descontos aplicados à entrega - Não é o somatório de todos os arredondamentos de linha, mas sim os arredondamentos entre várias entregas de um pedido. Pedido com uma única entrega sempre tem esse valor como ZERO</documentation>
+        </annotation>
+      </element>
+      <element name="totalLoyaltyCreditEarningAmount" type="decimal">
+        <annotation>
+          <documentation>Valor total dos creditos de loyalty da entrega</documentation>
+        </annotation>
+      </element>
+      <element name="loyaltyCreditEarningRoundingAmount" type="decimal">
+        <annotation>
+          <documentation>Valor dos arredondamentos de créditos de loyalty da entrega - Não é o somatório de todos os arredondamentos de linha, mas sim os arredondamentos entre várias entregas de um pedido. Pedido com uma única entrega sempre tem esse valor como ZERO</documentation>
+        </annotation>
+      </element>
+      <element name="billingAddressId" type="string">
+        <annotation>
+          <documentation>ID do endereço de cobrança do cliente para esta entrega</documentation>
+        </annotation>
+      </element>
+      <element name="deliveryAddressId" type="string">
+        <annotation>
+          <documentation>ID do endereço de entrega do cliente para esta entrega</documentation>
+        </annotation>
+      </element>
+      <element name="orderLineList">
+        <annotation>
+          <documentation>Lista de itens da entrega</documentation>
+        </annotation>
+        <complexType>
+          <sequence>
+            <element maxOccurs="unbounded" name="orderLine" type="aceco:orderLine">
+              <annotation>
+                <documentation>Linha da entrega</documentation>
+              </annotation>
+            </element>
+          </sequence>
+        </complexType>
+      </element>
+      <element name="trackingList">
+        <annotation>
+          <documentation>Lista de tracking</documentation>
+        </annotation>
+        <complexType>
+          <sequence>
+            <element maxOccurs="unbounded" name="tracking" type="aceco:tracking">
+              <annotation>
+                <documentation>Tracking</documentation>
+              </annotation>
+            </element>
+          </sequence>
+        </complexType>
+      </element>
+      <element name="skuDeliveryTrackingList">
+        <annotation>
+          <documentation>Lista de trackings dos sku dessa entrega</documentation>
+        </annotation>
+        <complexType>
+          <sequence>
+            <element maxOccurs="unbounded" name="skuDeliveryTracking" type="aceco:skuDeliveryTracking">
+              <annotation>
+                <documentation>Tracking de sku desta entrega</documentation>
+              </annotation>
+            </element>
+          </sequence>
+        </complexType>
+      </element>
+      <element name="freightAmount" type="aceco:freight">
+        <annotation>
+          <documentation>Informações de valores do frete para a entrega</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="1" name="wareHouseId" type="integer">
+        <annotation>
+          <documentation>Código da filial</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="1" name="wareHouseCNPJ" type="long">
+        <annotation>
+          <documentation>CNPJ da filial</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="invoiceNumber" type="string">
+        <annotation>
+          <documentation>Número da nota fiscal</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="invoiceSeries" type="string">
+        <annotation>
+          <documentation>Número de série da nota fiscal</documentation>
+        </annotation>
+      </element>
+      <element name="carrierCode" type="string">
+        <annotation>
+          <documentation>Este atributo deve conter o CNPJ da transportadora</documentation>
+        </annotation>
+      </element>
+      <element name="deliveryAddress" type="aceco:address">
+        <annotation>
+          <documentation>Endereço de Entrega</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="scheduledPeriod" type="string">
+        <annotation>
+          <documentation>Período da entrega agendada</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="scheduledDate" type="dateTime">
+        <annotation>
+          <documentation>Data da entrega agendada</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="deliveryPropertyList">
+        <complexType>
+          <sequence>
+            <element maxOccurs="unbounded" name="deliveryProperty" type="aceco:deliveryProperty"/>
+          </sequence>
+        </complexType>
+      </element>
+      <element name="slotInfo" type="aceco:slotInfo" minOccurs="0">
+        <annotation>
+          <documentation>Slot info</documentation>
+        </annotation>
+      </element>
+    </sequence>
+  </complexType>
+  <complexType name="customer">
+    <sequence>
+      <element name="customerId" type="string">
+        <annotation>
+          <documentation>Identificação do cliente</documentation>
+        </annotation>
+      </element>
+      <element name="documentNumber" type="string">
+        <annotation>
+          <documentation>Número do CPF/CNPJ</documentation>
+        </annotation>
+      </element>
+      <element name="customerClassification" type="string">
+        <annotation>
+          <documentation>Classificação do cliente (normal, VIP, crítico, etc)</documentation>
+        </annotation>
+      </element>
+      <element name="customerType">
+        <annotation>
+          <documentation>Tipo do cliente (0-PF, 1-PJ)</documentation>
+        </annotation>
+        <simpleType>
+          <restriction base="string">
+            <enumeration value="0"/>
+            <enumeration value="1"/>
+          </restriction>
+        </simpleType>
+      </element>
+      <element name="name" type="string">
+        <annotation>
+          <documentation>Nome do cliente</documentation>
+        </annotation>
+      </element>
+      <element name="lastName" type="string">
+        <annotation>
+          <documentation>Sobrenome do cliente</documentation>
+        </annotation>
+      </element>
+      <element name="email" type="string">
+        <annotation>
+          <documentation>Email do cliente</documentation>
+        </annotation>
+      </element>
+      <element name="phoneMobile" type="string">
+        <annotation>
+          <documentation>Telefone celular</documentation>
+        </annotation>
+      </element>
+      <element name="phoneHome" type="string">
+        <annotation>
+          <documentation>Telefone da casa</documentation>
+        </annotation>
+      </element>
+      <element name="phoneOffice" type="string">
+        <annotation>
+          <documentation>Telefone do trabalho</documentation>
+        </annotation>
+      </element>
+      <element name="gender">
+        <annotation>
+          <documentation>Sexo (M - Masculino, F - Feminino)</documentation>
+        </annotation>
+        <simpleType>
+          <restriction base="string">
+            <enumeration value="M"/>
+            <enumeration value="F"/>
+          </restriction>
+        </simpleType>
+      </element>
+      <element minOccurs="0" name="birthDt" type="dateTime">
+        <annotation>
+          <documentation>Data de nascimento</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="state_subscription" type="string">
+        <annotation>
+          <documentation>Inscrição estadual (PJ)</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="representativeNm" type="string">
+        <annotation>
+          <documentation>Nome do representante (PJ)</documentation>
+        </annotation>
+      </element>
+      <element name="createDt" type="dateTime">
+        <annotation>
+          <documentation>Data de criação do cliente</documentation>
+        </annotation>
+      </element>
+      <element name="updateDt" type="dateTime">
+        <annotation>
+          <documentation>Data da última atualização do cliente</documentation>
+        </annotation>
+      </element>
+      <element name="title" type="string">
+        <annotation>
+          <documentation>Titularidade do cliente (Sr, Sra, Mr, Mme, Mle, etc)</documentation>
+        </annotation>
+      </element>
+      <element name="optIn" type="boolean" minOccurs="0">
+        <annotation>
+          <documentation>Flag que indica se o cliente quer receber ofertas por email</documentation>
+        </annotation>
+      </element>
+      <element name="partnerOptIn" type="boolean" minOccurs="0">
+        <annotation>
+          <documentation>Flag que indica se o cliente quer receber ofertas de parceiros por email</documentation>
+        </annotation>
+      </element>
+      <element name="smsOptIn" type="boolean" minOccurs="0">
+        <annotation>
+          <documentation>Flag que indica se o cliente quer receber ofertas por sms</documentation>
+        </annotation>
+      </element>
+      <element name="smsTrackingOptIn" type="boolean" minOccurs="0">
+        <annotation>
+          <documentation>Flag que indica se o cliente quer receber status do pedido (tracking) por sms</documentation>
+        </annotation>
+      </element>
+      <element name="customerLoyaltyList">
+        <annotation>
+          <documentation>Lista de informações de fidelidade (loyalty)</documentation>
+        </annotation>
+        <complexType>
+          <sequence>
+            <element maxOccurs="unbounded" name="customerLoyalty" type="aceco:customerLoyalty">
+              <annotation>
+                <documentation>Informações de fidelidade (loyalty)</documentation>
+              </annotation>
+            </element>
+          </sequence>
+        </complexType>
+      </element>
+      <element name="documentRegisterNumber" type="string" maxOccurs="1" minOccurs="0"/>
+      <element name="documentRegisterEmissionDate" type="dateTime" maxOccurs="1" minOccurs="0"/>
+      <element name="documentRegisterEmissor" type="string" maxOccurs="1" minOccurs="0"/>
+      <element name="occupation" type="string" maxOccurs="1" minOccurs="0"/>
+      <element name="salaryRange" type="string" maxOccurs="1" minOccurs="0"/>
+      <element name="maritalStatus" type="string" maxOccurs="1" minOccurs="0"/>
+      <element name="nationality" type="string" maxOccurs="1" minOccurs="0"/>
+      <element name="motherName" type="string" maxOccurs="1" minOccurs="0"/>
+      <element name="guest" type="string" maxOccurs="1" minOccurs="0"/>
+    </sequence>
+  </complexType>
+  <complexType name="address">
+    <sequence>
+      <element name="addressId" type="string">
+        <annotation>
+          <documentation>Identificação do endereço do cliente</documentation>
+        </annotation>
+      </element>
+      <element name="addressType">
+        <annotation>
+          <documentation>Tipo do endereço (0-Pessoal [PERSONAL](Cobrança), 1-Presente [GIFT](Entrega))</documentation>
+        </annotation>
+        <simpleType>
+          <restriction base="string">
+            <enumeration value="0"/>
+            <enumeration value="1"/>
+          </restriction>
+        </simpleType>
+      </element>
+      <element name="recipientNm" type="string">
+        <annotation>
+          <documentation>Nome do contato no endereço</documentation>
+        </annotation>
+      </element>
+      <element name="address" type="string">
+        <annotation>
+          <documentation>Endero, nome da rua avenida...</documentation>
+        </annotation>
+      </element>
+      <element name="addressNr" type="string">
+        <annotation>
+          <documentation>Número do endereço</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="additionalInfo" type="string">
+        <annotation>
+          <documentation>Informações adicionais</documentation>
+        </annotation>
+      </element>
+      <element name="quarter" type="string">
+        <annotation>
+          <documentation>Bairro</documentation>
+        </annotation>
+      </element>
+      <element name="city" type="string">
+        <annotation>
+          <documentation>Cidade</documentation>
+        </annotation>
+      </element>
+      <element name="state" type="string">
+        <annotation>
+          <documentation>Estado</documentation>
+        </annotation>
+      </element>
+      <element name="countryId" type="string">
+        <annotation>
+          <documentation>Identificação do País. Baseado na ISO-3166, padrão alpha 2</documentation>
+        </annotation>
+      </element>
+      <element name="postalCd" type="string">
+        <annotation>
+          <documentation>CEP</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="postalCdIntl" type="string">
+        <annotation>
+          <documentation>Código Postal Internacional</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="reference" type="string">
+        <annotation>
+          <documentation>Referência de entrega</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="friendlyNm" type="string">
+        <annotation>
+          <documentation>Nome amigável do endereço</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="createDt" type="dateTime">
+        <annotation>
+          <documentation>Data de criação do endereço</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="addressExtraField1" type="string">
+        <annotation>
+          <documentation>Endereço adicional 1</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="addressExtraField2" type="string">
+        <annotation>
+          <documentation>Endereço adicional 2</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="addressExtraField3" type="string">
+        <annotation>
+          <documentation>Endereço adicional 3</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="buildingNm" type="string">
+        <annotation>
+          <documentation>Número do prédio</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="floor" type="string">
+        <annotation>
+          <documentation>Número do andar</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="digicode" type="string">
+        <annotation>
+          <documentation>Senha do interfone</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="lift" type="boolean">
+        <annotation>
+          <documentation>Indica se existe elevador</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="intercom" type="boolean">
+        <annotation>
+          <documentation>Indica se existe interfone</documentation>
+        </annotation>
+      </element>
+    </sequence>
+  </complexType>
+  <complexType name="customerLoyalty">
+    <sequence>
+      <element name="providerId" type="string">
+        <annotation>
+          <documentation>Mnemonico do sistema de loyalty</documentation>
+        </annotation>
+      </element>
+      <element name="affiliationId" type="string">
+        <annotation>
+          <documentation>Identificador do usuário no sistema de loyalty</documentation>
+        </annotation>
+      </element>
+    </sequence>
+  </complexType>
+  <complexType name="promotion">
+    <sequence>
+      <element name="promotionId" type="string">
+        <annotation>
+          <documentation>Identificador do promoção</documentation>
+        </annotation>
+      </element>
+      <element name="promotionName" type="string">
+        <annotation>
+          <documentation>Nome da promoção aplicada</documentation>
+        </annotation>
+      </element>
+      <element name="promotionStartDate" minOccurs="0" type="dateTime">
+        <annotation>
+          <documentation>Data de inicio de validade da promo</documentation>
+        </annotation>
+      </element>
+      <element name="promotionEndDate" type="dateTime" minOccurs="0">
+        <annotation>
+          <documentation>Data de fim de validade da promo</documentation>
+        </annotation>
+      </element>
+      <element name="campaignId" type="string" minOccurs="0">
+        <annotation>
+          <documentation>Identificador da campanha da promoção</documentation>
+        </annotation>
+      </element>
+      <element name="label" type="string" minOccurs="0">
+        <annotation>
+          <documentation>Título da promoção aplicada (usada no site para destaque)</documentation>
+        </annotation>
+      </element>
+      <element name="type" type="string">
+        <annotation>
+          <documentation>Tipo do promoção</documentation>
+        </annotation>
+      </element>
+      <element name="amount" type="decimal">
+        <annotation>
+          <documentation>Valor do desconto concedido por esta promoção para cada unidade da linha</documentation>
+        </annotation>
+      </element>
+      <element name="roundingAmount" type="decimal">
+        <annotation>
+          <documentation>Valor do arredondamento desconto concedido por esta promoção para TODA A linha</documentation>
+        </annotation>
+      </element>
+      <element name="minimumQuantity" type="int" minOccurs="0">
+        <annotation>
+          <documentation>Nos casos de promoção compre X pague Y, esse campo contem a quantidade minima para receber o desconto</documentation>
+        </annotation>
+      </element>
+      <element name="paidBySupplier" type="boolean" minOccurs="0">
+        <annotation>
+          <documentation>Flag que indica se essa promoção será paga pelo fornecedor</documentation>
+        </annotation>
+      </element>
+      <element name="couponPromo" type="boolean" minOccurs="0">
+        <annotation>
+          <documentation>Flag que indica se essa promoção será paga pelo fornecedor</documentation>
+        </annotation>
+      </element>
+      <element name="giftSkuTrigger" type="string" minOccurs="0">
+        <annotation>
+          <documentation>Sku que foi o gatilho para uma promoção de brinde</documentation>
+        </annotation>
+      </element>
+    </sequence>
+  </complexType>
+  <complexType name="loyaltyCredit">
+    <complexContent>
+      <extension base="aceco:promotion">
+        <sequence>
+          <element name="days" type="int" minOccurs="0">
+            <annotation>
+              <documentation>Prazo para utilizacao dos creditos antes de expirarem - se ausente indica que nao temos prazo</documentation>
+            </annotation>
+          </element>
+        </sequence>
+      </extension>
+    </complexContent>
+  </complexType>
+  <complexType name="level">
+    <sequence>
+      <element name="levelId" type="string">
+        <annotation>
+          <documentation>Identificador da Categoria ou Level</documentation>
+        </annotation>
+      </element>
+      <element name="levelName" type="string">
+        <annotation>
+          <documentation>Nome da Categoria ou Level</documentation>
+        </annotation>
+      </element>
+    </sequence>
+  </complexType>
+  <complexType name="orderProperty">
+    <sequence>
+      <element name="orderPropertyId" type="string"/>
+      <element name="orderPropertyValue" type="string"/>
+    </sequence>
+  </complexType>
+  <complexType name="orderLineProperty">
+    <sequence>
+      <element name="orderLinePropertyId" type="string"/>
+      <element name="orderLinePropertyValue" type="string"/>
+    </sequence>
+  </complexType>
+  <complexType name="paymentProperty">
+    <sequence>
+      <element name="paymentPropertyId" type="string"/>
+      <element name="paymentPropertyValue" type="string"/>
+    </sequence>
+  </complexType>
+  <complexType name="deliveryProperty">
+    <sequence>
+      <element name="deliveryPropertyId" type="string"/>
+      <element name="deliveryPropertyValue" type="string"/>
+    </sequence>
+  </complexType>
+  <complexType name="trackingProperty">
+    <sequence>
+      <element name="trackingPropertyId" type="string"/>
+      <element name="trackingPropertyValue" type="string"/>
+    </sequence>
+  </complexType>
+  <complexType name="shopInfo">
+    <sequence>
+      <element name="shopId" type="string"/>
+      <element name="shopCode" type="string"/>
+      <element name="legacyShopId" type="string"/>
+      <element name="shopName" type="string"/>
+      <element name="shopService" type="string"/>
+      <element name="classification" type="string"/>
+      <element name="state" type="string"/>
+    </sequence>
+  </complexType>
+  <complexType name="slotInfo">
+    <sequence>
+      <element name="slotId" type="string"/>
+      <element name="pickupStartDate" type="dateTime"/>
+      <element name="pickupEndDate" type="dateTime" minOccurs="0"/>
+      <element name="actualAmount" type="double" minOccurs="0"/>
+      <element name="chargedAmount" type="double" minOccurs="0"/>
+      <element name="name" type="string" minOccurs="0"/>
+      <element name="sourceName" type="string" minOccurs="0"/>
+      <element name="promotionList" minOccurs="0">
+        <complexType>
+          <sequence>
+            <element maxOccurs="unbounded" name="promotion" type="aceco:promotion">
+              <annotation>
+                <documentation>Lista de promoções aplicacadas</documentation>
+              </annotation>
+            </element>
+          </sequence>
+        </complexType>
+      </element>
+    </sequence>
+  </complexType>
+</schema>]]></con:content><con:type>http://www.w3.org/2001/XMLSchema</con:type></con:part><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/DataModel/AcecInvoiceInfo.xsd</con:url><con:content><![CDATA[<schema attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="http://www.accurate.com/acec/InvoiceInfo" xmlns:invoice="http://www.accurate.com/acec/InvoiceInfo" xmlns="http://www.w3.org/2001/XMLSchema">
+  <complexType name="InvoiceInfo">
+    <sequence>
+      <element minOccurs="0" name="issuerDocumentNr" type="long">
+        <annotation>
+          <documentation>Issuer document number. (CNPJ Emissor)</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="invoiceNumber" type="long">
+        <annotation>
+          <documentation>Invoice Number</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="invoiceSerialNumber" type="string">
+        <annotation>
+          <documentation>Invoice Serial Number</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="invoiceEmissionDate" type="dateTime">
+        <annotation>
+          <documentation>Invoice emission date</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="invoiceEletronicKey" type="string">
+        <annotation>
+          <documentation>Invoice eletronic key. Used to print NFE.</documentation>
+        </annotation>
+      </element>
+      <element minOccurs="0" name="objectDataList">
+        <complexType>
+          <sequence>
+            <element maxOccurs="unbounded" name="objectData" type="invoice:ObjectData"/>
+          </sequence>
+        </complexType>
+      </element>
+    </sequence>
+  </complexType>
+  <element name="invoiceInfo" type="invoice:InvoiceInfo"/>
+  <complexType name="ObjectData">
+    <sequence>
+      <element name="objectId" type="string">
+        <annotation>
+          <documentation>Object Id.</documentation>
+        </annotation>
+      </element>
+    </sequence>
+  </complexType>
+  <element name="objectData" type="invoice:ObjectData"/>
+</schema>]]></con:content><con:type>http://www.w3.org/2001/XMLSchema</con:type></con:part></con:definitionCache><con:endpoints><con:endpoint>http://comp300.acc.br:11110/soa-infra/services/default/AbacosOrderServices/BOOrderIntegration</con:endpoint></con:endpoints><con:operation id="f9883fcd-f8e5-439e-8630-23254d66115d" isOneWay="false" action="integrateOrder" name="integrateOrder" bindingOperationName="integrateOrder" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="03f5790f-2c25-4481-abe5-a7e499f74e74" name="1-pedido_boleto"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;entry key="Authorization" value="Basic dW5pbGV2ZXI6RGFnQDIwMTY=" xmlns="http://eviware.com/soapui/config"/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>${#Project#end_servico_order}</con:endpoint><con:request><![CDATA[<soapenv:Envelope
+    xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:boor="http://www.accurate.com/acec/AcecBOSOAIntegration/BOOrderIntegration">
+    <soapenv:Header/>
+    <soapenv:Body>
+        <boor:integrateOrderRequest>
+            <order
+                xmlns:ns2="http://www.accurate.com/acec/InvoiceInfo"
+                xmlns="http://www.accurate.com/acec/order">
+                <orderId>3035896</orderId>
+                <totalAmount>734.19</totalAmount>
+                <totalDiscountAmount>0.00</totalDiscountAmount>
+                <purchaseDate>2016-06-24T14:16:26.821-03:00</purchaseDate>
+                <sessionCreationDate>2016-06-24T14:13:52.318-03:00</sessionCreationDate>
+                <applicationVersion>ACEC_V1</applicationVersion>
+                <saleChannel>INT</saleChannel>
+                <deliveries>
+                    <delivery>
+                        <deliveryId>1</deliveryId>
+                        <orderId>3035896</orderId>
+                        <totalAmount>734.19</totalAmount>
+                        <totalDiscountAmount>0.00</totalDiscountAmount>
+                        <orderLineList>
+                            <orderLine>
+                                <sku>7891150027831</sku>
+                                <skuType>NOR</skuType>
+                                <quantity>4</quantity>
+                                <catalogListPrice>4.71</catalogListPrice>
+                                <listPrice>4.71</listPrice>
+                                <salePrice>4.71</salePrice>
+                                <unconditionalDiscountAmount>0</unconditionalDiscountAmount>
+                                <roundingDiscountAmount>0.00</roundingDiscountAmount>
+                                <promotionList/>
+                                <freight>
+                                    <chargedAmount>0.00</chargedAmount>
+                                    <actualAmount>0.00</actualAmount>
+                                    <commercialAmount>0.00</commercialAmount>
+                                    <freightTime>3</freightTime>
+                                    <pickupLeadTime>0</pickupLeadTime>
+                                    <logisticContract>123</logisticContract>
+                                </freight>
+                                <service>false</service>
+                                <skuName>Ketchup Hellmann´s Picante Squeeze 380g</skuName>
+                            </orderLine>
+                            <orderLine>
+                                <sku>7891150025356</sku>
+                                <skuType>NOR</skuType>
+                                <quantity>57</quantity>
+                                <catalogListPrice>12.55</catalogListPrice>
+                                <listPrice>12.55</listPrice>
+                                <salePrice>12.55</salePrice>
+                                <unconditionalDiscountAmount>0</unconditionalDiscountAmount>
+                                <roundingDiscountAmount>0.00</roundingDiscountAmount>
+                                <promotionList/>
+                                <freight>
+                                    <chargedAmount>0.00</chargedAmount>
+                                    <actualAmount>0.00</actualAmount>
+                                    <commercialAmount>0.00</commercialAmount>
+                                    <freightTime>3</freightTime>
+                                    <pickupLeadTime>0</pickupLeadTime>
+                                    <logisticContract>123</logisticContract>
+                                </freight>
+                                <service>false</service>
+                                <skuName>Limpador para Vidros CIF Ultra Rápido Gatilho 500ml</skuName>
+                            </orderLine>
+                        </orderLineList>
+                        <freightAmount>
+                            <chargedAmount>0.00</chargedAmount>
+                            <actualAmount>0.00</actualAmount>
+                            <commercialAmount>0.00</commercialAmount>
+                            <freightTime>3</freightTime>
+                            <pickupLeadTime>0</pickupLeadTime>
+                            <logisticContract>123</logisticContract>
+                        </freightAmount>
+                        <wareHouseCNPJ>0</wareHouseCNPJ>
+                        <deliveryAddress>
+                            <addressId>150428600</addressId>
+                            <recipientNm>Infra</recipientNm>
+                            <address>97149842000141</address>
+                            <addressNr>100</addressNr>
+                            <quarter>Bosque dos Eucaliptos</quarter>
+                            <city>São José dos Campos</city>
+                            <state>SP</state>
+                            <countryId>BR</countryId>
+                            <postalCd>12233000</postalCd>
+                            <postalCdIntl>12233000</postalCdIntl>
+                            <friendlyNm>Endereço Principal</friendlyNm>
+                            <lift>false</lift>
+                            <intercom>false</intercom>
+                        </deliveryAddress>
+                    </delivery>
+                </deliveries>
+                <customer>
+                    <customerId>159903000</customerId>
+                    <documentNumber>97149842000141</documentNumber>
+                    <name>Infra</name>
+                    <email>infratech.teste@gmail.com</email>
+                    <phoneMobile>12999999999</phoneMobile>
+                    <phoneOffice>12999999999</phoneOffice>
+                    <state_subscription>1234567890</state_subscription>
+                    <representativeNm>Sr. Infra teste</representativeNm>
+                    <createDt>2016-04-08T00:00:00.000-03:00</createDt>
+                    <updateDt>2016-04-08T00:00:00.000-03:00</updateDt>
+                </customer>
+                <billingAddress>
+                    <addressId>150428600</addressId>
+                    <recipientNm>Infra</recipientNm>
+                    <address>97149842000141</address>
+                    <addressNr>100</addressNr>
+                    <quarter>Bosque dos Eucaliptos</quarter>
+                    <city>São José dos Campos</city>
+                    <state>SP</state>
+                    <countryId>BR</countryId>
+                    <postalCd>12233000</postalCd>
+                    <postalCdIntl>12233000</postalCdIntl>
+                    <friendlyNm>Endereço Principal</friendlyNm>
+                    <lift>false</lift>
+                    <intercom>false</intercom>
+                </billingAddress>
+                <paymentList>
+                    <payment>
+                        <abstractPayment>
+                            <paymentType>BILL</paymentType>
+                            <value>734.19</value>
+                        </abstractPayment>
+                    </payment>
+                </paymentList>
+                <freightChargedAmount>0.00</freightChargedAmount>
+                <freightActualAmount>0.00</freightActualAmount>
+                <countDistinctSku>2</countDistinctSku>
+            </order>
+        </boor:integrateOrderRequest>
+    </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="integrateOrder"/><con:wsrmConfig version="1.2"/></con:call><con:call id="f366551b-cb44-4b89-ae70-c07f362ba5de" name="3-pedido_boleto_faturado_7_dias"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>${#Project#end_servico_order}</con:endpoint><con:request><![CDATA[<soapenv:Envelope
+    xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:boor="http://www.accurate.com/acec/AcecBOSOAIntegration/BOOrderIntegration">
+    <soapenv:Header/>
+    <soapenv:Body>
+        <boor:integrateOrderRequest>
+            <order
+                xmlns:ns2="http://www.accurate.com/acec/InvoiceInfo"
+                xmlns="http://www.accurate.com/acec/order">
+                <orderId>3039984</orderId>
+                <totalAmount>626.20</totalAmount>
+                <totalDiscountAmount>0.00</totalDiscountAmount>
+                <purchaseDate>2016-08-16T14:26:00.150-03:00</purchaseDate>
+                <sessionCreationDate>2016-08-16T14:19:50.882-03:00</sessionCreationDate>
+                <applicationVersion>ACEC_V1</applicationVersion>
+                <saleChannel>INT</saleChannel>
+                <deliveries>
+                    <delivery>
+                        <deliveryId>1</deliveryId>
+                        <orderId>3039984</orderId>
+                        <totalAmount>626.20</totalAmount>
+                        <totalDiscountAmount>0.00</totalDiscountAmount>
+                        <orderLineList>
+                            <orderLine>
+                                <sku>7891038220309</sku>
+                                <skuType>NOR</skuType>
+                                <quantity>4</quantity>
+                                <catalogListPrice>97.10</catalogListPrice>
+                                <listPrice>98.07</listPrice>
+                                <salePrice>98.07</salePrice>
+                                <unconditionalDiscountAmount>0</unconditionalDiscountAmount>
+                                <roundingDiscountAmount>0.00</roundingDiscountAmount>
+                                <promotionList/>
+                                <freight>
+                                    <chargedAmount>0.00</chargedAmount>
+                                    <actualAmount>0.00</actualAmount>
+                                    <commercialAmount>0.00</commercialAmount>
+                                    <freightTime>3</freightTime>
+                                    <pickupLeadTime>0</pickupLeadTime>
+                                    <logisticContract>123</logisticContract>
+                                </freight>
+                                <service>false</service>
+                                <skuName>Limpador CIF Desengordurante Spray</skuName>
+                            </orderLine>
+                            <orderLine>
+                                <sku>7891150016798</sku>
+                                <skuType>NOR</skuType>
+                                <quantity>2</quantity>
+                                <catalogListPrice>115.80</catalogListPrice>
+                                <listPrice>116.96</listPrice>
+                                <salePrice>116.96</salePrice>
+                                <unconditionalDiscountAmount>0</unconditionalDiscountAmount>
+                                <roundingDiscountAmount>0.00</roundingDiscountAmount>
+                                <promotionList/>
+                                <freight>
+                                    <chargedAmount>0.00</chargedAmount>
+                                    <actualAmount>0.00</actualAmount>
+                                    <commercialAmount>0.00</commercialAmount>
+                                    <freightTime>3</freightTime>
+                                    <pickupLeadTime>0</pickupLeadTime>
+                                    <logisticContract>123</logisticContract>
+                                </freight>
+                                <service>false</service>
+                                <skuName>Detergente em Pó Brilhante Fresh 1KG</skuName>
+                            </orderLine>
+                        </orderLineList>
+                        <freightAmount>
+                            <chargedAmount>0.00</chargedAmount>
+                            <actualAmount>0.00</actualAmount>
+                            <commercialAmount>0.00</commercialAmount>
+                            <freightTime>3</freightTime>
+                            <pickupLeadTime>0</pickupLeadTime>
+                            <logisticContract>123</logisticContract>
+                        </freightAmount>
+                        <wareHouseCNPJ>0</wareHouseCNPJ>
+                        <deliveryAddress>
+                            <addressId>150428600</addressId>
+                            <recipientNm>Infra</recipientNm>
+                            <address>97149842000141</address>
+                            <addressNr>100</addressNr>
+                            <quarter>Bosque dos Eucaliptos</quarter>
+                            <city>São José dos Campos</city>
+                            <state>SP</state>
+                            <countryId>BR</countryId>
+                            <postalCd>12233000</postalCd>
+                            <postalCdIntl>12233000</postalCdIntl>
+                            <friendlyNm>Endereço Principal</friendlyNm>
+                            <lift>false</lift>
+                            <intercom>false</intercom>
+                        </deliveryAddress>
+                    </delivery>
+                </deliveries>
+                <customer>
+                    <customerId>159903000</customerId>
+                    <documentNumber>97149842000141</documentNumber>
+                    <name>Infra</name>
+                    <email>infratech.teste@gmail.com</email>
+                    <phoneMobile>12999999999</phoneMobile>
+                    <phoneOffice>12999999999</phoneOffice>
+                    <state_subscription>1234567890</state_subscription>
+                    <representativeNm>Sr. Infra teste</representativeNm>
+                    <createDt>2016-04-08T00:00:00.000-03:00</createDt>
+                    <updateDt>2016-04-08T00:00:00.000-03:00</updateDt>
+                </customer>
+                <billingAddress>
+                    <addressId>150428600</addressId>
+                    <recipientNm>Infra</recipientNm>
+                    <address>97149842000141</address>
+                    <addressNr>100</addressNr>
+                    <quarter>Bosque dos Eucaliptos</quarter>
+                    <city>São José dos Campos</city>
+                    <state>SP</state>
+                    <countryId>BR</countryId>
+                    <postalCd>12233000</postalCd>
+                    <postalCdIntl>12233000</postalCdIntl>
+                    <friendlyNm>Endereço Principal</friendlyNm>
+                    <lift>false</lift>
+                    <intercom>false</intercom>
+                </billingAddress>
+                <paymentList>
+                    <payment>
+                        <abstractPayment>
+                            <paymentType>CRL-7</paymentType>
+                            <value>626.20</value>
+                        </abstractPayment>
+                    </payment>
+                </paymentList>
+                <freightChargedAmount>0.00</freightChargedAmount>
+                <freightActualAmount>0.00</freightActualAmount>
+                <countDistinctSku>2</countDistinctSku>
+            </order>
+        </boor:integrateOrderRequest>
+    </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="integrateOrder"/><con:wsrmConfig version="1.2"/></con:call><con:call id="c3adb39b-1c35-4564-9042-8c7253a32804" name="4-pedido_boleto_faturado_14_dias"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>${#Project#end_servico_order}</con:endpoint><con:request><![CDATA[<soapenv:Envelope
+    xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:boor="http://www.accurate.com/acec/AcecBOSOAIntegration/BOOrderIntegration">
+    <soapenv:Header/>
+    <soapenv:Body>
+        <boor:integrateOrderRequest>
+            <order
+                xmlns:ns2="http://www.accurate.com/acec/InvoiceInfo"
+                xmlns="http://www.accurate.com/acec/order">
+                <orderId>3039984</orderId>
+                <totalAmount>626.20</totalAmount>
+                <totalDiscountAmount>0.00</totalDiscountAmount>
+                <purchaseDate>2016-08-16T14:26:00.150-03:00</purchaseDate>
+                <sessionCreationDate>2016-08-16T14:19:50.882-03:00</sessionCreationDate>
+                <applicationVersion>ACEC_V1</applicationVersion>
+                <saleChannel>INT</saleChannel>
+                <deliveries>
+                    <delivery>
+                        <deliveryId>1</deliveryId>
+                        <orderId>3039984</orderId>
+                        <totalAmount>626.20</totalAmount>
+                        <totalDiscountAmount>0.00</totalDiscountAmount>
+                        <orderLineList>
+                            <orderLine>
+                                <sku>7891038220309</sku>
+                                <skuType>NOR</skuType>
+                                <quantity>4</quantity>
+                                <catalogListPrice>97.10</catalogListPrice>
+                                <listPrice>98.07</listPrice>
+                                <salePrice>98.07</salePrice>
+                                <unconditionalDiscountAmount>0</unconditionalDiscountAmount>
+                                <roundingDiscountAmount>0.00</roundingDiscountAmount>
+                                <promotionList/>
+                                <freight>
+                                    <chargedAmount>0.00</chargedAmount>
+                                    <actualAmount>0.00</actualAmount>
+                                    <commercialAmount>0.00</commercialAmount>
+                                    <freightTime>3</freightTime>
+                                    <pickupLeadTime>0</pickupLeadTime>
+                                    <logisticContract>123</logisticContract>
+                                </freight>
+                                <service>false</service>
+                                <skuName>Limpador CIF Desengordurante Spray</skuName>
+                            </orderLine>
+                            <orderLine>
+                                <sku>7891150016798</sku>
+                                <skuType>NOR</skuType>
+                                <quantity>2</quantity>
+                                <catalogListPrice>115.80</catalogListPrice>
+                                <listPrice>116.96</listPrice>
+                                <salePrice>116.96</salePrice>
+                                <unconditionalDiscountAmount>0</unconditionalDiscountAmount>
+                                <roundingDiscountAmount>0.00</roundingDiscountAmount>
+                                <promotionList/>
+                                <freight>
+                                    <chargedAmount>0.00</chargedAmount>
+                                    <actualAmount>0.00</actualAmount>
+                                    <commercialAmount>0.00</commercialAmount>
+                                    <freightTime>3</freightTime>
+                                    <pickupLeadTime>0</pickupLeadTime>
+                                    <logisticContract>123</logisticContract>
+                                </freight>
+                                <service>false</service>
+                                <skuName>Detergente em Pó Brilhante Fresh 1KG</skuName>
+                            </orderLine>
+                        </orderLineList>
+                        <freightAmount>
+                            <chargedAmount>0.00</chargedAmount>
+                            <actualAmount>0.00</actualAmount>
+                            <commercialAmount>0.00</commercialAmount>
+                            <freightTime>3</freightTime>
+                            <pickupLeadTime>0</pickupLeadTime>
+                            <logisticContract>123</logisticContract>
+                        </freightAmount>
+                        <wareHouseCNPJ>0</wareHouseCNPJ>
+                        <deliveryAddress>
+                            <addressId>150428600</addressId>
+                            <recipientNm>Infra</recipientNm>
+                            <address>97149842000141</address>
+                            <addressNr>100</addressNr>
+                            <quarter>Bosque dos Eucaliptos</quarter>
+                            <city>São José dos Campos</city>
+                            <state>SP</state>
+                            <countryId>BR</countryId>
+                            <postalCd>12233000</postalCd>
+                            <postalCdIntl>12233000</postalCdIntl>
+                            <friendlyNm>Endereço Principal</friendlyNm>
+                            <lift>false</lift>
+                            <intercom>false</intercom>
+                        </deliveryAddress>
+                    </delivery>
+                </deliveries>
+                <customer>
+                    <customerId>159903000</customerId>
+                    <documentNumber>97149842000141</documentNumber>
+                    <name>Infra</name>
+                    <email>infratech.teste@gmail.com</email>
+                    <phoneMobile>12999999999</phoneMobile>
+                    <phoneOffice>12999999999</phoneOffice>
+                    <state_subscription>1234567890</state_subscription>
+                    <representativeNm>Sr. Infra teste</representativeNm>
+                    <createDt>2016-04-08T00:00:00.000-03:00</createDt>
+                    <updateDt>2016-04-08T00:00:00.000-03:00</updateDt>
+                </customer>
+                <billingAddress>
+                    <addressId>150428600</addressId>
+                    <recipientNm>Infra</recipientNm>
+                    <address>97149842000141</address>
+                    <addressNr>100</addressNr>
+                    <quarter>Bosque dos Eucaliptos</quarter>
+                    <city>São José dos Campos</city>
+                    <state>SP</state>
+                    <countryId>BR</countryId>
+                    <postalCd>12233000</postalCd>
+                    <postalCdIntl>12233000</postalCdIntl>
+                    <friendlyNm>Endereço Principal</friendlyNm>
+                    <lift>false</lift>
+                    <intercom>false</intercom>
+                </billingAddress>
+                <paymentList>
+                    <payment>
+                        <abstractPayment>
+                            <paymentType>CRL-14</paymentType>
+                            <value>626.20</value>
+                        </abstractPayment>
+                    </payment>
+                </paymentList>
+                <freightChargedAmount>0.00</freightChargedAmount>
+                <freightActualAmount>0.00</freightActualAmount>
+                <countDistinctSku>2</countDistinctSku>
+            </order>
+        </boor:integrateOrderRequest>
+    </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="integrateOrder"/><con:wsrmConfig version="1.2"/></con:call><con:call id="a2fa0135-5483-4bf1-b4cb-f6a774d83d22" name="5-pedido_boleto_faturado_21_dias"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>${#Project#end_servico_order}</con:endpoint><con:request><![CDATA[<soapenv:Envelope
+    xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:boor="http://www.accurate.com/acec/AcecBOSOAIntegration/BOOrderIntegration">
+    <soapenv:Header/>
+    <soapenv:Body>
+        <boor:integrateOrderRequest>
+            <order
+                xmlns:ns2="http://www.accurate.com/acec/InvoiceInfo"
+                xmlns="http://www.accurate.com/acec/order">
+                <orderId>3039984</orderId>
+                <totalAmount>626.20</totalAmount>
+                <totalDiscountAmount>0.00</totalDiscountAmount>
+                <purchaseDate>2016-08-16T14:26:00.150-03:00</purchaseDate>
+                <sessionCreationDate>2016-08-16T14:19:50.882-03:00</sessionCreationDate>
+                <applicationVersion>ACEC_V1</applicationVersion>
+                <saleChannel>INT</saleChannel>
+                <deliveries>
+                    <delivery>
+                        <deliveryId>1</deliveryId>
+                        <orderId>3039984</orderId>
+                        <totalAmount>626.20</totalAmount>
+                        <totalDiscountAmount>0.00</totalDiscountAmount>
+                        <orderLineList>
+                            <orderLine>
+                                <sku>7891038220309</sku>
+                                <skuType>NOR</skuType>
+                                <quantity>4</quantity>
+                                <catalogListPrice>97.10</catalogListPrice>
+                                <listPrice>98.07</listPrice>
+                                <salePrice>98.07</salePrice>
+                                <unconditionalDiscountAmount>0</unconditionalDiscountAmount>
+                                <roundingDiscountAmount>0.00</roundingDiscountAmount>
+                                <promotionList/>
+                                <freight>
+                                    <chargedAmount>0.00</chargedAmount>
+                                    <actualAmount>0.00</actualAmount>
+                                    <commercialAmount>0.00</commercialAmount>
+                                    <freightTime>3</freightTime>
+                                    <pickupLeadTime>0</pickupLeadTime>
+                                    <logisticContract>123</logisticContract>
+                                </freight>
+                                <service>false</service>
+                                <skuName>Limpador CIF Desengordurante Spray</skuName>
+                            </orderLine>
+                            <orderLine>
+                                <sku>7891150016798</sku>
+                                <skuType>NOR</skuType>
+                                <quantity>2</quantity>
+                                <catalogListPrice>115.80</catalogListPrice>
+                                <listPrice>116.96</listPrice>
+                                <salePrice>116.96</salePrice>
+                                <unconditionalDiscountAmount>0</unconditionalDiscountAmount>
+                                <roundingDiscountAmount>0.00</roundingDiscountAmount>
+                                <promotionList/>
+                                <freight>
+                                    <chargedAmount>0.00</chargedAmount>
+                                    <actualAmount>0.00</actualAmount>
+                                    <commercialAmount>0.00</commercialAmount>
+                                    <freightTime>3</freightTime>
+                                    <pickupLeadTime>0</pickupLeadTime>
+                                    <logisticContract>123</logisticContract>
+                                </freight>
+                                <service>false</service>
+                                <skuName>Detergente em Pó Brilhante Fresh 1KG</skuName>
+                            </orderLine>
+                        </orderLineList>
+                        <freightAmount>
+                            <chargedAmount>0.00</chargedAmount>
+                            <actualAmount>0.00</actualAmount>
+                            <commercialAmount>0.00</commercialAmount>
+                            <freightTime>3</freightTime>
+                            <pickupLeadTime>0</pickupLeadTime>
+                            <logisticContract>123</logisticContract>
+                        </freightAmount>
+                        <wareHouseCNPJ>0</wareHouseCNPJ>
+                        <deliveryAddress>
+                            <addressId>150428600</addressId>
+                            <recipientNm>Infra</recipientNm>
+                            <address>97149842000141</address>
+                            <addressNr>100</addressNr>
+                            <quarter>Bosque dos Eucaliptos</quarter>
+                            <city>São José dos Campos</city>
+                            <state>SP</state>
+                            <countryId>BR</countryId>
+                            <postalCd>12233000</postalCd>
+                            <postalCdIntl>12233000</postalCdIntl>
+                            <friendlyNm>Endereço Principal</friendlyNm>
+                            <lift>false</lift>
+                            <intercom>false</intercom>
+                        </deliveryAddress>
+                    </delivery>
+                </deliveries>
+                <customer>
+                    <customerId>159903000</customerId>
+                    <documentNumber>97149842000141</documentNumber>
+                    <name>Infra</name>
+                    <email>infratech.teste@gmail.com</email>
+                    <phoneMobile>12999999999</phoneMobile>
+                    <phoneOffice>12999999999</phoneOffice>
+                    <state_subscription>1234567890</state_subscription>
+                    <representativeNm>Sr. Infra teste</representativeNm>
+                    <createDt>2016-04-08T00:00:00.000-03:00</createDt>
+                    <updateDt>2016-04-08T00:00:00.000-03:00</updateDt>
+                </customer>
+                <billingAddress>
+                    <addressId>150428600</addressId>
+                    <recipientNm>Infra</recipientNm>
+                    <address>97149842000141</address>
+                    <addressNr>100</addressNr>
+                    <quarter>Bosque dos Eucaliptos</quarter>
+                    <city>São José dos Campos</city>
+                    <state>SP</state>
+                    <countryId>BR</countryId>
+                    <postalCd>12233000</postalCd>
+                    <postalCdIntl>12233000</postalCdIntl>
+                    <friendlyNm>Endereço Principal</friendlyNm>
+                    <lift>false</lift>
+                    <intercom>false</intercom>
+                </billingAddress>
+                <paymentList>
+                    <payment>
+                        <abstractPayment>
+                            <paymentType>CRL-21</paymentType>
+                            <value>626.20</value>
+                        </abstractPayment>
+                    </payment>
+                </paymentList>
+                <freightChargedAmount>0.00</freightChargedAmount>
+                <freightActualAmount>0.00</freightActualAmount>
+                <countDistinctSku>2</countDistinctSku>
+            </order>
+        </boor:integrateOrderRequest>
+    </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="integrateOrder"/><con:wsrmConfig version="1.2"/></con:call><con:call id="10209358-aa11-4d1a-b492-64ba0cc45848" name="6-pedido_boleto_faturado_28_dias"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>${#Project#end_servico_order}</con:endpoint><con:request><![CDATA[<soapenv:Envelope
+    xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:boor="http://www.accurate.com/acec/AcecBOSOAIntegration/BOOrderIntegration">
+    <soapenv:Header/>
+    <soapenv:Body>
+        <boor:integrateOrderRequest>
+            <order
+                xmlns:ns2="http://www.accurate.com/acec/InvoiceInfo"
+                xmlns="http://www.accurate.com/acec/order">
+                <orderId>3039984</orderId>
+                <totalAmount>626.20</totalAmount>
+                <totalDiscountAmount>0.00</totalDiscountAmount>
+                <purchaseDate>2016-08-16T14:26:00.150-03:00</purchaseDate>
+                <sessionCreationDate>2016-08-16T14:19:50.882-03:00</sessionCreationDate>
+                <applicationVersion>ACEC_V1</applicationVersion>
+                <saleChannel>INT</saleChannel>
+                <deliveries>
+                    <delivery>
+                        <deliveryId>1</deliveryId>
+                        <orderId>3039984</orderId>
+                        <totalAmount>626.20</totalAmount>
+                        <totalDiscountAmount>0.00</totalDiscountAmount>
+                        <orderLineList>
+                            <orderLine>
+                                <sku>7891038220309</sku>
+                                <skuType>NOR</skuType>
+                                <quantity>4</quantity>
+                                <catalogListPrice>97.10</catalogListPrice>
+                                <listPrice>98.07</listPrice>
+                                <salePrice>98.07</salePrice>
+                                <unconditionalDiscountAmount>0</unconditionalDiscountAmount>
+                                <roundingDiscountAmount>0.00</roundingDiscountAmount>
+                                <promotionList/>
+                                <freight>
+                                    <chargedAmount>0.00</chargedAmount>
+                                    <actualAmount>0.00</actualAmount>
+                                    <commercialAmount>0.00</commercialAmount>
+                                    <freightTime>3</freightTime>
+                                    <pickupLeadTime>0</pickupLeadTime>
+                                    <logisticContract>123</logisticContract>
+                                </freight>
+                                <service>false</service>
+                                <skuName>Limpador CIF Desengordurante Spray</skuName>
+                            </orderLine>
+                            <orderLine>
+                                <sku>7891150016798</sku>
+                                <skuType>NOR</skuType>
+                                <quantity>2</quantity>
+                                <catalogListPrice>115.80</catalogListPrice>
+                                <listPrice>116.96</listPrice>
+                                <salePrice>116.96</salePrice>
+                                <unconditionalDiscountAmount>0</unconditionalDiscountAmount>
+                                <roundingDiscountAmount>0.00</roundingDiscountAmount>
+                                <promotionList/>
+                                <freight>
+                                    <chargedAmount>0.00</chargedAmount>
+                                    <actualAmount>0.00</actualAmount>
+                                    <commercialAmount>0.00</commercialAmount>
+                                    <freightTime>3</freightTime>
+                                    <pickupLeadTime>0</pickupLeadTime>
+                                    <logisticContract>123</logisticContract>
+                                </freight>
+                                <service>false</service>
+                                <skuName>Detergente em Pó Brilhante Fresh 1KG</skuName>
+                            </orderLine>
+                        </orderLineList>
+                        <freightAmount>
+                            <chargedAmount>0.00</chargedAmount>
+                            <actualAmount>0.00</actualAmount>
+                            <commercialAmount>0.00</commercialAmount>
+                            <freightTime>3</freightTime>
+                            <pickupLeadTime>0</pickupLeadTime>
+                            <logisticContract>123</logisticContract>
+                        </freightAmount>
+                        <wareHouseCNPJ>0</wareHouseCNPJ>
+                        <deliveryAddress>
+                            <addressId>150428600</addressId>
+                            <recipientNm>Infra</recipientNm>
+                            <address>97149842000141</address>
+                            <addressNr>100</addressNr>
+                            <quarter>Bosque dos Eucaliptos</quarter>
+                            <city>São José dos Campos</city>
+                            <state>SP</state>
+                            <countryId>BR</countryId>
+                            <postalCd>12233000</postalCd>
+                            <postalCdIntl>12233000</postalCdIntl>
+                            <friendlyNm>Endereço Principal</friendlyNm>
+                            <lift>false</lift>
+                            <intercom>false</intercom>
+                        </deliveryAddress>
+                    </delivery>
+                </deliveries>
+                <customer>
+                    <customerId>159903000</customerId>
+                    <documentNumber>97149842000141</documentNumber>
+                    <name>Infra</name>
+                    <email>infratech.teste@gmail.com</email>
+                    <phoneMobile>12999999999</phoneMobile>
+                    <phoneOffice>12999999999</phoneOffice>
+                    <state_subscription>1234567890</state_subscription>
+                    <representativeNm>Sr. Infra teste</representativeNm>
+                    <createDt>2016-04-08T00:00:00.000-03:00</createDt>
+                    <updateDt>2016-04-08T00:00:00.000-03:00</updateDt>
+                </customer>
+                <billingAddress>
+                    <addressId>150428600</addressId>
+                    <recipientNm>Infra</recipientNm>
+                    <address>97149842000141</address>
+                    <addressNr>100</addressNr>
+                    <quarter>Bosque dos Eucaliptos</quarter>
+                    <city>São José dos Campos</city>
+                    <state>SP</state>
+                    <countryId>BR</countryId>
+                    <postalCd>12233000</postalCd>
+                    <postalCdIntl>12233000</postalCdIntl>
+                    <friendlyNm>Endereço Principal</friendlyNm>
+                    <lift>false</lift>
+                    <intercom>false</intercom>
+                </billingAddress>
+                <paymentList>
+                    <payment>
+                        <abstractPayment>
+                            <paymentType>CRL-28</paymentType>
+                            <value>626.20</value>
+                        </abstractPayment>
+                    </payment>
+                </paymentList>
+                <freightChargedAmount>0.00</freightChargedAmount>
+                <freightActualAmount>0.00</freightActualAmount>
+                <countDistinctSku>2</countDistinctSku>
+            </order>
+        </boor:integrateOrderRequest>
+    </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="integrateOrder"/><con:wsrmConfig version="1.2"/></con:call><con:call id="578de7b0-dff6-4377-8bb9-81da275160b8" name="2-pedido_cartao"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>${#Project#end_servico_order}</con:endpoint><con:request><![CDATA[<soapenv:Envelope
+    xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:boor="http://www.accurate.com/acec/AcecBOSOAIntegration/BOOrderIntegration">
+    <soapenv:Header/>
+    <soapenv:Body>
+        <boor:integrateOrderRequest>
+            <order
+                xmlns:ns2="http://www.accurate.com/acec/InvoiceInfo"
+                xmlns="http://www.accurate.com/acec/order">
+                <orderId>3039697</orderId>
+                <totalAmount>353.22</totalAmount>
+                <totalDiscountAmount>353.22</totalDiscountAmount>
+                <purchaseDate>2016-08-12T11:55:11.659-03:00</purchaseDate>
+                <sessionCreationDate>2016-08-12T11:52:58.947-03:00</sessionCreationDate>
+                <applicationVersion>ACEC_V1</applicationVersion>
+                <saleChannel>INT</saleChannel>
+                <deliveries>
+                    <delivery>
+                        <deliveryId>1</deliveryId>
+                        <orderId>3039697</orderId>
+                        <totalAmount>353.22</totalAmount>
+                        <totalDiscountAmount>353.22</totalDiscountAmount>
+                        <orderLineList>
+                            <orderLine>
+                                <sku>7891150028883</sku>
+                                <skuType>NOR</skuType>
+                                <quantity>6</quantity>
+                                <catalogListPrice>113.04</catalogListPrice>
+                                <listPrice>117.74</listPrice>
+                                <salePrice>58.87</salePrice>
+                                <unconditionalDiscountAmount>58.87</unconditionalDiscountAmount>
+                                <roundingDiscountAmount>0.00</roundingDiscountAmount>
+                                <promotionList>
+                                    <promotion>
+                                        <promotionId>Rule 18881_20160722_160712 - TESTE 4por3 Toda Categoria</promotionId>
+                                        <promotionName>-50%</promotionName>
+                                        <promotionStartDate>2016-07-22T15:34:00.000-03:00</promotionStartDate>
+                                        <promotionEndDate>2026-07-22T23:59:00.000-03:00</promotionEndDate>
+                                        <label>TESTE 4por3 Toda Categoria</label>
+                                        <type>PRODUCT</type>
+                                        <amount>58.87</amount>
+                                        <roundingAmount>0</roundingAmount>
+                                        <minimumQuantity>2</minimumQuantity>
+                                        <couponPromo>false</couponPromo>
+                                    </promotion>
+                                </promotionList>
+                                <freight>
+                                    <chargedAmount>0.00</chargedAmount>
+                                    <actualAmount>0.00</actualAmount>
+                                    <commercialAmount>0.00</commercialAmount>
+                                    <freightTime>3</freightTime>
+                                    <pickupLeadTime>0</pickupLeadTime>
+                                    <logisticContract>123</logisticContract>
+                                </freight>
+                                <service>false</service>
+                                <skuName>Amaciante Comfort Concentrado Lírio Branco e Bergamota 500ml</skuName>
+                            </orderLine>
+                        </orderLineList>
+                        <freightAmount>
+                            <chargedAmount>0.00</chargedAmount>
+                            <actualAmount>0.00</actualAmount>
+                            <commercialAmount>0.00</commercialAmount>
+                            <freightTime>3</freightTime>
+                            <pickupLeadTime>0</pickupLeadTime>
+                            <logisticContract>123</logisticContract>
+                        </freightAmount>
+                        <wareHouseCNPJ>0</wareHouseCNPJ>
+                        <deliveryAddress>
+                            <addressId>150428600</addressId>
+                            <recipientNm>Infra</recipientNm>
+                            <address>97149842000141</address>
+                            <addressNr>100</addressNr>
+                            <quarter>Bosque dos Eucaliptos</quarter>
+                            <city>São José dos Campos</city>
+                            <state>SP</state>
+                            <countryId>BR</countryId>
+                            <postalCd>12233000</postalCd>
+                            <postalCdIntl>12233000</postalCdIntl>
+                            <friendlyNm>Endereço Principal</friendlyNm>
+                            <lift>false</lift>
+                            <intercom>false</intercom>
+                        </deliveryAddress>
+                    </delivery>
+                </deliveries>
+                <customer>
+                    <customerId>159903000</customerId>
+                    <documentNumber>97149842000141</documentNumber>
+                    <name>Infra</name>
+                    <email>infratech.teste@gmail.com</email>
+                    <phoneMobile>12999999999</phoneMobile>
+                    <phoneOffice>12999999999</phoneOffice>
+                    <state_subscription>1234567890</state_subscription>
+                    <representativeNm>Sr. Infra teste</representativeNm>
+                    <createDt>2016-04-08T00:00:00.000-03:00</createDt>
+                    <updateDt>2016-04-08T00:00:00.000-03:00</updateDt>
+                </customer>
+                <billingAddress>
+                    <addressId>150428600</addressId>
+                    <recipientNm>Infra</recipientNm>
+                    <address>97149842000141</address>
+                    <addressNr>100</addressNr>
+                    <quarter>Bosque dos Eucaliptos</quarter>
+                    <city>São José dos Campos</city>
+                    <state>SP</state>
+                    <countryId>BR</countryId>
+                    <postalCd>12233000</postalCd>
+                    <postalCdIntl>12233000</postalCdIntl>
+                    <friendlyNm>Endereço Principal</friendlyNm>
+                    <lift>false</lift>
+                    <intercom>false</intercom>
+                </billingAddress>
+                <paymentList>
+                    <payment>
+                        <creditCardPayment>
+                            <paymentType>CREDIT_CARD</paymentType>
+                            <value>353.22</value>
+                            <numberOfInstallments>1</numberOfInstallments>
+                        </creditCardPayment>
+                    </payment>
+                </paymentList>
+                <freightChargedAmount>0.00</freightChargedAmount>
+                <freightActualAmount>0.00</freightActualAmount>
+                <countDistinctSku>1</countDistinctSku>undefined
+        
+            </order>
+        </boor:integrateOrderRequest>
+    </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="integrateOrder"/><con:wsrmConfig version="1.2"/></con:call><con:call id="970e7e42-7887-4a0d-9e68-a4781a527a28" name="8-pedido_desconto_e_arredondamento"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>${#Project#end_servico_order}</con:endpoint><con:request><![CDATA[<soapenv:Envelope
+    xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:boor="http://www.accurate.com/acec/AcecBOSOAIntegration/BOOrderIntegration">
+    <soapenv:Header/>
+    <soapenv:Body>
+        <boor:integrateOrderRequest>
+            <order
+                xmlns:ns2="http://www.accurate.com/acec/InvoiceInfo"
+                xmlns="http://www.accurate.com/acec/order">
+                <orderId>6698619</orderId>
+                <totalAmount>322.06</totalAmount>
+                <totalDiscountAmount>24.24</totalDiscountAmount>
+                <purchaseDate>2016-08-16T10:24:55.596-03:00</purchaseDate>
+                <sessionCreationDate>2016-08-16T10:16:34.884-03:00</sessionCreationDate>
+                <applicationVersion>ACEC_V1</applicationVersion>
+                <saleChannel>INT</saleChannel>
+                <deliveries>
+                    <delivery>
+                        <deliveryId>1</deliveryId>
+                        <orderId>6698619</orderId>
+                        <totalAmount>322.06</totalAmount>
+                        <totalDiscountAmount>24.24</totalDiscountAmount>
+                        <orderLineList>
+                            <orderLine>
+                                <sku>7891150025301C7</sku>
+                                <skuType>NOR</skuType>
+                                <quantity>5</quantity>
+                                <catalogListPrice>69.26</catalogListPrice>
+                                <listPrice>69.26</listPrice>
+                                <salePrice>64.41</salePrice>
+                                <unconditionalDiscountAmount>4.85</unconditionalDiscountAmount>
+                                <roundingDiscountAmount>-0.01</roundingDiscountAmount>
+                                <promotionList>
+                                    <promotion>
+                                        <promotionId>Rule 22843_20160801_181217 - 7% na Categoria Semana do Abastecimento</promotionId>
+                                        <promotionName>-7%</promotionName>
+                                        <promotionStartDate>2016-06-28T14:30:00.000-03:00</promotionStartDate>
+                                        <promotionEndDate>2026-06-28T23:59:00.000-03:00</promotionEndDate>
+                                        <label>7% na Categoria Semana de Abastecimento</label>
+                                        <type>PRODUCT</type>
+                                        <amount>4.85</amount>
+                                        <roundingAmount>-0.01</roundingAmount>
+                                        <minimumQuantity>1</minimumQuantity>
+                                        <couponPromo>false</couponPromo>
+                                    </promotion>
+                                </promotionList>
+                                <freight>
+                                    <chargedAmount>0.00</chargedAmount>
+                                    <actualAmount>0.00</actualAmount>
+                                    <commercialAmount>0.00</commercialAmount>
+                                    <freightTime>3</freightTime>
+                                    <pickupLeadTime>0</pickupLeadTime>
+                                    <logisticContract>NORMAL</logisticContract>
+                                </freight>
+                                <service>false</service>
+                                <skuName>Caixa com 7 | Detergente em Pó Brilhante Multitecidos 2kg</skuName>
+                            </orderLine>
+                        </orderLineList>
+                        <freightAmount>
+                            <chargedAmount>0.00</chargedAmount>
+                            <actualAmount>0.00</actualAmount>
+                            <commercialAmount>0.00</commercialAmount>
+                            <freightTime>3</freightTime>
+                            <pickupLeadTime>0</pickupLeadTime>
+                            <logisticContract>NORMAL</logisticContract>
+                        </freightAmount>
+                        <wareHouseCNPJ>0</wareHouseCNPJ>
+                        <deliveryAddress>
+                            <addressId>227472314</addressId>
+                            <recipientNm>UNIVERSO ONLINE S A</recipientNm>
+                            <address>Avenida Brigadeiro Faria Lima</address>
+                            <addressNr>1384</addressNr>
+                            <additionalInfo>ANDAR 6</additionalInfo>
+                            <quarter>Jardim Paulistano</quarter>
+                            <city>São Paulo</city>
+                            <state>SP</state>
+                            <countryId>BR</countryId>
+                            <postalCd>01451001</postalCd>
+                            <postalCdIntl>01451001</postalCdIntl>
+                            <friendlyNm>Endereço Principal</friendlyNm>
+                            <lift>false</lift>
+                            <intercom>false</intercom>
+                        </deliveryAddress>
+                    </delivery>
+                </deliveries>
+                <customer>
+                    <customerId>237699188</customerId>
+                    <documentNumber>01109184000195</documentNumber>
+                    <name>UNIVERSO ONLINE S A</name>
+                    <email>g429769@mvrht.com</email>
+                    <phoneMobile>11989898989</phoneMobile>
+                    <phoneOffice>1132145689</phoneOffice>
+                    <representativeNm>UOL</representativeNm>
+                    <createDt>2016-08-16T00:00:00.000-03:00</createDt>
+                    <updateDt>2016-08-16T00:00:00.000-03:00</updateDt>
+                </customer>
+                <billingAddress>
+                    <addressId>227472314</addressId>
+                    <recipientNm>UNIVERSO ONLINE S A</recipientNm>
+                    <address>Avenida Brigadeiro Faria Lima</address>
+                    <addressNr>1384</addressNr>
+                    <additionalInfo>ANDAR 6</additionalInfo>
+                    <quarter>Jardim Paulistano</quarter>
+                    <city>São Paulo</city>
+                    <state>SP</state>
+                    <countryId>BR</countryId>
+                    <postalCd>01451001</postalCd>
+                    <postalCdIntl>01451001</postalCdIntl>
+                    <friendlyNm>Endereço Principal</friendlyNm>
+                    <lift>false</lift>
+                    <intercom>false</intercom>
+                </billingAddress>
+                <paymentList>
+                    <payment>
+                        <abstractPayment>
+                            <paymentType>BILL</paymentType>
+                            <value>322.06</value>
+                        </abstractPayment>
+                    </payment>
+                </paymentList>
+                <freightChargedAmount>0.00</freightChargedAmount>
+                <freightActualAmount>0.00</freightActualAmount>
+                <countDistinctSku>1</countDistinctSku>
+            </order>
+        </boor:integrateOrderRequest>
+    </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="integrateOrder"/><con:wsrmConfig version="1.2"/></con:call><con:call id="4c7cec30-f8a0-414e-b35d-168e20afca37" name="9-pedido_desconto_e_bonificacao"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>${#Project#end_servico_order}</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:boor="http://www.accurate.com/acec/AcecBOSOAIntegration/BOOrderIntegration" xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/">
+	<soapenv:Header/>
+	<soapenv:Body>
+		<boor:integrateOrderRequest>
+			<order xmlns="http://www.accurate.com/acec/order" xmlns:ns2="http://www.accurate.com/acec/InvoiceInfo">
+				<orderId>3057596</orderId>
+				<totalAmount>160.92</totalAmount>
+				<totalDiscountAmount>53.64</totalDiscountAmount>
+				<purchaseDate>2017-02-06T15:30:55.789-02:00</purchaseDate>
+				<sessionCreationDate>2017-02-06T15:20:35.773-02:00</sessionCreationDate>
+				<applicationVersion>ACEC_V1</applicationVersion>
+				<saleChannel>INT</saleChannel>
+				<deliveries>
+					<delivery>
+						<deliveryId>1</deliveryId>
+						<orderId>3057596</orderId>
+						<totalAmount>160.92</totalAmount>
+						<totalDiscountAmount>53.64</totalDiscountAmount>
+						<orderLineList>
+							<orderLine>
+								<sku>7791293998619</sku>
+								<skuType>NOR</skuType>
+								<quantity>4</quantity>
+								<catalogListPrice>12.34</catalogListPrice>
+								<listPrice>13.41</listPrice>
+								<salePrice>13.41</salePrice>
+								<unconditionalDiscountAmount>0</unconditionalDiscountAmount>
+								<roundingDiscountAmount>0</roundingDiscountAmount>
+								<promotionList>
+									<promotion>
+										<promotionId>Règle 19040_20170206_143859 - Regra 2017-01-18-11-31-24</promotionId>
+										<promotionName>13.41</promotionName>
+										<promotionStartDate>2017-01-18T11:31:00.000-02:00</promotionStartDate>
+										<promotionEndDate>2017-02-07T23:59:00.000-02:00</promotionEndDate>
+										<label>KIt-50365</label>
+										<type>PRODUCT</type>
+										<amount>6.70</amount>
+										<roundingAmount>0.04</roundingAmount>
+										<minimumQuantity>1</minimumQuantity>
+										<couponPromo>false</couponPromo>
+									</promotion>
+								</promotionList>
+								<freight>
+									<chargedAmount>0.00</chargedAmount>
+									<actualAmount>0.00</actualAmount>
+									<commercialAmount>0.00</commercialAmount>
+									<freightTime>3</freightTime>
+									<pickupLeadTime>0</pickupLeadTime>
+									<logisticContract>NORMAL</logisticContract>
+								</freight>
+								<kitSkuId>50365</kitSkuId>
+								<kitSkuName>Desodorante Antitranspirante Aerosol Dove Dermo Aclarant 100G+Desodorante Antitranspirante Aerosol Dove MEN+CARE Sem Perfume 150ML</kitSkuName>
+								<service>false</service>
+								<skuName>Desodorante Antitranspirante Aerosol Dove Dermo Aclarant 100g</skuName>
+							</orderLine>
+							<orderLine>
+								<sku>7791293014838</sku>
+								<skuType>NOR</skuType>
+								<quantity>8</quantity>
+								<catalogListPrice>12.39</catalogListPrice>
+								<listPrice>13.41</listPrice>
+								<salePrice>13.41</salePrice>
+								<unconditionalDiscountAmount>0</unconditionalDiscountAmount>
+								<roundingDiscountAmount>0</roundingDiscountAmount>
+								<promotionList>
+									<promotion>
+										<promotionId>Règle 19040_20170206_143859 - Regra 2017-01-18-11-31-24</promotionId>
+										<promotionName>13.41</promotionName>
+										<promotionStartDate>2017-01-18T11:31:00.000-02:00</promotionStartDate>
+										<promotionEndDate>2017-02-07T23:59:00.000-02:00</promotionEndDate>
+										<label>KIt-50365</label>
+										<type>PRODUCT</type>
+										<amount>6.70</amount>
+										<roundingAmount>0</roundingAmount>
+										<minimumQuantity>1</minimumQuantity>
+										<couponPromo>false</couponPromo>
+									</promotion>
+								</promotionList>
+								<freight>
+									<chargedAmount>0.00</chargedAmount>
+									<actualAmount>0.00</actualAmount>
+									<commercialAmount>0.00</commercialAmount>
+									<freightTime>3</freightTime>
+									<pickupLeadTime>0</pickupLeadTime>
+									<logisticContract>NORMAL</logisticContract>
+								</freight>
+								<kitSkuId>50365</kitSkuId>
+								<kitSkuName>Desodorante Antitranspirante Aerosol Dove Dermo Aclarant 100G+Desodorante Antitranspirante Aerosol Dove MEN+CARE Sem Perfume 150ML</kitSkuName>
+								<service>false</service>
+								<skuName>Desodorante Antitranspirante Aerosol Dove Men+care Sem Perfume 150ML</skuName>
+							</orderLine>
+							<orderLine>
+								<sku>7791293998619</sku>
+								<skuType>FFR</skuType>
+								<quantity>4</quantity>
+								<catalogListPrice>12.34</catalogListPrice>
+								<listPrice>13.41</listPrice>
+								<salePrice>0</salePrice>
+								<unconditionalDiscountAmount>13.41</unconditionalDiscountAmount>
+								<roundingDiscountAmount>0</roundingDiscountAmount>
+								<promotionList>
+									<promotion>
+										<promotionId>Règle 19040_20170206_143859 - Regra 2017-01-18-11-31-24</promotionId>
+										<promotionName>13.41</promotionName>
+										<promotionStartDate>2017-01-18T11:31:00.000-02:00</promotionStartDate>
+										<promotionEndDate>2017-02-07T23:59:00.000-02:00</promotionEndDate>
+										<label>KIt-50365</label>
+										<type>PRODUCT</type>
+										<amount>6.70</amount>
+										<roundingAmount>0.04</roundingAmount>
+										<minimumQuantity>1</minimumQuantity>
+										<couponPromo>false</couponPromo>
+									</promotion>
+								</promotionList>
+								<freight>
+									<chargedAmount>0.00</chargedAmount>
+									<actualAmount>0.00</actualAmount>
+									<commercialAmount>0.00</commercialAmount>
+									<freightTime>3</freightTime>
+									<pickupLeadTime>0</pickupLeadTime>
+									<logisticContract>NORMAL</logisticContract>
+								</freight>
+								<kitSkuId>50365</kitSkuId>
+								<kitSkuName>Desodorante Antitranspirante Aerosol Dove Dermo Aclarant 100G+Desodorante Antitranspirante Aerosol Dove MEN+CARE Sem Perfume 150ML</kitSkuName>
+								<service>false</service>
+								<skuName>Desodorante Antitranspirante Aerosol Dove Dermo Aclarant 100g</skuName>
+							</orderLine>
+						</orderLineList>
+						<freightAmount>
+							<chargedAmount>0.00</chargedAmount>
+							<actualAmount>0.00</actualAmount>
+							<commercialAmount>0.00</commercialAmount>
+							<freightTime>3</freightTime>
+							<pickupLeadTime>0</pickupLeadTime>
+							<logisticContract>NORMAL</logisticContract>
+						</freightAmount>
+						<wareHouseCNPJ>0</wareHouseCNPJ>
+						<deliveryAddress>
+							<addressId>150587600</addressId>
+							<recipientNm>MUNICIPIO DE AMONTADA</recipientNm>
+							<address>AV GAL ALIPIO A SANTOS</address>
+							<addressNr>1353</addressNr>
+							<quarter>CENTRO</quarter>
+							<city>Amontada</city>
+							<state>CE</state>
+							<countryId>BR</countryId>
+							<postalCd>62540000</postalCd>
+							<postalCdIntl>62540000</postalCdIntl>
+							<friendlyNm>Endereço Principal</friendlyNm>
+							<lift>false</lift>
+							<intercom>false</intercom>
+						</deliveryAddress>
+					</delivery>
+				</deliveries>
+				<customer>
+					<customerId>160184850</customerId>
+					<documentNumber>6582449000191</documentNumber>
+					<name>MUNICIPIO DE AMONTADA</name>
+					<email>isabella.santos@infracommerce.com.br</email>
+					<phoneMobile>11977777777</phoneMobile>
+					<phoneOffice>1158888888</phoneOffice>
+					<representativeNm>teste</representativeNm>
+					<createDt>2017-01-10T00:00:00.000-02:00</createDt>
+					<updateDt>2017-01-10T00:00:00.000-02:00</updateDt>
+				</customer>
+				<billingAddress>
+					<addressId>150587600</addressId>
+					<recipientNm>MUNICIPIO DE AMONTADA</recipientNm>
+					<address>AV GAL ALIPIO A SANTOS</address>
+					<addressNr>1353</addressNr>
+					<quarter>CENTRO</quarter>
+					<city>Amontada</city>
+					<state>CE</state>
+					<countryId>BR</countryId>
+					<postalCd>62540000</postalCd>
+					<postalCdIntl>62540000</postalCdIntl>
+					<friendlyNm>Endereço Principal</friendlyNm>
+					<lift>false</lift>
+					<intercom>false</intercom>
+				</billingAddress>
+				<paymentList>
+					<payment>
+						<abstractPayment>
+							<paymentType>BILL</paymentType>
+							<value>160.92</value>
+						</abstractPayment>
+					</payment>
+				</paymentList>
+				<freightChargedAmount>0.00</freightChargedAmount>
+				<freightActualAmount>0.00</freightActualAmount>
+				<countDistinctSku>2</countDistinctSku>
+			</order>
+		</boor:integrateOrderRequest>
+	</soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="integrateOrder"/><con:wsrmConfig version="1.2"/></con:call><con:call id="54c585d2-e2cc-4ab0-b09f-7220230ea42c" name="7-pedido_desconto"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>${#Project#end_servico_order}</con:endpoint><con:request><![CDATA[<soapenv:Envelope
+    xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:boor="http://www.accurate.com/acec/AcecBOSOAIntegration/BOOrderIntegration">
+    <soapenv:Header/>
+    <soapenv:Body>
+        <boor:integrateOrderRequest>
+            <order
+                xmlns:ns2="http://www.accurate.com/acec/InvoiceInfo"
+                xmlns="http://www.accurate.com/acec/order">
+                <orderId>6698616</orderId>
+                <totalAmount>331.32</totalAmount>
+                <totalDiscountAmount>110.44</totalDiscountAmount>
+                <purchaseDate>2016-08-16T10:24:55.614-03:00</purchaseDate>
+                <sessionCreationDate>2016-08-16T10:16:34.884-03:00</sessionCreationDate>
+                <applicationVersion>ACEC_V1</applicationVersion>
+                <saleChannel>INT</saleChannel>
+                <deliveries>
+                    <delivery>
+                        <deliveryId>1</deliveryId>
+                        <orderId>6698616</orderId>
+                        <totalAmount>331.32</totalAmount>
+                        <totalDiscountAmount>110.44</totalDiscountAmount>
+                        <orderLineList>
+                            <orderLine>
+                                <sku>7791293022567</sku>
+                                <skuType>NOR</skuType>
+                                <quantity>44</quantity>
+                                <catalogListPrice>10.04</catalogListPrice>
+                                <listPrice>10.04</listPrice>
+                                <salePrice>7.53</salePrice>
+                                <unconditionalDiscountAmount>2.51</unconditionalDiscountAmount>
+                                <roundingDiscountAmount>0.00</roundingDiscountAmount>
+                                <promotionList>
+                                    <promotion>
+                                        <promotionId>Rule 21816_20160801_181534 - Desodorante 7791293022567</promotionId>
+                                        <promotionName>-25%</promotionName>
+                                        <promotionStartDate>2016-05-11T13:10:00.000-03:00</promotionStartDate>
+                                        <promotionEndDate>2026-05-11T23:59:00.000-03:00</promotionEndDate>
+                                        <label>Desod Aerosol 7791293022567</label>
+                                        <type>PRODUCT</type>
+                                        <amount>2.51</amount>
+                                        <roundingAmount>0.00</roundingAmount>
+                                        <minimumQuantity>4</minimumQuantity>
+                                        <couponPromo>false</couponPromo>
+                                    </promotion>
+                                </promotionList>
+                                <freight>
+                                    <chargedAmount>0.00</chargedAmount>
+                                    <actualAmount>0.00</actualAmount>
+                                    <commercialAmount>0.00</commercialAmount>
+                                    <freightTime>3</freightTime>
+                                    <pickupLeadTime>0</pickupLeadTime>
+                                    <logisticContract>NORMAL</logisticContract>
+                                </freight>
+                                <service>false</service>
+                                <skuName>Desodorante Antitranspirante Aerosol Rexona Men V8 90g</skuName>
+                            </orderLine>
+                        </orderLineList>
+                        <freightAmount>
+                            <chargedAmount>0.00</chargedAmount>
+                            <actualAmount>0.00</actualAmount>
+                            <commercialAmount>0.00</commercialAmount>
+                            <freightTime>3</freightTime>
+                            <pickupLeadTime>0</pickupLeadTime>
+                            <logisticContract>NORMAL</logisticContract>
+                        </freightAmount>
+                        <wareHouseCNPJ>0</wareHouseCNPJ>
+                        <deliveryAddress>
+                            <addressId>227472314</addressId>
+                            <recipientNm>UNIVERSO ONLINE S A</recipientNm>
+                            <address>Avenida Brigadeiro Faria Lima</address>
+                            <addressNr>1384</addressNr>
+                            <additionalInfo>ANDAR 6</additionalInfo>
+                            <quarter>Jardim Paulistano</quarter>
+                            <city>São Paulo</city>
+                            <state>SP</state>
+                            <countryId>BR</countryId>
+                            <postalCd>01451001</postalCd>
+                            <postalCdIntl>01451001</postalCdIntl>
+                            <friendlyNm>Endereço Principal</friendlyNm>
+                            <lift>false</lift>
+                            <intercom>false</intercom>
+                        </deliveryAddress>
+                    </delivery>
+                </deliveries>
+                <customer>
+                    <customerId>237699188</customerId>
+                    <documentNumber>01109184000195</documentNumber>
+                    <name>UNIVERSO ONLINE S A</name>
+                    <email>g429769@mvrht.com</email>
+                    <phoneMobile>11989898989</phoneMobile>
+                    <phoneOffice>1132145689</phoneOffice>
+                    <representativeNm>UOL</representativeNm>
+                    <createDt>2016-08-16T00:00:00.000-03:00</createDt>
+                    <updateDt>2016-08-16T00:00:00.000-03:00</updateDt>
+                </customer>
+                <billingAddress>
+                    <addressId>227472314</addressId>
+                    <recipientNm>UNIVERSO ONLINE S A</recipientNm>
+                    <address>Avenida Brigadeiro Faria Lima</address>
+                    <addressNr>1384</addressNr>
+                    <additionalInfo>ANDAR 6</additionalInfo>
+                    <quarter>Jardim Paulistano</quarter>
+                    <city>São Paulo</city>
+                    <state>SP</state>
+                    <countryId>BR</countryId>
+                    <postalCd>01451001</postalCd>
+                    <postalCdIntl>01451001</postalCdIntl>
+                    <friendlyNm>Endereço Principal</friendlyNm>
+                    <lift>false</lift>
+                    <intercom>false</intercom>
+                </billingAddress>
+                <paymentList>
+                    <payment>
+                        <abstractPayment>
+                            <paymentType>BILL</paymentType>
+                            <value>331.32</value>
+                        </abstractPayment>
+                    </payment>
+                </paymentList>
+                <freightChargedAmount>0.00</freightChargedAmount>
+                <freightActualAmount>0.00</freightActualAmount>
+                <countDistinctSku>1</countDistinctSku>
+            </order>
+        </boor:integrateOrderRequest>
+    </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="integrateOrder"/><con:wsrmConfig version="1.2"/></con:call></con:operation></con:interface><con:interface xsi:type="con:WsdlInterface" id="8c7fb39a-4d57-4c69-a839-78ec54a67428" wsaVersion="NONE" name="PaymentServices" type="wsdl" bindingName="{http://www.accurate.com/acec/PaymentServices}PaymentServicesBinding" soapVersion="1_1" anonymous="optional" definition="file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/ErpServices/PaymentServices.wsdl" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:settings/><con:definitionCache type="TEXT" rootPart="file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/ErpServices/PaymentServices.wsdl"><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/ErpServices/PaymentServices.wsdl</con:url><con:content><![CDATA[<wsdl:definitions name="PaymentServices" targetNamespace="http://www.accurate.com/acec/PaymentServices" xmlns:client="http://www.accurate.com/acec/PaymentServices" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:err="http://www.accurate.com/acec/ErrorLog" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/">
+  <wsdl:types>
+    <xsd:schema>
+      <xsd:import namespace="http://www.accurate.com/acec/PaymentServices" schemaLocation="schemas/PaymentServices.xsd"/>
+      <xsd:import namespace="http://www.accurate.com/acec/ErrorLog" schemaLocation="schemas/ErrorLog.xsd"/>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="ConfirmPaymentRequestMessage">
+    <wsdl:part name="payload" element="client:confirmPaymentRequest"/>
+  </wsdl:message>
+  <wsdl:message name="ConfirmPaymentResponseMessage">
+    <wsdl:part name="payload" element="client:confirmPaymentResponse"/>
+  </wsdl:message>
+  <wsdl:message name="ConfirmPaymentFaultMessage">
+    <wsdl:part name="payload" element="err:error"/>
+  </wsdl:message>
+  <wsdl:portType name="PaymentServices">
+    <wsdl:operation name="confirmPayment">
+      <wsdl:input message="client:ConfirmPaymentRequestMessage"/>
+      <wsdl:output message="client:ConfirmPaymentResponseMessage"/>
+      <wsdl:fault name="confirmPaymentFault" message="client:ConfirmPaymentFaultMessage"/>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="PaymentServicesBinding" type="client:PaymentServices">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="confirmPayment">
+      <soap:operation style="document" soapAction="confirmPayment"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="confirmPaymentFault">
+        <soap:fault name="confirmPaymentFault" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="PaymentServicesMediator_ep">
+    <wsdl:port name="PaymentServices_pt" binding="client:PaymentServicesBinding">
+      <soap:address location="http://localhost/soa-infra/services/default/PaymentServices/PaymentServices"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>]]></con:content><con:type>http://schemas.xmlsoap.org/wsdl/</con:type></con:part><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/ErpServices/schemas/PaymentServices.xsd</con:url><con:content><![CDATA[<schema attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="http://www.accurate.com/acec/PaymentServices" xmlns:ps="http://www.accurate.com/acec/PaymentServices" xmlns="http://www.w3.org/2001/XMLSchema">
+  <element name="confirmPaymentRequest">
+    <complexType>
+      <sequence>
+        <element minOccurs="1" maxOccurs="1" name="orderId" type="string"/>
+        <element minOccurs="0" maxOccurs="1" name="deliveryId" type="string"/>
+        <element minOccurs="1" maxOccurs="1" name="paymentId" type="integer"/>
+        <element minOccurs="1" maxOccurs="1" name="amount" type="double"/>
+        <element minOccurs="0" maxOccurs="1" name="status" type="string"/>
+        <element minOccurs="0" maxOccurs="1" name="updateRiskAnalysis" type="string"/>
+        <element minOccurs="0" maxOccurs="1" name="desc" type="string"/>
+        <element minOccurs="0" maxOccurs="1" name="authCode" type="string"/>
+        <element minOccurs="0" maxOccurs="1" name="returnCode" type="string"/>
+        <element minOccurs="0" maxOccurs="1" name="partnerTransactionId" type="string"/>
+        <element minOccurs="0" maxOccurs="1" name="storeId" type="string"/>
+      </sequence>
+    </complexType>
+  </element>
+  <element name="confirmPaymentResponse">
+    <complexType>
+      <sequence>
+        <element minOccurs="1" maxOccurs="1" name="success" type="boolean"/>
+        <element name="statusMessage" minOccurs="0" type="string"/>
+      </sequence>
+    </complexType>
+  </element>
+</schema>]]></con:content><con:type>http://www.w3.org/2001/XMLSchema</con:type></con:part><con:part><con:url>file:/home/alexandre.luis/Área%20de%20Trabalho/Soapui_projects/Soapui-manual/ErpServices/schemas/ErrorLog.xsd</con:url><con:content><![CDATA[<xs:schema targetNamespace="http://www.accurate.com/acec/ErrorLog" attributeFormDefault="unqualified" elementFormDefault="qualified" xmlns="http://www.accurate.com/acec/ErrorLog" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:complexType name="error">
+    <xs:sequence>
+      <xs:element name="date" type="xs:string"/>
+      <xs:element name="message" type="xs:string"/>
+      <xs:element minOccurs="0" name="summary" type="xs:string"/>
+      <xs:element minOccurs="0" name="detail" type="xs:string"/>
+      <xs:element minOccurs="0" name="code" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="error" type="error"/>
+</xs:schema>]]></con:content><con:type>http://www.w3.org/2001/XMLSchema</con:type></con:part></con:definitionCache><con:endpoints><con:endpoint>http://localhost/soa-infra/services/default/PaymentServices/PaymentServices</con:endpoint></con:endpoints><con:operation id="782a4c31-92c6-4368-84bd-2b31518527c5" isOneWay="false" action="confirmPayment" name="confirmPayment" bindingOperationName="confirmPayment" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="ddff156e-0b83-4748-bd79-a3a322ccec53" name="pagto_aprovado"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;entry key="Authorization" value="Basic dW5pbGV2ZXI6cGFzc2hvbQ==" xmlns="http://eviware.com/soapui/config"/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>${#Project#end_servico_payment}</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:pay="http://www.accurate.com/acec/PaymentServices">
+   <soapenv:Header/>
+   <soapenv:Body>
+<confirmPaymentRequest xmlns="http://www.accurate.com/acec/PaymentServices" xmlns:ns2="http://www.accurate.com/acec/order" xmlns:ns3="http://www.accurate.com/acec/InvoiceInfo">
+	<orderId>3047453</orderId>
+	<amount>0.0</amount>
+	<status>AP</status>
+</confirmPaymentRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="confirmPayment"/><con:wsrmConfig version="1.2"/></con:call><con:call id="9c64a55a-bb13-4c2f-9378-971324075d33" name="pagto_reprovado"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>${#Project#end_servico_payment}</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:pay="http://www.accurate.com/acec/PaymentServices">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <pay:confirmPaymentRequest>
+         <pay:orderId>1710092</pay:orderId>
+         <pay:status>RP</pay:status>
+      </pay:confirmPaymentRequest>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="confirmPayment"/><con:wsrmConfig version="1.2"/></con:call></con:operation></con:interface><con:properties><con:property><con:name>end_servico_customer</con:name><con:value>Url do seu serviço CustomerServices</con:value></con:property><con:property><con:name>end_servico_order</con:name><con:value>Url do seu serviço OrderServices</con:value></con:property><con:property><con:name>end_servico_payment</con:name><con:value>Url do seu serviço PaymentServices</con:value></con:property></con:properties><con:wssContainer/><con:oAuth2ProfileContainer/><con:sensitiveInformation/></con:soapui-project>

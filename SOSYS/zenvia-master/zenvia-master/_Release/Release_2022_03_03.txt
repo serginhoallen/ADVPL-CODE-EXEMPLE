@@ -1,0 +1,8 @@
+03/03/2022 - Eduardo e Guilherme
+    Fontes:
+        LAYOUTNFTS.prw - AMBIENTE master - 
+        CNABTRANSF - AMBIENTE master - CNAB TRANSFERENCIA BANCARIA ITAU 
+    SIGACFG:
+        
+    Patch:
+        --

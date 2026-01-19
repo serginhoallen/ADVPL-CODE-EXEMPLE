@@ -1,0 +1,35 @@
+
+
+
+
+
+
+
+
+
+Function U_MA651GRV()
+
+Begin Sequence
+
+   If SM0->M0_CODIGO <> "02" .and.  SM0->M0_CODIGO <> "04" .AND.  SM0->M0_CODIGO <> "05"
+      Break
+   EndIf
+
+
+
+
+   RegToMemory("SC2", .F. , .T. , .T. )
+
+
+
+
+   U_GeraLote()
+
+
+
+
+   U_MA650TOK()
+
+end
+
+Return(Nil)

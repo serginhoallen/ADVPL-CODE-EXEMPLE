@@ -1,0 +1,12 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 13 "e:\protheus12\rdmake\ti\axcgsr.prw"
+Function U_AXCGSR()
+
+dbSelectArea("RHH")
+dbSetOrder(1)
+
+AxCadastro("RHH","Cadastro ",".T.",".T.")
+
+return

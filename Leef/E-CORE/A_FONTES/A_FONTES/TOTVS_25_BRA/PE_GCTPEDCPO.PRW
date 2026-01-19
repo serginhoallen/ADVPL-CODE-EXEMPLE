@@ -1,0 +1,7 @@
+#Include 'Totvs.ch'
+
+User Function GCTPEDCPO()
+aRet:={{"C5_NATUREZ","C5_DESC1"},{"C6_DESCRI","C6_TPWORK","C6_TES","C6_VALDESC","C6_DESCON","C6_QTDVEN","C6_PRCVEN","C6_VALOR","C6_QTDLIB","C6_DTAINI","C6_DTAFIM"}}
+
+Return aRet
+	

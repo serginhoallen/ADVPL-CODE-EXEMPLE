@@ -1,0 +1,63 @@
+21/04
+    
+    Fontes:
+
+        Pix: 
+            PE_FA740BRW
+            BCO_BRASIL_APIS
+            BANCOBRASIL
+            BOL_BRASIL_ZENVIA
+            BAIXA_PIXBB
+            PAR_API_PIX
+            CAD_PARAM_PIX
+
+        Fiscal - Arquivo EFD
+            MS520DEL
+            SPDPIS09
+            ANALISE_EFD
+
+        Baixas Contas Receber
+            ACERTORET
+
+    Dicionário de Dados
+
+        Nova Tabela (ESSA TABELA JÁ ESTÁ CRIADA EM PRODUÇÃO. ESTÁ AQUI PARA REGISTRO)
+
+            Nome da Tabela: ZZC - Parâmetros API PIX 
+            
+            Campos:     ZZC_FILIAL  C(06)   Filial
+                        ZZC_BANCO   C(03)   Código do Banco
+                        ZZC_AGENC   C(05)   Código da Agência
+                        ZZC_CONTA   C(10)   Código da Conta
+                        ZZC_CONV    C(10)   Código do Convênio
+                        ZZC_KEYA    C(254)  Chave da Aplicação
+                        ZZC_URLB    C(254)  URL tratamento Boletos
+                        ZZC_URLT    C(254)  URL Geração TOKEN
+                        ZZC_AUTT    M(04)   Chave base para geração do TOKEN
+
+            Índice:     ZZC_FILIAL + ZZC_BANCO + ZZC_AGENC + ZZC_CONTA
+
+    Variáveis
+
+        Criar variável  ZEN_LPIX - C(01)
+                        Variável que indica se deve ou não gerar Registro junto ao Banco   
+                        com a utilização das APIS 
+
+        Conteúdo        S ou N onde S = Registra Boleto junto ao Banco 
+                                    N = Não gera registro do boloto junto ao Banco                        
+
+    Menus
+
+        Criar as seguintes chamadas de Menu:
+
+        Cadastro Parâmetros APIs PIX
+            Módulo 06 – Financeiro
+	            Atualizações ->Cadastro -> # Parâmetros APIs PIX
+
+        Cadastro Liga/Desliga PIX
+            Módulo 06 – Financeiro
+	            Atualizações ->Cadastro -> # Lig./Desl. PIX
+
+        Baixa de Recebimentos de Títulos Registrados Automaticamente
+            Módulo 06 – Financeiro
+	            Atualizações ->Contas a Receber -> # Baixas PIX BB

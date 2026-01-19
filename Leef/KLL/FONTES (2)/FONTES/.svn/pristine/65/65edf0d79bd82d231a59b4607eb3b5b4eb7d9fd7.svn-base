@@ -1,0 +1,170 @@
+#include 'protheus.ch'
+#include 'parmtype.ch'
+#INCLUDE "TOTVS.CH"
+#INCLUDE "TOPCONN.CH"
+#INCLUDE "TBICONN.CH"
+#INCLUDE "PARMTYPE.CH"
+#INCLUDE "FILEIO.CH"
+#INCLUDE "FWCOMMAND.CH"
+
+/*/{Protheus.doc} KLLBI006
+Spend V3 - Dados Brutos por erro do Logix - não comporta extração de dados
+
+@type function
+@author Rafael Scheibler
+@since 13/08/2021
+@version P12.1.25
+
+@return char
+/*/
+
+User function KLLBI006()
+
+Local cPerg     := PadR("KLLBI006",10)
+
+Private nTotalReg := 0
+Private aDados      := {}
+Private cMailAdd    := ""
+
+If Pergunte(cPerg,.T.)
+    Processa({|| xProcSpe()}, "Carregando dados ... " )
+ENDIF
+
+Return
+
+//Processamento 
+Static Function xProcSpe()
+
+Local cquery := ""
+Private cAlias  := GetNextAlias()
+
+cQuery := "SELECT D1_PEDIDO,D1_COD,B1_DESC,B1_TIPO,D1_UM,D1_FORNECE,A2_NOME,NACIONALIDADE,DIGITACAO,MES,ANO,COMPRADOR,D1_QUANT,D1_VUNIT,D1_TOTAL,IPI,ICMS,COFINS,PIS,NCM,COND,
+cQuery += "D1_TES,F4_TEXTO, NOTA_FISCAL, ITEM "
+cQuery += "FROM ( SELECT DISTINCT D1_PEDIDO,D1_COD,B1_DESC,B1_TIPO,D1_UM,D1_FORNECE,
+cQuery += "C.A2_NOME,
+cQuery += "	CASE
+cQuery += "	  WHEN A2_EST = 'EX' THEN 'IMPORTADO'
+cQuery += "	  ELSE 'NACIONAL'
+cQuery += "	END AS NACIONALIDADE,
+cQuery += "D1_DTDIGIT AS DIGITACAO, C7_USER AS COMPRADOR, D1_QUANT, D1_VUNIT, D1_TOTAL, D1_IPI AS IPI, D1_PICM AS ICMS, D1_ALQIMP5 AS COFINS, D1_ALQIMP6 AS PIS,
+cQuery += "B1_POSIPI AS NCM, F1_COND AS COND, D1_TES, E.F4_TEXTO, D1_DOC AS NOTA_FISCAL, D1_ITEM AS ITEM 
+cQuery += "FROM SD1010 A 
+cQuery += "LEFT OUTER JOIN SC7010 B ON B.C7_NUM || B.C7_ITEM = A.D1_PEDIDO || A.D1_ITEMPC
+cQuery += "LEFT OUTER JOIN SA2010 C ON A.D1_FORNECE||A.D1_LOJA = C.A2_COD||C.A2_LOJA
+cQuery += "LEFT OUTER JOIN SB1010 D ON A.D1_COD = D.B1_COD
+cQuery += "LEFT OUTER JOIN SF4010 E ON A.D1_TES = E.F4_CODIGO
+cQuery += "LEFT OUTER JOIN SF1010 F ON A.D1_SERIE = F.F1_SERIE AND A.D1_DOC = F.F1_DOC AND A.D1_TIPO = F.F1_TIPO AND A.D1_FORNECE = F.F1_FORNECE AND F.D_E_L_E_T_ <> '*'
+
+cQuery += "WHERE A.D_E_L_E_T_ <> '*' AND C.D_E_L_E_T_ <> '*' AND D.D_E_L_E_T_ <> '*' AND E.D_E_L_E_T_ <> '*' ) E
+
+cQuery += "WHERE SUBSTR(ANO, 3, 2) =  '21'
+
+cQuery += "AND D1_TES IN ( '001','002','003','004','006','007','008','013','045','046','047','048','049','050','052','053','054','058','059','060','061',
+cQuery += "                    '062','070','073','074','088','089','090','091','093','094','095','096','097','098','099','102','104','109','110','111','112',
+cQuery += "                    '113','114','116','122','124','130','134','137','149','150','151','152','153','155','157','159','160','162','174','175','176',
+cQuery += "                    '177','178','179','182','185','187','188','189','190','192','194','204','209','210','218','252','253','254','255','256','257',
+cQuery += "                    '258','259','260','262','303','307','278','279')
+
+DbUseArea( .T., "TOPCONN", TcGenQry( Nil, Nil, cQuery ), cAlias , .F., .F. )
+
+DBSelectArea(cAlias)
+(cAlias)->(DBGotop())
+
+nTotalReg := Contar(cAlias, "!EOF()")
+(cAlias)->(DBGoTop())
+ProcRegua(nTotalReg)
+
+IF !(cAlias)->(eof()) .and. nTotalReg <= 1048576
+    ExpExcel()
+elseif !(cAlias)->(eof()) .and. nTotalReg > 1048576
+    MsgAlert("Consulta excede o número máximo de linhas do Excel!","PROCESSO ABORTADO")
+elseif (cAlias)->(eof())
+    MsgAlert("Não há dados para exibir.","A T E N Ç Ã O")
+ENDIF
+
+(cAlias)->(DBCloseArea())
+
+Return
+
+
+//Rotina para exportar para Excel
+Static Function ExpExcel()
+
+Local cArquivo  := CriaTrab(NIL,.F.)+".xml"
+Local cPath     := GetTempPath()
+Local cEmissao := "De " + dTOC(MV_PAR01) + " ate " + dTOC(MV_PAR02) //DTOC(DATE()) + " - " + TIME()
+
+Local oExcel
+Local oExcelApp
+
+Private cArqAnexo := ""
+
+aColunas := {}
+aLocais := {} 
+oBrush1 := TBrush():New(, RGB(193,205,205))
+ 
+// Verifica se o Excel está instalado na máquina
+If !ApOleClient("MSExcel")
+    MsgAlert("Microsoft Excel não instalado!")
+    Return
+EndIf
+
+oExcel  := FWMSExcel():New()
+cAba    := "QTDE"
+cTabela := "QUANTIDADE PRODUZIDA - " + cEmissao
+
+// Criação de nova aba 
+oExcel:AddworkSheet(cAba)
+
+// Criação de tabela
+oExcel:AddTable (cAba,cTabela)
+
+//OP,PRODUTO,EMISSAO,ENTREGA,QUANTIDADE,SETOR,STATUS,TIPOOP,BASECALC,AUTOR
+
+// Criação de colunas 
+oExcel:AddColumn(cAba,cTabela,"OP"         ,1,1,.F.) 
+oExcel:AddColumn(cAba,cTabela,"PRODUTO"    ,1,1,.F.)
+oExcel:AddColumn(cAba,cTabela,"EMISSAO"    ,1,1,.F.)
+
+oExcel:AddColumn(cAba,cTabela,"QTDE PRODUZIDA"   ,3,2,.F.) 
+
+oExcel:AddColumn(cAba,cTabela,"DATA APONTAMENTO"       ,1,1,.F.)
+oExcel:AddColumn(cAba,cTabela,"MES"           ,1,1,.F.)
+oExcel:AddColumn(cAba,cTabela,"GRUPO RECURSO" ,1,1,.F.)
+
+DBSelectArea(cAlias)
+(cAlias)->(DBGotop())
+
+nCount := 0
+
+While (cAlias)->(!eof())
+
+    nCount ++
+
+    IncProc("Atualizando registro ... " + cvaltochar(nCount) + " de " + cvaltochar(nTotalReg))
+ 
+    // Criação de Linhas 
+    oExcel:AddRow(cAba,cTabela, { (cAlias)->OP,;
+                                  (cAlias)->PRODUTO,; 
+                                  STOD((cAlias)->EMISSAO),;
+                                  (cAlias)->QTDEPROD,; 
+                                  STOD((cAlias)->DTAPONT),;
+                                  UPPER(MES(STOD((cAlias)->DTAPONT))),;
+                                  (cAlias)->RECURSO })
+    (cAlias)->(DBSkip())
+Enddo
+
+If !Empty(oExcel:aWorkSheet)
+
+    oExcel:Activate()
+    oExcel:GetXMLFile(cArquivo)
+
+    CpyS2T("\SYSTEM\"+cArquivo, cPath)
+    
+    oExcelApp := MsExcel():New()
+    oExcelApp:WorkBooks:Open(cPath+cArquivo) // Abre a planilha
+    oExcelApp:SetVisible(.T.)
+
+EndIf
+
+Return

@@ -1,0 +1,24 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\RWMAKE.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "RWMAKE.CH"
+#line 15 "e:\protheus12\rdmake\vendas\mt415brw.prw"
+Function U_MT415BRW()
+
+LOCAL cEMPRESA := SM0->M0_CODIGO
+Local cFiltro  := " "
+Local cGrpGer  := "000001/000002/000003"
+Local cUser    := __cUserID
+
+IF cEMPRESA == "02"
+
+	cgrpvend := POSICIONE("SA3",7,XFILIAL("SA3")+cUser,"A3_GRPREP")
+
+	ccodvend := POSICIONE("SA3",7,XFILIAL("SA3")+cUser,"A3_COD")
+
+	If !cgrpvend$cGrpGer
+		cFiltro := 'CJ_VEND="'+ccodvend+'"'
+	Endif
+
+Endif
+
+RETURN (cFiltro)

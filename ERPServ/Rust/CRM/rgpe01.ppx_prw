@@ -1,0 +1,221 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\RWMAKE.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "RWMAKE.CH"
+#line 2 "e:\protheus12\rdmake\rh\rgpe01.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\TbiConn.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Ap5Mail.ch"
+#line 10 "TbiConn.ch"
+#line 3 "e:\protheus12\rdmake\rh\rgpe01.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\TbiCode.ch"
+#line 5 "e:\protheus12\rdmake\rh\rgpe01.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Dialog.ch"
+#line 28 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Font.ch"
+#line 29 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PTMenu.ch"
+#line 31 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Print.ch"
+#line 33 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Colors.ch"
+#line 35 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Folder.ch"
+#line 37 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\msobject.ch"
+#line 38 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\VKey.ch"
+#line 42 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\WinApi.ch"
+#line 44 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCommand.ch"
+#line 47 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCSS.CH"
+#line 50 "PROTHEUS.CH"
+#line 7 "e:\protheus12\rdmake\rh\rgpe01.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\topconn.ch"
+#line 9 "e:\protheus12\rdmake\rh\rgpe01.prw"
+Function U_RGPE01()
+
+
+
+
+LOCAL oDlg       := NIL
+LOCAL cString    := "SRA"
+PRIVATE titulo 	 := "Recibo Entrega CTPS"
+PRIVATE cQUERY   := ""
+PRIVATE cALIASTOP:= ""
+PRIVATE nLastKey := 0
+PRIVATE cPerg	:= "RGPE01"
+PRIVATE nomeProg:= FunName()
+
+AjustaSx1()
+If ! Pergunte(cPerg, .T. )
+	Return
+Endif
+
+wnrel := FunName()
+
+PRIVATE cTitulo := "Recibo Entrega CTPS"
+PRIVATE oPrn    := NIL
+PRIVATE oFont1  := NIL
+PRIVATE oFont2  := NIL
+PRIVATE oFont3  := NIL
+PRIVATE oFont4  := NIL
+PRIVATE oFont5  := NIL
+PRIVATE oFont6  := NIL
+Private nLastKey := 0
+
+oFont1 := TFont():New( "Times New Roman", 0, 22,.F.,.T.,,,,,,,,,,,oPrn )
+oFont2 := TFont():New( "Times New Roman", 0, 14,.F.,.T.,,,,,,,,,,,oPrn )
+oFont3 := TFont():New( "Times New Roman", 0, 14,.F.,,,,,,,,,,,,oPrn )
+oFont4 := TFont():New( "Times New Roman", 0, 14,.F.,,,,,.T.,,,,,,,oPrn )
+oFont5 := TFont():New( "Times New Roman", 0, 14,.F.,,,,,,,,,,,,oPrn )
+oFont6 := TFont():New( "Courier New",,,.F.,.T.,,,,,,,,,,, )
+
+oFont08	 := TFont():New("Arial",08,08,, .F. ,,,, .T. , .F. )
+oFont08N := TFont():New("Arial",08,08,, .T. ,,,, .T. , .F. )
+oFont10	 := TFont():New("Arial",10,10,, .F. ,,,, .T. , .F. )
+oFont11  := TFont():New("Arial",11,11,, .F. ,,,, .T. , .F. )
+oFont14	 := TFont():New("Arial",14,14,, .F. ,,,, .T. , .F. )
+oFont16	 := TFont():New("Arial",16,16,, .F. ,,,, .T. , .F. )
+oFont10N := TFont():New("Arial",10,10,, .T. ,,,, .T. , .F. )
+oFont12  := TFont():New("Arial",12,10,, .F. ,,,, .T. , .F. )
+oFont12N := TFont():New("Arial",12,10,, .T. ,,,, .T. , .F. )
+oFont16N := TFont():New("Arial",16,16,, .T. ,,,, .T. , .F. )
+oFont14N := TFont():New("Arial",14,14,, .T. ,,,, .T. , .F. )
+oFont06	 := TFont():New("Arial",06,06,, .F. ,,,, .T. , .F. )
+oFont06N := TFont():New("Arial",06,06,, .T. ,,,, .T. , .F. )
+
+nLastKey  := IIf(LastKey() == 27,27,nLastKey)
+
+If nLastKey == 27
+	Return
+Endif
+
+oPrn := TMSPrinter():New(cTitulo)
+oPrn:Setup()
+oPrn:SetPortrait()
+oPrn:StartPage()
+Print01()
+oPrn:EndPage()
+oPrn:End()
+
+oDlg = MsDialog():New( 264, 182, 441, 613, cTitulo,,,.F.,,,,, oDlg,.T.,, ,.F. )
+ TGroup():New( 004, 010, 082, 157, "", oDlg,,,.T., )
+
+ TSay():New( 015, 017,{||  "Esta rotina tem por objetivo imprimir"},oDlg,, oFont6,.F.,.F.,.F.,.T., 16711680,, 150, 010,.F.,.F.,.F.,.F.,.F.,.F. )
+ TSay():New( 030, 017,{||  "      Recibo Entrega CTPS            "},oDlg,, oFont6,.F.,.F.,.F.,.T., 16711680,, 150, 010,.F.,.F.,.F.,.F.,.F.,.F. )
+
+ TButton():New( 06, 167, "&Imprime", oDlg,{||  oPrn:Print()}, 036, 012,,,.F.,.T.,.F.,,.F.,,,.F. )
+ TButton():New( 28, 167, "Pre&view", oDlg,{||  oPrn:Preview()}, 036, 012,,,.F.,.T.,.F.,,.F.,,,.F. )
+ TButton():New( 49, 167, "Sai&r", oDlg,{||  oDlg:End()}, 036, 012,,,.F.,.T.,.F.,,.F.,,,.F. )
+
+oDlg:Activate( oDlg:bLClicked, oDlg:bMoved, oDlg:bPainted,.T.,,,, oDlg:bRClicked, )
+
+oPrn:End()
+
+Return
+
+STATIC FUNCTION Print01()
+
+cDia := SubStr(DtoS(dDataBase),7,2)
+cMes := SubStr(DtoS(dDataBase),5,2)
+cAno := SubStr(DtoS(dDataBase),1,4)
+cMesExt := MesExtenso(Month(dDataBase))
+cDataImpressao := cDia+" de "+cMesExt+" de "+cAno
+
+cAliasTop1 := GetNextAlias()
+
+cQuery1 := "SELECT RA_MAT, RA_NOME, RA_NUMCP, RA_SERCP,RA_UFCP,RA_DTCTPS," + retsqlname("SRA")+".D_E_L_E_T_"
+cQuery1 += " FROM " + retsqlname("SRA")
+cQuery1 += " WHERE " + retsqlname("SRA")+".D_E_L_E_T_ <> '*' AND  RA_MAT = '"+(MV_PAR01)+ "' AND  RA_FILIAL = '" + xFilial("SRA")+ "'"
+
+memowrite("c:\RECIBO_CTPS.sql",cQuery1)
+dbUseArea( .T. ,"TOPCONN",TcGenQry(,,cQuery1),cAliasTop1, .T. , .T. )
+
+If SM0->M0_CODIGO = "01"
+	cBitMap := "Y:\LOGO_RUST_M.BMP"
+ElseIf SM0->M0_CODIGO = "02"
+	cBitMap := "Y:\LOGO_RESINAR_M.BMP"
+ElseIf SM0->M0_CODIGO = "04"
+	cBitMap := "Y:\LOGO_ANANSE.BMP"
+EndIf
+
+oPrn:SayBitmap(0600,0700,cBitMap,1000,850)
+oPrn:SayBitmap(2100,0700,cBitMap,1000,850)
+
+dbSelectArea(cAliasTop1)
+DBGOTOP()
+
+
+oPrn:Box(0030,0030,0250,2380)
+oPrn:Say(050,0450,"RECIBO DE ENTREGA DA CARTEIRA DE TRABALHO",oFont1)
+oPrn:Say(120,0550," E PREVIDÊNCIA SOCIAL PARA ANOTAÇÕES",oFont1)
+oPrn:Say(200,0650," (Artigo 29 da Lei 5.452 - CLT Alterado pelo Decreto nº.229, de 28/02/1967)",oFont10N)
+
+oPrn:Box(0280,0030,0380,1700)
+oPrn:Box(0280,1750,0380,2380)
+oPrn:Say(0310,0050,"         CTPS:   " + (cALIASTOP1)->RA_NUMCP + "             Série:   " + (cALIASTOP1)->RA_SERCP + "              UF:   " + (cALIASTOP1)->RA_UFCP,oFont14N)
+oPrn:Say(0310,1780,"Data de Emissão:  " + SUBSTR((cALIASTOP1)->RA_DTCTPS,7,2) +"/"+ SUBSTR((cALIASTOP1)->RA_DTCTPS,5,2) +"/"+ SUBSTR((cALIASTOP1)->RA_DTCTPS,1,4),oFont14N)
+
+oPrn:Box(0400,0030,0500,2380)
+oPrn:Say(0430,0050,"Nome do Empregado:  " + (cALIASTOP1)->RA_NOME,oFont14N)
+
+oPrn:Box(0600,0030,1500,2380)
+oPrn:Say(0630,0050,"Recebi(emos) a Carteira de Trabalho e Previdência Social acima, para as anotações necessárias e será devolvida",oFont14N)
+oPrn:Say(0680,0050,"dentro de 48 horas, de acordo com a lei em vigor.",oFont14N)
+oPrn:Say(0980,0050,AllTrim(SM0->M0_CIDCOB) + ", " + cDataImpressao ,oFont14N)
+oPrn:Say(1280,1280,"_______________________________________________",oFont14N)
+oPrn:Say(1330,1480,AllTrim(SM0->M0_NOMECOM),oFont12N)
+
+oPrn:Say(1502,0030,replicate("-",280),oFont12N)
+
+
+oPrn:Box(1540,0030,1760,2380)
+oPrn:Say(1560,0450,"RECIBO DE ENTREGA DA CARTEIRA DE TRABALHO",oFont1)
+oPrn:Say(1630,0550," E PREVIDÊNCIA SOCIAL PARA ANOTAÇÕES",oFont1)
+oPrn:Say(1710,0650," (Artigo 29 da Lei 5.452 - CLT Alterado pelo Decreto nº.229, de 28/02/1967)",oFont10N)
+
+oPrn:Box(1790,0030,1890,1700)
+oPrn:Box(1790,1750,1890,2380)
+oPrn:Say(1820,0050,"         CTPS:   " + (cALIASTOP1)->RA_NUMCP + "             Série:   " + (cALIASTOP1)->RA_SERCP + "              UF:   " + (cALIASTOP1)->RA_UFCP,oFont14N)
+oPrn:Say(1820,1780,"Data de Emissão:  " + SUBSTR((cALIASTOP1)->RA_DTCTPS,7,2) +"/"+ SUBSTR((cALIASTOP1)->RA_DTCTPS,5,2) +"/"+ SUBSTR((cALIASTOP1)->RA_DTCTPS,1,4),oFont14N)
+
+oPrn:Box(1910,0030,2010,2380)
+oPrn:Say(1940,0050,"Nome do Empregado:  " + (cALIASTOP1)->RA_NOME,oFont14N)
+
+oPrn:Box(2110,0030,3010,2380)
+oPrn:Say(2140,0050,"Recebi(emos) a Carteira de Trabalho e Previdência Social acima, para as anotações necessárias e será devolvida",oFont14N)
+oPrn:Say(2190,0050,"dentro de 48 horas, de acordo com a lei em vigor.",oFont14N)
+oPrn:Say(2490,0050,AllTrim(SM0->M0_CIDCOB) + ", " + cDataImpressao ,oFont14N)
+oPrn:Say(2790,1280,"_______________________________________________",oFont14N)
+oPrn:Say(2840,1480,AllTrim(SM0->M0_NOMECOM),oFont12N)
+
+Return
+
+
+oPrint:Setup()
+oPrint:Preview()
+oPrint:EndPage()
+MS_FLUSH()
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+Static Function AjustaSX1()
+
+Local aArea := GetArea()
+PutSx1(cPerg,"01","Funcionario:  "," "," ","mv_ch1","C",06,0,0,"G","","","","","mv_par01","","","","","","","","","","","","","","","","","","","","","","","SRA","","","","")
+
+RestArea(aArea)
+
+Return

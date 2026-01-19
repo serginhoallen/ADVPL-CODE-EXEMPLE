@@ -1,0 +1,18 @@
+program htlabor;
+
+uses
+  Forms,
+  uAnalise in 'uAnalise.pas' {frmAnalise},
+  uConsulta in 'uConsulta.pas' {frmConsulta},
+  uQrAnalise in 'uQrAnalise.pas' {frmRAnalise};
+
+{$R *.res}
+
+begin
+  Application.Initialize;
+  Application.Title := 'HTANALISE';
+  Application.CreateForm(TfrmAnalise, frmAnalise);
+  Application.CreateForm(TfrmConsulta, frmConsulta);
+  Application.CreateForm(TfrmRAnalise, frmRAnalise);
+  Application.Run;
+end.

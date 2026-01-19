@@ -1,0 +1,273 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\RWMAKE.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "RWMAKE.CH"
+#line 2 "e:\protheus12\rdmake\compras\m110stts.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Dialog.ch"
+#line 28 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Font.ch"
+#line 29 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PTMenu.ch"
+#line 31 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Print.ch"
+#line 33 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Colors.ch"
+#line 35 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Folder.ch"
+#line 37 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\msobject.ch"
+#line 38 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\VKey.ch"
+#line 42 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\WinApi.ch"
+#line 44 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCommand.ch"
+#line 47 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCSS.CH"
+#line 50 "PROTHEUS.CH"
+#line 3 "e:\protheus12\rdmake\compras\m110stts.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\topconn.ch"
+#line 18 "e:\protheus12\rdmake\compras\m110stts.prw"
+Function U_M110STTS()
+
+oDlg := NIL
+_cObserv   := ""
+aArea      := GetArea()
+cAlias    := Alias()
+nOrder    := Indexord()
+nRecno    := Recno()
+lRet      := .T. 
+
+If SM0->M0_CODIGO <> "01"
+     Return
+Endif
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+If INCLUI
+
+	_cNumSol  := CA110NUM
+	_cProjeto := space(50)
+	_cLocentr := space(50)
+	_dDtEntOb := Ctod("")
+	_cTipVend := space(7)
+	_aTipVend := {"Rust","Resinar"}
+	_cTransp  := space(50)
+	_cTipoSC  := ""
+	_aTipoSC  := {"Total","Parcial","Adicional"}
+	cTitulo   := OemToAnsi("Dados Adicionais da Solicitação de Compra")
+
+
+
+	oDlg = TDialog():New( 110, 120, 550, 790, cTitulo,,,.F.,,,,, oDlg,.T.,,,,, )
+
+
+
+
+	 TGroup():New(005,005,0217,330,OemToAnsi(OemToAnsi("Informe os dados abaixo:")),, , , .t. )
+
+	 TSay():New( 020, 015,{||  OemToAnsi("Sol.compra número:")},,,,.F.,.F.,.F.,.T.,,, 70, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+	 TSay():New( 019, 070,{||  _cNumSol},,,,.F.,.F.,.F.,.T.,,, 35, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+
+	 TSay():New( 035, 015,{||  OemToAnsi("Projeto/obra:")},,,,.F.,.F.,.F.,.T.,,, 70, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+	 TGet():New( 034, 070, { | u | If( PCount() == 0, _cProjeto, _cProjeto := u ) },, 180, 10, "@!",,,,,.F.,,.T.,,.F.,,.F.,.F.,,.F.,.F. ,,"_cProjeto",,, )
+
+	 TSay():New( 050, 015,{||  OemToAnsi("Local de entrega:")},,,,.F.,.F.,.F.,.T.,,, 70, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+	 TGet():New( 049, 070, { | u | If( PCount() == 0, _cLocentr, _cLocentr := u ) },, 180, 10, "@!",,,,,.F.,,.T.,,.F.,,.F.,.F.,,.F.,.F. ,,"_cLocentr",,, )
+
+	 TSay():New( 065, 015,{||  OemToAnsi("Data de entrega:")},,,,.F.,.F.,.F.,.T.,,, 75, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+	 TGet():New( 064, 070, { | u | If( PCount() == 0, _dDtEntOb, _dDtEntOb := u ) },, 76, 10, "@D",,,,,.F.,,.T.,,.F.,,.F.,.F.,,.F.,.F. ,,"_dDtEntOb",,, )
+
+	 TSay():New( 080, 015,{||  OemToAnsi("Empresa vendedora:")},,,,.F.,.F.,.F.,.T.,,, 75, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+	 TComboBox():New( 079, 070, { | u | If( PCount() == 0, _cTipVend, _cTipVend := u ) }, _aTipVend, 80, 08,,,,,,,.T.,,,.F.,,.F.,,, ,"_cTipVend" )
+
+	 TSay():New( 095, 015,{||  OemToAnsi("Transportadora:")},,,,.F.,.F.,.F.,.T.,,, 70, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+	 TGet():New( 094, 070, { | u | If( PCount() == 0, _cTransp, _cTransp := u ) },, 180, 10, "@!",,,,,.F.,,.T.,,.F.,,.F.,.F.,,.F.,.F. ,,"_cTransp",,, )
+
+	 TSay():New( 110, 015,{||  OemToAnsi("Tipo de solicitação:")},,,,.F.,.F.,.F.,.T.,,, 75, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+	 TComboBox():New( 109, 070, { | u | If( PCount() == 0, _cTipoSC, _cTipoSC := u ) }, _aTipoSC, 80, 08,,,,,,,.T.,,,.F.,,.F.,,, ,"_cTipoSC" )
+
+	 TSay():New( 125, 015,{||  OemToAnsi("Observações:")},,,,.F.,.F.,.F.,.T.,,, 55, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+	 _oObserv := TMultiGet():New( 124, 070, { | u | If( PCount() == 0, _cObserv, _cObserv := u ) },oDlg, 250, 70,,.F.,,,,.T.,,.F.,,.F.,.F.,.F.,,,.F.,, )
+
+
+	 SButton():New(200, 255, 1,{|| (GravaSZ6(),SZ6Sai())},,)
+	 SButton():New(200, 290, 2,{|| (SZ6Sai())},,)
+
+
+	oDlg:Activate( oDlg:bLClicked, oDlg:bMoved, oDlg:bPainted,.T.,,,, oDlg:bRClicked, )
+
+Elseif ALTERA
+
+	_cNumSol  := SC1->C1_NUM
+
+	DbSelectArea("SZ6")
+	DbSetOrder(1)
+	IF dbseek(xfilial("SZ6")+_cNumSol)
+
+		_cProjeto := SZ6->Z6_PROJETO
+		_cLocentr := SZ6->Z6_LOCENTR
+		_dDtEntOb := SZ6->Z6_DTENTOB
+		_cTipVend := SZ6->Z6_TIPVEND
+		If _cTipVend = "1"
+			_aTipVend := {"Rust","Resinar"}
+		Elseif _cTipVend = "2"
+			_aTipVend := {"Resinar","Rust"}
+		Endif
+		_cTransp  := SZ6->Z6_TRANSP
+		_cTipoSC  := SZ6->Z6_TIPOSC
+    	If _cTipoSC = "T"
+			_aTipoSC  := {"Total","Parcial","Adicional"}
+		Elseif _cTipoSC = "P"
+			_aTipoSC  := {"Parcial","Total","Adicional"}
+		Elseif _cTipoSC = "A"
+			_aTipoSC  := {"Adicional","Total","Parcial"}
+		Endif
+		_cObserv  := MSMM(SZ6->Z6_OBSERV,,,,3)
+
+		cTitulo   := OemToAnsi("Dados Adicionais da Solicitação de Compra")
+
+
+
+		oDlg = TDialog():New( 110, 120, 550, 790, cTitulo,,,.F.,,,,, oDlg,.T.,,,,, )
+
+		 TGroup():New(005,005,0217,330,OemToAnsi(OemToAnsi("Informe os dados abaixo:")),, , , .t. )
+
+		 TSay():New( 020, 015,{||  OemToAnsi("Sol.compra número:")},,,,.F.,.F.,.F.,.T.,,, 70, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+		 TSay():New( 019, 070,{||  _cNumSol},,,,.F.,.F.,.F.,.T.,,, 35, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+
+		 TSay():New( 035, 015,{||  OemToAnsi("Projeto/obra:")},,,,.F.,.F.,.F.,.T.,,, 70, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+		 TGet():New( 034, 070, { | u | If( PCount() == 0, _cProjeto, _cProjeto := u ) },, 180, 10, "@!",,,,,.F.,,.T.,,.F.,,.F.,.F.,,.F.,.F. ,,"_cProjeto",,, )
+
+		 TSay():New( 050, 015,{||  OemToAnsi("Local de entrega:")},,,,.F.,.F.,.F.,.T.,,, 70, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+		 TGet():New( 049, 070, { | u | If( PCount() == 0, _cLocentr, _cLocentr := u ) },, 180, 10, "@!",,,,,.F.,,.T.,,.F.,,.F.,.F.,,.F.,.F. ,,"_cLocentr",,, )
+
+		 TSay():New( 065, 015,{||  OemToAnsi("Data de entrega:")},,,,.F.,.F.,.F.,.T.,,, 75, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+		 TGet():New( 064, 070, { | u | If( PCount() == 0, _dDtEntOb, _dDtEntOb := u ) },, 76, 10, "@D",,,,,.F.,,.T.,,.F.,,.F.,.F.,,.F.,.F. ,,"_dDtEntOb",,, )
+
+		 TSay():New( 080, 015,{||  OemToAnsi("Empresa vendedora:")},,,,.F.,.F.,.F.,.T.,,, 75, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+		 TComboBox():New( 079, 070, { | u | If( PCount() == 0, _cTipVend, _cTipVend := u ) }, _aTipVend, 80, 08,,,,,,,.T.,,,.F.,,.F.,,, ,"_cTipVend" )
+
+		 TSay():New( 095, 015,{||  OemToAnsi("Transportadora:")},,,,.F.,.F.,.F.,.T.,,, 70, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+		 TGet():New( 094, 070, { | u | If( PCount() == 0, _cTransp, _cTransp := u ) },, 180, 10, "@!",,,,,.F.,,.T.,,.F.,,.F.,.F.,,.F.,.F. ,,"_cTransp",,, )
+
+		 TSay():New( 110, 015,{||  OemToAnsi("Tipo de solicitação:")},,,,.F.,.F.,.F.,.T.,,, 75, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+		 TComboBox():New( 109, 070, { | u | If( PCount() == 0, _cTipoSC, _cTipoSC := u ) }, _aTipoSC, 80, 08,,,,,,,.T.,,,.F.,,.F.,,, ,"_cTipoSC" )
+
+		 TSay():New( 125, 015,{||  OemToAnsi("Observações:")},,,,.F.,.F.,.F.,.T.,,, 55, 8,.F.,.F.,.F.,.F.,.F.,.F. )
+		 _oObserv := TMultiGet():New( 124, 070, { | u | If( PCount() == 0, _cObserv, _cObserv := u ) },oDlg, 250, 70,,.F.,,,,.T.,,.F.,,.F.,.F.,.F.,,,.F.,, )
+
+
+		 SButton():New(200, 255, 1,{|| (GravaSZ6(),SZ6Sai())},,)
+		 SButton():New(200, 290, 2,{|| (SZ6Sai())},,)
+
+
+		oDlg:Activate( oDlg:bLClicked, oDlg:bMoved, oDlg:bPainted,.T.,,,, oDlg:bRClicked, )
+
+	Endif
+
+Elseif !INCLUI .AND.  !ALTERA
+
+	_cNumSol  := SC1->C1_NUM
+
+	DbSelectArea("SZ6")
+	IF dbseek(xfilial("SZ6")+_cNumSol)
+
+
+
+		RECLOCK("SZ6", .F. )
+
+		SZ6->(dbDelete())
+		MSMM(_cNumSol,,,,2)
+		MSUNLOCK()
+	endif
+
+Endif
+
+Return(NIL)
+
+
+Static Function GravaSZ6
+
+DBSELECTAREA("SZ6")
+DBSETORDER(1)
+If INCLUI
+	IF !dbseek(xfilial("SZ6")+_cNumSol)
+		RECLOCK("SZ6", .t. )
+		SZ6->Z6_FILIAL  := xFilial("SZ6")
+		SZ6->Z6_NUM     := _cNumSol
+		SZ6->Z6_PROJETO := 	_cProjeto
+		SZ6->Z6_LOCENTR := _cLocentr
+		SZ6->Z6_DTENTOB := _dDtEntOb
+		SZ6->Z6_TIPVEND := iif(_cTipVend="Rust","1","2")
+		SZ6->Z6_TRANSP  := _cTransp
+		SZ6->Z6_TIPOSC  := _cTipoSC
+		MSMM(_cNumSol,,,_cObserv,1,,,"SZ6","Z6_OBSERV")
+
+		MSUNLOCK()
+	endif
+ElseIf ALTERA
+	IF dbseek(xfilial("SZ6")+_cNumSol)
+		RECLOCK("SZ6", .F. )
+		SZ6->Z6_PROJETO := 	_cProjeto
+		SZ6->Z6_LOCENTR := _cLocentr
+		SZ6->Z6_DTENTOB := _dDtEntOb
+		SZ6->Z6_TIPVEND := iif(_cTipVend="Rust","1","2")
+		SZ6->Z6_TRANSP  := _cTransp
+		SZ6->Z6_TIPOSC  := _cTipoSC
+		MSMM(_cNumSol,,,_cObserv,1,,,"SZ6","Z6_OBSERV")
+		MSUNLOCK()
+	endif
+endif
+
+Return
+
+Static Function SZ6Sai
+
+oDlg:End()
+RestArea(aArea)
+Dbselectarea(cAlias)
+Dbsetorder(nOrder)
+Dbgoto(nRecno)
+
+Return(NIL)

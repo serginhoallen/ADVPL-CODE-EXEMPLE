@@ -1,0 +1,45 @@
+<%
+	ConOut(" <<<<<<<<<<<<<<< Verificando Autenticacao >>>>>>>>>>>>>>> " + Time() )
+	cRet := ""
+	cFilUni := ""
+
+	If Empty(HttpHeadIn->Authorization)
+	         HttpSRCode(401,"Unauthorized")
+	         HttpHeadOut->WWW_Authenticate   := 'Basic realm="Digite seu usuário e senha"'
+         	 Conout("ERRO AUTHORIZATION [ Sem login ]")
+
+			 cRet := '<SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:f="http://www.w3.org/2001/12/soap-faults"> ' + Chr(10) + Chr(13)
+   			 cRet += '	<SOAP-ENV:Body>' + Chr(10) + Chr(13)
+      		 cRet += '		<SOAP-ENV:Fault>' + Chr(10) + Chr(13)
+         	 cRet += '			<faultcode>Unauthorized</faultcode>' + Chr(10) + Chr(13)
+         	 cRet += '			<faultstring>ERRO - SEM AUTHORIZATION</faultstring>' + Chr(10) + Chr(13)
+      		 cRet += '		</SOAP-ENV:Fault>' + Chr(10) + Chr(13)
+   			 cRet += '	</SOAP-ENV:Body>' + Chr(10) + Chr(13)
+			 cRet += '</SOAP-ENV:Envelope>' + Chr(10) + Chr(13)
+		 
+		 _aValid := {.F.,cRet}
+         Return _aValid
+	ElseIf 	Decode64(Replace(HttpHeadIn->Authorization,"Basic ", "")) ==  "InfraB2B:_ac3ss0_Api@a30"
+	         Conout("AUTHORIZATION SUCESSO FILIAL MERCHANT [ " + cFilUni + " ] ")
+	         
+	          _aValid := {.T.,""}
+         	  Return _aValid
+	Else
+			 Conout("ERRO AUTHORIZATION - USER E/OU SENHA INVALIDO [ " + Decode64(Replace(HttpHeadIn->Authorization,"Basic ", "")) + " ]")
+			 cRet := '<SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:f="http://www.w3.org/2001/12/soap-faults"> ' + Chr(10) + Chr(13)
+   			 cRet += '	<SOAP-ENV:Body>' + Chr(10) + Chr(13)
+      		 cRet += '		<SOAP-ENV:Fault>' + Chr(10) + Chr(13)
+         	 cRet += '			<faultcode>Unauthorized</faultcode>' + Chr(10) + Chr(13)
+         	 cRet += '			<faultstring>ERRO AUTHORIZATION - USER E/OU SENHA INVALIDO</faultstring>' + Chr(10) + Chr(13)
+      		 cRet += '		</SOAP-ENV:Fault>' + Chr(10) + Chr(13)
+   			 cRet += '	</SOAP-ENV:Body>' + Chr(10) + Chr(13)
+			 cRet += '</SOAP-ENV:Envelope>' + Chr(10) + Chr(13)
+			 
+		 _aValid := {.F.,cRet}
+         Return _aValid
+	EndIf
+
+	Conout("AUTHENTICATED IN " + cFilUni + " [ " + Decode64(Replace(HttpHeadIn->Authorization,"Basic ", "")) + " ]")
+
+	ConOut(" <<<<<<<<<<<<<<< Finalizando Autenticacao >>>>>>>>>>>>>>> " + Time() )
+%>

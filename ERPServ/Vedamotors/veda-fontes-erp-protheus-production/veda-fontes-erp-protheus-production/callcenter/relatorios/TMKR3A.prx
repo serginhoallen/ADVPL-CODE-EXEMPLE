@@ -1,0 +1,660 @@
+#INCLUDE "RWMAKE.CH"
+        
+/* Relatório de orçamento de vendas, baseado no relatório padrão TMKR03a */
+User Function TMKR3A(cOrcamento)     
+
+	Local aAreaSUA := SUA->(GetArea())
+	Local aAreaSUB := SUB->(GetArea())
+	Local aAreaSU7 := SU7->(GetArea())
+	Local aAreaSA1 := SA1->(GetArea())
+	Local aAreaSA3 := SA3->(GetArea())
+	Local aAreaSE4 := SE4->(GetArea())
+	Local aAreaSB1 := SB1->(GetArea())
+	
+	Private nItemPos	:= 0
+	Private nProdPos	:= 0
+	Private nDescPos	:= 0
+	Private nUmPos	:= 0
+	Private nQtdePos 	:= 0
+	Private nUnitPos 	:= 0
+	Private nVItmPos 	:= 0
+	Private nImpoPos	:= 0
+	//Private nPercPos 	:= 0
+	//Private nVDscPos 	:= 0
+	//Private nPrcAPos 	:= 0
+	//Private nVacrPos 	:= 0
+	Private nItensL	:= 31  //33 //Limite de itens por página
+	Private aCond 	:= {}
+	
+	_cOrc := cOrcamento
+	
+	cPerg := Padr("TMK03A",Len(SX1->X1_GRUPO))
+	
+	Pergunte(cPerg, .F.)
+	
+	If cOrcamento <> Nil
+	
+		 Mv_Par01 := ""
+		 Mv_Par02 := Replicate("Z", Len(Mv_Par02))
+		 Mv_Par03 := Ctod("01/01/00")
+		 Mv_Par04 := DATE()
+		 Mv_Par05 := cOrcamento
+		 Mv_Par06 := cOrcamento
+	
+	EndIf
+		
+	MsgRun("Efetuando a impressão do relatório", "Imprimindo", {|| C2PRINT() })
+	
+	RestArea(aAreaSUA)
+	RestArea(aAreaSA1)
+	RestArea(aAreaSA3)
+	RestArea(aAreaSE4)
+	RestArea(aAreaSU7)
+	RestArea(aAreaSUB)
+	RestArea(aAreaSB1)
+
+Return
+
+Static Function C2PRINT()
+
+	Local oPrint
+	Local nLin := 100
+	Local nBreak := 55
+	
+	Private oFont16	:= TFont():New("Arial",16,16,,.F.,,,,.T.,.F.)
+	Private oFont16N	:= TFont():New("Arial",16,16,,.T.,,,,.T.,.F.)
+	Private oFont09	:= TFont():New("Arial",09,09,,.F.,,,,.T.,.F.)
+	Private oFont10	:= TFont():New("Arial",10,10,,.F.,,,,.T.,.F.)
+	Private oFont10N	:= TFont():New("Arial",10,10,,.T.,,,,.T.,.F.)
+	Private oFont08	:= TFont():New("Arial",08,08,,.F.,,,,.T.,.F.)
+	Private oFont08N	:= TFont():New("Arial",08,08,,.T.,,,,.T.,.F.)
+	
+
+	Private cU0_POSTO	:= SuperGetmv("MV_POSTO")
+	Private _pagatual := 1
+	Private _pagtotal := 1
+	
+	oPrint := TMSPrinter():New("Relatório de Orçamento")
+	oPrint:SetPortrait()
+	oPrint:SetpaperSize(9)
+	
+	If !oPrint:Setup()
+		MsgAlert("IMPRESSAO CANCELADA.")
+		Return 
+	EndIf
+	
+	DbSelectArea("SUA")
+	DbSetOrder(1)//UA_FILIAL+UA_NUM
+	DbGoTop()
+	
+	Set Filter To SUA->UA_FILIAL == xFilial("SUA") ; //Da filial corrente
+					.AND. SUA->UA_VEND >= MV_PAR01 ; //Vendedor de
+						.AND. SUA->UA_VEND <= MV_PAR02 ; //Vendedor ate
+					 		.AND. SUA->UA_EMISSAO >= MV_PAR03 ; //Data de
+					 			.AND. SUA->UA_EMISSAO <= MV_PAR04 ; //Data Ate
+							 		.AND. SUA->UA_NUM >= MV_PAR05 ; //Orcamento de
+							 			.AND. SUA->UA_NUM <= MV_PAR06 //Orcamento ate
+	
+	While SUA->(!EoF())                   
+	
+		If SUA->UA_NUM >= MV_PAR05 .And. SUA->UA_NUM <= MV_PAR06 //Bug? Deixar!
+			
+			_pagatual := 1
+			
+			nLin := C2CABEC(@oPrint)
+			nLin := C2ITENS(@oPrint, nLin)
+			nLin := C2RODAP(@oPrint, nLin)                          
+			
+		EndIf
+		
+		SUA->(DbSkip())
+	
+	EndDo
+	
+	DbSelectArea("SUA")
+	Set Filter To
+	DbGoTop()
+	
+	oPrint:Preview()
+	oPrint:End()
+	
+Return
+
+Static Function C2RODAP(oPrint, nLin)
+
+	Local _aCond 		:= aCond
+	Local _nLin 		:= nLin
+	Local nBreak 		:= 55
+	Local nPosVenc 	:= 60
+	Local nPosValo 	:= 350
+	Local nColDif 	:= 600
+	Local nx
+	//Se tiver condição de pagamento, imprime as parcelas
+	If Len(_aCond) > 0
+	
+		oPrint:Box(_nLin,0050,_nLin+nBreak,2390)
+		
+		For nX := 0 To 3
+		
+			oPrint:Say(_nLin,nPosVenc+(nColDif*nX), "Vencimento",oFont08N)
+			oPrint:Say(_nLin,nPosValo+(nColDif*nX), "Valor"		,oFont08N)
+			
+		Next nX
+		
+		_nLin += nBreak
+		_nLin += 20 //Espacamento
+		
+		For nX := 1 To Len(_aCond)
+		
+			If nPosVenc > 2300
+				_nLin += nBreak
+				nPosVenc := 60
+				nPosValo := 350
+			EndIf 
+		
+			oPrint:Say(_nLin,nPosVenc, dToC(_aCond[nX][1])	,oFont08)
+			oPrint:Say(_nLin,nPosValo, C2TRANS(_aCond[nX][2])	,oFont08)
+			
+			nPosVenc += nColDif
+			nPosValo += nColDif
+		
+		Next nX
+	
+	EndIf
+	
+	oPrint:EndPage()
+
+Return _nLin
+
+Static Function C2TRANS(nVal)
+
+	Local cRet := ""
+	
+	cRet := Transform(nVal, "@E 99,999,999.99")
+	cRet := "R$ " + AllTrim(cRet)
+
+Return cRet
+
+Static Function C2ITENS(oPrint, nLin)
+
+	Local _nLin := nLin
+	Local cProduto := "" 
+	Local aProduto := {}            
+	Local nImposto := 0
+	Local nTotItem := 0
+	Local nTotValo := 0           
+	Local nTotImpo := 0
+	Local nCount := 0             
+	
+	_nLin += 20 //Espacamento
+	
+	//Posiciona nos itens do orcamento
+	DbSelectArea("SUB")
+	DbSetOrder(1)//UB_FILIAL+UB_NUM+UB_ITEM+UB_PRODUTO
+	DbGoTop()
+	DbSeek(xFilial("SUB")+SUA->UA_NUM)
+	
+	nItem := 1
+	MaFisIni(	SUA->UA_CLIENTE,;
+				SUA->UA_LOJA,;
+				"C",;
+				"N",;
+				Posicione("SA1",1,xFilial("SA1")+SUA->UA_CLIENTE+SUA->UA_LOJA,"A1_TIPO"),;
+				 Nil,;											// 6-Relacao de Impostos que suportados no arquivo
+				 Nil,;											// 7-Tipo de complemento
+				 Nil,;											// 8-Permite Incluir Impostos no Rodape .T./.F.
+				 Nil,;											// 9-Alias do Cadastro de Produtos - ("SBI" P/ Front Loja)
+				 "MATA461",;									// 10-Nome da rotina que esta utilizando a funcao
+				 Nil,;											// 11-Tipo de documento
+				 Nil,;  										// 12-Especie do documento 
+				 "")
+				//MaFisRelImp("MTR700",{"SC5","SC6"}),,,"SB1","MTR700")
+	
+	
+	While SUB->(!EoF()) ;
+		.And. SUB->UB_FILIAL == xFilial("SUB") ;
+			.And. SUB->UB_NUM == SUA->UA_NUM
+			
+		nCount++
+		nVezes := 0
+		
+		If nCount > nItensL
+			nCount := 0
+			oPrint:Say(_nLin,nUmPos, "** CONTINUA NA PRÓXIMA PÁGINA **",oFont10,,,,2)
+			oPrint:EndPage()
+			_pagatual++
+			_nLin := C2CABEC(oPrint)
+			_nLin += 20 //Espacamento 
+		EndIf
+		
+		cProduto := AllTrim(Posicione("SB1",1,xFilial("SB1")+SUB->UB_PRODUTO,"B1_DESC"))
+		//aProduto := FWTxt2Array(cProduto,85)    //FWTxt2Array(cProduto,30)
+		cDProd1	 := substr(cProduto,1,75)
+		cDProd2	 := substr(cProduto,76,25)
+		nImposto := SUB->UB_VALIMP 
+		
+		If Empty(nImposto)
+			nImposto := C2IMPOST()
+		EndIf
+				
+		oPrint:Say(_nLin,nItemPos, SUB->UB_ITEM				,oFont08)
+		oPrint:Say(_nLin,nProdPos, SUB->UB_PRODUTO			,oFont08)
+		
+		oPrint:Say(_nLin,nDescPos, cDProd1			,oFont08)
+		if !empty(cDProd2)
+			_nLin += 55  //nVezes
+			nCount++
+			oPrint:Say(_nLin,nDescPos, cDProd2			,oFont08)
+		endif
+		/*
+		For nX := 1 To Len(aProduto)
+			
+			nVezes += 55
+			oPrint:Say(_nLin+(55*(nX-1)),nDescPos, aProduto[nX],oFont08)   //,oFont10)
+			
+		Next nX
+		*/
+		
+		
+
+		
+		oPrint:Say(_nLin,  nUmPos, SUB->UB_UM				,oFont08)	
+		oPrint:Say(_nLin,nQtdePos, cValToChar(SUB->UB_QUANT),oFont08)
+
+		_val := 'R$ '+alltrim(transf(SUB->UB_VRUNIT, '@E 99,999,999.99'))
+		_ntam := 12 - len(_val)
+		if SUB->UB_VRUNIT > 1000
+			_val := repli(chr(32),(_ntam*2))+_val
+		else
+			_val := repli(chr(32),(_ntam*2)-1)+_val
+		endif
+		oPrint:Say(_nLin,nUnitPos, _val	,oFont08)
+		//oPrint:Say(_nLin,nUnitPos, C2TRANS(SUB->UB_VRUNIT)	,oFont08)
+
+		_val := 'R$ '+alltrim(transf(SUB->UB_VLRITEM, '@E 99,999,999.99'))
+		_ntam := 12 - len(_val)
+		if SUB->UB_VLRITEM > 1000
+			_val := repli(chr(32),(_ntam*2))+_val
+		else
+			_val := repli(chr(32),(_ntam*2)-1)+_val
+		endif
+		oPrint:Say(_nLin,nVItmPos, _val	,oFont08)
+		//oPrint:Say(_nLin,nVItmPos, C2TRANS(SUB->UB_VLRITEM)	,oFont08)
+
+		_val := 'R$ '+alltrim(transf(nImposto, '@E 99,999,999.99'))
+		_ntam := 12 - len(_val)
+		if nImposto > 1000
+			_val := repli(chr(32),(_ntam*2))+_val
+		else
+			_val := repli(chr(32),(_ntam*2)-1)+_val
+		endif
+		oPrint:Say(_nLin,nImpoPos, _val  		,oFont08)
+		//oPrint:Say(_nLin,nImpoPos, C2TRANS(nImposto)  		,oFont08)
+
+
+		//oPrint:Say(_nLin,nPercPos, cValToChar(SUB->UB_DESC)	,oFont08)
+		//oPrint:Say(_nLin,nVDscPos, C2TRANS(SUB->UB_VALDESC)	,oFont08)
+		//oPrint:Say(_nLin,nPrcAPos, cValToChar(SUB->UB_ACRE)	,oFont08)
+		//oPrint:Say(_nLin,nVacrPos, C2TRANS(SUB->UB_VALACRE)	,oFont08)
+		
+		nTotItem += SUB->UB_QUANT
+		nTotValo += SUB->UB_VLRITEM   
+		nTotImpo += nImposto
+		
+		_nLin += 55  //nVezes
+		nItem++
+		
+		SUB->(DbSkip())
+			
+	EndDo
+	MaFisEnd()          
+	
+	_nLin += 20 //Espacamento
+	
+	oPrint:Line(_nLin,0050,_nLin,2390)
+	oPrint:Say(_nLin,nQtdePos,cValToChar(nTotItem),oFont08)
+	oPrint:Say(_nLin,nVItmPos,C2TRANS(nTotValo),oFont08)
+	oPrint:Say(_nLin,nImpoPos,C2TRANS(nTotImpo),oFont08)
+	
+	//aCond := Condicao(nTotValo,SUA->UA_CONDPG,0,SUA->UA_EMISSAO,,,,)
+	aCond := {}
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Monta uma string com as formas de pagamento utilizada na venda³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	DbSelectArea("SL4")
+	DbSetOrder(1)
+	MsSeek(xFilial("SL4") + SUA->UA_NUM + "SIGATMK")
+		While	(!Eof())							.AND.;
+				SL4->L4_Filial == xFilial("SL4")	.AND.;
+				SL4->L4_Num == SUA->UA_NUM			.AND.;
+				Trim(SL4->L4_ORIGEM) == "SIGATMK"
+			
+			AaDd(aCond, {SL4->L4_Data, SL4->L4_Valor, SL4->L4_Forma} )
+			DbSelectArea("SL4")
+			DbSkip()
+	End
+	
+	
+	_nLin += 110 //Pula duas linhas
+
+Return _nLin
+
+Static Function C2CABEC(oPrint)
+
+	Local cBitMap := "\images\vedamotors.bmp"
+	Local cCondPag := ""
+	Local nLinha := 0
+	Local nLinIni := 0
+	Local nCol1 := 450
+	Local nCol2 := 2000
+	Local nx
+	
+	oPrint:StartPage()
+	
+	//Posicionamentos das tabelas
+	DbSelectArea("SUA")
+	
+	//Cliente
+	DbSelectArea("SA1")
+	DBSetOrder(1)//A1_FILIAL+A1_COD+A1_LOJA
+	DbGoTop()
+	SA1->(DbSeek(xFilial("SA1")+SUA->UA_CLIENTE+SUA->UA_LOJA))
+	
+	//Vendedor
+	DbSelectArea("SA3")
+	DbSetOrder(1)//A3_FILIAL+A3_COD
+	DbGoTop()
+	SA3->(DbSeek(xFilial("SA3")+SUA->UA_VEND))
+	
+	//Condicao de pagamento
+	DbSelectArea("SE4")
+	DbSetOrder(1)//E4_FILIAL+E4_CODIGO
+	DbGoTop()
+	SE4->(DbSeek(xFilial("SE4")+SUA->UA_CONDPG))
+	
+	//Operador
+	DbSelectArea("SU7")
+	DbSetOrder(1)//U7_FILIAL+U7_COD
+	DbGoTop()
+	SU7->(DbSeek(xFilial("SU7")+SUA->UA_OPERADO))
+	
+	If !Empty(SUA->UA_CONDPG)
+		cCondPag := SUA->UA_CONDPG + " - " + AllTrim(SE4->E4_DESCRI)
+	EndIf
+	
+	//Se for a primeira página, calcula o total
+	If _pagatual == 1
+		_pagtotal := C2CALC()
+	EndIf
+	
+	nLinIni := 55
+	nLinha := nLinIni + 20
+
+	oPrint:Box(nLinIni,0050,0340,2390)	
+
+	oPrint:SayBitmap(nLinha,0140,cBitMap,1802,131)			// Imprime logo da Empresa: comprimento X altura
+	
+	nLinha += 195
+	
+	oPrint:Say(nLinha,0100, "Orçamento:",oFont16N)
+	oPrint:Say(nLinha,0450,OemToAnsi(SUA->UA_NUM),oFont16)
+	
+	nLinha += 20
+	
+	oPrint:Say(nLinha,1500,"Data Ref.:",oFont10N)
+	oPrint:Say(nLinha,1700,Dtoc(dDataBase),oFont10)
+	oPrint:Say(nLinha,2100,"Pag.:",oFont10N)
+	oPrint:Say(nLinha,2200,strzero(_pagatual,3),oFont10)
+	oPrint:Say(nLinha,2270,"de",oFont10N)
+	oPrint:Say(nLinha,2320,strzero(_pagtotal,3),oFont10)
+
+	nLinha += 70  //100
+	
+	nLinIni := nLinha
+	
+	nLinha += 20
+	
+	oPrint:Say(nLinha,0100,"Empresa: " + StrZero(Val(SM0->M0_CODIGO),6) + " - " + SM0->M0_CODFIL,oFont08N)
+	
+	oPrint:Say(nLinha,0950,"LOCAL DE ENTREGA",oFont08N)
+	oPrint:Say(nLinha,1650,"ENDEREÇO DE COBRANÇA",oFont08N)
+	
+	nLinha += 50
+	
+	oPrint:Line(nLinha, 930, nLinha, 2390)                                      
+	
+	cCLiente := Upper(AllTrim(OemToAnsi(SA1->A1_NOME)))
+	aCliente := FWTxt2Array(cCliente,30)
+	
+	oPrint:Say(nLinha,0100,Upper(AllTrim(OemToAnsi(SUA->UA_CLIENTE))) + " - " + aCliente[1],oFont08)
+	
+	nLinha += 50                                       
+	
+	oPrint:Say(nLinha,0950,AllTrim(SUA->UA_ENDENT),oFont08)
+	oPrint:Say(nLinha,1650,AllTrim(SUA->UA_ENDCOB),oFont08)
+	
+	If Len(aCLiente) > 1
+		oPrint:Say(nLinha,0100,aCliente[2],oFont08)
+		nLinha += 50
+	EndIf
+	
+	oPrint:Say(nLinha,0100,AllTrim(SA1->A1_RG),oFont08)
+	
+	nLinha += 50
+	
+	oPrint:Say(nLinha,0100,AllTrim(SA1->A1_INSCR),oFont08)
+	oPrint:Say(nLinha,0950,AllTrim(SUA->UA_CEPE) + " - " + SUA->UA_BAIRROE,oFont08)
+	oPrint:Say(nLinha,1650,AllTrim(SUA->UA_CEPC) + " - " + SUA->UA_BAIRROC,oFont08)
+	
+	nLinha += 50
+	
+	oPrint:Say(nLinha,0100,Transform(SA1->A1_CGC, IIF(Len(AllTrim(SA1->A1_CGC)) > 11 ,"@R 99.999.999/9999-99", "@R 999.999.999-99")),oFont08)
+	oPrint:Say(nLinha,0950,AllTrim(SUA->UA_MUNE) + " - " + SUA->UA_ESTE,oFont08)
+	oPrint:Say(nLinha,1650,AllTrim(SUA->UA_MUNC) + " - " + SUA->UA_ESTC,oFont08)
+	
+	nLinha += 70
+	
+	oPrint:Box (nLinIni,0050,nLinha,2390)
+	oPrint:Line(nLinIni,0930,nLinha,0930)
+	oPrint:Line(nLinIni,1630,nLinha,1630)
+	
+	nLinha += 20  //50
+
+	nLinIni := nLinha
+	
+	nLinha += 20 
+	
+	oPrint:Say(nLinha,0100,"Atendimento:",oFont08N)
+	oPrint:Say(nLinha,nCol1,AllTrim(SUA->UA_NUM),oFont08)
+	oPrint:Say(nLinha,1700,"Emissão:",oFont08N)
+	oPrint:Say(nLinha,nCol2,dToC(SUA->UA_EMISSAO),oFont08)
+	
+	nLinha += 50
+	
+	oPrint:Say(nLinha,0100,"Contato:",oFont08N)
+	oPrint:Say(nLinha,nCol1,AllTrim(SUA->UA_DESCNT),oFont08)
+	oPrint:Say(nLinha,1700,"Inicio / Fim:",oFont08N)
+	oPrint:Say(nLinha,nCol2,SUA->UA_INICIO + " / " + SUA->UA_FIM,oFont08)
+
+	nLinha += 50
+	
+	oPrint:Say(nLinha,0100,"Vendedor:"	,oFont08N)
+	oPrint:Say(nLinha,nCol1,AllTrim(SA3->A3_NOME),oFont08)
+	oPrint:Say(nLinha,1700,"Cond. Pagto:"	,oFont08N)
+	oPrint:Say(nLinha,nCol2,AllTrim(cCondPag),oFont08)
+
+	nLinha += 50
+	
+	oPrint:Say(nLinha,0100,"Operador:"	,oFont08N)
+	oPrint:Say(nLinha,nCol1,AllTrim(SU7->U7_NOME),oFont08)
+	oPrint:Say(nLinha,1700,"Mapa Carreg.:"	,oFont08N)
+	oPrint:Say(nLinha,nCol2,SUA->UA_TPCARGA	,oFont08)
+
+	nLinha += 50
+
+	oPrint:Say(nLinha,0100,"Forma Pagto:"	,oFont08N)
+	oPrint:Say(nLinha,nCol1,SUA->UA_FORMPG	,oFont08)
+	oPrint:Say(nLinha,1700,"Indenização:"	,oFont08N)
+	oPrint:Say(nLinha,nCol2,cValToChar(SUA->UA_PDESCAB),oFont08)
+
+	nLinha += 50
+
+	oPrint:Say(nLinha,0100,"Transportadora:",oFont08N)	
+	oPrint:Say(nLinha,nCol1,SUA->UA_TRANSP,oFont08)
+	oPrint:Say(nLinha,1700,"Validade:",oFont08N)
+	oPrint:Say(nLinha,nCol2,dToC(SUA->UA_DTLIM),oFont08)
+	
+	nLinha += 90
+	
+	For nX := 70 To 2360 Step 50
+		oPrint:Line(nLinha, nX, nLinha, nX+25)
+	Next nX
+	
+	nLinha += 10
+	
+	oPrint:Say(nLinha,0100,"Observação:",oFont08N)
+	
+	If Type("SUA->UA_OBS") <> "U"
+		oPrint:Say(nLinha,nCol1,AllTrim(Memoline(SUA->UA_OBS,,1)),oFont08)
+	EndIf
+	
+	nLinha += 50
+	
+	If Type("SUA->UA_OBS") <> "U"
+		oPrint:Say(nLinha,0100,AllTrim(Memoline(SUA->UA_OBS,,2)),oFont08)
+	EndIf
+	
+	nLinha += 50
+	
+	For nX := 70 To 2360 Step 50
+		oPrint:Line(nLinha, nX, nLinha, nX+25)
+	Next nX
+	
+	nLinha += 70
+	
+	oPrint:Box(nLinIni,0050,nLinha,2390)
+	
+	nLinha += 30   //60
+	
+	nItemPos	:= 0060
+	nProdPos	:= 0110  //0180
+	nDescPos	:= 0360  //0500
+	nUmPos	 := 1585  //1200
+	nQtdePos := 1665  //1300
+	nUnitPos := 1780  //1450
+	nVItmPos := 2000  //1670             
+	nImpoPos := 2200  //2050
+	//nPercPos := 1750
+	//nVDscPos := 1900
+	//nPrcAPos := 2050
+	//nVacrPos := 2200
+	
+	nLinIni := nLinha
+	nLinha += 20
+	
+	oPrint:Say(nLinha,nItemPos	,"It"			,oFont08N)
+	oPrint:Say(nLinha,nProdPos	,"Produto"		,oFont08N)
+	oPrint:Say(nLinha,nDescPos	,"Descrição"	,oFont08N)
+	oPrint:Say(nLinha,nUmPos	,"UM"			,oFont08N)
+	oPrint:Say(nLinha,nQtdePos	,"Qtde"			,oFont08N)
+	oPrint:Say(nLinha,nUnitPos	,space(10)+"Vlr Unit"		,oFont08N)
+	oPrint:Say(nLinha,nVItmPos	,space(12)+"Total"		,oFont08N)
+	oPrint:Say(nLinha,nImpoPos	," Total + Imp"	,oFont08N)
+	//oPrint:Say(nLinha,nPercPos	,"% Desc"	,oFont08N)
+	//oPrint:Say(nLinha,nVDscPos	,"Val Desc"	,oFont08N)
+	//oPrint:Say(nLinha,nPrcAPos	,"% Acresc"	,oFont08N)
+	//oPrint:Say(nLinha,nVacrPos	,"Val Acresc"	,oFont08N)
+	
+	nLinha += 50
+	
+	//box dos produtos
+	oPrint:Box(nLinIni,0050,nLinha,2390)
+	
+Return nLinha     
+
+Static Function C2IMPOST()
+
+	Local nRet := 0
+
+	/*MaFisIni(	SUA->UA_CLIENTE,;
+				SUA->UA_LOJA,;
+				"C",;
+				"N",;
+				Posicione("SA1",1,xFilial("SA1")+SUA->UA_CLIENTE+SUA->UA_LOJA,"A1_TIPO"),;
+				 Nil,;											// 6-Relacao de Impostos que suportados no arquivo
+				 Nil,;											// 7-Tipo de complemento
+				 Nil,;											// 8-Permite Incluir Impostos no Rodape .T./.F.
+				 Nil,;											// 9-Alias do Cadastro de Produtos - ("SBI" P/ Front Loja)
+				 "MATA461",;									// 10-Nome da rotina que esta utilizando a funcao
+				 Nil,;											// 11-Tipo de documento
+				 Nil,;  										// 12-Especie do documento 
+				 "")*/
+				//MaFisRelImp("MTR700",{"SC5","SC6"}),,,"SB1","MTR700")
+    
+	//MaFisIniLoad(nItem)
+
+	MaFisAdd( 	SUB->UB_PRODUTO,;
+				SUB->UB_TES,;
+				SUB->UB_QUANT,;
+				SUB->UB_VRUNIT,;
+				0,;    //SUB->UB_VALDESC,;
+				"",;
+				"",;
+				0,;
+				0,;
+				0,;
+				0,;
+				0,;
+				SUB->UB_VLRITEM,;
+				0,;
+				0,;
+				0,;
+				strzero(nItem,2))
+
+	//_nValIpi := MaFisRet(1,"IT_VALIPI" )
+	//_nValSol := MaFisRet(1,"IT_VALSOL" )
+	_nValIpi := MaFisRet(nItem,"IT_VALIPI" )
+	_nValSol := MaFisRet(nItem,"IT_VALSOL" )
+
+	//MaFisEnd()          
+	
+	nRet := SUB->UB_VLRITEM + _nValIpi + _nValSol
+
+Return( nRet )
+
+
+Static Function C2CALC()
+
+	Local aArea := SUB->(GetArea())
+	Local nCount := 0
+	Local nRet := 1
+	
+	DbSelectArea("SUB")
+	DbSetOrder(1)
+	DbSeek(xFilial("SUB")+SUA->UA_NUM)
+	
+	While SUB->(!EoF()) ;
+		.And. SUB->UB_FILIAL == xFilial("SUB") ;
+			.And. SUB->UB_NUM == SUA->UA_NUM
+	
+		nCount++
+		
+		If nCount > nItensL
+			nCount := 0
+			nRet++
+		EndIf
+		_Aux := AllTrim(Posicione("SB1",1,xFilial("SB1")+SUB->UB_PRODUTO,"B1_DESC"))
+		_aux1 := substr(_Aux,1, 75)
+		_aux2 := substr(_Aux,76, 25)
+		if !empty(_aux2)
+			nCount++
+		endif
+	
+		SUB->(DbSkip())
+	
+	EndDo
+
+Return nRet
+
+//Revisão 000 - FABRICIO E. RECHE - 11/07/2013
+//Revisao 001 - Crele e Leandro - 04/09/2013

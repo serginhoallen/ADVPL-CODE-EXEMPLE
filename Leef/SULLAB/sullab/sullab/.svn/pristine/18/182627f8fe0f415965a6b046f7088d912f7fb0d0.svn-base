@@ -1,0 +1,52 @@
+
+#INCLUDE "PROTHEUS.CH"
+#INCLUDE "RWMAKE.CH" 
+
+User Function M410PCDV()
+Local _InfProd := ""
+Local crLF := chr(13)+ chr(10)
+Local _Retorno 
+local oNewDialog
+Local QTD_DEV := 0
+Local _cLote := ""
+Local _cArmazem := ""
+Local nopcao := 0
+// alert ('PE M410PCDV - ')
+//  PONTO EXECUTADO NO RETORNO DO PEDIDO - VERIFICA ITEM A ITEM PARA O PEDIDO.
+M->C6_PRIORI := M->C5_PRIORI
+// u_zArrToTxt(aCols, .T., "E:\aCols_M410PCDV.txt")
+// u_zArrToTxt(aHeader, .T., "E:\aHeader_M410PCDV.txt")
+// 23/03/17 - FAZER ROTINA QUE PARE E PERGUNTE SE ESTE ITEM SERÁ RETORNADO.
+// [0002][Type:C] 259.789
+// [0003][Type:C] BACT/ALERT SA (AEROBICO) CX C/100 FRASCOS
+// [0004][Type:N] 6 
+ _cLote  := Dtoc(aCols[Len(aCols),20]) //#28043, item #19.
+ _cArmazem:= aCols[Len(aCols),15]
+_InfProd := "Deseja Retornar Codigo :" + aCols[Len(aCols),2] + crLF +;
+                                         aCols[Len(aCols),3] + crLF +;
+                                         " Qtd : " + str(aCols[Len(aCols),4],6) + crLF +; 
+                                         " Lote: " + _cLote  + crLF +; 
+                                         " Arm : " + _cArmazem + crLF
+if !MSGYESNO(_InfProd ,"Retorno / Devolução de Compras")
+   aCols[Len(aCols),len(aHeader)+1] := .T.  // Se a Linha Não Estiver Deletada Prossegue  
+   aDel(aCols,len(aCols)) 
+   aSize(aCols,len(aCols)-1)    
+else
+   /// Perguntar a A qtd.   
+ QTD_DEV := aCols[Len(aCols),4]
+ DEFINE MSDIALOG oNewDialog TITLE 'QUANTIDADE A DEVOLVER -> ' + aCols[Len(aCols),2]  FROM 000, 000  TO 260, 600 COLORS 0, 16777215 PIXEL
+ @ 010,010 SAY aCols[Len(aCols),3] OF oNewDialog PIXEL SIZE 100,009
+ @ 020,010 SAY 'Qtd Nota      : ' + str(aCols[Len(aCols),4],6) + " / Lote: " + _cLote + " / Arm:" + _cArmazem OF oNewDialog PIXEL SIZE 060,009
+ @ 030,010 SAY 'Qtd Devolução : ' OF oNewDialog PIXEL SIZE 060,009
+ @ 030,070 MSGET QTD_DEV PICTURE PesqPict('SC6','C6_QTDVEN') OF oNewDialog PIXEL SIZE 040,009
+ @ 040,010 BUTTON '&Cancela' SIZE 55 ,15 ACTION  oNewDialog:End() Of oNewDialog PIXEL
+ @ 040,070 BUTTON '&Grava' SIZE 35 ,15 ACTION  (nopcao := 1, oNewDialog:End()) Of oNewDialog PIXEL
+ ACTIVATE MSDIALOG oNewDialog CENTERED
+ if nopcao =1 
+   aCols[Len(aCols),4] := QTD_DEV
+   aCols[Len(aCols),6] := (QTD_DEV * aCols[Len(aCols),5])
+ endif
+endif
+// FINAL DA ROTINA 23/03/17
+return(nil)
+

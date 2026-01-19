@@ -1,0 +1,5411 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Dialog.ch"
+#line 28 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Font.ch"
+#line 29 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PTMenu.ch"
+#line 31 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Print.ch"
+#line 33 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Colors.ch"
+#line 35 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Folder.ch"
+#line 37 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\msobject.ch"
+#line 38 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\VKey.ch"
+#line 42 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\WinApi.ch"
+#line 44 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCommand.ch"
+#line 47 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCSS.CH"
+#line 50 "PROTHEUS.CH"
+#line 2 "e:\protheus12\rdmake\vendas\xmata415.prx"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\MATA415.CH"
+#line 3 "e:\protheus12\rdmake\vendas\xmata415.prx"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\TBICONN.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Ap5Mail.ch"
+#line 10 "TBICONN.CH"
+#line 5 "e:\protheus12\rdmake\vendas\xmata415.prx"
+Static aStackTMP
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Function U_xMATA415(xAutoCab,xAutoItens,nOpcAuto,lSimulacao)
+
+
+
+
+
+
+
+
+Local aCores := {	{ 'SCJ->CJ_STATUS=="A"' , "ENABLE" },	{ 'SCJ->CJ_STATUS=="B"' , "DISABLE"},	{ 'SCJ->CJ_STATUS=="C"' , "BR_PRETO"},	{ 'SCJ->CJ_STATUS=="D"' , "BR_AMARELO"},	{ 'SCJ->CJ_STATUS=="E"' , "BR_AZUL" }}
+
+
+
+
+Local aIndex		:= {}
+Local bFiltraBrw	:= {|| Nil}
+Local cFiltro		:= ""
+Local lMT415Brw		:= .F. 
+
+lSimulacao := If( lSimulacao == nil, .F. , lSimulacao ) ;
+
+Private lOnUpdate   := .T. 
+Private cCadastro	:= OemtoAnsi("Orcamentos de Venda")
+Private l415Auto 	:= ( Valtype(xAutoCab) == "A" .and.  ValType(xAutoItens) == "A" )
+Private aAutoCab	:= {}
+Private aAutoItens	:= {}
+Private aRotina	:= MenuDef()
+
+
+
+
+
+dbSelectArea("SCJ")
+dbSetOrder(1)
+MsSeek(xFilial())
+If ( AMIIn(5) )
+
+
+
+	If Len(SCJ->CJ_TABELA)<>3
+		Aviso("SX3","A estrutura do campo CJ_TABELA esta diferente do padrao, solicitamos que seja alterado para Caracter de 3, antes de utilizar a rotina",{"OK"})
+	Else
+		If  ( Type("l415Auto") <> "U" .And.  l415Auto )
+			nOpcAuto := If( nOpcAuto == nil, 3, nOpcAuto ) ;
+			lOnUpdate  := !lSimulacao
+			aAutoCab   := xAutoCab
+			aAutoItens := xAutoItens
+			MBrowseAuto(nOpcAuto,Aclone(aAutoCab),"SCJ")
+			xAutoCab   := aAutoCab
+			xAutoItens := aAutoItens
+		Else
+
+
+
+			If ExistBlock("MA415COR")
+				aCores := ExecBlock("MA415COR", .F. , .F. ,aCores)
+			EndIf
+
+
+
+			If ExistBlock("MT415BRW")
+				cFiltro := ExecBlock("MT415BRW", .F. , .F. )
+				If ValType(cFiltro) == "C" .And.  !Empty(cFiltro)
+					CursorWait()
+					bFiltraBrw := {|| FilBrowse("SCJ",@aIndex,@cFiltro) }
+					Eval(bFiltraBrw)
+					CursorArrow()
+					lMT415Brw := .T. 
+				EndIf
+			EndIf
+			mBrowse( 6, 1,22,75,"SCJ",,,,,,aCores)
+			If lMT415Brw
+				EndFilBrw("SCJ",aIndex)
+			Endif
+		EndIf
+	EndIf
+EndIf
+Return( .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415Inclui(cAlias,nReg,nOpcx,xPar,cNumOrc,cCodCli,cLoja)
+
+Local aArea		:= GetArea("SCJ")
+Local nStack    := GetSX8Len()
+Local nX 		:= 0
+Local nOpcA		:= 0
+Local cArqSCL	:= ""
+Local cArqSCK	:= ""
+Local cNumAnt   := ""
+Local oDlg
+Local oSay
+Local oGetDB
+Local aPosObj   := {}
+Local aObjects  := {}
+Local aSize     := {}
+Local aPosGet   := {}
+Local aInfo     := {}
+Local nGetLin   := 0
+
+Private aTela[0][0]
+Private aGets[0]
+Private bCampo		:= { |nField| Field(nField) }
+Private aHeader		:= {}
+Private aHeaderSCL	:= {}
+Private aHeaderSCK	:= {}
+PRIVATE aGEMCVnd    := {"",{},{}}
+
+l415Auto := If(Type("l415Auto")<>"U",l415Auto, .F. )
+l416Auto := If(Type("l416Auto")<>"U",l416Auto, .F. )
+
+cNumOrc := If( cNumOrc == nil, "", cNumOrc ) ;
+cCodCli := If( cCodCli == nil, "", cCodCli ) ;
+cLoja := If( cLoja == nil, "", cLoja ) ;
+
+
+
+dbSelectArea("SCJ")
+For nX:= 1 To FCount()
+	M->&(EVAL(bCampo,nX)) := CriaVar(FieldName(nX), .T. )
+next
+If !Empty(cCodCli)
+	M->CJ_CLIENTE := cCodCli
+	M->CJ_CLIENT  := cCodCli
+	M->CJ_LOJA    := cLoja
+EndIf
+
+
+
+A415Monta(@cArqSCK,@cArqSCL, .T. )
+aHeader := aHeaderSCK
+
+
+
+dbSelectArea("TMP1")
+
+
+
+If ( !l415Auto )
+
+
+
+
+
+
+	aSize := MsAdvSize()
+
+	aObjects := {}
+	AAdd( aObjects, { 100, 100, .t. , .t.  } )
+	AAdd( aObjects, { 100, 100, .t. , .t.  } )
+	AAdd( aObjects, { 100, 015, .t. , .f.  } )
+
+	aInfo := { aSize[ 1 ], aSize[ 2 ], aSize[ 3 ], aSize[ 4 ], 3, 3 }
+	aPosObj := MsObjSize( aInfo, aObjects )
+
+
+	aPosGet := MsObjGetPos(aSize[3]-aSize[1],315, {{005,070,110,175,215,280}} )
+	nGetLin := aPosObj[3,1]
+
+	SetKey(115,{||A415F4()})
+	oDlg = MsDialog():New( aSize[7], 0, aSize[6], aSize[5], OemtoAnsi("Orcamentos de Venda"),,,.F.,,,,, oMainWnd,.T.,, ,.F. )
+	Zero();MsMGet():New( "SCJ" ,nReg,nOpcx,,,,,aPosObj[1],,3,,,"A415VldTOk",,, .F. )
+	oGetDb := MsGetDB():New(aPosObj[2,1],aPosObj[2,2],aPosObj[2,3],aPosObj[2,4],nOpcx,"A415LinOk","A415TudOk","+CK_ITEM", .T. , , , .T. , ,"TMP1")
+	Private oGetDad := oGetDb
+	 oSay := TSay():New( nGetLin, aPosGet[1,1],{||  OemToAnsi("Total do Orçamento ")},oDlg,,,.F.,.F.,.F.,.T.,,, 060, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+	 oSay := TSay():New( nGetLin, aPosGet[1,3],{||  OemToAnsi("Descontos ")},oDlg,,,.F.,.F.,.F.,.T.,,, 060, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+	 oSay := TSay():New( nGetLin, aPosGet[1,5],{||  OemToAnsi("=")},oDlg,,,.F.,.F.,.F.,.T.,,, 060, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+	 oSay := TSay():New( nGetLin, aPosGet[1,2],{||  0},oDlg,PesqPict("SCK","CK_VALOR",16),,.F.,.F.,.F.,.T.,,, 040, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+	oSay:Cargo := "Valor"
+	 oSay := TSay():New( nGetLin, aPosGet[1,4],{||  0},oDlg,PesqPict("SCK","CK_VALOR",14),,.F.,.F.,.F.,.T.,,, 040, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+	oSay:Cargo := "Desconto"
+	 oSay := TSay():New( nGetLin, aPosGet[1,6],{||  0},oDlg,PesqPict("SCK","CK_VALOR",16),,.F.,.F.,.F.,.T.,,, 040, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+	oSay:Cargo := "Total"
+	oDlg:Activate( oDlg:bLClicked, oDlg:bMoved, oDlg:bPainted,,,,{|Self|Ma415Bar(oDlg,{||nOpcA:=1,IIf(oGetDb:TudoOk() .And. Obrigatorio(aGets,aTela) .And. A415VldTOk(),oDlg:End(),nOpcA:=0)},{||oDlg:End()},nOpcx)}, oDlg:bRClicked, )
+
+
+
+	SetKey(115,Nil)
+Else
+
+
+
+	nOpcA := 0
+	If EnchAuto(cAlias,aAutoCab,{|| Obrigatorio(aGets,aTela)}) .And.  MsGetDBAuto("TMP1",aAutoItens,"A415LinOk",{|| A415TudOk() .And.  A415VldTOk()},aAutoCab,aRotina[nOpcx][4])
+		nOpcA := 1
+	EndIf
+EndIf
+
+If ( nOpcA == 1 )
+	Begin Sequence; BeginTran()
+
+
+
+
+		cNumAnt := M->CJ_NUM
+		A415Bonus(1)
+		If Type("lOnUpDate") == "U" .Or.  lOnUpdate
+			If ( A415Grava(1) )
+
+
+
+				cNumOrc := M->CJ_NUM
+				While GetSX8Len() > nStack
+					ConfirmSX8()
+				EndDo
+				EvalTrigger()
+
+
+
+				If ( cNumAnt <> M->CJ_NUM )
+					If !( Type("l415Auto") <> "U" .And.  l415Auto )
+						Help(" ",1,"NUMSEQ",,M->CJ_NUM,4,15)
+					EndIf
+				EndIf
+				MEnviaMail("026",{SCJ->CJ_NUM,SCJ->CJ_CLIENTE,SCJ->CJ_LOJA,SA1->A1_NOME})
+			EndIf
+		Else
+			aAutoCab := MsAuto2Ench("SCJ")
+			aAutoItens := MsAuto2GDb(aHeader,"TMP1")
+		EndIf
+	EndTran(); end
+Else
+	While GetSX8Len() > nStack
+		RollBackSX8()
+	EndDo
+EndIf
+
+
+
+
+If ExistBlock( "MA415END" )
+	ExecBlock( "MA415END", .F. , .F. , { nOpcA, 1 } )
+EndIf
+
+A415DesMonta(@cArqSCK,@cArqSCL)
+MsUnLockAll()
+RestArea(aArea)
+Return( .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415Visual(cAlias,nReg,nOpcx)
+
+Local aArea		:= GetArea()
+Local nX		:= 0
+Local cArqSCL	:= ""
+Local cArqSCK	:= ""
+Local oSay
+Local oDlg
+Local oGetDb
+Local aPosObj   := {}
+Local aObjects  := {}
+Local aSize     := {}
+Local aPosGet   := {}
+Local aInfo     := {}
+Local nGetLin   := 0
+Private aTela[0][0]
+Private aGets[0]
+Private bCampo		:= { |nField| Field(nField) }
+Private aHeader		:= {}
+Private aHeaderSCL	:= {}
+Private aHeaderSCK	:= {}
+PRIVATE aGEMCVnd    := {"",{},{}}
+
+
+
+dbSelectArea("SCJ")
+For nX:= 1 To FCount()
+	M->&(EVAL(bCampo,nX)) := FieldGet(nX)
+next
+
+
+
+A415Monta(@cArqSCK,@cArqSCL, .F. )
+aHeader := aHeaderSCK
+
+
+
+aSize := MsAdvSize()
+
+aObjects := {}
+AAdd( aObjects, { 100, 100, .t. , .t.  } )
+AAdd( aObjects, { 100, 100, .t. , .t.  } )
+AAdd( aObjects, { 100, 015, .t. , .f.  } )
+
+aInfo := { aSize[ 1 ], aSize[ 2 ], aSize[ 3 ], aSize[ 4 ], 3, 3 }
+aPosObj := MsObjSize( aInfo, aObjects )
+
+
+aPosGet := MsObjGetPos(aSize[3]-aSize[1],315, {{005,070,110,175,215,280}} )
+nGetLin := aPosObj[3,1]
+
+oDlg = MsDialog():New( aSize[7], 0, aSize[6], aSize[5], OemtoAnsi("Orcamentos de Venda"),,,.F.,,,,, oMainWnd,.T.,, ,.F. )
+Zero();MsMGet():New( "SCJ", nReg,nOpcx,,,,,aPosObj[1],,3,,,,,, .F. )
+oGetDb := MsGetDB():New(aPosObj[2,1],aPosObj[2,2],aPosObj[2,3],aPosObj[2,4],nOpcx,"A415LinOk","A415TudOk","+CK_ITEM", .T. , , , .T. , ,"TMP1")
+Private oGetDad := oGetDb
+ oSay := TSay():New( nGetLin, aPosGet[1,1],{||  OemToAnsi("Total do Orçamento ")},oDlg,,,.F.,.F.,.F.,.T.,,, 060, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+ oSay := TSay():New( nGetLin, aPosGet[1,3],{||  OemToAnsi("Descontos ")},oDlg,,,.F.,.F.,.F.,.T.,,, 060, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+ oSay := TSay():New( nGetLin, aPosGet[1,5],{||  OemToAnsi("=")},oDlg,,,.F.,.F.,.F.,.T.,,, 060, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+ oSay := TSay():New( nGetLin, aPosGet[1,2],{||  0},oDlg,PesqPict("SCK","CK_VALOR",16),,.F.,.F.,.F.,.T.,,, 040, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+oSay:Cargo := "Valor"
+ oSay := TSay():New( nGetLin, aPosGet[1,4],{||  0},oDlg,PesqPict("SCK","CK_VALOR",14),,.F.,.F.,.F.,.T.,,, 040, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+oSay:Cargo := "Desconto"
+ oSay := TSay():New( nGetLin, aPosGet[1,6],{||  0},oDlg,PesqPict("SCK","CK_VALOR",16),,.F.,.F.,.F.,.T.,,, 040, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+oSay:Cargo := "Total"
+A415Total(oDlg)
+oDlg:Activate( oDlg:bLClicked, oDlg:bMoved, oDlg:bPainted,,,,{|Self|Ma415Bar(oDlg,{||nOpcA:=1,IIf(oGetDb:TudoOk(),oDlg:End(),nOpcA:=0)},{||oDlg:End()},nOpcx)}, oDlg:bRClicked, )
+A415DesMonta(@cArqSCK,@cArqSCL)
+MsUnLockAll()
+RestArea(aArea)
+Return( .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415Altera(cAlias,nReg,nOpcx)
+
+Local aArea		:= GetArea()
+Local nX		:= 0
+Local nOpcA		:= 0
+Local nStack    := GetSX8Len()
+Local lContinua	:= .T. 
+Local cArqSCL	:= ""
+Local cArqSCK	:= ""
+Local oDlg
+Local oSay
+Local oGetDb
+Local aPosObj   := {}
+Local aObjects  := {}
+Local aSize     := {}
+Local aPosGet   := {}
+Local aInfo     := {}
+Local nGetLin   := 0
+Local aTmp		:= {}
+Private aTela[0][0]
+Private aGets[0]
+Private bCampo := { |nField| Field(nField) }
+Private aHeader 	:= {}
+Private aHeaderSCL:= {}
+Private aHeaderSCK:= {}
+PRIVATE aGEMCVnd    := {"",{},{}}
+
+l415Auto := If(Type("l415Auto")<>"U",l415Auto, .F. )
+
+
+
+
+If l415Auto .AND.  !(Type("lOnUpDate") == "U" .Or.  lOnUpdate)
+	For nX := 1 To Len(aAutoItens)
+		If aScan(aAutoItens[nX],{|x| AllTrim(Upper(x[1])) == "AUTDELETA"}) == 0
+			AAdd(aTmp,aClone(aAutoItens[nX]))
+		EndIf
+	next
+	aAutoItens	:= aClone(aTmp)
+	aTmp		:= {}
+EndIf
+
+
+
+
+If ( MaCanAltOrc() )
+
+
+
+	dbSelectArea("SCJ")
+	lContinua := SoftLock("SCJ")
+	For nX:= 1 To FCount()
+		M->&(EVAL(bCampo,nX)) := FieldGet(nX)
+	next
+
+
+
+	If A415Monta(@cArqSCK,@cArqSCL, .F. ,{|| MaCanAltOrc() })
+		aHeader := aHeaderSCK
+		If Type("l415Auto") <> "L" .or.  !l415Auto
+
+
+
+			aSize := MsAdvSize()
+
+			aObjects := {}
+			AAdd( aObjects, { 100, 100, .t. , .t.  } )
+			AAdd( aObjects, { 100, 100, .t. , .t.  } )
+			AAdd( aObjects, { 100, 015, .t. , .f.  } )
+
+			aInfo := { aSize[ 1 ], aSize[ 2 ], aSize[ 3 ], aSize[ 4 ], 3, 3 }
+			aPosObj := MsObjSize( aInfo, aObjects )
+
+
+			aPosGet := MsObjGetPos(aSize[3]-aSize[1],315, {{005,070,110,175,215,280}} )
+			nGetLin := aPosObj[3,1]
+
+
+
+			SetKey(115,{||A415F4()})
+			oDlg = MsDialog():New( aSize[7], 0, aSize[6], aSize[5], OemtoAnsi("Orcamentos de Venda"),,,.F.,,,,, oMainWnd,.T.,, ,.F. )
+			Zero();MsMGet():New( "SCJ" ,nReg,nOpcx,,,,,aPosObj[1],,3,,,"A415VldTOk",,, .F. )
+			oGetDb := MsGetDB():New(aPosObj[2,1],aPosObj[2,2],aPosObj[2,3],aPosObj[2,4],nOpcx,"A415LinOk","A415TudOk","+CK_ITEM", .T. , , , .T. , ,"TMP1")
+			Private oGetDad := oGetDb
+			 oSay := TSay():New( nGetLin, aPosGet[1,1],{||  OemToAnsi("Total do Orçamento ")},oDlg,,,.F.,.F.,.F.,.T.,,, 060, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+			 oSay := TSay():New( nGetLin, aPosGet[1,3],{||  OemToAnsi("Descontos ")},oDlg,,,.F.,.F.,.F.,.T.,,, 060, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+			 oSay := TSay():New( nGetLin, aPosGet[1,5],{||  OemToAnsi("=")},oDlg,,,.F.,.F.,.F.,.T.,,, 060, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+			 oSay := TSay():New( nGetLin, aPosGet[1,2],{||  0},oDlg,PesqPict("SCK","CK_VALOR",16),,.F.,.F.,.F.,.T.,,, 040, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+			oSay:Cargo := "Valor"
+			 oSay := TSay():New( nGetLin, aPosGet[1,4],{||  0},oDlg,PesqPict("SCK","CK_VALOR",14),,.F.,.F.,.F.,.T.,,, 040, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+			oSay:Cargo := "Desconto"
+			 oSay := TSay():New( nGetLin, aPosGet[1,6],{||  0},oDlg,PesqPict("SCK","CK_VALOR",16),,.F.,.F.,.F.,.T.,,, 040, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+			oSay:Cargo := "Total"
+
+
+
+			A415Bonus(2)
+			A415Total(oDlg)
+			oDlg:Activate( oDlg:bLClicked, oDlg:bMoved, oDlg:bPainted,,,,{|Self|Ma415Bar(oDlg,{||nOpcA:=1,IIf(A415VldTOk() .And. oGetDb:TudoOk() .And. Obrigatorio(aGets,aTela),oDlg:End(),nOpcA:=0)},{||oDlg:End()},nOpcx)}, oDlg:bRClicked, )
+
+
+
+			SetKey(115,Nil)
+		Else
+
+
+
+			nOpcA := 0
+			If EnchAuto(cAlias,aAutoCab,{|| Obrigatorio(aGets,aTela)}) .And.  MsGetDBAuto("TMP1",aAutoItens,"A415LinOk",{|| A415TudOk() .And.  A415VldTOk()},aAutoCab,aRotina[nOpcx][4])
+				nOpcA := 1
+			EndIf
+		EndIf
+	EndIf
+	If ( nOpcA == 1 )
+
+
+
+		A415Bonus(1)
+		If Type("lOnUpDate") == "U" .Or.  lOnUpdate
+			Begin Sequence; BeginTran()
+				dbSelectArea(cAlias)
+				MsGoto(nReg)
+				If ( A415Grava(2) )
+					EvalTrigger()
+					While GetSX8Len() > nStack
+						ConfirmSX8()
+					EndDo
+				EndIf
+			EndTran(); end
+		Else
+			aAutoCab := MsAuto2Ench("SCJ")
+			aAutoItens := MsAuto2GDb(aHeader,"TMP1")
+		EndIf
+	Else
+		While GetSX8Len() > nStack
+			RollBackSX8()
+		EndDo
+	EndIf
+
+
+
+
+	If ExistBlock( "MA415END" )
+		ExecBlock( "MA415END", .F. , .F. , { nOpcA, 2 } )
+	EndIf
+
+	A415DesMonta(@cArqSCK,@cArqSCL)
+Else
+	Help(" ",1,"A415ALTERA")
+EndIf
+MsUnLockAll()
+RestArea(aArea)
+Return( .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static function A415Exclui(cAlias,nReg,nOpcx)
+
+Local aArea		:= GetArea()
+Local nX		:= 0
+Local nStack    := GetSX8Len()
+Local nOpcA		:= 0
+Local cArqSCL	:= ""
+Local cArqSCK	:= ""
+Local lContinua:= .T. 
+Local oDlg
+Local oSay
+Local oGetDb
+Local aPosObj   := {}
+Local aObjects  := {}
+Local aSize     := {}
+Local aPosGet   := {}
+Local aInfo     := {}
+Local nGetLin   := 0
+
+Private aTela[0][0]
+Private aGets[0]
+Private bCampo := { |nField| Field(nField) }
+Private aHeader		:= {}
+Private aHeaderSCL	:= {}
+Private aHeaderSCK	:= {}
+PRIVATE aGEMCVnd    := {"",{},{}}
+l415Auto := If(Type("l415Auto")<>"U",l415Auto, .F. )
+
+
+
+If ( MaNoDelOrc("SCJ") )
+
+
+
+	dbSelectArea("SCJ")
+	lContinua := Softlock("SCJ")
+	For nX:= 1 To FCount()
+		M->&(EVAL(bCampo,nX)) := FieldGet(nX)
+	next
+
+
+
+	If A415Monta(@cArqSCK,@cArqSCL, .F. ,{|| MaNoDelOrc() })
+		aHeader := aHeaderSCK
+		If Type("l415Auto") <> "L" .or.  !l415Auto
+
+
+
+			aSize := MsAdvSize()
+
+			aObjects := {}
+			AAdd( aObjects, { 100, 100, .t. , .t.  } )
+			AAdd( aObjects, { 100, 100, .t. , .t.  } )
+			AAdd( aObjects, { 100, 015, .t. , .f.  } )
+
+			aInfo := { aSize[ 1 ], aSize[ 2 ], aSize[ 3 ], aSize[ 4 ], 3, 3 }
+			aPosObj := MsObjSize( aInfo, aObjects )
+
+
+			aPosGet := MsObjGetPos(aSize[3]-aSize[1],315, {{005,070,110,175,215,280}} )
+			nGetLin := aPosObj[3,1]
+
+			oDlg = MsDialog():New( aSize[7], 0, aSize[6], aSize[5], OemtoAnsi("Orcamentos de Venda"),,,.F.,,,,, oMainWnd,.T.,, ,.F. )
+			Zero();MsMGet():New("SCJ",nReg,nOpcx,,,,,APosObj[1],,3,,,,,, .F. )
+			oGetDb := MsGetDB():New(aPosObj[2,1],aPosObj[2,2],aPosObj[2,3],aPosObj[2,4],nOpcx,"A415LinOk","A415TudOk","+CK_ITEM", .T. , , , .T. , ,"TMP1")
+			Private oGetDad := oGetDb
+			 oSay := TSay():New( nGetLin, aPosGet[1,1],{||  OemToAnsi("Total do Orçamento ")},oDlg,,,.F.,.F.,.F.,.T.,,, 060, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+			 oSay := TSay():New( nGetLin, aPosGet[1,3],{||  OemToAnsi("Descontos ")},oDlg,,,.F.,.F.,.F.,.T.,,, 060, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+			 oSay := TSay():New( nGetLin, aPosGet[1,5],{||  OemToAnsi("=")},oDlg,,,.F.,.F.,.F.,.T.,,, 060, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+			 oSay := TSay():New( nGetLin, aPosGet[1,2],{||  0},oDlg,PesqPict("SCK","CK_VALOR",16),,.F.,.F.,.F.,.T.,,, 040, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+			oSay:Cargo := "Valor"
+			 oSay := TSay():New( nGetLin, aPosGet[1,4],{||  0},oDlg,PesqPict("SCK","CK_VALOR",14),,.F.,.F.,.F.,.T.,,, 040, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+			oSay:Cargo := "Desconto"
+			 oSay := TSay():New( nGetLin, aPosGet[1,6],{||  0},oDlg,PesqPict("SCK","CK_VALOR",16),,.F.,.F.,.F.,.T.,,, 040, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+			oSay:Cargo := "Total"
+			A415Total(oDlg)
+			oDlg:Activate( oDlg:bLClicked, oDlg:bMoved, oDlg:bPainted,,,,{|Self|Ma415Bar(oDlg,{||nOpcA:=1,IIf(oGetDb:TudoOk(),oDlg:End(),nOpcA:=0)},{||oDlg:End()},nOpcx)}, oDlg:bRClicked, )
+		Else
+
+
+
+			nOpcA := 0
+			If EnchAuto(cAlias,aAutoCab,{|| Obrigatorio(aGets,aTela)}) .And.  MsGetDBAuto("TMP1",aAutoItens,"AllwaysTrue",{|| .T.  },aAutoCab,aRotina[nOpcx][4])
+				nOpcA := 1
+			EndIf
+		EndIf
+		If ( ExistBlock("MT415EXC") )
+			If (!ExecBlock("MT415EXC", .F. , .F. ))
+				nOpcA := 0
+			EndIf
+		EndIf
+	Else
+		Help(" ",1,"A415EXCLUI")
+	EndIf
+	If ( nOpcA == 1 )
+		If Type("lOnUpDate") == "U" .Or.  lOnUpdate
+			Begin Sequence; BeginTran()
+				If ( A415Grava(3) )
+					EvalTrigger()
+					While GetSX8Len() > nStack
+						ConfirmSX8()
+					EndDo
+				EndIf
+			EndTran(); end
+		Else
+			aAutoCab := MsAuto2Ench("SCJ")
+			aAutoItens := MsAuto2GDb(aHeader,"TMP1")
+		EndIf
+	Else
+		While GetSX8Len() > nStack
+			RollBackSX8()
+		EndDo
+	EndIf
+
+
+
+
+	MsDocument( "SCJ", SCJ->( RecNo() ), 2, , 3 )
+
+
+
+
+	If ExistBlock( "MA415END" )
+		ExecBlock( "MA415END", .F. , .F. , { nOpcA, 3 } )
+	EndIf
+
+	A415DesMonta(@cArqSCK,@cArqSCL)
+Else
+	Help(" ",1,"A415EXCLUI")
+EndIf
+MsUnLockAll()
+RestArea(aArea)
+Return( .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415Copia(cAlias,nReg,nOpcx)
+
+Local aArea		:= GetArea()
+Local nX		:= 0
+Local nOpcA		:= 0
+Local nStack    := GetSX8Len()
+Local cArqSCL	:= ""
+Local cArqSCK	:= ""
+Local lMt415Cpy := ExistBlock("MT415CPY")
+Local oDlg
+Local oSay
+Local oGetDB
+Local aPosObj   := {}
+Local aObjects  := {}
+Local aSize     := {}
+Local aPosGet   := {}
+Local aInfo     := {}
+Local aCposCopy := {}
+Local nGetLin   := 0
+Local lContinua := .T. 
+
+Private aTela[0][0]
+Private aGets[0]
+Private bCampo := { |nField| Field(nField) }
+Private aHeader 	:= {}
+Private aHeaderSCL	:= {}
+Private aHeaderSCK	:= {}
+PRIVATE aGEMCVnd    := {"",{},{}}
+
+IF ( (ExistBlock("M415COPIA")) )
+	If (! ExecBlock("M415COPIA", .F. , .F. ) )
+		lContinua := .F. 
+	EndIf
+EndIf
+
+If ( xFilial("SCJ") == SCJ->CJ_FILIAL ) .And.  lContinua
+
+
+
+
+	If lMt415Cpy
+		aCposCopy := ExecBlock("MT415CPY", .F. , .F. )
+	Endif
+
+	dbSelectArea("SCJ")
+	For nX:= 1 To FCount()
+		If Ascan(aCposCopy, EVAL(bCampo,nX) ) == 0
+			M->&(EVAL(bCampo,nX)) := FieldGet(nX)
+		Else
+			M->&(EVAL(bCampo,nX)) := CriaVar(EVAL(bCampo,nX), .T. )
+		Endif
+	next
+	M->CJ_NUM     := CriaVar("CJ_NUM", .T. )
+	M->CJ_EMISSAO := dDataBase
+	M->CJ_VALIDA  := CriaVar("CJ_VALIDA", .T. )
+
+
+
+	A415Monta(@cArqSCK,@cArqSCL, .F. , , , .T. )
+	aHeader := aHeaderSCK
+
+
+
+
+
+
+
+	If ExistTemplate("GEMCPYORC")
+
+		aGEMCVnd := ExecTemplate("GEMCPYORC", .F. , .F. ,{ aGEMCVnd ,SCJ->CJ_NUM ,SCJ->CJ_CONDPAG })
+	EndIf
+
+
+
+
+	SetKey(115,{||A415F4()})
+
+
+
+	aSize := MsAdvSize()
+
+	aObjects := {}
+	AAdd( aObjects, { 100, 100, .t. , .t.  } )
+	AAdd( aObjects, { 100, 100, .t. , .t.  } )
+	AAdd( aObjects, { 100, 015, .t. , .f.  } )
+
+	aInfo := { aSize[ 1 ], aSize[ 2 ], aSize[ 3 ], aSize[ 4 ], 3, 3 }
+	aPosObj := MsObjSize( aInfo, aObjects )
+
+
+	aPosGet := MsObjGetPos(aSize[3]-aSize[1],315, {{005,070,110,175,215,280}} )
+	nGetLin := aPosObj[3,1]
+
+	oDlg = MsDialog():New( aSize[7], 0, aSize[6], aSize[5], OemtoAnsi("Orcamentos de Venda"),,,.F.,,,,, oMainWnd,.T.,, ,.F. )
+	Zero();MsMGet():New( "SCJ" ,nReg,nOpcx,,,,,aPosObj[1],,3,,,"A415VldTOk",,, .F. )
+	oGetDb := MsGetDB():New(aPosObj[2,1],aPosObj[2,2],aPosObj[2,3],aPosObj[2,4],nOpcx,"A415LinOk","A415TudOk","+CK_ITEM", .T. , , , .T. , ,"TMP1", , , .F. )
+	Private oGetDad := oGetDb
+	 oSay := TSay():New( nGetLin, aPosGet[1,1],{||  OemToAnsi("Total do Orçamento ")},oDlg,,,.F.,.F.,.F.,.T.,,, 060, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+	 oSay := TSay():New( nGetLin, aPosGet[1,3],{||  OemToAnsi("Descontos ")},oDlg,,,.F.,.F.,.F.,.T.,,, 060, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+	 oSay := TSay():New( nGetLin, aPosGet[1,5],{||  OemToAnsi("=")},oDlg,,,.F.,.F.,.F.,.T.,,, 060, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+	 oSay := TSay():New( nGetLin, aPosGet[1,2],{||  0},oDlg,PesqPict("SCK","CK_VALOR",16),,.F.,.F.,.F.,.T.,,, 040, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+	oSay:Cargo := "Valor"
+	 oSay := TSay():New( nGetLin, aPosGet[1,4],{||  0},oDlg,PesqPict("SCK","CK_VALOR",14),,.F.,.F.,.F.,.T.,,, 040, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+	oSay:Cargo := "Desconto"
+	 oSay := TSay():New( nGetLin, aPosGet[1,6],{||  0},oDlg,PesqPict("SCK","CK_VALOR",16),,.F.,.F.,.F.,.T.,,, 040, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+	oSay:Cargo := "Total"
+	A415Total(oDlg)
+	oDlg:Activate( oDlg:bLClicked, oDlg:bMoved, oDlg:bPainted,,,,{|Self|Ma415Bar(oDlg,{||nOpcA:=1,IIf(oGetDb:TudoOk(),oDlg:End(),nOpcA:=0)},{||oDlg:End()},nOpcx)}, oDlg:bRClicked, )
+
+
+
+	SetKey(115,Nil)
+	If ( nOpcA == 1 )
+		If Type("lOnUpDate") == "U" .Or.  lOnUpdate
+			Begin Sequence; BeginTran()
+				If ( A415Grava(1) )
+					EvalTrigger()
+					While GetSX8Len() > nStack
+						ConfirmSX8()
+					EndDo
+					If (ExistBlock("MT415G1"))
+						ExecBlock("MT415G1", .F. , .f. )
+					EndIf
+				EndIf
+			EndTran(); end
+		Else
+			aAutoCab := MsAuto2Ench("SCJ")
+			aAutoItens := MsAuto2GDb(aHeader,"TMP1")
+		EndIf
+	Else
+		While GetSX8Len() > nStack
+			RollBackSX8()
+		EndDo
+	EndIf
+
+
+
+
+	If ExistBlock( "MA415END" )
+		ExecBlock( "MA415END", .F. , .F. , { nOpcA, 1 } )
+	EndIf
+
+	A415DesMonta(@cArqSCK,@cArqSCL)
+	MsUnLockAll()
+EndIf
+RestArea(aArea)
+Return( .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415Cancel(cAlias,nReg,nOpcx)
+
+Local aArea		:= GetArea()
+Local nX		:= 0
+Local cArqSCL	:= ""
+Local cArqSCK	:= ""
+Local nOpcA		:= 0
+Local lContinua := .T. 
+Local oDlg
+Local oSay
+Local oGetDb
+
+Private aTela[0][0]
+Private aGets[0]
+Private bCampo := { |nField| Field(nField) }
+Private aHeader		:= {}
+Private aHeaderSCL	:= {}
+Private aHeaderSCK	:= {}
+PRIVATE aGEMCVnd    := {"",{},{}}
+
+
+
+
+If ( MaCanAltOrc() )
+
+
+
+	dbSelectArea("SCJ")
+	lContinua := Softlock("SCJ")
+	For nX:= 1 To FCount()
+		M->&(EVAL(bCampo,nX)) := FieldGet(nX)
+	next
+
+
+
+	lContinua := A415Monta(@cArqSCK,@cArqSCL, .F. ,{ || MaCanAltOrc() })
+	aHeader := aHeaderSCK
+
+
+
+	SetKey(115,{||A415F4()})
+	If  ( lContinua )
+
+
+
+		aSize := MsAdvSize()
+
+		aObjects := {}
+		AAdd( aObjects, { 100, 100, .t. , .t.  } )
+		AAdd( aObjects, { 100, 100, .t. , .t.  } )
+		AAdd( aObjects, { 100, 015, .t. , .f.  } )
+
+		aInfo := { aSize[ 1 ], aSize[ 2 ], aSize[ 3 ], aSize[ 4 ], 3, 3 }
+		aPosObj := MsObjSize( aInfo, aObjects )
+
+
+		aPosGet := MsObjGetPos(aSize[3]-aSize[1],315, {{005,070,110,175,215,280}} )
+		nGetLin := aPosObj[3,1]
+
+		oDlg = MsDialog():New( aSize[7], 0, aSize[6], aSize[5], OemtoAnsi("Orcamentos de Venda"),,,.F.,,,,, oMainWnd,.T.,, ,.F. )
+		Zero();MsMGet():New( "SCJ", nReg,nOpcx,,,,,aPosObj[1],,3,,,,,, .F. )
+		oGetDb := MsGetDB():New(aPosObj[2,1],aPosObj[2,2],aPosObj[2,3],aPosObj[2,4],nOpcx,"A415LinOk","A415TudOk","+CK_ITEM", .T. , , , .T. , ,"TMP1")
+		Private oGetDad := oGetDb
+		 oSay := TSay():New( nGetLin, aPosGet[1,1],{||  OemToAnsi("Total do Orçamento ")},oDlg,,,.F.,.F.,.F.,.T.,,, 060, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+		 oSay := TSay():New( nGetLin, aPosGet[1,3],{||  OemToAnsi("Descontos ")},oDlg,,,.F.,.F.,.F.,.T.,,, 060, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+		 oSay := TSay():New( nGetLin, aPosGet[1,5],{||  OemToAnsi("=")},oDlg,,,.F.,.F.,.F.,.T.,,, 060, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+		 oSay := TSay():New( nGetLin, aPosGet[1,2],{||  0},oDlg,PesqPict("SCK","CK_VALOR",16),,.F.,.F.,.F.,.T.,,, 040, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+		oSay:Cargo := "Valor"
+		 oSay := TSay():New( nGetLin, aPosGet[1,4],{||  0},oDlg,PesqPict("SCK","CK_VALOR",14),,.F.,.F.,.F.,.T.,,, 040, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+		oSay:Cargo := "Desconto"
+		 oSay := TSay():New( nGetLin, aPosGet[1,6],{||  0},oDlg,PesqPict("SCK","CK_VALOR",16),,.F.,.F.,.F.,.T.,,, 040, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+		oSay:Cargo := "Total"
+		A415Total(oDlg)
+		oDlg:Activate( oDlg:bLClicked, oDlg:bMoved, oDlg:bPainted,,,,{|Self|Ma415Bar(oDlg,{||nOpcA:=1,IIf(oGetDb:TudoOk(),oDlg:End(),nOpcA:=0)},{||oDlg:End()},nOpcx)}, oDlg:bRClicked, )
+	Else
+		Help(" ",1,"A415CANCEL")
+	EndIf
+
+
+
+
+
+	If ExistBlock("M415CANC")
+		nOpca := ExecBlock("M415CANC", .F. , .F. ,nOpca)
+	Endif
+
+
+
+
+	SetKey(115,Nil)
+	If ( nOpcA == 1 )
+		Begin Sequence; BeginTran()
+			dbSelectArea("SCJ")
+			RecLock("SCJ", .F. )
+			dbSelectArea("SCK")
+			dbSetOrder(1)
+			MsSeek(xFilial("SCK")+SCJ->CJ_NUM)
+
+			While ( !Eof() .And.  SCK->CK_FILIAL==xFilial("SCK") .And.  SCK->CK_NUM == SCJ->CJ_NUM )
+				MaAvalOrc("SCK",4)
+				dbSelectArea("SCK")
+				dbSkip()
+			EndDo
+			MaAvalOrc("SCJ",14)
+			MsUnlock()
+		EndTran(); end
+	EndIf
+	A415DesMonta(@cArqSCK,@cArqSCL)
+Else
+	Help(" ",1,"A415CANCEL")
+EndIf
+MsUnLockAll()
+RestArea(aArea)
+Return( .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415Baixa(cAlias,nReg,nOpcx)
+
+Local aArea		:= GetArea()
+Local nX		:= 0
+Local cArqSCL	:= ""
+Local cArqSCK	:= ""
+Local lContinua	:= .T. 
+Local nOpcA    	:= 0
+Local oDlg
+Local oSay
+Local oGetDb
+
+Local aSize       := {}
+Local aPosObj     := {}
+Local aPosGet     := {}
+Local aInfo       := {}
+Local aObjects    := {}
+Local nLinGet     := 0
+Local lMt415Aut   := Existblock("MT415AUT")
+
+Private aTela[0][0]
+Private aGets[0]
+Private bCampo 		:= { |nField| Field(nField) }
+Private aHeader		:= {}
+Private aHeaderSCL	:= {}
+Private aHeaderSCK	:= {}
+PRIVATE aGEMCVnd    := {"",{},{}}
+
+l415Auto := If(Type("l415Auto")<>"U",l415Auto, .F. )
+l416Auto := If(Type("l416Auto")<>"U",l416Auto, .F. )
+
+
+
+
+If ( SCJ->CJ_STATUS == "A" )
+
+	If lMt415Aut
+		If !Execblock("MT415AUT", .F. , .F. )
+			Return
+		Endif
+	Endif
+
+
+
+
+	dbSelectArea("SCJ")
+	lContinua := Softlock("SCJ")
+	For nX:= 1 To FCount()
+		M->&(EVAL(bCampo,nX)) := FieldGet(nX)
+	next
+
+
+
+	A415Monta(@cArqSCK,@cArqSCL, .F. )
+	aHeader := aHeaderSCK
+	If !(l416Auto)
+		If  ( lContinua )
+
+
+
+			SetKey(115,{||A415F4()})
+
+
+
+
+			aSize := MsAdvSize( , .F.  )
+
+			aObjects := {}
+
+			AAdd( aObjects, { 100, 100, .T. , .T.  } )
+			AAdd( aObjects, { 100, 100, .T. , .T.  } )
+			AAdd( aObjects, { 100,  15, .T. , .F.  } )
+
+			aInfo := { aSize[1], aSize[2], aSize[3], aSize[4], 3, 3 }
+
+			aPosObj := MsObjSize( aInfo, aObjects )
+
+			oDlg = MsDialog():New( aSize[7], 0, aSize[6], aSize[5], OemtoAnsi("Orcamentos de Venda"),,,.F.,,,,,,.T.,, ,.F. )
+
+			Zero();MsMGet():New( "SCJ", nReg,2,,,,,aPosObj[1],,3,,,,,, .F. )
+			oGetDb := MsGetDB():New(aPosObj[2,1],aPosObj[2,2],aPosObj[2,3],aPosObj[2,4],2,"A415LinOk","A415TudOk","+CK_ITEM", .F. , , , .T. , ,"TMP1")
+			Private oGetDad := oGetDb
+
+
+			aPosGet := MsObjGetPos(aPosObj[3,4]-aPosObj[3,2],315, {{005,110,215,070,175,280}} )
+
+			nLinGet := aPosObj[3,1]
+
+			 oSay := TSay():New( nLinGet, aPosGet[1,1],{||  OemToAnsi("Total do Orçamento ")},oDlg,,,.F.,.F.,.F.,.T.,,, 060, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+			 oSay := TSay():New( nLinGet, aPosGet[1,2],{||  OemToAnsi("Descontos ")},oDlg,,,.F.,.F.,.F.,.T.,,, 060, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+			 oSay := TSay():New( nLinGet, aPosGet[1,3],{||  OemToAnsi("=")},oDlg,,,.F.,.F.,.F.,.T.,,, 060, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+			 oSay := TSay():New( nLinGet, aPosGet[1,4],{||  0},oDlg,PesqPict("SCK","CK_VALOR",16),,.F.,.F.,.F.,.T.,,, 040, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+			oSay:Cargo := "Valor"
+			 oSay := TSay():New( nLinGet, aPosGet[1,5],{||  0},oDlg,PesqPict("SCK","CK_VALOR",14),,.F.,.F.,.F.,.T.,,, 040, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+			oSay:Cargo := "Desconto"
+			 oSay := TSay():New( nLinGet, aPosGet[1,6],{||  0},oDlg,PesqPict("SCK","CK_VALOR",16),,.F.,.F.,.F.,.T.,,, 040, 009,.F.,.F.,.F.,.F.,.F.,.F. )
+			oSay:Cargo := "Total"
+			A415Total(oDlg)
+			oDlg:Activate( oDlg:bLClicked, oDlg:bMoved, oDlg:bPainted,,,,{|Self|Ma415Bar(oDlg,{||nOpcA:=1,oDlg:End()},{||oDlg:End()},nOpcx)}, oDlg:bRClicked, )
+
+
+
+			SetKey(115,Nil)
+		EndIf
+	Else
+
+
+
+		nOpcA := 0
+		If EnchAuto(cAlias,aAutoCab,{|| Obrigatorio(aGets,aTela)}) .And.  MsGetDBAuto("TMP1",aAutoItens,"A415LinOk",{|| .T. },aAutoCab,aRotina[nOpcx][4])
+			nOpcA := 1
+		EndIf
+	EndIf
+	If ( ExistBlock("MT415EFT") )
+		If (!ExecBlock("MT415EFT", .F. , .F. ,{nOpcA}))
+			nOpcA := 0
+		Endif
+	EndIf
+	If ( nOpcA == 1 )
+		Begin Sequence; BeginTran()
+			a416GrvBx()
+		EndTran(); end
+	EndIf
+	A415DesMonta(@cArqSCK,@cArqSCL)
+Else
+	Help(" ",1,"A415BAIXA")
+EndIf
+MsUnLockAll()
+RestArea(aArea)
+Return( .F. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415Impri()
+
+Local cPrinter := GetMV("MV_ORCIMPR")
+Local lPrinter := ExistBlock(cPrinter,, .T. )
+
+If (lPrinter)
+	ExecBlock(cPrinter, .F. , .F. )
+EndIf
+dbSelectArea("SCJ")
+Return( .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415Monta(cArqSCK,cArqSCL,lInclui,bBlock,lCotacao, lCopia)
+
+Local aArea    := GetArea()
+Local aAreaSCK := SCK->(GetArea())
+Local aAreaSCL := SCL->(GetARea())
+Local aNoFields := {}
+Local aCpoNCopia := {}
+Local lRetorno := .T. 
+
+Local bCond
+Local bAction1
+Local bAction2
+
+
+	Local cQuery   := ""
+
+
+lCotacao := If( lCotacao == nil, !Empty(lCotacao), lCotacao ) ;
+bBlock := If( bBlock == nil, {|| .T. }, bBlock ) ;
+aStackTMP := If( aStackTMP == nil, {}, aStackTMP ) ;
+lCopia := If( lCopia == nil, .F. , lCopia ) ;
+
+Private lRetAux := .T. 
+
+bCond    := {|| .T. }
+bAction1 := bBlock
+bAction2 := {|| .F.  }
+
+
+
+
+
+
+
+aHeader := {}
+
+
+
+
+If Select("TMP1")<>0
+	dbSelectArea("TMP1")
+	dbCloseArea()
+EndIf
+
+
+
+dbSelectArea("SCK")
+dbSetOrder(1)
+
+
+
+aadd(aStackTMP ,{cArqSCK,"",""})
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+cQuery := ""
+cSeek := ""
+cWhile := ""
+If ( !lInclui )
+
+		cQuery := "SELECT SCK.*,SCK.R_E_C_N_O_ SCKRECNO "
+		cQuery += "FROM "+RetSqlName("SCK")+" SCK "
+		cQuery += "WHERE "
+		cQuery += "SCK.CK_FILIAL='"+xFilial("SCK")+"' AND "
+		cQuery += "SCK.CK_NUM='"+SCJ->CJ_NUM+"' AND "
+		cQuery += "SCK.D_E_L_E_T_<>'*'"
+		cQuery += "ORDER BY "+SqlOrder(SCK->(IndexKey()))
+		cQuery := ChangeQuery(cQuery)
+
+
+
+
+EndIf
+
+If lCopia
+	aCpoNCopia := { "CK_NUMPV","CK_NUMOP","CK_CONTRAT","CK_ITEMCON"}
+EndIf
+aCpoVirtual := {"CK_OPER"}
+
+
+FillGetDb(2, "SCK", "TMP1",,1,cSeek, { || &cWhile },{{bCond,bAction1,bAction2}},aNoFields,,,cQuery,,,lInclui,aCpoNCopia,aCpoVirtual)
+aHeaderSCK := aClone(aHeader)
+
+lRetorno := lRetAux
+If ( lRetorno )
+
+
+
+
+	cQuery := ""
+	cSeek := ""
+	cWhile := ""
+
+	If ( !lInclui )
+
+			cQuery := "SELECT SCL.*,SCL.R_E_C_N_O_ SCLRECNO "
+			cQuery += "FROM "+RetSqlName("SCL")+" SCL "
+			cQuery += "WHERE "
+			cQuery += "SCL.CL_FILIAL='"+xFilial("SCL")+"' AND "
+			cQuery += "SCL.CL_NUM='"+SCJ->CJ_NUM+"' AND "
+			cQuery += "SCL.D_E_L_E_T_<>'*'"
+			cQuery := ChangeQuery(cQuery)
+
+
+
+
+	EndIf
+
+	aHeader := {}
+	aNoHeader := {}
+	AADD(aNoHeader,"CL_NUM")
+	AADD(aNoHeader,"CL_ITEMORC")
+	FillGetDb(2, "SCL", "TMP2","CL_NUM+CL_ITEMORC+CL_ITEM+CL_PRODUTO",1,cSeek, { || &cWhile }, , , , ,cQuery , ,aNoHeader)
+	aHeaderSCL := aClone(aHeader)
+
+EndIf
+RestArea(aAreaSCK)
+RestArea(aAreaSCL)
+RestArea(aArea)
+Return(lRetorno)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415DesMonta(cArqSCK,cArqSCL)
+
+
+If Select("TMP1")<>0
+	dbSelectArea("TMP1")
+	dbCloseArea()
+	FErase(cArqSCK+GetDBExtension())
+	FErase(cArqSCK+OrdBagExt())
+EndIf
+If Select("TMP2")<>0
+	dbSelectArea("TMP2")
+	dbCloseArea()
+	FErase(cArqSCL+GetDBExtension())
+	FErase(cArqSCL+OrdBagExt())
+EndIf
+
+
+
+aStackTMP  := aDel(aStackTMP ,Len(aStackTMP ))
+aStackTMP  := aSize(aStackTMP ,Len(aStackTMP )-1)
+If !Empty(aStackTMP )
+	dbUseArea( .T. ,,aStackTMP [Len(aStackTMP ),1],"TMP1", .F. , .F. )
+	dbUseArea( .T. ,,aStackTMP [Len(aStackTMP ),2],"TMP2", .F. , .F. )
+	dbSetIndex( aStackTMP [Len(aStackTMP),3] + OrdBagExt() )
+EndIf
+Return( .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415Grava(nOpcx)
+
+Local aRecTMP1  := {}
+
+Local nX  := 0
+Local nPosField:= 0
+Local cItem    := "00"
+Local cItemAnt := ""
+Local cNumOrc  := ""
+Local cMay     := ""
+Local lGravou  := .F. 
+Local l415Grava:= ExistBlock("M415GRV")
+Local nCnt     := 0
+
+
+
+
+
+
+
+
+
+dbSelectArea("SA1")
+dbSetorder(1)
+MsSeek(xFilial("SA1")+M->CJ_CLIENTE+M->CJ_LOJA)
+If ( nOpcx == 1 )
+
+
+
+
+
+	dbSelectArea("TMP1")
+	dbGotop()
+	While ( !Eof() )
+		If ( !TMP1->CK_FLAG .And.  !Empty(TMP1->CK_PRODUTO)  )
+			lGravou := .T. 
+			Aadd(aRecTMP1,TMP1->(Recno()))
+		Endif
+		dbSelectArea("TMP1")
+		dbSkip()
+	EndDo
+
+	dbSelectArea("TMP2")
+	dbGotop()
+	While ( !Eof() )
+		If ( !TMP2->CL_FLAG )
+			lGravou := .T. 
+			Exit
+		Endif
+		dbSelectArea("TMP2")
+		dbSkip()
+	EndDo
+
+
+
+
+	cNumOrc := M->CJ_NUM
+	cMay := "SCJ"+ Alltrim(xFilial("SCJ"))
+	SCJ->(dbSetOrder(1))
+	While ( SCJ->( DbSeek(xFilial("SCJ")+cNumOrc) ) .or.  !MayIUseCode(cMay+cNumOrc) )
+		cNumOrc := Soma1(cNumOrc,Len(M->CJ_NUM))
+	EndDo
+
+	M->CJ_NUM := cNumOrc
+
+
+
+
+
+	If ( lGravou )
+		dbSelectArea("SCJ")
+		RecLock("SCJ", .T. )
+		For nX := 1 To FCount()
+			If ("FILIAL" $ FieldName(nX) )
+				FieldPut(nX,xFilial())
+			ElseIf (("TABELA" $ FieldName(nX)) .And.  (M->&(FieldName(nX)) == PadR("1",Len(DA0->DA0_CODTAB))))
+				FieldPut(nX,"")
+			Else
+				FieldPut(nX,M->&(FieldName(nX)))
+			EndIf
+		next
+
+		MaAvalOrc("SCJ",11)
+	EndIf
+
+    SCJ->(FkCommit())
+
+
+
+
+	cItem := "00"
+
+	For nCnt := 1 to Len(aRecTMP1)
+
+		TMP1->(MsGoto(aRecTMP1[nCnt]))
+
+		dbSelectArea("SCK")
+		RecLock("SCK", .T. )
+		For nX := 1 To FCount()
+			nPosField := TMP1->(FieldPos(SCK->(FieldName(nX))))
+			If ( nPosField <> 0 )
+				FieldPut(nX,TMP1->(FieldGet(nPosField)))
+			EndIf
+		next
+		SCK->CK_FILIAL := xFilial("SCK")
+		SCK->CK_NUM    := M->CJ_NUM
+		SCK->CK_CLIENTE:= M->CJ_CLIENTE
+		SCK->CK_LOJA   := M->CJ_LOJA
+
+
+
+		dbSelectArea("TMP2")
+		dbSetOrder(1)
+		MsSeek(M->CJ_NUM+TMP1->CK_ITEM, .F. )
+		cItem := Soma1(cItem)
+		If ( Found() )
+			TMP2->CL_ITEMORC := cItem
+		EndIf
+		SCK->CK_ITEM   := cItem
+		lGravou        := .T. 
+		MaAvalOrc("SCK",1)
+
+	Next
+
+
+
+
+	cItem := "00"
+	dbSelectArea("TMP2")
+	dbGotop()
+	While ( !Eof() )
+		If ( !TMP2->CL_FLAG .And.  lGravou )
+			dbSelectArea("SCK")
+			dbSetOrder(1)
+			MsSeek(xFilial()+TMP2->CL_NUM+TMP2->CL_ITEMORC, .F. )
+			If ( Found() )
+				dbSelectArea("SCL")
+				RecLock("SCL", .T. )
+				For nX := 1 To FCount()
+					nPosField := TMP2->(FieldPos(SCL->(FieldName(nX))))
+					If ( nPosField <> 0 )
+						FieldPut(nX,TMP2->(FieldGet(nPosField)))
+					EndIf
+				next
+				cItem := Soma1(cItem)
+				SCL->CL_FILIAL := xFilial("SCL")
+				SCL->CL_NUM    := M->CJ_NUM
+				SCL->CL_ITEM   := cItem
+				SCL->CL_NUMOP  := ""
+				lGravou := .T. 
+			EndIf
+		EndIf
+		cItemAnt := TMP2->CL_ITEMORC
+		dbSelectArea("TMP2")
+		dbSkip()
+		If ( cItemAnt <> TMP2->CL_ITEMORC )
+			cItem := "00"
+		EndIf
+	EndDo
+
+
+
+
+
+	If ExistTemplate("GEMXGRA415",, .T. )
+
+		ExecTemplate("GEMXGRA415", .F. , .F. ,{ nOpcx ,SCJ->CJ_NUM ,SCJ->CJ_CONDPAG })
+	EndIf
+
+EndIf
+
+If ( nOpcx == 2 )
+
+
+
+	dbSelectArea("TMP1")
+	dbGotop()
+	While ( !Eof() )
+		dbSelectArea("SCK")
+		dbSetOrder(1)
+		MsSeek(xFilial("SCK")+M->CJ_NUM+TMP1->CK_ITEM, .F. )
+		If (  Found() )
+			RecLock("SCK", .F. )
+			If ( TMP1->CK_FLAG )
+				MaAvalOrc("SCK",2)
+				dbDelete()
+			EndIf
+		Else
+			If ( !TMP1->CK_FLAG .And.  !Empty(TMP1->CK_PRODUTO) )
+				RecLock("SCK", .T. )
+			EndIf
+		EndIf
+		If ( !TMP1->CK_FLAG .And.  !Empty(TMP1->CK_PRODUTO) )
+			For nX := 1 To FCount()
+				nPosField := TMP1->(FieldPos(SCK->(FieldName(nX))))
+				If ( nPosField <> 0 )
+					FieldPut(nX,TMP1->(FieldGet(nPosField)))
+				EndIf
+			next
+			SCK->CK_FILIAL := xFilial("SCK")
+			SCK->CK_NUM    := M->CJ_NUM
+			SCK->CK_CLIENTE:= M->CJ_CLIENTE
+			SCK->CK_LOJA   := M->CJ_LOJA
+			lGravou := .T. 
+			MaAvalOrc("SCK",1)
+		EndIf
+		dbSelectArea("TMP1")
+		dbSkip()
+	EndDo
+
+
+
+	cItem := "00"
+	dbSelectArea("TMP2")
+	dbGotop()
+	While ( !Eof() )
+		dbSelectArea("SCK")
+		dbSetOrder(1)
+		MsSeek(xFilial()+TMP2->CL_NUM+TMP2->CL_ITEMORC, .F. )
+
+
+
+		If ( Found() )
+			dbSelectArea("SCL")
+			dbSetOrder(1)
+			MsSeek(xFilial("SCL")+TMP2->CL_NUM+TMP2->CL_ITEMORC+TMP2->CL_ITEM, .F. )
+			If ( Found() )
+				RecLock("SCL", .F. )
+				If ( TMP2->CL_FLAG )
+					dbDelete()
+				EndIf
+			Else
+				If ( !TMP2->CL_FLAG )
+					RecLock("SCL", .T. )
+				EndIf
+			EndIf
+			If ( !TMP2->CL_FLAG )
+				For nX := 1 To FCount()
+					nPosField := TMP2->(FieldPos(SCL->(FieldName(nX))))
+					If ( nPosField <> 0 )
+						FieldPut(nX,TMP2->(FieldGet(nPosField)))
+					EndIf
+				next
+				cItem := Soma1(cItem)
+				SCL->CL_FILIAL := xFilial("SCL")
+				SCL->CL_NUM    := M->CJ_NUM
+				SCL->CL_ITEM   := cItem
+				lGravou := .T. 
+			EndIf
+		Else
+			dbSelectArea("SCL")
+			dbSetOrder(1)
+			MsSeek(xFilial("SCL")+TMP2->CL_NUM+TMP2->CL_ITEMORC, .F. )
+
+
+
+			While ( !Eof() .And.  SCL->CL_FILIAL  == xFilial("SCL") .And.  SCL->CL_NUM     == TMP2->CL_NUM .And.  SCL->CL_ITEMORC == TMP2->CL_ITEMORC )
+				RecLock("SCL", .F. )
+				dbDelete()
+				dbSelectArea("SCL")
+				dbSkip()
+			EndDo
+		EndIf
+
+
+
+		cItemAnt := TMP2->CL_ITEMORC
+		dbSelectArea("TMP2")
+		dbSkip()
+		If ( cItemAnt <> TMP2->CL_ITEMORC )
+			cItem := "00"
+		EndIf
+	EndDo
+
+
+
+	If ( lGravou )
+		dbSelectArea("SCJ")
+		RecLock("SCJ", .F. )
+		For nX := 1 To FCount()
+			If ("FILIAL" $ FieldName(nX) )
+				FieldPut(nX,xFilial())
+			ElseIf (("TABELA" $ FieldName(nX)) .And.  (M->&(FieldName(nX)) == PadR("1",Len(DA0->DA0_CODTAB))))
+				FieldPut(nX,"")
+			Else
+				FieldPut(nX,M->&(FieldName(nX)))
+			EndIf
+		next
+		cStatus := IIf(Empty(SCJ->CJ_CLIENTE) .Or.  Empty(M->CJ_CONDPAG),"D",cStatus)
+		MaAvalOrc("SCJ",11)
+
+
+
+
+		If ExistTemplate("GEMXGRA415",, .T. )
+
+			ExecTemplate("GEMXGRA415", .F. , .F. ,{ nOpcx ,SCJ->CJ_NUM ,SCJ->CJ_CONDPAG })
+		EndIf
+	Else
+		dbSelectArea("SCJ")
+		RecLock("SCJ", .F. )
+		MaAvalOrc("SCJ",12)
+		dbDelete()
+	EndIf
+EndIf
+If ( nOpcx == 3 )
+
+
+
+
+	If ExistTemplate("GEMXGRA415",, .T. )
+
+		ExecTemplate("GEMXGRA415", .F. , .F. ,{ nOpcx ,SCJ->CJ_NUM ,SCJ->CJ_CONDPAG })
+	EndIf
+
+
+
+
+	dbSelectArea("SCL")
+	dbSetOrder(1)
+	MsSeek(xFilial("SCL")+M->CJ_NUM, .T. )
+
+	While ( !Eof() .And.  xFilial("SCL") == SCL->CL_FILIAL .And.  SCL->CL_NUM == M->CJ_NUM )
+		RecLock("SCL")
+		dbDelete()
+		dbSelectArea("SCL")
+		dbSkip()
+	EndDo
+
+
+
+	dbSelectArea("SCK")
+	dbSetOrder(1)
+	MsSeek(xFilial("SCK")+M->CJ_NUM, .T. )
+
+	While ( !Eof() .And.  xFilial("SCK") == SCK->CK_FILIAL .And.  SCK->CK_NUM == M->CJ_NUM )
+		RecLock("SCK")
+		MaAvalOrc("SCK",2)
+		dbDelete()
+		dbSelectArea("SCK")
+		dbSkip()
+	EndDo
+
+
+
+	dbSelectArea("SCJ")
+	RecLock("SCJ")
+	dbDelete()
+	MaAvalOrc("SCJ",12)
+EndIf
+
+
+
+
+If l415Grava
+	Execblock("M415GRV", .F. , .F. ,{ nOpcx } )
+Endif
+Return(lGravou)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415LinOk(oGetDb)
+
+Local aArea        := GetArea()
+Local aAreaTMP1    := {}
+Local aContrato    := {}
+Local lRetorno     := .T. 
+Local nValor       := 0
+Local nX           := 0
+
+l415Auto := If(Type("l415Auto")<>"U",l415Auto, .F. )
+l416Auto := If(Type("l416Auto")<>"U",l416Auto, .F. )
+
+
+
+If  !TMP1->CK_FLAG
+
+
+
+
+
+	If ( lRetorno .And.   Empty(TMP1->CK_PRODUTO) .Or.  Empty(TMP1->CK_TES   ) .Or.  Empty(TMP1->CK_LOCAL) )
+
+		HELP(" ",1,"OBRIGAT")
+		lRetorno := .F. 
+	EndIf
+
+
+
+	If ( lRetorno )
+		nValor := (TMP1->CK_QTDVEN * TMP1->CK_PRCVEN)
+		nValor := A410Arred(nValor,"CK_VALOR")
+		If ( nValor <> TMP1->CK_VALOR )
+			Help(" ",1,"A415TOTAL")
+			lRetorno := .F. 
+		EndIf
+	EndIf
+
+
+
+	If (TMP1->(FieldPos("CK_VALDESC")) > 0 )
+		If ( lRetorno .And.  IIf(TMP1->CK_VALOR>0,TMP1->CK_VALOR <= 0, .F. ) )
+			Help(" ",1,"A415DESCON")
+			lRetorno := .F. 
+		EndIf
+	EndIf
+
+
+
+	If TMP1->(FieldPos("CK_CONTRAT"))<>0 .And.  TMP1->(FieldPos("CK_ITEMCON"))<>0
+		dbSelectArea("TMP1")
+		aAreaTMP1 := GetArea()
+		dbGotop()
+		While ( !Eof() )
+			If !TMP1->CK_FLAG .And.  TMP1->(RecNo()) <> aAreaTMP1[3] .And.  !Empty(TMP1->CK_CONTRAT)
+				nX := aScan(aContrato,{|x| x[1] == TMP1->CK_CONTRAT .And.  x[2] == TMP1->CK_ITEMCON})
+				If nX == 0
+					aadd(aContrato,{TMP1->CK_CONTRAT,TMP1->CK_ITEMCON,TMP1->CK_QTDVEN})
+					nX := Len(aContrato)
+				Else
+					aContrato[nX][3] += TMP1->CK_QTDVEN
+				EndIf
+			EndIf
+			dbSelectArea("SCK")
+			dbSetOrder(1)
+			If MsSeek(xFilial("SCK")+M->CJ_NUM+TMP1->CK_ITEM) .And.  !Empty(SCK->CK_CONTRAT)
+				nX := aScan(aContrato,{|x| x[1] == SCK->CK_CONTRAT .And.  x[2] == SCK->CK_ITEMCON})
+				If nX == 0
+					aadd(aContrato,{SCK->CK_CONTRAT,SCK->CK_ITEMCON,0})
+					nX := Len(aContrato)
+				EndIf
+				aContrato[nX][3] -= SCK->CK_QTDVEN
+			EndIf
+			dbSelectArea("TMP1")
+			dbSkip()
+		EndDo
+		RestArea(aAreaTMP1)
+		dbSelectArea("ADB")
+		dbSetOrder(1)
+		If !Empty(TMP1->CK_CONTRAT) .And.  MsSeek(xFilial("ADB")+TMP1->CK_CONTRAT+TMP1->CK_ITEMCON)
+			nX := aScan(aContrato,{|x| x[1] == ADB->ADB_NUMCTR .And.  x[2] == ADB->ADB_ITEM})
+			If TMP1->CK_QTDVEN > ADB->ADB_QUANT-ADB->ADB_QTDEMP-If(nX>0,aContrato[nX][3],0)
+				Help(" ",1,"A415QTDCTR")
+				lRetorno := .F. 
+			EndIf
+		EndIf
+	EndIf
+
+
+
+
+
+	If lRetorno .AND.  ( TMP1->(FieldPos("CK_PROJPMS"))  > 0 .AND.  TMP1->(FieldPos("CK_EDTPMS")) > 0 .AND.  TMP1->(FieldPos("CK_TASKPMS")) > 0 )
+		lRetorno := a415VldPMS(TMP1->CK_PROJPMS,TMP1->CK_EDTPMS,TMP1->CK_TASKPMS )
+	EndIf
+
+EndIf
+
+If l415Auto .or.  l416Auto
+	A415Total()
+Else
+	A415Total(oGetDb:oWnd)
+EndIf
+
+
+
+If lRetorno .And.  ExistBlock("A415LIOK")
+	lRetorno := ExecBlock("A415LIOK", .F. , .F. )
+EndIf
+RestArea(aArea)
+Return(lRetorno)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415TudOk(oGetd)
+
+Local aArea    := GetArea()
+Local aContrato:= {}
+Local lRetorno := .T. 
+Local nValor   := 0
+Local nTotOrc  := 0
+Local nX       := 0
+Local oDlg
+
+l415Auto := If(Type("l415Auto")<>"U",l415Auto, .F. )
+l416Auto := If(Type("l416Auto")<>"U",l416Auto, .F. )
+
+If !(l415Auto .or.  l416Auto)
+	oDlg := oGetd:oWnd
+EndIf
+dbSelectArea("TMP1")
+dbGotop()
+While ( !Eof() .And.  lRetorno )
+
+
+
+	If ( !TMP1->CK_FLAG .And.  !Empty(TMP1->CK_PRODUTO) )
+
+
+
+
+		If ( lRetorno .And.  Empty(TMP1->CK_TES   ) .Or.  Empty(TMP1->CK_LOCAL ) )
+			HELP(" ",1,"OBRIGAT")
+			lRetorno := .F. 
+		EndIf
+
+
+
+		If ( lRetorno )
+			nValor := A410Arred((TMP1->CK_QTDVEN * TMP1->CK_PRCVEN),"CK_VALOR")
+			If ( nValor <> TMP1->CK_VALOR )
+				Help(" ",1,"A415TOTAL")
+				lRetorno := .F. 
+			EndIf
+		EndIf
+
+
+
+		If (TMP1->(FieldPos("CK_VALDESC")) > 0 )
+			If ( lRetorno .And.  IIf(TMP1->CK_VALOR>0,TMP1->CK_VALOR <= 0, .F. ) )
+				Help(" ",1,"A415DESCON")
+				lRetorno := .F. 
+			EndIf
+		EndIf
+
+
+
+		If TMP1->(FieldPos("CK_CONTRAT"))<>0 .And.  TMP1->(FieldPos("CK_ITEMCON"))<>0 .And.  !Empty(TMP1->CK_CONTRAT)
+			nX := aScan(aContrato,{|x| x[1] == TMP1->CK_CONTRAT .And.  x[2] == TMP1->CK_ITEMCON})
+			If nX == 0
+				aadd(aContrato,{TMP1->CK_CONTRAT,TMP1->CK_ITEMCON,TMP1->CK_QTDVEN})
+				nX := Len(aContrato)
+			Else
+				aContrato[nX][3] += TMP1->CK_QTDVEN
+			EndIf
+		EndIf
+
+
+
+		If TMP1->(FieldPos("CK_CONTRAT"))<>0 .And.  TMP1->(FieldPos("CK_ITEMCON"))<>0 .And.  !Empty(TMP1->CK_PRODUTO)
+			dbSelectArea("SCK")
+			dbSetOrder(1)
+			If MsSeek(xFilial("SCK")+M->CJ_NUM+TMP1->CK_ITEM) .And.  !Empty(SCK->CK_CONTRAT)
+				nX := aScan(aContrato,{|x| x[1] == SCK->CK_CONTRAT .And.  x[2] == SCK->CK_ITEMCON})
+				If nX == 0
+					aadd(aContrato,{SCK->CK_CONTRAT,SCK->CK_ITEMCON,0})
+					nX := Len(aContrato)
+				EndIf
+				aContrato[nX][3] -= SCK->CK_QTDVEN
+			EndIf
+		EndIf
+
+
+
+		nTotOrc += TMP1->CK_VALOR
+
+	EndIf
+	dbSelectArea("TMP1")
+	dbSkip()
+EndDo
+
+
+
+If lRetorno
+	For nX := 1 To Len(aContrato)
+		dbSelectArea("ADB")
+		dbSetOrder(1)
+		MsSeek(xFilial("ADB")+aContrato[nX][1]+aContrato[nX][2])
+		If aContrato[nX][3] > ADB->ADB_QUANT-ADB->ADB_QTDEMP
+			Help(" ",1,"A410CTRQT2")
+			lRetorno := .F. 
+		EndIf
+	next
+EndIf
+
+
+
+
+If !A415Tipo9()
+	lRetorno  := .F. 
+EndIf
+
+
+
+
+If lRetorno
+	lRetorno := MaVldTabPrc(M->CJ_TABELA,M->CJ_CONDPAG,Nil,M->CJ_EMISSAO)
+EndIf
+If lRetorno
+	dbSelectArea("SA1")
+	dbSetOrder(1)
+	If MsSeek(xFilial("SA1")+M->CJ_CLIENTE+M->CJ_LOJA)
+		If !RegistroOk("SA1")
+			lRetorno	 := .F. 
+		Endif
+	Endif
+Endif
+If lRetorno
+
+
+
+
+	If !( Empty(M->CJ_DESC1) .And.  Empty(M->CJ_DESC2) .And.  Empty(M->CJ_DESC3) .And.  Empty(M->CJ_DESC4) )
+		a415DesCab()
+	EndIf
+	a415Total(oDlg)
+EndIf
+
+
+
+If lRetorno
+	dbSelectArea("SE4")
+	dbSetOrder(1)
+	MsSeek(xFilial("SE4")+M->CJ_CONDPAG)
+	If nTotOrc > SE4->E4_SUPER .AND.  SE4->E4_SUPER <> 0
+		Help(" ","1","LJLIMSUPER")
+		lRetorno := .F. 
+	ElseIf nTotOrc < SE4->E4_INFER .AND.  SE4->E4_INFER <> 0
+		Help(" ","1","LJLIMINFER")
+		lRetorno := .F. 
+	Endif
+EndIf
+
+
+If lRetorno .And.  ExistBlock("A415TDOK")
+	lRetorno := ExecBlock("A415TDOK", .F. , .F. )
+EndIf
+RestArea(aArea)
+Return(lRetorno)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415F4(a,b,c)
+
+Local lRetorno	:= .T. 
+Local oDlg
+Local nOpcA		:= 0
+Local nOpcx		:= 0
+Local aArea		:= GetArea()
+Local cArqMem  := CriaTrab(, .F. )
+Local bSetKey	:= SetKey(115,Nil)
+Local cCadastro:= OemToAnsi("Sugestäo de Orcamento")
+__MSave( cArqMem, "*", .T.  )
+
+If ! Empty(TMP1->CK_PRODUTO)
+	If !Empty(TMP1->CK_QTDVEN) .And.  "CK_QTDVEN" $ Trim(ReadVar())
+		Private oGet
+		Private aCols  := {}
+		Private aHeader := {}
+		SetKey(115,{|a,b,c| a415F4Stoq(a,b,c)})
+		If ( INCLUI .Or.  ALTERA )
+			nOpcx := 4
+		Else
+			nOpcx := 2
+		EndIf
+		aHeader := aHeaderSCL
+		aCols   := a415GeraCL()
+		oDlg = MsDialog():New( 15, 0, 28, 80, cCadastro,,,.F.,,,,,,.F.,, ,.F. )
+		 TSay():New( 01, 01,{||  "Produto : "+TMP1->CK_PRODUTO+" "+SubStr(TMP1->CK_DESCRI,1,30)},,,,.F.,.F.,.F.,.F.,,,,,.F.,.F.,.F.,.F.,.F.,.F. )
+		 TSay():New( 1.5, 01,{||  "Qtd.Base: "+TransForm(TMP1->CK_QTDVEN,PesqPict("SCK","CK_QTDVEN"))},,,,.F.,.F.,.F.,.F.,,,,,.F.,.F.,.F.,.F.,.F.,.F. )
+		oGet := MsGetDados():New(32,1,094,316,nOpcx,"AllwaysTrue","AllwaysTrue","+CL_ITEM", .T. )
+		oDlg:Activate( oDlg:bLClicked, oDlg:bMoved, oDlg:bPainted,,,,{|Self|EnchoiceBar(oDlg,{||nOpcA:=1,IIf(oGet:TudoOk(),oDlg:End(),nOpcA:=0)},{||oDlg:End()})}, oDlg:bRClicked, )
+
+		If ( nOpcA == 1 .And.  (INCLUI .Or.  ALTERA) .And.  !Empty(aCols) )
+			a415GrvSCL(aHeader,aCols)
+		EndIf
+	Else
+		a415F4Stoq(a,b,c)
+	EndIf
+EndIf
+__MRestore( cArqMem, .T.  )
+Ferase(Trim(cArqMem)+".mem")
+aHeader := aHeaderSCK
+SetKey(115,bSetKey)
+RestArea(aArea)
+Return(lRetorno)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415F4Stoq(a,b,c)
+
+Local aArea	   := GetArea()
+Local cProduto := ""
+Local cFilEnt  := Nil
+Local cCampo   := AllTrim(StrTran(ReadVar(),"M->",""))
+Local nPosPrd  := 0
+
+If ( SubStr(cCampo,1,2) $ "CL" .And.  cCampo <> "CL_PRODUTO" )
+	nPosPrd  := aScan(aHeader,{|x| AllTrim(x[2]) == "CL_PRODUTO" })
+	If ( nPosPrd > 0 )
+		cProduto := aCols[n,nPosPrd]
+	EndIf
+ElseIf ( SubStr(cCampo,1,2) $ "CK" .And.  cCampo <> "CK_PRODUTO")
+	nPosPrd  := aScan(aHeader,{|x| AllTrim(x[2]) == "CK_PRODUTO" })
+	If ( nPosPrd > 0 )
+		cProduto := TMP1->CK_PRODUTO
+	EndIf
+EndIf
+If SCK->(FieldPos("CK_FILENT"))>0
+	cFilEnt := TMP1->CK_FILENT
+EndIf
+If !Empty(cProduto)
+	MaViewSB2(cProduto,cFilEnt)
+EndIf
+
+RestArea(aArea)
+Return(Nil)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415Prod(cProduto)
+
+Local lRetorno := .T. 
+Local aArea    := GetArea()
+Local cDescri  := ""
+Local cAnterior:= ""
+
+
+
+
+
+
+
+IF !(FindFunction("SIGACUS_V") .and.  SIGACUS_V() >= 20050512)
+    Final("Atualizar SIGACUS.PRW !!!")
+Endif
+IF !(FindFunction("SIGACUSA_V") .and.  SIGACUSA_V() >= 20050512)
+    Final("Atualizar SIGACUSA.PRX !!!")
+Endif
+IF !(FindFunction("SIGACUSB_V") .and.  SIGACUSB_V() >= 20050512)
+    Final("Atualizar SIGACUSB.PRX !!!")
+Endif
+
+cProduto := IIf(cProduto==Nil,M->CK_PRODUTO,cProduto)
+
+
+
+
+dbSelectArea("SA7")
+dbSetOrder(1)
+If ( MsSeek(xFilial()+M->CJ_CLIENTE+M->CJ_LOJA+cProduto, .T. ) )
+	cDescri := SA7->A7_DESCCLI
+EndIf
+
+dbSelectArea("SB1")
+dbSetOrder(1)
+MsSeek(xFilial()+cProduto, .T. )
+
+If ( Found() )
+
+
+
+	dbSelectArea("TMP1")
+	If (FieldPos("CK_UM") > 0 )
+		TMP1->CK_UM       := SB1->B1_UM
+	EndIf
+	If (FieldPos("CK_TES") > 0 )
+		If (!Empty(RetFldProd(SB1->B1_COD,"B1_TS")))
+			TMP1->CK_TES      := RetFldProd(SB1->B1_COD,"B1_TS")
+		Else
+			TMP1->CK_TES      := A415TesPad()
+		EndIf
+	EndIf
+	If (FieldPos("CK_LOCAL") > 0 )
+		TMP1->CK_LOCAL    := RetFldProd(SB1->B1_COD,"B1_LOCPAD")
+	EndIf
+	If (FieldPos("CK_COMIS1") > 0 )
+		TMP1->CK_COMIS1   := SB1->B1_COMIS
+	EndIf
+	If (FieldPos("CK_DESCRI") > 0 )
+		TMP1->CK_DESCRI   := PadR(IIf(Empty(cDescri),SB1->B1_DESC,cDescri),Len(TMP1->CK_DESCRI))
+	EndIf
+	If (FieldPos("CK_CONTRAT") > 0 )
+		TMP1->CK_CONTRAT := ""
+	EndIf
+	If (FieldPos("CK_ITEMCON") > 0 )
+		TMP1->CK_ITEMCON := ""
+	EndIf
+Else
+	lRetorno := .F. 
+EndIf
+
+
+
+
+If ( lRetorno .And.  TMP1->CK_PRODUTO <> cProduto )
+	cAnterior := TMP1->CK_PRODUTO
+	TMP1->CK_PRODUTO := cProduto
+	a415GrvSCL(aHeaderSCL,{})
+	TMP1->CK_PRODUTO := cAnterior
+EndIf
+
+RestArea(aArea)
+Return(lRetorno)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415SCLPrd()
+
+Local lRetorno := .T. 
+Local nPosDesc := 0
+Local aArea    := GetArea()
+
+dbSelectArea("SBH")
+dbSetOrder(1)
+MsSeek(xFilial()+M->CL_PRODUTO, .T. )
+
+
+If ( !Eof() .And.  xFilial()==SBH->BH_FILIAL .And.  M->CL_PRODUTO == SBH->BH_PRODUTO )
+	Help(" ",1,"A415SCLPRD")
+	lRetorno := .f. 
+EndIf
+
+If ( M->CL_PRODUTO == TMP1->CK_PRODUTO )
+	lRetorno := .F. 
+	Help(" ",1,"A415SCLPRD")
+Else
+	nPosDesc := aScan(aHeader,{|x| Trim(x[2])=="CL_DESCRI" })
+	If ( nPosDesc > 0 )
+		dbSelectArea("SB1")
+		dbSetOrder(1)
+		MsSeek(xFilial()+M->CL_PRODUTO, .T. )
+		aCols[n,nPosDesc] := SB1->B1_DESC
+	EndIf
+EndIf
+RestArea(aArea)
+Return(lRetorno)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415SCLQtd()
+
+Local nPos := 0
+nPos := aScan(aHeader,{|x| Trim(x[2]) == "CL_QTDVEN" })
+If ( nPos > 0 )
+	aCols[n,nPos]  := M->CL_QUANT * TMP1->CK_QTDVEN
+EndIf
+Return( .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415Descon()
+
+Local aArea		:= GetArea()
+Local lRetorno	:= .T. 
+Local nValor      := TMP1->CK_VALOR
+Local nPDesc      := TMP1->CK_DESCONT
+Local nVlDesc     := TMP1->CK_VALDESC
+Local nPrcVen	:= 0
+
+If "CK_DESCONT"$ReadVar()
+	nPDesc := M->CK_DESCONT
+EndIf
+
+
+
+
+If ( TMP1->(FieldPos("CK_VALDESC")) > 0 .And.  TMP1->(FieldPos("CK_DESCONT"))>0 .And.  TMP1->CK_QTDVEN>0 .And.  TMP1->CK_PRCVEN>0 )
+
+	nPrcVen  := FtDescItem(FtDescCab(TMP1->CK_PRUNIT,{M->CJ_DESC1,M->CJ_DESC2,M->CJ_DESC3,M->CJ_DESC4}),TMP1->CK_PRCVEN,TMP1->CK_QTDVEN,@nValor,@M->CK_DESCONT,@nVlDesc,nVlDesc,1,,If(cPaisLoc=="CHI",M->CJ_MOEDA,NIL))
+
+	If ( nPrcVen <= 0 )
+		TMP1->CK_DESCONT  := 0
+		TMP1->CK_VALDESC  := 0
+		Help(" ",1,"A415DESCON")
+		lRetorno := .F. 
+	Else
+		TMP1->CK_PRCVEN  := nPrcVen
+		TMP1->CK_VALOR   := nValor
+		TMP1->CK_DESCONT := nPDesc
+		TMP1->CK_VALDESC := nVlDesc
+	EndIf
+EndIf
+RestArea( aArea )
+Return(lRetorno)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415VlDesc()
+
+Local aArea       := GetArea()
+Local lRetorno    := .T. 
+Local nValor      := TMP1->CK_VALOR
+Local nPDesc      := TMP1->CK_DESCONT
+Local nVlDesc     := TMP1->CK_VALDESC
+
+
+If ( TMP1->(FieldPos("CK_VALDESC")) > 0 .And.  TMP1->(FieldPos("CK_DESCONT")) > 0 )
+	If ( M->CK_VALDESC >= TMP1->CK_VALOR )
+		Help(" ",1,"A415DESCON")
+		lRetorno := .F. 
+	Else
+		TMP1->CK_PRCVEN  := FtDescItem(FtDescCab(TMP1->CK_PRUNIT,{M->CJ_DESC1,M->CJ_DESC2,M->CJ_DESC3,M->CJ_DESC4}),TMP1->CK_PRCVEN,TMP1->CK_QTDVEN,@nValor,@nPDesc,@M->CK_VALDESC,@nVlDesc,2,,If(cPaisLoc=="CHI",M->CJ_MOEDA,NIL))
+		TMP1->CK_VALOR   := nValor
+		TMP1->CK_DESCONT := nPDesc
+		TMP1->CK_VALDESC := nVlDesc
+	EndIf
+EndIf
+RestArea( aArea )
+Return(lRetorno)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415QtdVen()
+
+Local aArea    := GetArea()
+Local aAreaTMP1:= {}
+Local aContrato:= {}
+Local lRetorno := .T. 
+Local nQtdVen  := M->CK_QTDVEN
+Local nValor   := TMP1->CK_VALOR
+Local nX       := 0
+Private CK_DESCONT := 0
+l415Auto := If(Type("l415Auto")<>"U",l415Auto, .F. )
+l416Auto := If(Type("l416Auto")<>"U",l416Auto, .F. )
+
+
+
+If TMP1->(FieldPos("CK_CONTRAT"))<>0 .And.  TMP1->(FieldPos("CK_ITEMCON"))<>0
+
+
+
+	dbSelectArea("TMP1")
+	aAreaTMP1 := GetArea()
+	dbGotop()
+	While ( !Eof() )
+		If !TMP1->CK_FLAG .And.  TMP1->(RecNo()) <> aAreaTMP1[3] .And.  !Empty(TMP1->CK_CONTRAT)
+			nX := aScan(aContrato,{|x| x[1] == TMP1->CK_CONTRAT .And.  x[2] == TMP1->CK_ITEMCON})
+			If nX == 0
+				aadd(aContrato,{TMP1->CK_CONTRAT,TMP1->CK_ITEMCON,TMP1->CK_QTDVEN})
+				nX := Len(aContrato)
+			Else
+				aContrato[nX][3] += TMP1->CK_QTDVEN
+			EndIf
+		EndIf
+		dbSelectArea("SCK")
+		dbSetOrder(1)
+		If MsSeek(xFilial("SCK")+M->CJ_NUM+TMP1->CK_ITEM) .And.  !Empty(SCK->CK_CONTRAT)
+			nX := aScan(aContrato,{|x| x[1] == SCK->CK_CONTRAT .And.  x[2] == SCK->CK_ITEMCON})
+			If nX == 0
+				aadd(aContrato,{SCK->CK_CONTRAT,SCK->CK_ITEMCON,0})
+				nX := Len(aContrato)
+			EndIf
+			aContrato[nX][3] -= SCK->CK_QTDVEN
+		EndIf
+		dbSelectArea("TMP1")
+		dbSkip()
+	EndDo
+	RestArea(aAreaTMP1)
+	dbSelectArea("ADB")
+	dbSetOrder(1)
+	If !Empty(TMP1->CK_CONTRAT) .And.  MsSeek(xFilial("ADB")+TMP1->CK_CONTRAT+TMP1->CK_ITEMCON)
+		nX := aScan(aContrato,{|x| x[1] == ADB->ADB_NUMCTR .And.  x[2] == ADB->ADB_ITEM})
+		If nQtdVen > ADB->ADB_QUANT-ADB->ADB_QTDEMP-If(nX>0,aContrato[nX][3],0)
+			Help(" ",1,"A415QTDCTR")
+			lRetorno := .F. 
+		EndIf
+	EndIf
+EndIf
+If lRetorno
+
+
+
+
+	PRIVATE aCols
+	aCols := a415GeraCL()
+	a415GrvSCL(aHeaderSCL,aCols)
+
+
+
+	TMP1->CK_QTDVEN   := M->CK_QTDVEN
+	TMP1->CK_VALOR    := A410Arred(TMP1->CK_QTDVEN * TMP1->CK_PRCVEN,"CK_VALOR")
+
+
+
+
+
+	If (  TMP1->(FieldPos("CK_PRUNIT")) > 0 .And.  TMP1->(FieldPos("CK_DESCONT")) > 0 .And.  TMP1->(FieldPos("CK_VALDESC")) > 0)
+		M->CK_DESCONT := 0
+		lRetorno := a415Descon()
+	EndIf
+	If ( !lRetorno )
+		TMP1->CK_VALOR    := nValor
+		TMP1->CK_QTDVEN   := nQtdVen
+	EndIf
+	If ( lRetorno )
+		TMP1->CK_QTDVEN := M->CK_QTDVEN
+	EndIf
+EndIf
+RestArea(aArea)
+Return(lRetorno)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415PrcVen()
+
+Local lRetorno  := .T. 
+Local nAnterior:= 0
+Private CK_DESCONT := 0
+
+
+
+TMP1->CK_VALOR := a410Arred(TMP1->CK_QTDVEN * M->CK_PRCVEN,"CK_VALOR")
+
+
+
+
+
+If (  TMP1->(FieldPos("CK_PRUNIT")) > 0 .And.  TMP1->(FieldPos("CK_DESCONT")) > 0 .And.  TMP1->(FieldPos("CK_VALDESC")) > 0)
+	nAnterior       := M->CK_PRCVEN
+	TMP1->CK_PRCVEN := M->CK_PRCVEN
+	If TMP1->CK_DESCONT > 0
+		TMP1->CK_DESCONT := 0
+		TMP1->CK_VALDESC := 0
+	EndIf
+EndIf
+Return(lRetorno)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415CliPad()
+
+Local aArea        := GetArea()
+Local cCliente     := GetMv("MV_ORCLIPD")
+Local aAreaSX3     := {}
+Local cA1Tipo      := "R"
+Local cCodCli      := ""
+Local cLojCli      := ""
+
+cCodCli := Left( cCliente, Len( SA1->A1_COD ) )
+cLojCli := Right( cCliente, Len( SA1->A1_LOJA ) )
+
+If !Empty( cCodCli ) .And.  !Empty( cLojCli )
+
+	dbSelectArea("SA1")
+	dbSetOrder(1)
+	MsSeek(xFilial()+cCliente)
+
+	If ( !Found() )
+
+		If cPaisLoc <> "BRA"
+
+
+
+
+
+			dbSelectArea("SX3")
+			aAreaSX3 :=GetArea()
+			dbSetOrder(2)
+			If ( MsSeek("A1_TIPO") )
+				cA1Tipo := Substr(X3CBOX(),1,1)
+			Endif
+			RestArea(aAreaSX3)
+			dbSelectArea("SA1")
+
+		Endif
+
+		Reclock("SA1", .T. )
+		SA1->A1_FILIAL    := xFilial("SA1")
+		SA1->A1_COD       := Substr(cCliente,1,Len(SA1->A1_COD))
+		SA1->A1_TIPO      := cA1Tipo
+		SA1->A1_LOJA      := Substr(cCliente,1+Len(SA1->A1_COD),Len(SA1->A1_LOJA))
+		SA1->A1_NOME      := "CLIENTE PADRAO P/ ORCAMENTO"
+		SA1->A1_NREDUZ    := "ORCAMENTO"
+		SA1->A1_MUN       := "."
+		SA1->A1_EST       := GetMv("MV_ESTADO")
+		SA1->A1_BAIRRO    := "."
+		SA1->A1_END       := "."
+
+	EndIf
+	RestArea(aArea)
+EndIf
+
+Return(cCliente)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415CondPad()
+
+Local aArea    := GetArea()
+Local cCondPag := GetMv("MV_ORCPGPD")
+
+dbSelectArea("SE4")
+dbSetOrder(1)
+MsSeek(xFilial()+cCondPag)
+If ( !Found() .And.  !Empty(cCondPag))
+	Reclock("SE4", .T. )
+	SE4->E4_FILIAL   := xFilial()
+	SE4->E4_CODIGO   := cCondPag
+	SE4->E4_TIPO     := "1"
+	SE4->E4_COND     := "0"
+	SE4->E4_DESCRI   := "ORCAMENTO"
+	MsUnlock()
+EndIf
+RestArea(aArea)
+Return(cCondPag)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415TesPad()
+
+Local aArea    := GetArea()
+Local cTes     := GetMv("MV_TESSAI")
+
+dbSelectArea("SF4")
+dbSetOrder(1)
+MsSeek(xFilial()+cTes)
+If ( !Found() )
+	cTes := Space(3)
+EndIf
+RestArea(aArea)
+Return(cTes)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415Tabela(cProduto,cTabprec,nQtde)
+
+Local aArea     := GetArea()
+Local aAreaSB1  := SB1->(GetArea())
+Local aAreaADA  := ADA->(GetArea())
+Local aAreaADB  := ADB->(GetArea())
+Local aAreaTMP1 := {}
+Local aContrato := {}
+Local nX        := 0
+Local nPrcVen   := 0
+Local cOpcional := IIf(SCK->(FIELDPOS("CK_OPC"))<>0,TMP1->CK_OPC,"")
+Local cOpc      := ""
+Local cCliente  := M->CJ_CLIENTE
+Local cLoja     := M->CJ_LOJA
+Local cAliasADA := "ADA"
+Local cAliasADB := "ADB"
+Local lQuery    := .F. 
+Local lValido   := .T. 
+Local lContrat  := SuperGetMV("MV_PRCCTR")
+
+
+	Local aStruADB  := {}
+	Local cQuery    := ""
+
+
+nQtde := If( nQtde == nil, 0, nQtde ) ;
+
+
+
+
+If lContrat .And.  TMP1->(FieldPos("CK_CONTRAT"))<>0 .And.  TMP1->(FieldPos("CK_ITEMCON"))<>0
+	dbSelectArea("ADB")
+	dbSetOrder(2)
+
+		aStruADB := ADB->(dbStruct())
+		lQuery := .T. 
+		cAliasADA := "A415TABELA"
+		cAliasADB := "A415TABELA"
+
+		cQuery := "SELECT ADB.*,ADA.ADA_MOEDA "
+		cQuery += "FROM "+RetSqlName("ADB")+" ADB, "
+		cQuery += RetSqlName("ADA")+" ADA "
+		cQuery += "WHERE ADB.ADB_FILIAL='"+xFilial("ADB")+"' AND "
+		cQuery += "ADB.ADB_CODCLI='"+cCliente+"' AND "
+		cQuery += "ADB.ADB_LOJCLI='"+cLoja+"' AND "
+		cQuery += "ADB.ADB_CODPRO='"+cProduto+"' AND "
+		cQuery += "ADB.D_E_L_E_T_=' ' AND "
+		cQuery += "ADA.ADA_FILIAL='"+xFilial("ADA")+"' AND "
+		cQuery += "ADA.ADA_NUMCTR=ADB.ADB_NUMCTR AND "
+		cQuery += "ADA.ADA_STATUS IN ('B','C') AND "
+		cQuery += "ADA.D_E_L_E_T_=' '  "
+
+		cQuery := ChangeQuery(cQuery)
+
+		dbUseArea( .T. ,"TOPCONN",TcGenQry(,,cQuery),cAliasADB)
+
+		For nX := 1 To Len(aStruADB)
+			If aStruADB[nX][2] <> "C"
+				TcSetField(cAliasADB,aStruADB[nX][1],aStruADB[nX][2],aStruADB[nX][3],aStruADB[nX][4])
+			EndIf
+		next
+
+
+
+
+
+
+	While ( !Eof() .And.  xFilial("ADB") == (cAliasADB)->ADB_FILIAL .And.  (cAliasADB)->ADB_CODCLI == cCliente .And.  (cAliasADB)->ADB_LOJCLI == cLoja .And.  (cAliasADB)->ADB_CODPRO == cProduto )
+		If !lQuery
+			dbSelectArea("ADA")
+			dbSetOrder(1)
+			MsSeek(xFilial("ADA")+(cAliasADB)->ADB_NUMCTR)
+			lValido := ADA->ADA_STATUS<>"A" .And.  ADA->ADA_STATUS<>"D"
+		Else
+			lValido := .T. 
+		EndIf
+		If lValido
+
+
+
+			If Empty(aContrato)
+				dbSelectArea("TMP1")
+				aAreaTMP1 := GetArea()
+				dbGotop()
+				While ( !Eof() )
+					If !TMP1->CK_FLAG .And.  TMP1->(RecNo()) <> aAreaTMP1[3] .And.  !Empty(TMP1->CK_CONTRAT)
+						nX := aScan(aContrato,{|x| x[1] == TMP1->CK_CONTRAT .And.  x[2] == TMP1->CK_ITEMCON})
+						If nX == 0
+							aadd(aContrato,{TMP1->CK_CONTRAT,TMP1->CK_ITEMCON,TMP1->CK_QTDVEN})
+							nX := Len(aContrato)
+						Else
+							aContrato[nX][3] += TMP1->CK_QTDVEN
+						EndIf
+					EndIf
+					dbSelectArea("SCK")
+					dbSetOrder(1)
+					If MsSeek(xFilial("SCK")+M->CJ_NUM+TMP1->CK_ITEM) .And.  !Empty(SCK->CK_CONTRAT)
+						nX := aScan(aContrato,{|x| x[1] == SCK->CK_CONTRAT .And.  x[2] == SCK->CK_ITEMCON})
+						If nX == 0
+							aadd(aContrato,{SCK->CK_CONTRAT,SCK->CK_ITEMCON,0})
+							nX := Len(aContrato)
+						EndIf
+						aContrato[nX][3] -= SCK->CK_QTDVEN
+					EndIf
+					dbSelectArea("TMP1")
+					dbSkip()
+				EndDo
+				RestArea(aAreaTMP1)
+			EndIf
+			nX := aScan(aContrato,{|x| x[1] == (cAliasADB)->ADB_NUMCTR .And.  x[2] == (cAliasADB)->ADB_ITEM})
+			If (cAliasADB)->ADB_QUANT > (cAliasADB)->ADB_QTDEMP+If(nX>0,aContrato[nX][3],0)
+				nPrcVen := xMoeda((cAliasADB)->ADB_PRCVEN,(cAliasADA)->ADA_MOEDA,M->CJ_MOEDA,dDataBase,TamSx3("CK_PRCVEN")[2])
+				If TMP1->CK_QTDVEN > (cAliasADB)->ADB_QUANT-(cAliasADB)->ADB_QTDEMP-If(nX>0,aContrato[nX][3],0)
+					TMP1->CK_QTDVEN := (cAliasADB)->ADB_QUANT-(cAliasADB)->ADB_QTDEMP-If(nX>0,aContrato[nX][3],0)
+				EndIf
+				TMP1->CK_CONTRAT := (cAliasADB)->ADB_NUMCTR
+				TMP1->CK_ITEMCON := (cAliasADB)->ADB_ITEM
+				Exit
+			EndIf
+		EndIf
+		dbSelectArea(cAliasADB)
+		dbSkip()
+	EndDo
+	If lQuery
+		dbSelectArea(cAliasADB)
+		dbCloseArea()
+		dbSelectArea("ADB")
+	EndIf
+EndIf
+If nPrcVen == 0
+	dbSelectArea("SB1")
+	dbSetOrder(1)
+	If ( !Empty(cProduto) .And.  dbSeek(xFilial("SB1")+cProduto, .F. ) )
+		nPrcVen := MaTabPrVen(cTabPrec,cProduto,nQtde,cCliente,cLoja,M->CJ_MOEDA,M->CJ_EMISSAO)
+	EndIf
+
+
+
+
+	While !Empty(cOpcional)
+		cOpc      := SubStr(cOpcional,1,At("/",cOpcional)-1)
+		cOpcional := SubStr(cOpcional,At("/",cOpcional)+1)
+		dbSelectArea("SGA")
+		dbSetOrder(1)
+		If ( MsSeek(xFilial("SGA")+cOpc) )
+			nPrcVen += SGA->GA_PRCVEN
+		EndIf
+	EndDo
+EndIf
+RestArea(aAreaADA)
+RestArea(aAreaADB)
+RestArea(aAreaSB1)
+RestArea(aArea)
+Return (nPrcVen)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415GeraCL()
+
+Local aArea		:= GetArea()
+Local aHeader  := {}
+Local aCols    := {}
+Local nUsado	:= 0
+Local nX	:= 0
+Local nAcols	:= 0
+Local nPos		:= 0
+Local nPos2		:= 0
+Local nPosItem  := 0
+Local nItem		:= 0
+
+
+
+
+aHeader := aHeaderSCL
+nUsado  := Len(aHeader)
+nPosItem:= aScan(aHeader,{|x| Trim(x[2]) == "CL_ITEM" })
+
+
+
+dbSelectArea("TMP2")
+dbSetOrder(1)
+MsSeek(M->CJ_NUM+TMP1->CK_ITEM, .T. )
+While  ( !Eof() .And.  M->CJ_NUM+TMP1->CK_ITEM==TMP2->CL_NUM+TMP2->CL_ITEMORC )
+	aadd( aCols , Array(nUsado+1) )
+	nACols := Len(aCols)
+	For nX := 1 To Len(aHeader)
+		If ( aHeader[nX][10] <> "V")
+			aCols[nAcols][nX] := FieldGet(FieldPos(aHeader[nX][2]))
+		Else
+			aCols[nAcols][nX] := CriaVar(aHeader[nX][2], .T. )
+		EndIf
+	next
+	aCols[nAcols,nUsado+1] := TMP2->CL_FLAG
+	dbSelectArea("TMP2")
+	dbSkip()
+EndDo
+
+
+
+
+If ( Empty(aCols) )
+	nItem := 0
+	dbSelectArea("SBH")
+	dbSetOrder(1)
+	MsSeek(xFilial()+TMP1->CK_PRODUTO, .T. )
+
+	While  ( !Eof() .And.  xFilial()==SBH->BH_FILIAL .And.  SBH->BH_PRODUTO == TMP1->CK_PRODUTO )
+		aadd( aCols , Array(nUsado+1) )
+		nACols := Len(aCols)
+		nPos   := 0
+		For nX := 1 To Len(aHeader)
+			Do Case
+			Case Trim(aHeader[nX,2])=="CL_PRODUTO"
+				aCols[nACols,nX] := SBH->BH_CODCOMP
+				If ( nPos > 0 )
+					dbSelectArea("SB1")
+					dbSetOrder(1)
+					MsSeek(xFilial()+aCols[nAcols,nX])
+					aCols[nAcols,nPos] := PadL(SB1->B1_DESC,TamSX3("CL_DESCRI")[1])
+				EndIf
+				nPos := nX
+			Case Trim(aHeader[nX,2])=="CL_QUANT"
+				aCols[nACols,nX] := SBH->BH_QUANT
+			Case Trim(aHeader[nX,2])=="CL_DESCRI"
+				If ( nPos > 0 )
+					dbSelectArea("SB1")
+					dbSetOrder(1)
+					MsSeek(xFilial()+aCols[nAcols,nPos])
+					aCols[nAcols,nX] := PadL(SB1->B1_DESC,TamSX3("CL_DESCRI")[1])
+				EndIf
+				nPos := nX
+			OtherWise
+				If !( AllTrim(aHeader[nX,2]) $ "CL_ALI_WT/CL_REC_WT")
+					aCols[nAcols][nX] := CriaVar(aHeader[nX][2], .T. )
+				EndIf
+			EndCase
+		next
+		aCols[nAcols,nPosItem] := StrZero(++nItem,2)
+		aCols[nAcols,nUsado+1] := .F. 
+		dbSelectArea("SBH")
+		dbSkip()
+	EndDo
+EndIf
+
+
+
+If ( Empty(aCols) )
+	aadd( aCols , Array(nUsado+1) )
+	nACols := Len(aCols)
+	For nX := 1 To nUsado
+		If !( AllTrim(aHeader[nX,2]) $ "CL_ALI_WT/CL_REC_WT")
+			aCols[nAcols][nX] := CriaVar(aHeader[nX][2], .T. )
+		EndIf
+	next
+	aCols[nAcols,nUsado+1] := .F. 
+	aCols[nAcols,nPosItem] := "01"
+EndIf
+
+
+
+nPos := aScan(aHeader,{|x| Trim(x[2]) == "CL_QTDVEN" })
+nPos2:= aScan(aHeader,{|x| Trim(x[2]) == "CL_QUANT" })
+nACols := Len(aCols)
+If ( nPos > 0 .And.  nPos2 > 0 )
+	For nX := 1 To nACols
+		aCols[nX,nPos]  := aCols[nX,nPos2] * TMP1->CK_QTDVEN
+	Next
+EndIf
+RestArea(aArea)
+Return(aCols)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415GrvSCL(aHeader,aCols)
+
+Local nX  := 0
+Local nX2 := 0
+Local nUsado  := nAcols   := 0
+Local nProduto:= aScan(aHeader,{|x| Trim(x[2])=="CL_PRODUTO" })
+Local aArea   := GetArea()
+
+dbSelectArea("TMP2")
+dbSetOrder(1)
+MsSeek(M->CJ_NUM+TMP1->CK_ITEM, .T. )
+While  ( !Eof() .And.  M->CJ_NUM+TMP1->CK_ITEM==TMP2->CL_NUM+TMP2->CL_ITEMORC )
+	RecLock("TMP2")
+	dbDelete()
+	MsUnlock()
+	dbSelectArea("TMP2")
+	dbSkip()
+EndDo
+nAcols := Len(aCols)
+For nX := 1 To nAcols
+	If ( nProduto > 0 )
+		If ( !Empty(aCols[nX,nProduto]) )
+			nUsado := Len(aHeader)
+			RecLock("TMP2", .T. )
+			For nX2 := 1 To nUsado
+				If !( AllTrim(aHeader[nX2,2]) $ "CL_ALI_WT/CL_REC_WT")
+					nPosField := FieldPos(Trim(aHeader[nX2,2]))
+					If ( nPosField > 0 )
+						FieldPut(nPosField,aCols[nX,nX2])
+					EndIf
+				EndIf
+			next
+			TMP2->CL_NUM      := M->CJ_NUM
+			TMP2->CL_ITEMORC  := TMP1->CK_ITEM
+			TMP2->CL_FLAG     := aCols[nX,nUsado+1]
+			MsUnlock()
+		EndIf
+	EndIf
+next
+RestArea(aArea)
+Return( .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415PrcLista()
+
+Local aArea		:= GetArea()
+Local nPrcLista := 0
+
+dbSelectArea("TMP2")
+dbSetOrder(1)
+MsSeek(M->CJ_NUM+TMP1->CK_ITEM, .T. )
+
+
+While ( !Eof() .And.  M->CJ_NUM == TMP2->CL_NUM .And.  TMP2->CL_ITEMORC == TMP1->CK_ITEM )
+
+	dbSelectArea("SB1")
+	dbSetOrder(1)
+	MsSeek(xFilial()+TMP2->CL_PRODUTO)
+
+	If ( !TMP2->CL_FLAG )
+
+		nPrcLista += (TMP2->CL_QUANT*a415Tabela(TMP2->CL_PRODUTO,M->CJ_TABELA,TMP1->CK_QTDVEN*TMP2->CL_QUANT))
+
+	EndIf
+
+	dbSelectArea("TMP2")
+	dbSkip()
+EndDo
+
+RestArea(aArea)
+Return(nPrcLista)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415Total(oDlg)
+
+Local aArea   	:= GetArea()
+Local aAreaTmp1	:= TMP1->(GetArea())
+Local nTotVal 	:= 0
+Local nTotDesc	:= 0
+Local nPerDesc  := M->CJ_DESC4
+Local nX  := 0
+Local aControl
+
+l415Auto := If(Type("l415Auto")<>"U",l415Auto, .F. )
+l416Auto := If(Type("l416Auto")<>"U",l416Auto, .F. )
+
+If !(l415Auto) .and.  !(l416Auto)
+	aControl := oDlg:aControls
+EndIf
+
+
+
+dbSelectArea("TMP1")
+dbGotop()
+While ( !Eof() )
+	If ( !TMP1->CK_FLAG )
+		nTotVal  += TMP1->CK_VALOR
+		If (TMP1->CK_PRUNIT > TMP1->CK_PRCVEN)
+			nTotDesc += A410Arred((TMP1->CK_PRUNIT * TMP1->CK_QTDVEN),"CK_VALOR") - A410Arred((TMP1->CK_PRCVEN * TMP1->CK_QTDVEN),"CK_VALOR")
+		Else
+			nTotDesc += TMP1->CK_VALDESC
+		EndIf
+	EndIf
+	dbSelectArea("TMP1")
+	dbSkip()
+EndDo
+nTotDesc += M->CJ_DESCONT
+nTotVal  -= M->CJ_DESCONT
+nTotDesc += A410Arred(nTotVal*M->CJ_PDESCAB/100,"C6_VALOR")
+nTotVal  -= A410Arred(nTotVal*M->CJ_PDESCAB/100,"C6_VALOR")
+
+
+
+If nTotVal > 0 .And.  FtRegraDesc(4,nTotVal+nTotDesc,@M->CJ_DESC4) <> nPerDesc
+
+
+
+	nTotVal := 0
+	nTotDesc:= 0
+	dbSelectArea("TMP1")
+	dbGotop()
+	While ( !Eof() )
+		If ( !TMP1->CK_FLAG )
+			nTotVal  += TMP1->CK_VALOR
+			If (TMP1->CK_PRUNIT > TMP1->CK_PRCVEN)
+				nTotDesc += A410Arred((TMP1->CK_PRUNIT * TMP1->CK_QTDVEN),"CK_VALOR") - A410Arred((TMP1->CK_PRCVEN * TMP1->CK_QTDVEN),"CK_VALOR")
+			Else
+				nTotDesc += TMP1->CK_VALDESC
+			EndIf
+		EndIf
+		dbSelectArea("TMP1")
+		dbSkip()
+	EndDo
+EndIf
+
+
+
+
+nTotVal += M->CJ_FRETE
+nTotVal += M->CJ_SEGURO
+nTotVal += M->CJ_DESPESA
+nTotVal += M->CJ_FRETAUT
+
+If !( l415Auto .or.  l416Auto)
+	For nX := 1 To Len(aControl)
+		If ( ValType(aControl[nX]:Cargo)=="C")
+			Do Case
+			Case ( aControl[nX]:Cargo $ "Total" )
+				aControl[nX]:SetText(nTotVal)
+			Case ( aControl[nX]:Cargo $ "Desconto" )
+				aControl[nX]:SetText(nTotDesc)
+			Case ( aControl[nX]:Cargo $ "Valor" )
+				aControl[nX]:SetText(nTotVal+nTotDesc)
+			EndCase
+		EndIf
+	next
+EndIf
+RestArea(aAreaTmp1)
+RestArea(aArea)
+Return(Nil)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function a415DesCab(lTodos,lRecal,lRecItens)
+
+Local aArea		:= GetArea()
+Local aAreaTmp1:= TMP1->(GetArea())
+Local nPrcVen   := 0
+Local nX        := 0
+Local oDlg
+
+lTodos := If( lTodos == nil, .T. , lTodos ) ;
+lRecal := If( lRecal == nil, .T. , lRecal ) ;
+lRecItens := If( lRecItens == nil, .F. , lRecItens ) ;
+
+dbSelectArea("TMP1")
+If ( lTodos )
+	dbGotop()
+EndIf
+While ( !Eof() )
+	nPrcVen := TMP1->CK_PRUNIT
+	If ( nPrcVen > 0.00 )
+
+
+
+
+
+		If lRecItens
+			TMP1->CK_DESCONT	:=	FtRegraDesc(2)
+		Endif
+		nPrcVen := a415PrcDes(nPrcVen)
+		nPrcVen := (nPrcVen*(1-TMP1->CK_DESCONT/100))
+		nPrcVen := a410Arred(nPrcVen,"CK_PRCVEN")
+		TMP1->CK_PRCVEN := nPrcVen
+		TMP1->CK_VALOR  := A410Arred(TMP1->CK_QTDVEN * TMP1->CK_PRCVEN,"CK_VALOR")
+		TMP1->CK_VALDESC:= (a415PrcDes(TMP1->CK_PRUNIT)-nPrcVen)*TMP1->CK_QTDVEN
+		TMP1->CK_DESCONT:= NoRound((1-(nPrcVen/a415PrcDes(TMP1->CK_PRUNIT)))*100,TamSx3("CK_DESCONT")[2])
+	EndIf
+	If ( lTodos )
+		dbSelectArea("TMP1")
+		dbSkip()
+	Else
+		Exit
+	EndIf
+EndDo
+RestArea(aAreaTmp1)
+If lRecal
+	If (Type("l415Auto") == "L" .and.  l415Auto) .or.  (Type("l416Auto") == "L" .and.  l416Auto)
+		A415Total()
+	Else
+		oDlg := GetWndDefault()
+		A415Total(oDlg)
+		For nX := 1 To Len(oDlg:aControls)
+			oDlg:aControls[nX]:ReFresh()
+		next
+	EndIf
+EndIf
+RestArea(aAreaTmp1)
+RestArea( aArea )
+Return( .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415PrcDes(nPrcLista)
+
+nPrcLista := FtDescCab(nPrcLista,{M->CJ_DESC1,M->CJ_DESC2,M->CJ_DESC3,M->CJ_DESC4})
+
+Return(nPrcLista)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function Ma415Bar(oDlg,bOk,bCancel,nOpc)
+
+Local aUsButtons:= {}
+Local aButtons 	:= {}
+Local lOpcPadrao:= GetNewPar("MV_REPGOPC","N") == "N"
+Local nPOpcional:= If(lOpcPadrao,aScan(aHeader,{|x| AllTrim(x[2])=="CK_OPC"}),aScan(aHeader,{|x| AllTrim(x[2])=="CK_MOPC"}))
+
+aadd(aButtons,{"POSCLI",{|| If(!Empty(M->CJ_CLIENTE),a450F4Con(), .F. )},OemToAnsi("Posicao de Cliente"), OemToAnsi("Clientes") })
+aadd(aButtons,{"RELATORIO",{||Ma415Impos(aRotina[ nOpc, 4 ])},OemToAnsi("Planilha Financeira"),OemToAnsi("Planilha") })
+If ( RpcCheckTbi() )
+	aadd(aButtons,{"VENDEDOR",{|| Ma415TbiCl()},OemToAnsi("Inclusao do cliente TBI"),OemToAnsi("TBI")})
+EndIf
+
+If aRotina[ nOpc, 4 ] == 2
+	AAdd(aButtons,{ "BMPVISUAL", {|| A415Track() }, OemToAnsi("System Tracker"),OemToAnsi("Tracker") } )
+EndIf
+If ( nOpc == 1 .Or.  nOpc == 2 .Or.  nOpc == 5 ) .And.  nPOpcional > 0
+	Aadd(aButtons,{"SDUCOUNT", {|| SeleOpc(2,,TMP1->CK_PRODUTO,,,Ma415Opc(lOpcPadrao),"M->CK_PRODUTO", .T. ) } ,"Opcionais Selecionados","Opcionais"})
+EndIf
+
+
+
+
+If ExistBlock("MA415BUT")
+	If ValType( aUsButtons := ExecBlock( "MA415BUT", .F. , .F.  ) ) == "A"
+		AEval( aUsButtons, { |x| AAdd( aButtons, x ) } )
+	EndIf
+EndIf
+Return (EnchoiceBar(oDlg,bOK,bcancel,,aButtons))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function Ma415TbiCl()
+
+Local aArea				:= GetArea()
+Local lIncSA1			:= .F. 
+
+If ( Empty(M->CJ_CLIENTE) .And.  !Empty(M->CJ_CNPJCLI) )
+	dbSelectArea("SA1")
+	dbSetOrder(3)
+	If ( !MsSeek(xFilial("SA1")+M->CJ_CNPJCLI) )
+		cCadastro := OemToAnsi("Inclusao do cliente TBI")
+		Processa({|| lIncSA1 := TbSocioCli(M->CJ_CNPJCLI)})
+		If ( lIncSA1 )
+			dbSelectArea("SA1")
+			dbSetOrder(3)
+			MsSeek(xFilial("SA1")+M->CJ_CNPJCLI)
+			M->CJ_CLIENTE := SA1->A1_COD
+			M->CJ_LOJA := SA1->A1_LOJA
+			M->CJ_NOMCLI	:= SA1->A1_NOME
+		Else
+			Help(" ",1,"TBIfAULT")
+		EndIf
+	Else
+		M->CJ_CLIENTE	:= SA1->A1_COD
+		M->CJ_LOJA		:= SA1->A1_LOJA
+		M->CJ_NOMCLI	:= SA1->A1_NOME
+	EndIf
+EndIf
+lRefresh := .T. 
+RestArea(aArea)
+Return( .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415B2BC_R()
+
+Processa({|| TbiCot2Orc(,, .T. )})
+Processa({|| TbiPC2Orc(,, .T. )})
+Return( .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415Envia()
+
+Processa({|| TbiSendOrc(,,,, .T. )})
+CloseBrowse()
+Return( .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415TabAlt()
+
+Local aArea      := GetArea()
+Local aAreaSB1   := SB1->(GetArea())
+
+LOCAL nRegAtu    := 0
+LOCAL nPrcVen    := 0
+LOCAL nVlrTabela := 0
+
+LOCAL lPrcOrc    := GetMv("MV_PRCORC")
+
+nRegAtu := TMP1->( RecNo() )
+
+
+
+
+TMP1->( dbGoTop() )
+While TMP1->( !Eof() )
+
+	If lPrcOrc
+
+		dbSelectArea("TMP2")
+		dbSetOrder(1)
+		If MsSeek(M->CJ_NUM+TMP1->CK_ITEM, .T. )
+
+			nPrcVen := 0
+
+
+			While ( !Eof() .And.  M->CJ_NUM == TMP2->CL_NUM .And.  TMP2->CL_ITEMORC == TMP1->CK_ITEM )
+
+				dbSelectArea("SB1")
+				dbSetOrder(1)
+				MsSeek(xFilial()+TMP2->CL_PRODUTO)
+
+				If ( !TMP2->CL_FLAG )
+					nPrcVen += (TMP2->CL_QUANT*A415Tabela(TMP2->CL_PRODUTO,M->CJ_TABELA,TMP2->CL_QUANT*TMP1->CK_QTDVEN))
+				EndIf
+
+				dbSelectArea("TMP2")
+				dbSkip()
+			EndDo
+		Else
+			nPrcVen := A415Tabela(TMP1->CK_PRODUTO,M->CJ_TABELA,TMP1->CK_QTDVEN)
+		Endif
+
+	Else
+		nPrcVen := A415Tabela(TMP1->CK_PRODUTO,M->CJ_TABELA,TMP1->CK_QTDVEN)
+	Endif
+
+	nVlrTabela := nPrcVen
+
+	RecLock("TMP1", .F. )
+	TMP1->CK_PRUNIT  := nVlrTabela
+	TMP1->CK_PRCVEN  := nPrcVen
+	TMP1->CK_VALOR   := A410Arred(TMP1->CK_QTDVEN*TMP1->CK_PRCVEN,"CK_VALOR")
+	MsUnlock()
+
+	TMP1->(dbSkip())
+
+EndDo
+
+
+
+
+A415DesCab( .T.  )
+
+
+
+
+TMP1->( MsGoto( nRegAtu ) )
+
+If Type("oGetDad") <> "U"
+	oGetDad:oBrowse:Refresh()
+Endif
+
+RestArea(aAreaSB1)
+RestArea(aArea)
+
+Return( M->CJ_TABELA )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415TabCli()
+
+LOCAL cTabCli
+Local nPos
+
+cTabCli      := SA1->A1_TABELA
+M->CJ_TABELA := cTabCli
+
+
+
+
+If l415Auto .AND.  ((nPos := aScan(aAutoCab,{|x|x[1] == "CJ_TABELA"})) > 0)
+	aAutoCab[nPos][2] := M->CJ_TABELA
+EndIf
+
+
+
+
+If !GetNewPar("MV_ORRECAL", .F. )
+	A415TabAlt()
+EndIf
+
+Return( cTabCli )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function Ma415Impos( nOpc )
+
+Local aArea		:= GetArea()
+Local aAreaSA1	:= SA1->(GetArea())
+Local aAreaTMP1 := TMP1->(GetArea())
+Local aTitles   := {"Nota Fiscal","Duplicatas","Rentabilidade"}
+Local aDupl     := {}
+Local aFlHead   := { "Vencimento","Valor" }
+Local aVencto   := {}
+Local aRFHead   := { RetTitle("C6_PRODUTO"),RetTitle("C6_VALOR"),"C.M.V","Vlr.Presente","Lucro Bruto","Margem de Contribuicäo(%)"}
+Local aRentab   := {}
+Local nX        := 0
+Local nAcerto   := 0
+Local nPrcLista := 0
+Local nValMerc  := 0
+Local nDesconto := 0
+Local nAcresFin := 0
+Local nQtdPeso  := 0
+Local nItem     := 0
+Local cParc     := ""
+Local dDataCnd  := M->CJ_EMISSAO
+Local lCondVenda := .F. 
+Local oDlg
+Local oDupl
+Local oFolder
+Local oRentab
+
+
+
+dbSelectArea("SA1")
+dbSetOrder(1)
+MsSeek(xFilial("SA1")+If(!Empty(M->CJ_CLIENT),M->CJ_CLIENT,M->CJ_CLIENTE)+M->CJ_LOJAENT)
+
+dbSelectArea("SE4")
+dbSetOrder(1)
+MsSeek(xFilial("SE4")+M->CJ_CONDPAG)
+
+
+
+
+MaFisSave()
+MaFisEnd()
+
+
+
+
+
+
+
+
+
+MaFisIni(Iif(Empty(M->CJ_CLIENT),M->CJ_CLIENTE,M->CJ_CLIENT),	M->CJ_LOJAENT,	"C",	"N",	SA1->A1_TIPO,	Nil, Nil, Nil, Nil, "MATA461")
+
+
+If cPaisLoc == "ARG"
+	MaFisAlt("NF_SERIENF",LocXTipSer("SA1",MVNOTAFIS))
+Endif
+
+
+
+
+dbSelectArea("TMP1")
+dbGotop()
+While ( !Eof() )
+
+
+
+	If ( !TMP1->CK_FLAG .And.  !Empty(TMP1->CK_PRODUTO) )
+
+
+
+		SB1->(dbSetOrder(1))
+		If SB1->(MsSeek(xFilial("SB1")+TMP1->CK_PRODUTO))
+			nQtdPeso := TMP1->CK_QTDVEN*SB1->B1_PESO
+		EndIf
+	    SB2->(dbSetOrder(1))
+	    SB2->(MsSeek(xFilial("SB2")+TMP1->CK_PRODUTO+TMP1->CK_LOCAL))
+	    SF4->(dbSetOrder(1))
+	    SF4->(MsSeek(xFilial("SF4")+TMP1->CK_TES))
+
+
+
+		nValMerc  := TMP1->CK_VALOR
+		nPrcLista := TMP1->CK_PRUNIT
+		nQtdPeso  := 0
+		nItem++
+		If ( nPrcLista == 0 )
+			nPrcLista := A410Arred(nValMerc/TMP1->CK_QTDVEN,"CK_PRCVEN")
+		EndIf
+		nAcresFin := A410Arred(TMP1->CK_PRCVEN*SE4->E4_ACRSFIN/100,"D2_PRCVEN")
+		nValMerc  += A410Arred(nAcresFin*TMP1->CK_QTDVEN,"D2_TOTAL")
+		nDesconto := A410Arred(nPrcLista*TMP1->CK_QTDVEN,"D2_DESCON")-nValMerc
+		nDesconto := IIf(nDesconto==0,TMP1->CK_VALDESC,nDesconto)
+		nDesconto := Max(0,nDesconto)
+		nPrcLista += nAcresFin
+		nValMerc  += nDesconto
+
+
+
+		If ( TMP1->(FieldPos("CK_ENTREG"))>0 )
+			If ( dDataCnd > TMP1->CK_ENTREG .And.  !Empty(TMP1->CK_ENTREG) )
+				dDataCnd := TMP1->CK_ENTREG
+			EndIf
+		Else
+			dDataCnd  := M->CJ_EMISSAO
+		EndIf
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		MaFisAdd(TMP1->CK_PRODUTO,			TMP1->CK_TES,			TMP1->CK_QTDVEN,			nPrcLista,			nDesconto,			"",			"",			0,			0,			0,			0,			0,			nValMerc,			0)
+
+		SB1->(dbSetOrder(1))
+		If SB1->(MsSeek(xFilial("SB1")+TMP1->CK_PRODUTO))
+			nQtdPeso := TMP1->CK_QTDVEN*SB1->B1_PESO
+		Endif
+
+
+
+		MaFisAlt("IT_PESO",nQtdPeso,nItem)
+		MaFisAlt("IT_PRCUNI",nPrcLista,nItem)
+		MaFisAlt("IT_VALMERC",nValMerc,nItem)
+
+
+
+
+		If SF4->F4_DUPLIC=="S"
+			nY := aScan(aRentab,{|x| x[1] == TMP1->CK_PRODUTO})
+			If nY == 0
+				aadd(aRenTab,{TMP1->CK_PRODUTO,0,0,0,0,0})
+				nY := Len(aRenTab)
+			EndIf
+			aRentab[nY][2] += (nValMerc - nDesconto)
+			aRentab[nY][3] += TMP1->CK_QTDVEN*SB2->B2_CM1
+		EndIf
+	EndIf
+	dbSelectArea("TMP1")
+	dbSkip()
+EndDo
+
+
+
+MaFisAlt("NF_FRETE",M->CJ_FRETE)
+MaFisAlt("NF_SEGURO",M->CJ_SEGURO)
+MaFisAlt("NF_AUTONOMO",M->CJ_FRETAUT)
+MaFisAlt("NF_DESPESA",M->CJ_DESPESA)
+MaFisAlt("NF_DESCONTO",MaFisRet(,"NF_DESCONTO")+MaFisRet(,"NF_VALMERC")*M->CJ_PDESCAB/100)
+MaFisAlt("NF_DESCONTO",MaFisRet(,"NF_DESCONTO")+SCJ->CJ_DESCONT)
+MaFisWrite(1)
+
+
+
+
+
+
+If ExistTemplate("GMCondPagto")
+	lCondVenda := ExecTemplate("GMCondPagto", .F. , .F. ,{M->CJ_CONDPAG,} )
+	If ValType("lCondVenda") # "L"
+		lCondVenda := .f. 
+	EndIf
+EndIf
+
+
+
+dbSelectarea("SE4")
+dbSetOrder(1)
+MsSeek(xFilial("SE4")+M->CJ_CONDPAG)
+If ((SE4->E4_TIPO=="9" .AND. !(INCLUI .OR. ALTERA)) .OR. SE4->E4_TIPO<>"9")
+	If SE4->E4_TIPO=="9"
+		cParc := "1"
+		For nX := 1 To SuperGetMv("MV_NUMPARC")
+			If SCJ->(FieldPos("CJ_DATA"+cParc))<> 0 .And.  SCJ->(FieldPos("CJ_PARC"+cParc))<> 0 .And.  !Empty(SCJ->(FieldGet(FieldPos("CJ_PARC"+cParc))))
+				aadd(aDupl,{SCJ->(FieldGet(FieldPos("CJ_DATA"+cParc))),SCJ->(FieldGet(FieldPos("CJ_PARC"+cParc)))})
+			EndIf
+			cParc := Soma1(cParc)
+		next
+	Else
+		aDupl := Condicao(MaFisRet(,"NF_BASEDUP"),M->CJ_CONDPAG,MaFisRet(,"NF_VALIPI"),dDataCnd,MaFisRet(,"NF_VALSOL"),,,nAcresFin)
+	EndIf
+	If Empty(aDupl)
+		aDupl := {{Ctod(""),0}}
+	EndIf
+	If ! lCondVenda
+		For nX := 1 To Len(aDupl)
+			nAcerto += aDupl[nX][2]
+		next
+		aDupl[Len(aDupl)][2] += MaFisRet(,"NF_BASEDUP") - nAcerto
+	EndIf
+	aVencto := aClone(aDupl)
+	For nX := 1 To Len(aDupl)
+		aDupl[nX][2] := TransForm(aDupl[nX][2],PesqPict("SE1","E1_VALOR"))
+	next
+Else
+	aDupl   := {{Ctod(""),TransForm(MaFisRet(,"NF_BASEDUP"),PesqPict("SE1","E1_VALOR"))}}
+	aVencto := {{dDataBase,MaFisRet(,"NF_BASEDUP")}}
+EndIf
+
+
+
+
+
+If lCondVenda .AND.  ExistTemplate("GMMA415Dupl")
+	aVencto := ExecTemplate("GMMA415Dupl", .F. , .F. ,{M->CJ_NUM ,M->CJ_CONDPAG,dDataCnd,,MaFisRet(,"NF_BASEDUP") ,aVencto})
+	aDupl := {}
+	aEval(aVencto ,{|aTitulo| aAdd( aDupl ,{transform(aTitulo[1],x3Picture("E1_VENCTO")) ,transform(aTitulo[2],x3Picture("E1_VALOR"))}) })
+	If Len(aDupl) == 0
+		aDupl := {{Ctod(""),TransForm(MaFisRet(,"NF_BASEDUP"),PesqPict("SE1","E1_VALOR"))}}
+		aVencto := {{dDataBase,MaFisRet(,"NF_BASEDUP")}}
+	EndIf
+EndIf
+
+
+
+
+a415RentVP( @aRenTab ,@aVencto )
+
+
+
+
+oDlg = MsDialog():New( 09, 00, 28, 80, OemToAnsi("Planilha Financeira"),,,.F.,,,,,,.F.,, ,.F. )
+oFolder := TFolder():New(001,001,aTitles,{"HEADER"},oDlg,,,, .T. , .F. ,315,140)
+
+
+
+MaFisRodape(1,oFolder:aDialogs[1],,{005,001,310,60},Nil, .T. )
+ TSay():New( 070, 005,{||  RetTitle("F2_FRETE")},oFolder:aDialogs[1],,,.F.,.F.,.F.,.T.,,, 40, 10,.F.,.F.,.F.,.F.,.F.,.F. )
+ TSay():New( 070, 105,{||  RetTitle("F2_SEGURO")},oFolder:aDialogs[1],,,.F.,.F.,.F.,.T.,,, 40, 10,.F.,.F.,.F.,.F.,.F.,.F. )
+ TSay():New( 070, 205,{||  RetTitle("F2_DESCONT")},oFolder:aDialogs[1],,,.F.,.F.,.F.,.T.,,, 40, 10,.F.,.F.,.F.,.F.,.F.,.F. )
+ TSay():New( 085, 005,{||  RetTitle("F2_FRETAUT")},oFolder:aDialogs[1],,,.F.,.F.,.F.,.T.,,, 40, 10,.F.,.F.,.F.,.F.,.F.,.F. )
+ TSay():New( 085, 105,{||  RetTitle("F2_DESPESA")},oFolder:aDialogs[1],,,.F.,.F.,.F.,.T.,,, 40, 10,.F.,.F.,.F.,.F.,.F.,.F. )
+ TSay():New( 085, 205,{||  RetTitle("F2_VALFAT")},oFolder:aDialogs[1],,,.F.,.F.,.F.,.T.,,, 40, 10,.F.,.F.,.F.,.F.,.F.,.F. )
+ TGet():New( 070, 050, { | u | If( PCount() == 0, MaFisRet(,"NF_FRETE"), MaFisRet(,"NF_FRETE") := u ) },oFolder:aDialogs[1], 50, 07, PesqPict("SF2","F2_FRETE",16,2),,,,,.F.,,.T.,,.F.,{||  .F. },.F.,.F.,,.F.,.F. ,,'MaFisRet(,"NF_FRETE")',,,, )
+ TGet():New( 070, 150, { | u | If( PCount() == 0, MaFisRet(,"NF_SEGURO"), MaFisRet(,"NF_SEGURO") := u ) },oFolder:aDialogs[1], 50, 07, PesqPict("SF2","F2_SEGURO",16,2),,,,,.F.,,.T.,,.F.,{||  .F. },.F.,.F.,,.F.,.F. ,,'MaFisRet(,"NF_SEGURO")',,,, )
+ TGet():New( 070, 250, { | u | If( PCount() == 0, MaFisRet(,"NF_DESCONTO"), MaFisRet(,"NF_DESCONTO") := u ) },oFolder:aDialogs[1], 50, 07, PesqPict("SF2","F2_DESCONTO",16,2),,,,,.F.,,.T.,,.F.,{||  .F. },.F.,.F.,,.F.,.F. ,,'MaFisRet(,"NF_DESCONTO")',,,, )
+ TGet():New( 085, 050, { | u | If( PCount() == 0, MaFisRet(,"NF_AUTONOMO"), MaFisRet(,"NF_AUTONOMO") := u ) },oFolder:aDialogs[1], 50, 07, PesqPict("SF2","F2_FRETAUT",16,2),,,,,.F.,,.T.,,.F.,{||  .F. },.F.,.F.,,.F.,.F. ,,'MaFisRet(,"NF_AUTONOMO")',,,, )
+ TGet():New( 085, 150, { | u | If( PCount() == 0, MaFisRet(,"NF_DESPESA"), MaFisRet(,"NF_DESPESA") := u ) },oFolder:aDialogs[1], 50, 07, PesqPict("SF2","F2_DESPESA",16,2),,,,,.F.,,.T.,,.F.,{||  .F. },.F.,.F.,,.F.,.F. ,,'MaFisRet(,"NF_DESPESA")',,,, )
+ TGet():New( 085, 250, { | u | If( PCount() == 0, MaFisRet(,"NF_BASEDUP"), MaFisRet(,"NF_BASEDUP") := u ) },oFolder:aDialogs[1], 50, 07, PesqPict("SF2","F2_VALFAT",16,2),,,,,.F.,,.T.,,.F.,{||  .F. },.F.,.F.,,.F.,.F. ,,'MaFisRet(,"NF_BASEDUP")',,,, )
+ TGroup():New( 105, 005, 106, 310,, oFolder:aDialogs[1],,,.T., )
+ TSay():New( 110, 005,{||  OemToAnsi("Total da Nota")},oFolder:aDialogs[1],,,.F.,.F.,.F.,.T.,,, 40, 10,.F.,.F.,.F.,.F.,.F.,.F. )
+ TGet():New( 110, 050, { | u | If( PCount() == 0, MaFisRet(,"NF_TOTAL"), MaFisRet(,"NF_TOTAL") := u ) },oFolder:aDialogs[1], 50, 07, PesqPict("SF2","F2_VALBRUT",16,2),,,,,.F.,,.T.,,.F.,{||  .F. },.F.,.F.,,.F.,.F. ,,'MaFisRet(,"NF_TOTAL")',,,, )
+ TButton():New( 110, 270, OemToAnsi("Sair"), oFolder:aDialogs[1],{||  oDlg:End()}, 040, 11,, oFolder:aDialogs[1]:oFont,.F.,.T.,.F.,,.F.,,,.F. )
+
+Iif(FindFunction("APMsgStop"), APMsgStop("parei",), MsgStop("parei",))
+
+
+
+
+ oDupl := TWBrowse():New( 005, 001, 310, 095,,{ aFlHead[1],aFlHead[2]},, oFolder:aDialogs[2], ,,,,,,,,,,,.F.,,.T.,,.F.,,, )
+oDupl:SetArray(aDupl)
+oDupl:bLine := {|| aDupl[oDupl:nAt] }
+ TGroup():New( 105, 005, 106, 310,, oFolder:aDialogs[2],,,.T., )
+If cPaisLoc == "BRA"
+	 TSay():New( 110, 005,{||  RetTitle("F2_VALFAT")},oFolder:aDialogs[2],,,.F.,.F.,.F.,.T.,,, 40, 10,.F.,.F.,.F.,.F.,.F.,.F. )
+Else
+	 TSay():New( 110, 005,{||  OemToAnsi("Total Duplicatas")},oFolder:aDialogs[2],,,.F.,.F.,.F.,.T.,,, 40, 10,.F.,.F.,.F.,.F.,.F.,.F. )
+Endif
+ TGet():New( 110, 050, { | u | If( PCount() == 0, MaFisRet(,"NF_BASEDUP"), MaFisRet(,"NF_BASEDUP") := u ) },oFolder:aDialogs[2], 50, 07, PesqPict("SF2","F2_VALFAT",16,2),,,,,.F.,,.T.,,.F.,{||  .F. },.F.,.F.,,.F.,.F. ,,'MaFisRet(,"NF_BASEDUP")',,,, )
+ TButton():New( 110, 270, OemToAnsi("Sair"), oFolder:aDialogs[2],{||  oDlg:End()}, 040, 11,, oFolder:aDialogs[1]:oFont,.F.,.T.,.F.,,.F.,,,.F. )
+
+
+
+ oRentab := TWBrowse():New( 005, 001, 310, 095,,{ aRFHead[1],aRFHead[2],aRFHead[3],aRFHead[4],aRFHead[5],aRFHead[6]},, oFolder:aDialogs[3], ,,,,,,,,,,,.F.,,.T.,,.F.,,, )
+ TButton():New( 110, 270, OemToAnsi("Sair"), oFolder:aDialogs[3],{||  oDlg:End()}, 040, 11,, oFolder:aDialogs[3]:oFont,.F.,.T.,.F.,,.F.,,,.F. )
+If Empty(aRentab)
+	aRentab   := {{"",0,0,0,0,0}}
+EndIf
+oRentab:SetArray(aRentab)
+oRentab:bLine := {|| aRentab[oRentab:nAt] }
+
+
+
+
+
+If ExistTemplate("GMMA415CVND",, .T. ) .AND.  HasTemplate("LOT")
+	If ExistTemplate("GMMA415Dupl")
+
+
+
+
+
+
+
+		 TButton():New( 110, 170, OemToAnsi("Cond. de Venda"), oFolder:aDialogs[2],{||  (ExecTemplate("GMMA415CVND", .F. , .F. ,{nOpc,M->CJ_NUM,M->CJ_CONDPAG,dDataCnd,MaFisRet(,"NF_BASEDUP")}),aVencto:=ExecTemplate("GMMA415Dupl", .F. , .F. ,{M->CJ_NUM,M->CJ_CONDPAG,dDataCnd,,MaFisRet(,"NF_BASEDUP"),aVencto}),(aDupl:={},aEval(aVencto,{|aTitulo|aAdd(aDupl,{transform(aTitulo[1],x3Picture("E1_VENCTO")),transform(aTitulo[2],x3Picture("E1_VALOR"))})}),a415RentVP(@aRenTab,@aVencto)),(oDupl:SetArray(aDupl),oDupl:bLine:={||aDupl[oDupl:nAt]}),(oRentab:SetArray(aRenTab),oRentab:bLine:={||aRenTab[oRenTab:nAt]}))}, 050, 11,, oFolder:aDialogs[1]:oFont,.F.,.T.,.F.,,.F.,,,.F. )
+	EndIf
+EndIf
+ TButton():New( 110, 270, OemToAnsi("Sair"), oFolder:aDialogs[2],{||  oDlg:End()}, 040, 11,, oFolder:aDialogs[1]:oFont,.F.,.T.,.F.,,.F.,,,.F. )
+
+oDlg:Activate( oDlg:bLClicked, oDlg:bMoved, oDlg:bPainted,.T.,,,, oDlg:bRClicked, )
+MaFisEnd()
+MaFisRestore()
+
+RestArea(aAreaTMP1)
+RestArea(aAreaSA1)
+RestArea(aArea)
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function MaCanAltOrc()
+
+Local lRetorno := .T. 
+
+If ( !SCJ->CJ_STATUS $ "A#D#E" )
+	lRetorno := .F. 
+Else
+	If Select("TMP1")<>0
+		lRetorno := Empty(CK_NUMOP)
+	EndIf
+EndIf
+
+If !lRetorno
+	lRetAux := lRetorno
+EndIf
+
+Return(lRetorno)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function MaNoDelOrc()
+
+Local lRetorno := .T. 
+Local cPedido := ""
+
+If Select("TMP1")<>0
+	lRetorno := Empty(CK_NUMOP)
+	If ( SCJ->CJ_STATUS == "B" .And.  lRetorno)
+		If !Empty(CK_NUMPV)
+			cPedido := CK_NUMPV
+			dbSelectArea("SC5")
+			dbSetOrder(1)
+			If MsSeek(xFilial("SC5")+cPedido)
+				lRetorno := .F. 
+			EndIf
+		EndIf
+	EndIf
+EndIf
+
+If !lRetorno
+	lRetAux := lRetorno
+EndIf
+
+Return(lRetorno)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function MaCanDelOrc(cAliasSCJ,cAliasSCK)
+
+Local lRetorno := .T. 
+If ( cAliasSCK <> Nil )
+	lRetorno := Empty((cAliasSCK)->CK_NUMOP)
+	If ( (cAliasSCJ)->CJ_STATUS == "B" .And.  lRetorno)
+		If !Empty((cAliasSCK)->CK_NUMPV)
+			dbSelectArea("SC5")
+			dbSetOrder(1)
+			If MsSeek(xFilial("SC5")+(cAliasSCK)->CK_NUMPV)
+				lRetorno := .F. 
+			EndIf
+		EndIf
+	EndIf
+EndIf
+
+Return(lRetorno)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function MaAvalOrc(cAlias,nEvento)
+
+Local aArea := GetArea()
+Static cStatus
+cStatus := If( cStatus == nil, "A", cStatus ) ;
+Do Case
+Case nEvento == 01
+
+
+
+	cStatus := IIf((cAlias)->CK_ITEM=="01","A",cStatus)
+	If ( (cAlias)->CK_VALOR == 0 )
+		cStatus := "D"
+	EndIf
+
+	dbSelectArea("SCJ")
+	RecLock("SCJ", .F. )
+	SCJ->CJ_STATUS := cStatus
+	MsUnlock()
+
+
+
+
+	If !Empty(SCK->CK_CONTRAT) .And.  !Empty(SCK->CK_ITEMCON)
+		dbSelectArea("ADB")
+		dbSetOrder(1)
+		If MsSeek(xFilial("ADB")+SCK->CK_CONTRAT+SCK->CK_ITEMCON)
+			RecLock("ADB")
+			ADB->ADB_QTDEMP += SCK->CK_QTDVEN
+			If ADB->ADB_QTDEMP > ADB->ADB_QUANT
+				ADB->ADB_QTDEMP -= SCK->CK_QTDVEN
+				RecLock("SCK")
+				SCK->CK_CONTRAT := ""
+				SCK->CK_ITEMCON := ""
+				MsUnLock()
+				dbSelectArea("ADB")
+			EndIf
+			MsUnLock()
+		EndIf
+	EndIf
+Case nEvento == 02
+
+
+
+
+
+
+	If ( !Empty((cAlias)->CK_COTCLI) .And.  NeoEnable("001"))
+		NeoEnvOrc((cAlias)->CK_NUM)
+	EndIf
+
+
+
+	If !Empty(SCK->CK_CONTRAT) .And.  !Empty(SCK->CK_ITEMCON)
+		dbSelectArea("ADB")
+		dbSetOrder(1)
+		If MsSeek(xFilial("ADB")+SCK->CK_CONTRAT+SCK->CK_ITEMCON)
+			RecLock("ADB")
+			ADB->ADB_QTDEMP -= SCK->CK_QTDVEN
+			MsUnLock()
+		EndIf
+	EndIf
+Case nEvento == 03
+
+
+
+	cStatus := "B"
+
+
+
+	If !Empty(SCK->CK_CONTRAT) .And.  !Empty(SCK->CK_ITEMCON)
+		dbSelectArea("ADB")
+		dbSetOrder(1)
+		If MsSeek(xFilial("ADB")+SCK->CK_CONTRAT+SCK->CK_ITEMCON)
+			RecLock("ADB")
+			ADB->ADB_QTDEMP -= SCK->CK_QTDVEN
+			MsUnLock()
+		EndIf
+	EndIf
+Case nEvento == 04
+
+
+
+
+
+
+	If !Empty(SCK->CK_CONTRAT) .And.  !Empty(SCK->CK_ITEMCON)
+		dbSelectArea("ADB")
+		dbSetOrder(1)
+		If MsSeek(xFilial("ADB")+SCK->CK_CONTRAT+SCK->CK_ITEMCON)
+			RecLock("ADB")
+			ADB->ADB_QTDEMP -= SCK->CK_QTDVEN
+			MsUnLock()
+		EndIf
+	EndIf
+Case nEvento == 11
+
+
+
+	cStatus := IIf(Empty((cAlias)->CJ_CLIENTE) .Or.  Empty((cAlias)->CJ_CONDPAG),"D",cStatus)
+	(cAlias)->CJ_STATUS := cStatus
+
+
+
+	If ( cStatus == "A" )
+		If ( !Empty((cAlias)->CJ_COTCLI) .And.  NeoEnable("001"))
+			NeoEnvOrc((cAlias)->CJ_NUM)
+		EndIf
+	EndIf
+Case nEvento == 12
+
+
+
+Case nEvento == 13
+
+
+
+	(cAlias)->CJ_STATUS := cStatus
+Case nEvento == 14
+
+
+
+	cStatus := "C"
+	(cAlias)->CJ_STATUS := cStatus
+	If ( ExistBlock("A415CANC") )
+		ExecBlock("A415CANC", .F. , .F. ,{cAlias})
+	EndIf
+EndCase
+RestArea(aArea)
+Return( .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function Ma415Auto()
+
+Local aArea      	:= GetArea()
+Local lEnd       	:= .F. 
+Local lContinua 	:= GetMv("MV_ORCVLD") .And.  __cInterNet <> "AUTOMATICO"
+If ( lContinua )
+	If ( GetMv("MV_ORCUVLD") >= dDataBase )
+		lContinua := .F. 
+	EndIf
+	GetMv("MV_ORCVLD")
+	dbSelectArea("SX6")
+	lContinua := MsRLock()
+	If ( lContinua )
+		Processa({|lEnd| Ma415PAuto(@lEnd)},"Inclusao do cliente TBI",OemToAnsi("Recepcao"), .F. )
+		dbSelectArea("SX6")
+		GetMv("MV_ORCVLD")
+		MsRUnLock()
+	EndIf
+EndIf
+RestArea(aArea)
+Return( .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function Ma415PAuto(lEnd)
+
+Local aArea     := GetArea()
+Local aAreaSCJ  := SCJ->(GetArea())
+Local aAreaSCK  := SCK->(GetArea())
+Local aStruSCK
+Local cAlias    := "SCJ"
+Local cAliasSCK := ""
+Local cQuery    := ""
+Local lQuery    := .T. 
+Local nX        := 0
+ProcRegua(LastRec())
+
+
+
+GetMv("MV_ORCUVLD")
+dbSelectArea("SX6")
+If ( Found() )
+	PutMv("MV_ORCUVLD",Dtos(dDataBase))
+EndIf
+
+
+
+
+	If ( TcSrvType()<>"AS/400" )
+		lQuery := .T. 
+		cQuery := "MA415PAUTO"
+		cQuery := "SELECT CJ_FILIAL,CJ_NUM,R_E_C_N_O_ SCJRECNO "
+		cQuery += "FROM "+RetSqlName("SCJ")+" SCJ "
+		cQuery += "SCJ.CJ_FILIAL='"+xFilial("SCJ")+"' AND "
+		cQuery += "SCJ.CJ_VALIDA<'"+Dtos(dDataBase)+"' AND "
+		cQuery += "SCJ.CJ_STATUS NOT IN('B','C') AND "
+		cQuery += "SCJ.D_E_L_E_T_=' '"
+		cQuery := ChangeQuery(cQuery)
+		dbUseArea( .T. ,"TOPCONN",TcGenQry(,,cQuery),cAlias, .T. , .T. )
+	Else
+
+	dbSelectArea("SCJ")
+	dbSetOrder(1)
+	dbSeek(xFilial("SCJ"))
+
+	EndIf
+
+While ( !Eof() .And.  xFilial("SCJ") == (cAlias)->CJ_FILIAL )
+	If ( dDataBase > (cAlias)->CJ_VALIDA .And.  (cAlias)->CJ_STATUS<>"B#C" )
+		If ( lQuery )
+			SCJ->(MsGoto((cAlias)->SCJRECNO))
+		EndIf
+		Begin Sequence; BeginTran()
+			dbSelectArea("SCK")
+			dbSetOrder(1)
+			If ( lQuery )
+				aStruSCK := If( aStruSCK == nil, SCK->(dbStruct()), aStruSCK ) ;
+				cAliasSCK := "MA415PAUTO2"
+				cQuery := "SELECT * "
+				cQuery += "FROM "+RetSqlName("SCK")+" SCK "
+				cQuery += "SCK.CK_FILIAL='"+xFilial("SCK")+" AND "
+				cQuery += "SCK.CK_NUM='"+SCJ->CJ_NUM+"' AND "
+				cQuery += "SCK.D_E_L_E_T=' ' "
+				cQuery += "ORDER BY "+SqlOrder(SCJ->(IndexKey()))
+				cQuery := ChangeQuery(cQuery)
+				dbUseArea( .T. ,"TOPCONN",TcGenQry(,,cQuery),cAliasSCK, .T. , .T. )
+				For nX := 1 To Len(aStruSCK)
+					If ( aStruSCK[nX][2] <> "C" )
+						TcSetField(cAlias,aStruSCK[nX][1],aStruSCK[nX][2],aStruSCK[nX][3],aStruSCK[nX][4])
+					EndIf
+				next
+			Else
+				MsSeek(xFilial("SCK")+SCJ->CJ_NUM)
+			EndIf
+
+			While ( !Eof() .And.  (cAliasSCK)->CK_FILIAL==xFilial("SCK") .And.  (cAliasSCK)==SCJ->CJ_NUM )
+				MaAvalOrc(cAliasSCK,4)
+				dbSelectArea(cAliasSCK)
+				dbSkip()
+			EndDo
+			If ( lQuery )
+				dbSelectArea(cAliasSCK)
+				dbCloseArea()
+				dbSelectArea("SCK")
+			EndIf
+			MaAvalOrc("SCJ",14)
+		EndTran(); end
+	EndIf
+	dbSelectArea(cAlias)
+	dbSkip()
+	If lEnd
+		Exit
+	EndIf
+EndDo
+If ( lQuery )
+	dbSelectArea(cAlias)
+	dbCloseArea()
+	dbSelectArea("SCJ")
+EndIf
+RestArea(aAreaSCJ)
+RestArea(aAreaSCK)
+RestArea(aArea)
+Return( .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415VldTOk()
+
+Local lRet      := .T. 
+Local aProdDesc := {}
+Local aAreaTMP  := TMP1->( GetArea() )
+
+
+
+TMP1->( dbGoTop() )
+While TMP1->( !Eof() )
+
+
+
+
+
+	nDescon  := 0
+
+	cProduto := TMP1->CK_PRODUTO
+	cItem    := TMP1->CK_ITEM
+	nDescon  := (100 - (TMP1->CK_PRCVEN / TMP1->CK_PRUNIT) * 100 )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	AAdd( aProdDesc, {cProduto,cItem,TMP1->CK_PRCVEN,TMP1->CK_PRUNIT,nDescon,0,"",0, .T. } )
+
+	TMP1->(dbSkip())
+
+Enddo
+
+RestArea( aAreaTMP )
+
+
+
+
+lRet := FtRegraNeg(M->CJ_CLIENTE,M->CJ_LOJA,M->CJ_TABELA,M->CJ_CONDPAG,,@aProdDesc, .T. , .F.  )
+
+Return( lRet )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415Bonus(nTipo)
+
+Local aArea     := GetArea()
+Local aBonus    := {}
+Local nX        := 0
+Local nY        := 0
+Local nZ        := 0
+Local nW		:= 0
+Local cItem     := ""
+
+
+
+If nTipo == 1
+
+
+
+	aBonus   := FtRgrBonus("TMP1",{"CK_PRODUTO","CK_QTDVEN","CK_TES"},M->CJ_CLIENTE,M->CJ_LOJA,M->CJ_TABELA,M->CJ_CONDPAG)
+
+
+
+	aBonus   := FtRecBonus("TMP1",{"CK_PRODUTO","CK_QTDVEN","CK_TES","CK_FLAG"},aBonus)
+
+
+
+	nY := Len(aBonus)
+	If nY > 0
+		nZ := TMP1->(RecNo())
+		TMP1->(dbGoBottom())
+		cItem := TMP1->CK_ITEM
+		TMP1->(dbGoto(nZ))
+		For nX := 1 To nY
+			cItem := Soma1(cItem)
+			RecLock("TMP1", .T. )
+			For nW := 1 To Len(aHeader)
+				FieldPut(nW,CriaVar(aHeader[nW,2], .T. ))
+			next
+			TMP1->CK_ITEM    := cItem
+			TMP1->CK_PRODUTO := aBonus[nX][1]
+			A415Prod(TMP1->CK_PRODUTO)
+			TMP1->CK_QTDVEN  := aBonus[nX][2]
+			TMP1->CK_TES     := aBonus[nX][3]
+			If ( TMP1->CK_PRCVEN == 0 )
+				TMP1->CK_PRCVEN := 1
+				TMP1->CK_VALOR  := TMP1->CK_QTDVEN
+			Else
+				TMP1->CK_VALOR := A410Arred(TMP1->CK_QTDVEN*TMP1->CK_PRCVEN,"CK_VALOR")
+			EndIf
+			MsUnLock()
+		next
+	EndIf
+Else
+	FtDelBonus("TMP1",{"CK_PRODUTO","CK_QTDVEN","CK_TES","CK_FLAG"})
+EndIf
+RestArea(aArea)
+Return( .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function Ma415VldFl()
+
+Local lRetorno := .F. 
+
+lRetorno := Empty(xFilial("SCJ")+xFilial("SF4")+xFilial("SB1")+xFilial("SE4"))
+lRetorno := lRetorno .And.  Empty(xFilial("DA0")+xFilial("SBM"))
+
+Return(lRetorno)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415Track()
+
+Local aEnt     := {}
+Local cOrc     := M->CJ_NUM
+Local nRecTMP1 := TMP1->( Recno() )
+
+
+
+
+
+TMP1->( dbGotop() )
+
+While !TMP1->( Eof() )
+	AAdd( aEnt, { "SCK", cOrc + TMP1->CK_ITEM } )
+	TMP1->( dbSkip() )
+EndDo
+
+MaTrkShow( aEnt )
+
+TMP1->( dbGoto( nRecTMP1 ) )
+
+Return( .T.  )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415Legend()
+
+
+
+
+
+Local aCores := {	{ "ENABLE"    , "Orcamento em Aberto" },						{ "DISABLE"   , "Orcamento Baixado" },						{ "BR_PRETO"  , "Orcamento Cancelado" },						{ "BR_AMARELO", "Orcamento nao Orcado" },						{ "BR_AZUL"   , "Orcamento aprovado" }}
+
+
+
+
+If ExistBlock("MA415LEG")
+	aCores := ExecBlock("MA415LEG", .F. , .F. ,aCores)
+Endif
+
+BrwLegenda(cCadastro,"Legenda",aCores )
+
+Return( .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function MyMata415()
+
+Local aCabec := {}
+Local aItens := {}
+Local aLinha := {}
+Local nX     := 0
+Local nY     := 0
+Local cDoc   := ""
+Local lOk    := .T. 
+PRIVATE lMsErroAuto := .F. 
+
+
+
+ConOut(Repl("-",80))
+ConOut(PadC("Teste de Inclusao de 10 orcamentos de venda  com 30 itens cada",80))
+If (.F. );CallProc( "RpcSetEnv", "99", "01",,, "FAT",, { "SC5","SC6","SA1","SA2","SB1","SB2","SF4","SCJ","SCK","SCL" } ); Else; RpcSetEnv( "99", "01",,, "FAT",, { "SC5","SC6","SA1","SA2","SB1","SB2","SF4","SCJ","SCK","SCL" } ); endif
+
+
+
+dbSelectArea("SB1")
+dbSetOrder(1)
+If !SB1->(MsSeek(xFilial("SB1")+"PA001"))
+	lOk := .F. 
+	ConOut("Cadastrar produto: PA001")
+EndIf
+dbSelectArea("SF4")
+dbSetOrder(1)
+If !SF4->(MsSeek(xFilial("SF4")+"501"))
+	lOk := .F. 
+	ConOut("Cadastrar TES: 501")
+EndIf
+dbSelectArea("SE4")
+dbSetOrder(1)
+If !SE4->(MsSeek(xFilial("SE4")+"001"))
+	lOk := .F. 
+	ConOut("Cadastrar condicao de pagamento: 001")
+EndIf
+If !SB1->(MsSeek(xFilial("SB1")+"PA002"))
+	lOk := .F. 
+	ConOut("Cadastrar produto: PA002")
+EndIf
+dbSelectArea("SA1")
+dbSetOrder(1)
+If !SA1->(MsSeek(xFilial("SA1")+"CL000101"))
+	lOk := .F. 
+	ConOut("Cadastrar cliente: CL000101")
+EndIf
+If lOk
+	ConOut("Inicio: "+Time())
+	For nY := 1 To 1
+		cDoc := GetSxeNum("SCJ","CJ_NUM")
+		RollBAckSx8()
+		aCabec := {}
+		aItens := {}
+		aadd(aCabec,{"CJ_NUM"   ,cDoc,Nil})
+		aadd(aCabec,{"CJ_CLIENTE",SA1->A1_COD,Nil})
+		aadd(aCabec,{"CJ_LOJACLI",SA1->A1_LOJA,Nil})
+		aadd(aCabec,{"CJ_LOJAENT",SA1->A1_LOJA,Nil})
+		aadd(aCabec,{"CJ_CONDPAG",SE4->E4_CODIGO,Nil})
+		For nX := 1 To 1
+			aLinha := {}
+			aadd(aLinha,{"CK_ITEM",StrZero(nX,2),Nil})
+			aadd(aLinha,{"CK_PRODUTO",SB1->B1_COD,Nil})
+			aadd(aLinha,{"CK_QTDVEN",1,Nil})
+			aadd(aLinha,{"CK_PRCVEN",100,Nil})
+			aadd(aLinha,{"CK_PRUNIT",100,Nil})
+			aadd(aLinha,{"CK_VALOR",100,Nil})
+			aadd(aLinha,{"CK_TES","501",Nil})
+			aadd(aItens,aLinha)
+		next
+
+
+
+		MATA415(aCabec,aItens,3)
+		If !lMsErroAuto
+			ConOut("Incluido com sucesso! "+cDoc)
+		Else
+			ConOut("Erro na inclusao!")
+		EndIf
+	next
+	ConOut("Fim  : "+Time())
+
+
+
+	aCabec := {}
+	aItens := {}
+	aadd(aCabec,{"CJ_NUM",cDoc,Nil})
+
+	aLinha := {}
+	aadd(aLinha,{"LINPOS","CK_ITEM","01"})
+	aadd(aLinha,{"AUTDELETA","S",Nil})
+	aadd(aItens,aLinha)
+
+	For nX := 2 To 2
+		aLinha := {}
+		aadd(aLinha,{"CK_ITEM",StrZero(nX,2),Nil})
+		aadd(aLinha,{"CK_PRODUTO",SB1->B1_COD,Nil})
+		aadd(aLinha,{"CK_QTDVEN",2,Nil})
+		aadd(aLinha,{"CK_PRCVEN",100,Nil})
+		aadd(aLinha,{"CK_PRUNIT",100,Nil})
+		aadd(aLinha,{"CK_VALOR",200,Nil})
+		aadd(aLinha,{"CK_TES","501",Nil})
+		aadd(aItens,aLinha)
+	next
+	ConOut(PadC("Teste de alteracao",80))
+	ConOut("Inicio: "+Time())
+	MATA415(aCabec,aItens,4)
+	ConOut("Fim  : "+Time())
+	ConOut(Repl("-",80))
+
+
+
+	ConOut(PadC("Teste de exclusao",80))
+	ConOut("Inicio: "+Time())
+	MATA415(aCabec,aItens,5)
+	If !lMsErroAuto
+		ConOut("Exclusao com sucesso! "+cDoc)
+	Else
+		ConOut("Erro na exclusao!")
+	EndIf
+	ConOut("Fim  : "+Time())
+	ConOut(Repl("-",80))
+EndIf
+If (.F. );CallProc( "RpcClearEnv" ); Else; RpcClearEnv( ); endif
+Return( .T. )
+
+
+
+
+
+Function U_a415RentVP(aRenTab,aVencto)
+Local nItem := 0
+Local nY    := 0
+Local nX    := 0
+
+If len(aRenTab) > 0 .AND.  (aRentab[Len(aRentab)][1] == "")
+	aSize( aRentab ,Len(aRentab)-1)
+	For nX := 1 To Len(aRentab)
+		aRentab[nX][2] := val(StrTran(StrTran(aRentab[nX][2],".",""),",","."))
+		aRentab[nX][3] := val(StrTran(StrTran(aRentab[nX][3],".",""),",","."))
+		aRentab[nX][4] := 0
+		aRentab[nX][5] := 0
+		aRentab[nX][6] := 0
+	next
+EndIf
+
+dbSelectArea("TMP1")
+dbGotop()
+While ( !Eof() )
+
+
+
+	If ( !TMP1->CK_FLAG .And.  !Empty(TMP1->CK_PRODUTO) )
+		nItem++
+		nY := aScan(aRentab,{|x| x[1] == TMP1->CK_PRODUTO})
+		If nY <> 0
+			aRentab[nY][4] += Max(Ma410Custo(nItem,aVencto,TMP1->CK_TES,TMP1->CK_PRODUTO,TMP1->CK_LOCAL,TMP1->CK_QTDVEN),0)
+			aRentab[nY][5] := Max(aRentab[nY][4]-aRentab[nY][3],0)
+			aRentab[nY][6] := aRentab[nY][5]/aRentab[nY][4]*100
+		EndIf
+	EndIf
+	dbSelectArea("TMP1")
+	dbSkip()
+EndDo
+aadd(aRentab,{"",0,0,0,0,0})
+For nX := 1 To Len(aRentab)
+	If nX <> Len(aRentab)
+		aRentab[Len(aRentab)][2] += aRentab[nX][2]
+		aRentab[Len(aRentab)][3] += aRentab[nX][3]
+		aRentab[Len(aRentab)][4] += aRentab[nX][4]
+		aRentab[Len(aRentab)][5] += aRentab[nX][5]
+		aRentab[Len(aRentab)][6] := aRentab[Len(aRentab)][5]/aRentab[Len(aRentab)][4]*100
+	EndIf
+	aRentab[nX][2] := TransForm(aRentab[nX][2],"@e 999,999,999.999999")
+	aRentab[nX][3] := TransForm(aRentab[nX][3],"@e 999,999,999.999999")
+	aRentab[nX][4] := TransForm(aRentab[nX][4],"@e 999,999,999.999999")
+	aRentab[nX][5] := TransForm(aRentab[nX][5],"@e 999,999,999.999999")
+	aRentab[nX][6] := TransForm(aRentab[nX][6],"@e 999,999,999.999999")
+next
+If Existblock("MA415RVP")
+	aRentab := ExecBlock("MA415RVP", .F. , .F. ,aRentab)
+EndIf
+Return( .T.  )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function a415PCpy(cAlias,nReg,nOpc)
+
+Local aRotBkp := aClone(aRotina)
+
+
+
+
+Private aRotina		:= { {"Pesquisar","AxPesqui"  , 0 , 1 },	{"Visualizar","A415Visual", 0 , 2 },	{"Incluir","A415Copia", 0 , 3  }}
+
+
+a415Copia(calias,nReg,3)
+
+aRotina := aClone(aRotBkp)
+
+Return( .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415VldPrj()
+
+Local lRet	:= .F. 
+Local aArea		:= GetArea()
+Local aAreaAF8	:= AF8->(GetArea())
+Local aAreaAFC	:= AFC->(GetArea())
+Local aAreaAF9	:= AF9->(GetArea())
+Local cContVar	:=	&(ReadVar())
+
+AF8->(dbSetOrder(1))
+If TMP1->(FieldPos("CK_PROJPMS"))>0 .AND.  AF8->(dbSeek(xFilial()+TMP1->CK_PROJPMS))
+	If AllTrim(ReadVar())=="M->CK_TASKPMS"
+		AF9->(dbSetOrder(1))
+		If AF9->(dbSeek(xFilial()+AF8->AF8_PROJET+AF8->AF8_REVISA+cContVar))
+
+			If AF9->(AF9_FATURA) =="1"
+				lRet := .T. 
+				If TMP1->(FieldPos("CK_EDTPMS" )) > 0
+					TMP1->CK_EDTPMS := SPACE(LEN(AFC->AFC_EDT))
+				EndIf
+			Else
+				HELP("   ",1,"VLDTSKRFAT")
+			EndIf
+		Else
+			HELP("   ",1,"REGNOIS")
+		EndIf
+	Else
+		AFC->(dbSetOrder(1))
+		If AFC->(dbSeek(xFilial()+AF8->AF8_PROJET+AF8->AF8_REVISA+cContVar))
+
+			If AFC->(AFC_FATURA) =="1"
+				lRet := .T. 
+				If TMP1->(FieldPos("CK_TASKPMS")) > 0
+					TMP1->CK_TASKPMS := SPACE(LEN(AF9->AF9_TAREFA))
+				EndIf
+			Else
+				HELP("   ",1,"VLDEDTFAT")
+			EndIf
+		Else
+			HELP("   ",1,"REGNOIS")
+		EndIf
+	EndIf
+Else
+	HELP("   ",1,"REGNOIS")
+EndIf
+
+RestArea(aAreaAF9)
+RestArea(aAreaAFC)
+RestArea(aAreaAF8)
+RestArea(aArea)
+Return lRet
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function a415VldPMS( cCK_PROJPMS ,cCK_EDTPMS ,cCK_TASKPMS )
+
+Local lOk := .F. 
+Local aArea := GetArea()
+
+
+If ! Empty(cCK_PROJPMS)
+
+    AF8->(dbSetOrder(1))
+	If AF8->(dbSeek(xFilial("AF8")+cCK_PROJPMS ))
+
+		If ( !Empty(cCK_EDTPMS) .AND.  !Empty(cCK_TASKPMS) )
+			HELP("   ",1,"VLDPMSFAT",,"Não pode existir referencias do Código da" + Chr(13)+Chr(10) + " EDT e código da Tarefa no mesmo item." ,1)
+		Else
+
+			If ! Empty(cCK_EDTPMS)
+
+		        AFC->(dbSetOrder(1))
+				If AFC->(dbSeek(xFilial("AFC")+AF8->AF8_PROJET+AF8->AF8_REVISA+cCK_EDTPMS ))
+
+					If AFC->AFC_FATURA == "1"
+						lOk := .T. 
+					Else
+						HELP("   ",1,"VLDEDTFAT")
+					EndIf
+				Else
+					HELP("   ",1,"VLDEDTEXIST",,"O código da EDT informado não existe." ,1)
+				EndIf
+			Else
+
+				If ! Empty(cCK_TASKPMS)
+
+			        AF9->(dbSetOrder(1))
+					If AF9->(dbSeek(xFilial("AF9")+AF8->AF8_PROJET+AF8->AF8_REVISA+cCK_TASKPMS ))
+
+						If AF9->AF9_FATURA == "1"
+							lOk := .T. 
+						Else
+							HELP("   ",1,"VLDTSKRFAT")
+						EndIf
+					Else
+						HELP("   ",1,"VLDTSKEXIST",,"O código da Tarefa informado não existe." ,1)
+					EndIf
+
+
+				Else
+					lOk := .T. 
+				EndIf
+			EndIf
+		EndIf
+	Else
+		HELP("   ",1,"VLDPRJEXIST",,"O código do projeto informado não existe." ,1)
+	EndIf
+Else
+	lOk := .T. 
+EndIf
+
+RestArea( aArea )
+
+Return( lOk )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function MenuDef()
+
+
+
+
+
+
+
+
+
+
+Private aRotina := {	{"Pesquisar","AxPesqui"  	, 0 , 1, 0, .F. },							{"Visualizar","A415Visual"	, 0 , 2, 0,NIL},							{"Incluir","A415Inclui"	, 0 , 3, 0,NIL},							{"Alterar","A415Altera"	, 0 , 4, 0,NIL},							{"Excluir","A415Exclui"	, 0 , 5, 0,NIL},							{"caNcelar","A415Cancel" 	, 0 , 4, 0,NIL},							{"impRimir","A415Impri" 	, 0 , 2, 0,NIL},							{"Copiar","A415PCpy"  	, 0 , 4, 0,NIL},							{"Legenda","A415Legend"	, 0 , 2, 0, .F. },							{"Conhecimento","MsDocument"	, 0 , 4, 0 ,NIL} }
+
+
+If ExistBlock("MA415MNU")
+	ExecBlock("MA415MNU", .F. , .F. )
+EndIf
+
+Return(aRotina)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function Ma415Opc(lOpcPadrao)
+
+Local cOpcional   := ""
+Local aROpc       := {}
+Local nI          := 0
+
+lOpcPadrao := If( lOpcPadrao == nil, GetNewPar("MV_REPGOPC","N")=="N", lOpcPadrao ) ;
+
+If lOpcPadrao
+	cOpcional := TMP1->CK_OPC
+Else
+	aROpc:=STR2Array(TMP1->CK_MOPC, .F. )
+	If !Empty(aRopc)
+		For nI := 1 To Len(aROpc)
+			cOpcional += aROpc[nI,2]
+		Next
+	Endif
+Endif
+
+Return cOpcional
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function A415TIPO9()
+
+Local aArea     := GetArea()
+Local aAreaSE4  := SE4->(GetArea())
+
+Local cParcela  := "123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ0"
+Local cMv1Dup   := GetMV( "MV_1DUP" )
+Local dParc     := Ctod("")
+Local nParc     := 0
+Local nAux      := 0
+Local nTotal    := 0
+Local nValor    := 0
+Local nOrder    := IndexOrd()
+Local nY        := 0
+Local nX        := 0
+Local nMaxTipo9 := 26
+Local nParcelas := SuperGetMv("MV_NUMPARC")
+Local aCols		:= {}
+
+Local lRet      := .T. 
+Local lIPI      := (GetMV("MV_IPITP9") == "S")
+Local lMt415Parc:= Existblock("MT415PC")
+Local lParc     := .T. 
+
+
+
+aPHelpPor	:=	{"Esse orçamento possui condição de paga-", "mento do Tipo 9, mas a soma das parce- ", "las não batem com o total do orçamento."}
+
+aPHelpEng := aPHelpEsp := aPHelpPor
+PutHelp("PA415TIPO9",aPHelpPor,aPHelpEng,aPHelpEsp, .T. )
+
+
+aPHelpPor	:= {"Verifique os campos de valor e data das ", "parcelas do cabeçalho do orçamento. "}
+aPHelpEng	:= aPHelpPor
+aPHelpSpa	:= aPHelpPor
+PutHelp("SA415TIPO9",aPHelpPor,aPHelpEng,aPHelpEsp, .T. )
+
+
+
+aPHelpPor	:=	{"Esse orçamento possui condição de paga-", "mento do Tipo 9 a soma das parcelas não", "totalizam 100%."}
+
+aPHelpEng := aPHelpEsp := aPHelpPor
+PutHelp("PA415TIPO9P",aPHelpPor,aPHelpEng,aPHelpEsp, .T. )
+
+
+aPHelpPor	:= {"Verifique os percentuais digitados nas ", "parcelas do cabeçalho do orçamento. "}
+aPHelpEng	:= aPHelpPor
+aPHelpSpa	:= aPHelpPor
+PutHelp("SA415TIPO9P",aPHelpPor,aPHelpEng,aPHelpEsp, .T. )
+
+If ( ExistBlock("M415TIP9") )
+	lRet := ExecBlock("M415TIP9", .F. , .F. )
+Else
+
+	For nX := 1 to Len(aCols)
+		If !aCols[nx][Len(aCols[nx])]
+			For ny := 1 to Len(aHeader)
+				If Trim(aHeader[ny][2]) == "CK_VALOR"
+					nValor := aCols[nx][ny]
+				EndIf
+			next
+			nTotal   +=  nValor
+		EndIf
+	next
+
+	nTotal := nTotal + M->CJ_FRETE + M->CJ_DESPESA + M->CJ_SEGURO + M->CJ_FRETAUT
+
+
+	If lMt415Parc
+		nParcelas := Execblock("MT415PC", .F. , .F. )
+	Endif
+
+
+	For nX:=1 to nParcelas
+		nParc := &("M->CJ_PARC"+Substr(cParcela,nx,1))
+		dParc := &("M->CJ_DATA"+Substr(cParcela,nx,1))
+		If nParc > 0 .And.  Empty(dParc)
+			lParc := .F. 
+		EndIf
+		nAux  += nParc
+	next
+
+	If !lParc
+		Help(" ",1,"A415TIPO9")
+		lRet := .F. 
+	Else
+		dbSelectArea("SE4")
+		dbSetOrder(1)
+		If MsSeek(xFilial()+M->CJ_CONDPAG)
+			If SE4->E4_TIPO =="9"
+				If AllTrim(SE4->E4_COND) = "0"
+
+
+					If	( lIpi .And.  NoRound(nTotal,2) > NoRound(nAux,2) ) .Or.  ( !lIpi .And.  NoRound(nTotal,2) <> NoRound(nAux,2) )
+
+						Help(" ",1,"A415TIPO9")
+
+						If lRet
+							If ( Type("l415Auto") == "U" .or.  ! l415Auto )
+								OpcQW:=Iif(FindFunction("APMsgYesNo"), APMsgYesNo(OemToAnsi("Confirma a Inclusao do Orçamento ?"), OemToAnsi("Atençäo")), (cMsgYesNo:="MsgYesNo", &cMsgYesNo.(OemToAnsi("Confirma a Inclusao do Orçamento ?"), OemToAnsi("Atençäo"))))
+								If !OpcQW
+									lRet := .F. 
+								EndIf
+							EndIf
+						EndIf
+					EndIf
+				ElseIf AllTrim(SE4->E4_COND) = "%" .And.  nAux # 100
+					Help(" ",1,"A415TIPO9P")
+
+					If lRet
+						If ( Type("l415Auto") == "U" .or.  ! l415Auto )
+							OpcQW:=Iif(FindFunction("APMsgYesNo"), APMsgYesNo(OemToAnsi("Confirma a Inclusao do Orçamento ?"), OemToAnsi("Atençäo")), (cMsgYesNo:="MsgYesNo", &cMsgYesNo.(OemToAnsi("Confirma a Inclusao do Orçamento ?"), OemToAnsi("Atençäo"))))
+							If !OpcQW
+								lRet := .F. 
+							EndIf
+						EndIf
+					EndIf
+
+				EndIf
+			EndIf
+		EndIf
+	EndIf
+Endif
+
+RestArea(aAreaSE4)
+RestArea(aArea)
+
+Return lRet

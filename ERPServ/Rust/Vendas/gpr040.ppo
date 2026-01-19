@@ -1,0 +1,1831 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Dialog.ch"
+#line 28 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Font.ch"
+#line 29 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PTMenu.ch"
+#line 31 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Print.ch"
+#line 33 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Colors.ch"
+#line 35 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Folder.ch"
+#line 37 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\msobject.ch"
+#line 38 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\VKey.ch"
+#line 42 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\WinApi.ch"
+#line 44 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCommand.ch"
+#line 47 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCSS.CH"
+#line 50 "PROTHEUS.CH"
+#line 2 "e:\protheus12\rdmake\rh\gpr040.prx"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\GPR040.CH"
+#line 71 "e:\protheus12\rdmake\rh\gpr040.prx"
+Function U_GpR040()
+
+
+
+Local cDesc1 	:= "Folha de Pagamento"
+Local cDesc2 	:= "Será impresso de acordo com os parametros solicitados pelo usuario."
+Local cDesc3 	:= "Obs. Deverá ser impressa uma Folha/Resumo para cada Tipo de Contrato."
+Local cString	:= "SRA"
+Local aOrd      := {"C.Custo do Cadastro","Matricula","Nome","C.Custo do Movto.","C.Custo + Nome"}
+Local cMesAnoRef
+
+
+
+
+Private aReturn := { "Zebrado", 1,"Administraçäo", 2, 2, 1,"",1 }
+Private nomeprog:= "GPER040"
+Private aLinha  := {},nLastKey := 0
+Private cPerg   := "GPR040"
+
+
+
+
+Private Titulo	:= "IMPRESSÄO DA FOLHA DE PAGAMENTO"
+Private AT_PRG  := "GPER040"
+Private wCabec0 := 1
+Private wCabec1 := ""
+Private CONTFL  := 1
+Private LI      := 0
+Private nTamanho:= "M"
+Private cCabec
+Private nOrdem
+Private aInfo   := {}
+Private cTipCC, cRefOco
+
+
+
+
+pergunte("GPR040", .F. )
+
+
+
+
+wnrel:="GPER040"
+wnrel:=SetPrint(cString,wnrel,cPerg,@Titulo,cDesc1,cDesc2,cDesc3, .F. ,aOrd,,nTamanho)
+
+If nLastKey = 27
+	Return
+Endif
+
+SetDefault(aReturn,cString)
+
+If nLastKey = 27
+	Return
+Endif
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+nOrdem   := aReturn[8]
+dDataRef := mv_par01
+nRelat   := mv_par02
+Semana   := mv_par03
+cFilDe   := mv_par04
+cFilAte  := mv_par05
+cCcDe    := mv_par06
+cCcAte   := mv_par07
+cMatDe   := mv_par08
+cMatAte  := mv_par09
+cNomDe   := mv_par10
+cNomAte  := mv_par11
+cSit     := mv_par12
+cCat     := mv_par13
+lSalta   := If(mv_par14 == 1, .T. , .F. )
+cSinAna  := If(mv_par15 == 1,"A","S")
+lImpFil  := If(mv_par16 == 1, .T. , .F. )
+lImpEmp  := If(mv_par17 == 1, .T. , .F. )
+lImpNiv  := If(mv_par18 == 1, .T. , .F. )
+lUnicNV  := If(mv_par19 == 1, .T. , .F. )
+lImpTot  := If(mv_par20 == 1, .T. , .F. )
+cTipCC   := mv_par21
+cRefOco  := mv_par22
+nTpContr := mv_par23
+
+
+
+
+cDesOrdem:=If(nOrdem == 1,"  ORDEM: C.C. DO CADASTRO",If(nOrdem==2,"  ORDEM: MATRICULA",If(nOrdem==3,"  ORDEM: NOME",If(nOrdem==4,"  C.C. DO MOVTO.","  C.CUSTO + NOME"))))
+If Semana # Space(2) .And.  Semana # "99"
+	cCabec := fRetPer( Semana,dDataRef )
+Else
+	cCabec := " / "+Upper(MesExtenso(Month(dDataRef)))+" DE "+STR(YEAR(dDataRef),4) + cDesOrdem
+Endif
+
+
+
+Titulo := "FOLHA "+If(nRelat==1,"DO ADIANTAMENTO ",Iif(nRelat==2,"DE PAGAMENTO ",If(nRelat==3,"DA 1a. PARCELA 13o SAL. ","DA 2a. PARCELA 13o SAL."))) + cCabec
+
+NewHead    := Nil
+
+cMesAnoRef := StrZero(Month(dDataRef),2) + StrZero(Year(dDataRef),4)
+
+RptStatus({|lEnd| GR040Imp(@lEnd,wnRel,cString,cMesAnoRef,nTpContr, .F. )},Capital(Titulo))
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+static function GR040Imp(lEnd,WnRel,cString,cMesAnoRef,nTpContr,lGeraLanc)
+
+Local cMapa       := 0
+Local nLaco       := 0
+Local nByte := 0
+Local aOrdBag     := {}
+Local cArqMov     := ""
+Local cMesArqRef
+Local dChkDtRef   := CTOD("01/"+Left(cMesAnoRef,2)+"/"+Right(cMesAnoRef,4),"DDMMYY")
+Local nQ
+
+
+
+
+Private cMascCus  := GetMv("MV_MASCCUS")
+Private cCalcInf  := GetMv("MV_CALCINF")
+Private cEncInss  := GetMv("MV_ENCINSS",,"N")
+Private cQuebFun  := GetMv("MV_QUEBFUN",,"S")
+Private cIRefSem  := GetMv("MV_IREFSEM",,"S")
+Private aNiveis   := {}
+Private nDed      := 0.00
+Private aCodFol   := {}
+Private	cTpC      := ""
+Private	cTpC1     := ""
+Private aInssEmp[24][2]
+Private aEmpP     := {}
+Private aEmpD     := {}
+Private aEmpB     := {}
+Private aFilP     := {}
+Private aFilD     := {}
+Private aFilB     := {}
+Private aCcP      := {}
+Private aCcD      := {}
+Private aCcB      := {}
+
+Private cContribuicao := cContrProAuto := ""
+Private cAnoMesRef    := Right(cMesAnoRef,4) + Left(cMesAnoRef,2)
+Private cAliasMov     := ""
+
+
+
+
+
+Private lGeraSRZ := lGeraLanc
+If cPaisLoc == "URU"
+	Private cCCCuota
+Endif
+
+
+
+dbSelectArea( "SRZ" )
+If cEncInss == "S" .and.  Type("SRZ->RZ_MAT") == "U"
+	AVISO("Aviso","Quando o parametro MV_ENCINSS estiver com 'S' e necessario a criacao do campo RZ_MAT no arquivo SRZ",{"Enter"} )
+   return
+Endif
+If cPaisLoc $ "URU|ARG|PAR"
+	If nRelat == 3
+		cMesArqRef := "13" + Right(cMesAnoRef,4)
+	ElseIf nRelat == 4
+		cMesArqRef := "23" + Right(cMesAnoRef,4)
+	Else
+		cMesArqRef := cMesAnoRef
+	Endif
+Else
+	If nRelat == 4
+		cMesArqRef := "13" + Right(cMesAnoRef,4)
+	Else
+		cMesArqRef := cMesAnoRef
+	Endif
+Endif
+
+
+
+
+If !OpenSrc( cMesArqRef, @cAliasMov, @aOrdBag, @cArqMov, dChkDtRef, lGeraSRZ )
+	Return .f. 
+Endif
+
+
+
+
+If lImpNiv
+
+	aNiveis:= MontaMasc(cMascCus)
+
+
+	For nQ = 1 to Len(aNiveis)
+		cQ := STR(NQ,1)
+		Private aCcP&cQ := {}
+		Private aCcD&cQ := {}
+		Private aCcB&cQ := {}
+		cCcAnt&cQ       := ""
+
+		nCnor&cQ := nCafa&cQ := nCdem&cQ := nCfer&cQ := 0
+		nCexc&cQ := nCtra&cQ := nCadm&cQ := nCtot&cQ := 0
+	next
+Endif
+
+If cPaisLoc == "URU" .And. nTpContr == 3
+
+
+
+	cTpC  := " *12"
+	cTpC1 := " *12"
+	fImpGerFol(lEnd,cAnoMesRef)
+Else
+
+
+
+	If nTpContr == 1 .Or.  nTpContr == 3
+		cTpC  := "1"
+		cTpC1 := " *1"
+		fImpGerFol(lEnd,cAnoMesRef)
+	EndIf
+
+
+
+	If nTpContr == 2 .Or.  nTpContr == 3
+		cTpC  := "2"
+		cTpC1 := "2"
+		fImpGerFol(lEnd,cAnoMesRef)
+	EndIf
+Endif
+
+
+
+If !Empty( cAliasMov )
+	fFimArqMov( cAliasMov , aOrdBag , cArqMov )
+EndIf
+
+
+
+
+dbSelectArea("SRC")
+dbSetOrder(1)
+dbSelectArea("SRI")
+dbSetOrder(1)
+dbSelectArea("SRA")
+DbClearFilter()
+dbSetOrder(1)
+
+
+
+If !lGeraSRZ
+
+	Li := 58
+	Impr("","F")
+	Set( 20, "SCREEN" )
+	If aReturn[5] = 1
+		Set( 24, "" )
+		dbCommitAll()
+		ourspool(wnrel)
+	Endif
+	MS_FLUSH()
+EndIf
+
+Return .T. 
+
+
+Static Function fSoma(aMatriz,cArq,cCod,nValor)
+
+
+
+
+
+Local nRet
+Local nVal1 := nVal2 := nVal3 := 0
+
+If	cCod == Nil
+	If	cArq == "C"
+		cCod := SRC->RC_PD
+	Elseif cArq == "I"
+		cCod := SRI->RI_PD
+	Endif
+Endif
+
+If nValor == Nil
+	If	cArq == "C"
+		nValor := SRC->RC_VALOR
+	Elseif cArq == "I"
+		nValor := SRI->RI_VALOR
+	Endif
+Endif
+
+If	cArq == "C"
+	nVal1 := If(SRC->RC_QTDSEM > 0 .And.  cIRefSem == "S", SRC->RC_QTDSEM, SRC->RC_HORAS)
+	nVal2 := nValor
+	nVal3 := SRC->RC_PARCELA
+Elseif cArq == "I"
+	nVal1 := If(SRI->RI_QTDSEM > 0, SRI->RI_QTDSEM, SRI->RI_HORAS)
+	nVal2 := nValor
+	nVal3 := 0
+Endif
+
+nRet := Ascan( aMatriz,{|X| x[1] == cCod } )
+If	nRet == 0
+	Aadd (aMatriz,{cCod,nVal1,nVal2,nVal3,1,"",""})
+Else
+	aMatriz[nRet,2] += nVal1
+	aMatriz[nRet,3] += nVal2
+	aMatriz[nRet,4] += nVal3
+	aMatriz[nRet,5] ++
+Endif
+Return Nil
+
+
+Static Function fTestaTotal()
+
+Local cCusto
+Local nQ
+
+cFilAnterior := SRA->RA_FILIAL
+If nOrdem # 4
+	cCcAnt := SRA->RA_CC
+	dbSelectArea( "SRA" )
+	dbSkip()
+Else
+	If nRelat == 4 .or.  If(cPaisLoc $ "URU|ARG|PAR",nRelat==3, .F. )
+		dbSelectArea("SRI")
+	Else
+		dbSelectArea( "SRC" )
+	EndIf
+	cCcAnt := cCcto
+Endif
+
+If lImpNiv .And.  Len(aNiveis) > 0
+	For nQ = 1 TO Len(aNiveis)
+		cQ        := Str(nQ,1)
+		cCcAnt&cQ := Subs(cCcAnt,1,aNiveis[nQ])
+	next
+Endif
+
+If Eof() .Or.  &cInicio > cFim
+
+	cCusto := SRC->RC_CC
+	fImpCc()
+	fImpNiv(cCcAnt, .T. )
+	fImpFil()
+	fImpEmp()
+Elseif cFilAnterior # If (nOrdem # 4 ,SRA->RA_FILIAL,if(nRelat==4 , SRI->RI_FILIAL, SRC->RC_FILIAL))
+	fImpCc()
+	fImpNiv(cCcAnt, .T. )
+	fImpFil()
+Elseif cCcAnt # If (nOrdem # 4 ,SRA->RA_CC,if(nRelat==4 , SRI->RI_CC, SRC->RC_CC)) .And.  !Eof()
+	cCusto := SRC->RC_CC
+	fImpCc()
+	fImpNiv(cCusto, .F. )
+Endif
+
+If nOrdem # 4
+	dbSelectArea("SRA")
+Else
+	If nRelat == 4 .or.  If(cPaisLoc $ "URU|ARG|PAR",nRelat==3, .F. )
+		dbselectArea("SRI")
+	Else
+		dbSelectArea("SRC")
+	EndIf
+endif
+
+Return Nil
+
+
+Static Function fImpFun(aFunP,aFunD,aFunB)
+
+
+If	Len(aFunP) == 0 .And.  Len(aFunD) == 0 .And.  Len(aFunB) == 0
+	Return Nil
+Endif
+
+
+
+If cEncInss == "N" .And.  cPaisLoc == "BRA"
+   fCalcAci(aFunB,aFunP,SRA->RA_FILIAL)
+End
+
+If !lGeraSRZ .And.  !lImpTot
+	If cSinAna == "A"
+		fImprime(aFunP,aFunD,aFunB,1)
+	Endif
+EndIf
+
+If lGeraSRZ .and.  cEncInss == "S"
+	fGrava(aFunP,aFunD,aFunB,1,SRA->RA_MAT)
+Endif
+
+aFunP := {}
+aFunD := {}
+aFunB := {}
+Return Nil
+
+
+Static Function fImpCc()
+
+Local nValBas := 0.00
+Local nValAut := 0.00
+Local nValPro := 0.00
+Local nQ
+
+If (Len(aCcP) == 0 .And.  Len(aCcD) == 0 .And.  Len(aCcB) == 0)
+
+
+	aCcP := {}
+	aCcD := {}
+	aCcB := {}
+	nCnor := nCafa := nCdem := nCfer := nCexc := nCtra := nCtot := nCinss := cCadm := 0
+
+	Return Nil
+Endif
+
+
+
+
+
+If cPaisLoc == "BRA"
+	fCalcCompl("2",cCcAnt, .F. ,nOrdem)
+Endif
+
+if cEncInss == "N" .And.  cPaisLoc == "BRA"
+	If nOrdem == 1 .Or.  nOrdem == 4 .Or.  nOrdem == 5
+     	fCalcInss("2",cFilAnterior,cCcAnt)
+	Endif
+Endif
+
+If lImpNiv .And.  Len(aNiveis) > 0
+	For nQ:=1 To Len(aNiveis)
+		cQ := Str(nQ,1)
+		aEval(aCcP , { |X| fSomaNiv(aCcP&cQ,x[1],x[2],x[3],x[4],x[5]) } )
+		aEval(aCcD , { |X| fSomaNiv(aCcD&cQ,x[1],x[2],x[3],x[4],x[5]) } )
+		aEval(aCcB , { |X| fSomaNiv(aCcB&cQ,x[1],x[2],x[3],x[4],x[5]) } )
+		nCnor&cQ  += nCnor
+		nCafa&cQ  += nCafa
+		nCdem&cQ  += nCdem
+		nCfer&cQ  += nCfer
+		nCexc&cQ  += nCexc
+		nCtra&cQ  += nCtra
+		nCtot&cQ  += nCtot
+		nCadm&cQ  += nCadm
+	next
+Endif
+If cPaisLoc == "URU"
+
+
+	If aScan(aCcP,{|x| x[1] $ aCodFol[31,1]+"*"+aCodFol[32,1]+"*"+aCodFol[72,1]}) > 0
+		LocBSEUru(@aCcB)
+	Endif
+Endif
+
+If lGeraSRZ
+	fGrava(aCcP,aCcD,aCcB,2,"zzzzzz")
+Else
+	If !lUnicNV .And.  !lImpTot
+		If nOrdem == 1 .Or.  nOrdem == 4 .Or.  nOrdem == 5
+			fImprime(aCcP,aCcD,aCcB,2)
+		Endif
+	Endif
+EndIf
+aCcP := {}
+aCcD := {}
+aCcB := {}
+nCnor := nCafa := nCdem := nCfer := nCexc := nCtra := nCtot := nCinss := nCadm := 0
+Return Nil
+
+
+Static Function fImpNiv(cCusto,lGeral)
+
+Local nQ
+
+If nOrdem == 1 .Or.  nOrdem == 4 .Or.  nOrdem == 5
+	If !lGeraSRZ .And.  lImpNiv .And.  Len(aNiveis) > 0
+		For nQ := Len(aNiveis) to 1 Step -1
+			cQ := Str(nQ,1)
+
+			If Subs(cCusto,1,aNiveis[nQ]) # cCcAnt&cQ .Or.  lGeral
+				If (Len(aCcP&cQ) # 0 .Or.  Len(aCcD&cQ) # 0 .Or.  Len(aCcB&cQ) # 0)
+					fImprime(aCcP&cQ,aCcD&cQ,aCcB&cQ,5,cCcAnt&cQ,cQ)
+					aCcP&cQ   := {}
+					aCcD&cQ   := {}
+					aCcB&cQ   := {}
+					nCnor&cQ  := 0
+					nCafa&cQ  := 0
+					nCdem&cQ  := 0
+					nCfer&cQ  := 0
+					nCexc&cQ  := 0
+					nCtra&cQ  := 0
+					nCtot&cQ  := 0
+					nCadm&cQ  := 0
+				Endif
+			Endif
+		next
+	Endif
+Endif
+
+Return Nil
+
+
+Static Function fImpFil()
+
+If	Len(aFilP) == 0 .And.  Len(aFilD) == 0 .And.  Len(aFilB) == 0
+	Return Nil
+Endif
+
+
+
+
+
+If cPaisLoc == "BRA"
+	fCalcCompl("1","", .T. ,nOrdem)
+Endif
+
+if cEncInss == "N" .And.  cPaisLoc == "BRA"
+
+	If nOrdem # 1 .And.  nOrdem # 4 .And.  nOrdem # 5
+		fCalcInss("1",cFilAnterior)
+	Endif
+Endif
+If cPaisLoc == "URU"
+	LocCMcUru("1")
+Endif
+If lGeraSRZ
+	fGrava(aFilP,aFilD,aFilB,3,"zzzzzz")
+Else
+	If lImpFil
+		fImprime(aFilP,aFilD,aFilB,3)
+	Endif
+EndIf
+aFilP := {}
+aFilD := {}
+aFilB := {}
+nFnor := nFafa := nFdem := nFfer := nFexc := nFtra := nFtot := nFinss := nFAdm := 0
+Return Nil
+
+
+Static Function fImpEmp()
+
+If Len(aEmpP) == 0 .And.  Len(aEmpD) == 0 .And.  Len(aEmpB) == 0
+	Return Nil
+Endif
+If cPaisLoc == "URU"
+	LocCMcUru("1")
+Endif
+If lGeraSRZ
+	fGrava(aEmpP,aEmpD,aEmpB,4,"zzzzzz")
+Else
+	If lImpEmp
+		fImprime(aEmpP,aEmpD,aEmpB,4)
+	Endif
+EndIf
+aEmpP := {}
+aEmpD := {}
+aEmpB := {}
+nEnor := nEafa := nEdem := nEfer := nEexc := nEtra := nEtot := nEinss := 0
+nFuncs := 0
+Return Nil
+
+
+Static Function fImprime(aProv,aDesc,aBase,nTipo,cCt,cN)
+
+
+
+
+
+
+Local nMaximo
+Local nConta,nCon
+Local nTVP := nTVD := nLIQ := 0
+Local nTHP := nTHD := 0
+Local cFil,cCc,cPd,nHrs,nVal,nOco
+Local cCodFunc	:= ""
+Local cDescFunc	:= ""
+
+Private cNv := cN
+
+aProv := ASort (aProv,,,{|x,y| x[1] < y[1] })
+aDesc := ASort (aDesc,,,{|x,y| x[1] < y[1] })
+aBase := ASort (aBase,,,{|x,y| x[1] < y[1] })
+
+nMaximo:= MAX(MAX(Len(aProv),Len(aDesc)),Len(aBase))
+If	nTipo == 1
+	If cQuebFun == "S"
+	    If Li + nMaximo + 6 >= 58
+			Impr("","P")
+		EndIf
+	Endif
+Elseif nTipo == 2
+	If lSalta
+		Impr("","P")
+	Endif
+Else
+	Impr("","P")
+Endif
+
+If cPaisLoc == "URU"
+	WCabec1 := "Empresa: "+aInfo[3]+" "+If(nTipo#4,"Fil.: "+cFilAnterior+" - "+aInfo[1],Space(26))+Space(23)
+Else
+	WCabec1 := "Empresa: "+aInfo[3]+" "+If(nTipo#4,"Fil.: "+cFilAnterior+" - "+aInfo[1],Space(26))+Space(23)+" Contrato do Tipo : "+If(cTpC$" *1","Indeterminado","Determinado")
+Endif
+If nTipo == 1
+
+
+
+
+	fBuscaFunc(dDataRef,@cCodFunc, @cDescFunc )
+
+	DET:= ALLTRIM(" C.CUSTO: ")
+	If cTipCC == 1
+		Det:= Det + If (nOrdem # 4,Subs(SRA->RA_CC+Space(20),1,20),Subs(cCcto+Space(20),1,20))
+	ElseIf cTipCC == 2
+		Det:= Det + DescCc(If(nOrdem # 4,SRA->RA_CC,cCcto),cFilAnterior,18)
+	ElseIf cTipCC == 3
+		Det:= Det + AllTrim(Subs(If(nOrdem # 4,SRA->RA_CC,cCcto)+Space(20),1,20))+"-"+DescCc(If(nOrdem # 4,SRA->RA_CC,cCcto),cFilAnterior,20)
+	Endif
+
+	Det:= Det+" MAT.: "+SRA->RA_MAT+" NOME: "+Subs(SRA->RA_NOME,1,30)+	      " FUNCAO: " + cCodFunc + " " + cDescFunc
+
+Elseif nTipo == 2
+	DET:= "Filial: "+cFilAnterior+" C.CUSTO: "+cCcAnt+DescCc(cCcAnt,cFilAnterior)
+Elseif nTipo == 3
+	DET:= "Filial: "+cFilAnterior+" - "+aInfo[1]
+Elseif nTipo == 4
+	DET:= "Empresa: "+aInfo[3]
+Elseif nTipo == 5
+	If cCt # Nil
+		DET:= "Filial: "+cFilAnterior+" C.CUSTO: "+cCt+" - "+DescCc(cCt,cFilAnterior)
+	Else
+		DET:= "Filial: "+cFilAnterior+" C.CUSTO: "+cCcAnt+"-"+DescCc(cCcAnt,cFilAnterior)
+	Endif
+Endif
+IMPR(DET,"C")
+
+If	nTipo == 1
+
+	If Type("SRA->RA_NOMECOM") # "U" .And.  ! Empty(SRA->RA_NOMECOM)
+		Det := 	"NOME DA EMPRESA : "+" "+SRA->RA_NOMECOM
+		IMPR(DET,"C")
+	Endif
+	DET:= "DT.ADM.:"+Dtoc(SRA->RA_ADMISSA)+"  CATEG.: "+fDesc("SX5","28"+SRA->RA_CATFUNC,"X5DESCRI()",12,SRA->RA_FILIAL)+" "
+	If !Empty( cAliasMov )
+		nValSal := 0
+		nValSal := fBuscaSal(dDataRef,,, .f. )
+		If nValSal ==0
+			nValSal := SRA->RA_SALARIO
+		EndIf
+	Else
+		nValSal := SRA->RA_SALARIO
+	EndIf
+	DET+= "SAL.: "+TRANSFORM(nValSal,"@E 999,999,999.99")+"  DEP.I.R.: "
+	DET+= SRA->RA_DEPIR+"  DEP.SAL.FAM.: "+SRA->RA_DEPSF+Iif(nRelat<4,"  PERC.ADTO: "+StrZero(SRA->RA_PERCADT,3) + " %","")+" HR.MES: "
+	DET+= STR(SRA->RA_HRSMES,6,2)
+Else
+	Det:=" "
+Endif
+IMPR(DET,"C")
+DET:= SPACE(15)+"P R O V E N T O S"+SPACE(30)+"D E S C O N T O S"+SPACE(30)+"B A S E S"
+IMPR(DET,"C")
+
+If cRefOco == 2 .And.  cSinAna == "S"
+	Det := "COD DESCRICAO         OCOR.          VALOR PC|"
+	Det += space(1)+"COD DESCRICAO         OCOR.          VALOR PC|"
+	Det += space(1)+"COD DESCRICAO              VALOR OCOR."
+Else
+	Det := "COD DESCRICAO           REF.          VALOR PC|"
+	Det += space(1)+"COD DESCRICAO           REF.          VALOR PC|"
+	Det += space(1)+"COD DESCRICAO                VALOR"
+Endif
+
+IMPR(DET,"C")
+
+If cRefOco == 2 .And.  cSinAna == "S"
+
+	For nConta :=1 TO nMaximo
+
+		Det:= If (nConta > Len(aProv),Space(45),aProv[nConta,1]+" "+Left(DescPd(aProv[nConta,1],If(nTipo = 1,SRA->RA_FILIAL,cFilAnterior)),14)+" "+ Transform(aProv[nConta,5],"99999999")+" "+Transform(aProv[nConta,3],"@E 999,999,999.99")+" "+StrZero(aProv[nConta,4],2))+"| "
+
+		Det +=If (nConta > Len(aDesc),Space(45),aDesc[nConta,1]+" "+Left(DescPd(aDesc[nConta,1],If(nTipo = 1,SRA->RA_FILIAL,cFilAnterior)),14)+" "+ Transform(aDesc[nConta,5],"99999999")+" "+Transform(aDesc[nConta,3],"@E 999,999,999.99")+" "+StrZero(aDesc[nConta,4],2))+"| "
+
+		Det +=If (nConta > Len(aBase),Space(36),aBase[nConta,1]+" "+Left(DescPd(aBase[nConta,1],If(nTipo = 1,SRA->RA_FILIAL,cFilAnterior)),14)+" "+ Transform(aBase[nConta,3],"@E 99,999,999.99")+" "+Transform(aBase[nConta,5],"@E 99999"))
+		Impr(Det,"C")
+	next
+
+Else
+
+	For nConta :=1 TO nMaximo
+
+		Det:= If (nConta > Len(aProv),Space(46),aProv[nConta,1]+" "+Left(DescPd(aProv[nConta,1],If(nTipo = 1,SRA->RA_FILIAL,cFilAnterior)),14)+" "+ Transform(aProv[nConta,2],"999999.99")+" "+Transform(aProv[nConta,3],"@E 999,999,999.99")+" "+StrZero(aProv[nConta,4],2))+"| "
+
+		Det +=If (nConta > Len(aDesc),Space(46),aDesc[nConta,1]+" "+Left(DescPd(aDesc[nConta,1],If(nTipo = 1,SRA->RA_FILIAL,cFilAnterior)),14)+" "+ Transform(aDesc[nConta,2],"999999.99")+" "+Transform(aDesc[nConta,3],"@E 999,999,999.99")+" "+StrZero(aDesc[nConta,4],2))+"| "
+
+		Det +=If (nConta > Len(aBase),Space(37),aBase[nConta,1]+" "+Left(DescPd(aBase[nConta,1],If(nTipo = 1,SRA->RA_FILIAL,cFilAnterior)),14)+"  "+ Transform(aBase[nConta,3],"@E 999,999,999.99"))
+		Impr(Det,"C")
+	next
+
+Endif
+
+AeVal(aProv,{ |X| nTHP += X[2]})
+AeVal(aDesc,{ |X| nTHD += X[2]})
+AeVal(aProv,{ |X| nTVP += X[3]})
+AeVal(aDesc,{ |X| nTVD += X[3]})
+
+nLIQ := nTVP - nTVD
+DET  := REPLICATE("-",132)
+IMPR(DET,"C")
+
+
+
+DET :="TOTAIS ->"+If(cRefOco == 2 .and.  cSinAna == "S",SPACE(5) ,SPACE(06))             +TRANSFORM(nTHP,"9999999999.99")+" "+TRANSFORM(nTVP,"@E 999,999,999.99")+      SPACE(20)                                                                       +TRANSFORM(nTHD,"9999999999.99")+" "+TRANSFORM(nTVD,"@E 999,999,999.99")+ If(cRefOco ==2 .and.  cSinAna == "S" ,SPACE(09),SPACE(12) )+"SALARIO LIQ."+" "+TRANSFORM(nLIQ,"@E 999,999,999.99")
+IMPR(DET,"C")
+
+DET:=REPLICATE("-",132)
+IMPR(DET,"C")
+
+If nTipo # 1
+	Det:="Sit.Normal: "+Strzero(If(nTipo==2,nCnor,If(nTipo==3,nFnor,If (nTipo==4,nEnor,nCnor&cNv))),5)
+	Det+=" Admitidos:"+Strzero(If(nTipo==2,nCadm,If(nTipo==3,nFadm,If (nTipo==4,nEadm,nCadm&cNv))),5)
+	Det+=" Afastados: "+Strzero(If(nTipo==2,nCafa,If(nTipo==3,nFafa,If (nTipo==4,nEafa,nCafa&cNv))),5)
+	Det+=" Demitidos:"+Strzero(If(nTipo==2,nCdem,If(nTipo==3,nFdem,If (nTipo==4,nEdem,nCdem&cNv))),5)
+	Det+=" Ferias:"+Strzero(If(nTipo==2,nCfer,If(nTipo==3,nFfer,If (nTipo==4,nEfer,nCfer&cNv))),5)
+	Det+=" Transferidos:"+Strzero(If(nTipo==2,nCtra,If(nTipo==3,nFtra,If (nTipo==4,nEtra,nCtra&cNv))),5)
+	Det+=" Outros C.Custo:"+Strzero(If(nTipo==2,nCexc,If(nTipo==3,nFexc,If (nTipo==4,nEexc,nCexc&cNv))),5)
+	Det+=" Total:"+Strzero(If(nTipo==2,nCtot,If(nTipo==3,nFtot,If (nTipo==4,nEtot,nCtot&cNv))),5)
+
+	Impr (Det,"C")
+	IMPR(REPL("=",132),"C")
+	If nTipo # 2 .Or.  (nTipo == 2 .And.  lSalta)
+		Impr("","P")
+	Else
+		Impr("","C")
+	Endif
+Endif
+
+Return Nil
+
+
+Static Function fGrava(aProv,aDesc,aBase,nTipo,cMat)
+
+Local  nMaximo
+Local  nConta,nCon
+Local lTemItem		:= SRZ->( FieldPos( "RZ_ITEM" ) # 0 )
+Local lTemClVl		:= SRZ->( FieldPos( "RZ_CLVL" ) # 0 )
+Private aArray		:={aProv,aDesc,aBase}
+Private nTpGravSRZ:= nTipo
+
+
+
+
+
+
+If ExistBlock("GP040SRZ")
+	EXECBLOCK("GP040SRZ", .F. , .F. )
+EndIf
+
+nMaximo:= MAX(MAX(Len(aArray[1]),Len(aArray[2])),Len(aArray[3]))
+
+FOR nConta :=1 TO nMaximo
+	dbSelectArea( "SRZ" )
+
+	If nTipo == 1
+		M->RZ_FILIAL := cFilAnterior
+		M->RZ_CC     := cCcto
+	Elseif nTipo == 2
+		M->RZ_FILIAL := cFilAnterior
+		M->RZ_CC     := cCcAnt
+	Elseif nTipo == 3
+		M->RZ_FILIAL := cFilAnterior
+		M->RZ_CC     := "zzzzzzzzz"
+	Elseif nTipo == 4
+		M->RZ_FILIAL := "zz"
+		M->RZ_CC     := "zzzzzzzzz"
+	Endif
+
+	For nCon := 1 To 3
+		If nConta <= Len(aArray[nCon])
+			If nTipo == 4
+
+
+
+
+
+				If ! dbSeek(M->RZ_FILIAL + M->RZ_CC + aArray[nCon,nConta,1] + cTpC )
+					RecLock("SRZ", .T. , .T. )
+				Else
+					RecLock("SRZ", .F. , .T. )
+				Endif
+			Else
+				RecLock("SRZ", .T. )
+			Endif
+			SRZ->RZ_FILIAL  := M->RZ_FILIAL
+         If cPaisLoc == "URU" .And.  aArray[nCon,nConta,1]== aCodFol[312,1]
+         	SRZ->RZ_CC		:= cCCCuota
+         Else
+				SRZ->RZ_CC      := M->RZ_CC
+			Endif
+			SRZ->RZ_PD      := aArray[nCon,nConta,1]
+			SRZ->RZ_HRS     := aArray[nCon,nConta,2]
+			SRZ->RZ_VAL     := aArray[nCon,nConta,3]
+			SRZ->RZ_OCORREN := aArray[nCon,nConta,5]
+			SRZ->RZ_TPC     := cTpC
+			SRZ->RZ_TIPO    := If(nRelat==4,"13","FL")
+			If Type("SRZ->RZ_MAT") # "U"
+				SRZ->RZ_MAT     := cMat
+			Endif
+			If cPaisLoc == "DOM"
+				SRZ->RZ_SEMANA := cSemana
+			Endif
+			If lTemItem
+				SRZ->RZ_ITEM	:= aArray[nCon,nConta,6]
+			Endif
+			If lTemClVl
+				SRZ->RZ_CLVL	:= aArray[nCon,nConta,7]
+			Endif
+
+			MsUnlock()
+		Endif
+	next
+next
+
+If nTipo <> 1
+	RecLock("SRZ", .T. )
+	If nTipo == 2
+		SRZ->RZ_FILIAL  := cFilAnterior
+		SRZ->RZ_CC      := cCcAnt
+		SRZ->RZ_OCORREN := nCinss
+	Elseif nTipo == 3
+		SRZ->RZ_FILIAL  := cFilAnterior
+		SRZ->RZ_CC      := "zzzzzzzzz"
+		SRZ->RZ_OCORREN := nFinss
+	Elseif nTipo == 4
+		SRZ->RZ_FILIAL  := "zz"
+		SRZ->RZ_CC      := "zzzzzzzzz"
+		SRZ->RZ_OCORREN := nEinss
+	Endif
+	SRZ->RZ_PD   := "zzz"
+	SRZ->RZ_TPC  := cTpC
+	SRZ->RZ_TIPO := If(nRelat==4,"13","FL")
+	If TYPE("SRZ->RZ_MAT") # "U"
+		SRZ->RZ_MAT  := cMat
+	Endif
+	If cPaisLoc == "DOM"
+		SRZ->RZ_SEMANA := cSemana
+	Endif
+	MsUnlock()
+Endif
+dbSelectArea( "SRA" )
+Return Nil
+
+
+Static Function fCalcInss(cTipo,cFil,cCusto)
+
+Local nValBas  := 0.00
+Local nValAut  := 0.00
+Local nValPro  := 0.00
+Local nValCus  := 0.00
+Local nPercPro := 0.00
+Local nPercAut := 0.00
+Local lCct     := If (cCusto # Nil, .T. , .F. )
+Local nPercFPAS:=0
+Local nBasePis := 0.00
+Local nValPis  := 0.00
+Local nPerc
+
+
+If lCct
+	dbSelectArea("SI3")
+	If ( cFil # Nil .And.  xFilial(Alias()) == "  " ) .Or.  cFil == Nil
+		cFil := xFilial(Alias())
+	Endif
+	nPercFPAS := 0
+	If dbSeek( cFil + cCusto )
+		nPercFPAS    := SI3->I3_PERFPAS / 100
+	Endif
+
+	If nPercFPAS > 0
+
+
+
+		nDed := 0
+		For nPerc = 9 TO 19
+			nDed += aInssEmp[nPerc,Val(cTpc)]
+		next
+
+		nDed += aInssEmp[22,Val(cTpc)]
+		nDed += aInssEmp[23,Val(cTpc)]
+		nDed += fP15Terc(cCusto,aGPSPer,"*")
+
+		nPercFPAS -= nDed
+	Endif
+
+Endif
+
+If cTipo == "1"
+	aEval(aFilB,{ |x| nValBas += If ( X[1]$ cContribuicao ,x[3],0.00) })
+Else
+	aEval(aCcB,{ |x| nValBas += If ( X[1]$ cContribuicao ,x[3],0.00) })
+EndIf
+
+If aCodfol[221,1] # Space(3)
+	If cTipo == "1"
+		aEval(aFilB,{ |x| nValPro += If ( X[1]$ aCodFol[221,1] ,x[3],0.00) })
+	else
+		aEval(aCcB,{ |x| nValPro += If ( X[1]$ aCodFol[221,1] ,x[3],0.00) })
+	EndIf
+	nPercPro := PosSrv( aCodFol[221,1],cFilAnterior,"RV_PERC") / 100
+	If nPercPro = 1.00 .Or.  (nPercPro = 0.00 .And.  aInssemp[1,Val(cTpc)] > 0.00)
+		nPercPro := 0.20
+	Endif
+	nValPro := Round(nValPro * nPercPro,2)
+Endif
+If aCodFol[225,1] # Space(3)
+	If cTipo == "1"
+		aEval(aFilB,{ |x| nValAut += If ( X[1]$ aCodfol[225,1] ,x[3],0.00) })
+	else
+		aEval(aCcB,{ |x| nValAut += If ( X[1]$ aCodfol[225,1] ,x[3],0.00) })
+	EndIf
+	nPercAut	 := PosSrv( aCodFol[225,1],cFilAnterior,"RV_PERC") / 100
+	If nPercAut = 1.00 .Or.  (nPercAut = 0.00 .And.  aInssemp[1,Val(cTpc)] > 0.00)
+		nPercAut := 0.20
+	Endif
+	nValAut := Round(nValAut * nPercAut,2)
+Endif
+
+If nValAut+nValPro > 0
+	fSomaInss(cTipo,aCodFol[148,1],nValAut+nValPro )
+Endif
+
+
+If aCodFol[229,1] # Space(3)
+	aEval(aCcP,{ |x| nBasePis += If ( PosSrv(X[1],cFilAnterior,"RV_PIS")=="S",x[3],0.00) })
+	aEval(aCcB,{ |x| nBasePis += If ( PosSrv(X[1],cFilAnterior,"RV_PIS")=="S" .and.  PosSrv(X[1],cFilAnterior,"RV_TIPOCOD")=="3",x[3],0.00) } )
+	aEval(aCcD,{ |x| nBasePis -= If ( PosSrv(X[1],cFilAnterior,"RV_PIS")=="S",x[3],0.00) })
+	If nBasePis > 0
+		nPercPis  := PosSrv( aCodFol[229,1],cFilAnterior,"RV_PERC") / 100
+		nValPis   := nBasePis * nPercPis
+	Endif
+
+	If nValPis > 0
+		fSomaInss(cTipo,aCodFol[223,1],nBasePis)
+		If aCodFol[229,1] # Space(3)
+			fSomaInss(cTipo,aCodFol[229,1],nValPis)
+		Endif
+	Endif
+Endif
+
+
+If nValBas > 0.00
+	fSomaInss(cTipo,aCodFol[148,1],Round(nValBas * aInssemp[1,Val(cTpc)],2) )
+	fSomaInss(cTipo,aCodFol[149,1],Round(nValBas * If (nPercFPAS > 0, nPercFPAS ,aInssemp[2,Val(cTpc)]),2)  )
+
+	fSomaInss(cTipo,aCodFol[204,1],Round(nValBas * (aInssemp[09,Val(cTpc)]+fP15Terc(cCusto,aGPSPer,aCodFol[204,1])),2)  )
+	fSomaInss(cTipo,aCodFol[184,1],Round(nValBas * (aInssemp[10,Val(cTpc)]+fP15Terc(cCusto,aGPSPer,aCodFol[184,1])),2) )
+	fSomaInss(cTipo,aCodFol[185,1],Round(nValBas * (aInssemp[11,Val(cTpc)]+fP15Terc(cCusto,aGPSPer,aCodFol[185,1])),2) )
+	fSomaInss(cTipo,aCodFol[186,1],Round(nValBas * (aInssemp[12,Val(cTpc)]+fP15Terc(cCusto,aGPSPer,aCodFol[186,1])),2) )
+	fSomaInss(cTipo,aCodFol[187,1],Round(nValBas * (aInssemp[13,Val(cTpc)]+fP15Terc(cCusto,aGPSPer,aCodFol[187,1])),2) )
+	fSomaInss(cTipo,aCodFol[188,1],Round(nValBas * (aInssemp[14,Val(cTpc)]+fP15Terc(cCusto,aGPSPer,aCodFol[188,1])),2) )
+	fSomaInss(cTipo,aCodFol[189,1],Round(nValBas * (aInssemp[15,Val(cTpc)]+fP15Terc(cCusto,aGPSPer,aCodFol[189,1])),2) )
+	fSomaInss(cTipo,aCodFol[190,1],Round(nValBas * (aInssemp[16,Val(cTpc)]+fP15Terc(cCusto,aGPSPer,aCodFol[190,1])),2) )
+	fSomaInss(cTipo,aCodFol[191,1],Round(nValBas * (aInssemp[17,Val(cTpc)]+fP15Terc(cCusto,aGPSPer,aCodFol[191,1])),2) )
+	fSomaInss(cTipo,aCodFol[192,1],Round(nValBas * (aInssemp[18,Val(cTpc)]+fP15Terc(cCusto,aGPSPer,aCodFol[192,1])),2) )
+	fSomaInss(cTipo,aCodFol[193,1],Round(nValBas * (aInssemp[19,Val(cTpc)]+fP15Terc(cCusto,aGPSPer,aCodFol[193,1])),2) )
+	fSomaInss(cTipo,aCodFol[200,1],Round(nValBas * (aInssemp[22,Val(cTpc)]+fP15Terc(cCusto,aGPSPer,aCodFol[200,1])),2) )
+	fSomaInss(cTipo,aCodFol[201,1],Round(nValBas * (aInssemp[23,Val(cTpc)]+fP15Terc(cCusto,aGPSPer,aCodFol[201,1])),2) )
+Endif
+
+
+aEval(aCcP,{ |x| nValCus += If ( PosSrv( x[1],cFilAnterior,"RV_CUSTO")="S",x[3],0.00) })
+aEval(aCcD,{ |x| nValCus -= If ( PosSrv( x[1],cFilAnterior,"RV_CUSTO")="S",x[3],0.00) })
+aEval(aCcB,{ |x| nValCus += If ( PosSrv( x[1],cFilAnterior,"RV_CUSTO")="S",x[3],0.00) })
+
+
+If nValCus > 0.00
+	fSomaInss(cTipo,aCodFol[194,1],nValCus * aInssemp[6,Val(cTpc)] )
+	fSomaInss(cTipo,aCodFol[195,1],nValCus * aInssemp[5,Val(cTpc)] )
+	fSomaInss(cTipo,aCodFol[196,1],nValCus * aInssemp[20,Val(cTpc)] )
+Endif
+Return
+
+
+Static Function fSomaInss(cTipo,cCod,nVal2)
+
+If cCod # Space(3) .And.  nVal2 # 0
+	If cTipo = "2"
+
+		nRet := aScan( aCcB,{|X| x[1] == cCod } )
+		If nRet == 0
+			Aadd(aCcB,{cCod,0.00,nVal2,0.00,1})
+		Else
+			aCcB[nRet,3] += nVal2
+			aCcB[nRet,5] ++
+		Endif
+	Endif
+	If cTipo = "2" .Or.  cTipo = "1"
+
+		nRet := aScan( aFilB,{|X| x[1] == cCod } )
+		If nRet == 0
+			Aadd(aFilB,{cCod,0.00,nVal2,0.00,1})
+		Else
+			aFilB[nRet,3] += nVal2
+			aFilB[nRet,5] ++
+		Endif
+
+		nRet := aScan( aEmpB,{|X| x[1] == cCod } )
+		If nRet == 0
+			Aadd(aEmpB,{cCod,0.00,nVal2,0.00,1})
+		Else
+			aEmpB[nRet,3] += nVal2
+			aEmpB[nRet,5] ++
+		Endif
+	Endif
+Endif
+Return
+
+
+static function fSomaNiv(aMatriz,cVerba,nHorCc,nValCc,nParCc,nQtdCc)
+
+
+
+
+Local nRet
+nRet := Ascan( aMatriz,{|X| x[1] == cVerba } )
+If	nRet == 0
+	Aadd (aMatriz,{cVerba,nHorCc,nValCc,nParCc,nQtdCc})
+Else
+	aMatriz[nRet,2] += nHorCc
+	aMatriz[nRet,3] += nValCc
+	aMatriz[nRet,4] += nParCc
+	aMatriz[nRet,5] += nQtdCc
+Endif
+Return Nil
+
+
+
+
+
+static function fArquivoRC()
+
+Local MvRet,ni
+Local nOpcao := 0, nOk := 2
+Local oDlg, oWnd, oListbox
+Local cVarq
+Local nPosLis := 1
+nLin1   := .5
+nCol1   := 2
+cFiltro := "RC*" + GetDBExtension()
+cPesq   := "SRC"
+cPath   := ""
+
+	Private aTables := {}
+	Private oOk   := LoadBitmap( GetResources(), "LBOK" )
+	Private oNo   := LoadBitmap( GetResources(), "LBNO" )
+
+
+
+
+
+
+
+MvRet:=Alltrim(ReadVar())
+
+
+	dbUseArea(.T., "TOPCONN","TOP_FILES" , "TOP" , if(.T. .or. .F., !.F., NIL),.F. )
+	nTables := 0
+	While !Eof()
+		If SubS(FNAMF1,1,4) # "TOP_" .AND.  SubS(FNAMF1,1,2) == "RC"
+			nTables++
+			If nTables < 4096
+				AADD(aTables,FNAMF1)
+			Else
+				Alert("Too many tables.","Attention")
+				Exit
+			Endif
+		Endif
+		dbSkip()
+	EndDo
+	dbCloseArea()
+	ASORT(aTables,,, { |x, y| x > y })
+	If Len(aTables) # 0
+		oDlg = MsDialog():New( 5, 5, 16, 39, "Selecione o Arquivo",,,.F.,,,,,,.F.,, ,.F. )
+
+		 oListBox := VAR := cVarQ := TWBrowse():New( nLin1, nCol1, 102, 60,{|| { ENABLE } },{ " ARQUIVOS "},, oDlg, ,,,,{|nRow,nCol,nFlags|(nOk:=1,oDlg:End())},,,,,,,.F.,,.F.,,.F.,,, )
+		oListBox:SetArray(aTables)
+		oListBox:bLine := { ||{aTables[oListBox:nAt]}}
+		 SButton():New( 068, 62,1,{||  (nOk:=1,nPosLis:=oListBox:nAt,oDlg:End())}, oDlg,.T.,,)
+		 SButton():New( 068, 90,2,{||  oDlg:End()}, oDlg,.T.,,)
+		oDlg:Activate( oDlg:bLClicked, oDlg:bMoved, oDlg:bPainted,.T.,,,, oDlg:bRClicked, )
+		If nOk == 1
+			&MvRet := aTables[nPosLis]
+		Else
+			&MvRet := SPACE(30)
+		EndIf
+		DeleteObject(oOk)
+		DeleteObject(oNo)
+	Else
+		Help(" " , 1 , "GPSARQM" )
+		&MvRet := SPACE(30)
+		Return .T. 
+	EndIf
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Return .T. 
+
+
+Static Function fCalcAci(aFunB,aFunP,cFil)
+
+Local nBasAci  := 0
+Local nValAci  := 0
+Local lPercSRA := .F. 
+
+
+nPercAci := aInssEmp[3,Val(cTpc)]
+If Type("SRA->RA_PERCSAT") # "U" .And.  SRA->RA_PERCSAT > 0
+	nPercAci := SRA->RA_PERCSAT / 100
+	lPercSRA := .T. 
+Else
+
+	dbSelectArea("SI3")
+	If ( cFil # Nil .And.  xFilial(Alias()) == "  " ) .Or.  cFil == Nil
+		cFil := xFilial(Alias())
+	Endif
+	If dbSeek( cFil + cCCto ) .And.  SI3->I3_PercAci > 0
+		nPercAci := SI3->I3_PercAci / 100
+	Endif
+Endif
+
+
+If SRA->RA_CATFUNC $ "P*A" .And.  lPercSRA
+	aEval(aFunP,{ |x| nBasAci += If ( X[1]$ cContrProAuto ,x[3],0.00) })
+Else
+	aEval(aFunB,{ |x| nBasAci += If ( X[1]$ cContribuicao ,x[3],0.00) })
+EndIf
+nValAci := Round(nBasAci * nPercAci,2)
+
+If nValAci # 0
+	fSoma(@aFunB,"C",aCodFol[150,1],nValAci)
+	fSoma(@aCcB ,"C",aCodFol[150,1],nValAci)
+	fSoma(@aFilB,"C",aCodFol[150,1],nValAci)
+	fSoma(@aEmpB,"C",aCodFol[150,1],nValAci)
+Endif
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+static function fBuscaSlr(nValSal,cAnoMesRef)
+Local cAlias := Alias()
+
+dbSelectArea("SR3")
+If dbSeek(SRA->RA_FILIAL + SRA->RA_MAT)
+
+	While !Eof() .And.  SR3->R3_FILIAL+SR3->R3_MAT == SRA->RA_FILIAL+SRA->RA_MAT .And.  MesAno(SR3->R3_DATA) <= cAnoMesRef
+		nValSal := SR3->R3_VALOR
+		dbSkip()
+	Enddo
+EndIf
+dbSelectArea(cAlias)
+Return Nil
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+static function fImpGerFol(lEnd,cAnoMesRef)
+Local lInssFun    := .F. 
+Local aFunP       := {}
+Local aFunD   	  := {}
+Local aFunB   	  := {}
+Local aCodBenef   := {}
+Local cBuscaSRA   := ""
+Local cBuscaSRI   := ""
+Local cAcessaSRA  := &("{ || " + ChkRH("GPER040","SRA","2") + "}")
+Local cAcessaSRC  := &("{ || " + ChkRH("GPER040","SRC","2") + "}")
+Local cAcessaSRI  := &("{ || " + ChkRH("GPER040","SRI","2") + "}")
+Local cTipAfas    := " "
+Local dDtAfas
+Local dDtRet
+Local dDtPesqAf
+Local lCotFun	   := .F. 
+
+Private aGPSVal := {}
+Private aGPSPer := {}
+
+dbSelectArea( "SRA" )
+dbGoTop()
+
+If nOrdem == 1
+	dbSetOrder( 2 )
+	dbSeek(cFilDe + cCcDe + cMatDe, .T. )
+	cInicio  := "SRA->RA_FILIAL + SRA->RA_CC + SRA->RA_MAT"
+	cFim     := cFilAte + cCcAte + cMatAte
+ElseIf nOrdem == 2
+	dbSetOrder( 1 )
+	dbSeek(cFilDe + cMatDe, .T. )
+	cInicio  := "SRA->RA_FILIAL + SRA->RA_MAT"
+	cFim     := cFilAte + cMatAte
+ElseIf nOrdem == 3
+	dbSetOrder( 3 )
+	dbSeek(cFilDe + cNomDe + cMatDe, .T. )
+	cInicio  := "SRA->RA_FILIAL + SRA->RA_NOME + SRA->RA_MAT"
+	cFim     := cFilAte + cNomAte + cMatAte
+ElseIf nOrdem == 4
+	If nRelat == 4 .or.  If(cPaisLoc $ "URU|ARG|PAR",nRelat==3, .F. )
+		dbSelectarea("SRI")
+		dbSetOrder(2)
+		dbSeek(cFilDe + cCcDe + cMatDe, .T. )
+		cInicio := "SRI->RI_FILIAL + SRI->RI_CC+ SRI->RI_MAT"
+		cFim    := cFilAte + cCcAte + cMatAte
+	Else
+		dbSelectArea("SRC")
+		dbSetOrder( 2 )
+		dbSeek(cFilDe + cCcDe + cMatDe, .T. )
+		cInicio  := "SRC->RC_FILIAL + SRC->RC_CC + SRC->RC_MAT"
+		cFim     := cFilAte + cCcAte + cMatAte
+	EndIf
+ElseIf nOrdem == 5
+	dbSetOrder( 8 )
+	dbSeek(cFilDe + cCcDe + cNomDe, .T. )
+	cInicio  := "SRA->RA_FILIAL + SRA->RA_CC + SRA->RA_NOME"
+	cFim     := cFilAte + cCcAte + cNomAte
+Endif
+
+dbSelectArea( "SRA" )
+
+
+
+If lGeraSRZ
+	ProcRegua(SRA->(RecCount()))
+Else
+	SetRegua(SRA->(RecCount()))
+EndIf
+
+cFilAnterior := Space(02)
+cCcAnt  	 := Space(09)
+
+nEnor := nEafa := nEdem := nEfer := nEexc := nEtra := nEtot := nEadm := 0
+nFnor := nFafa := nFdem := nFfer := nFexc := nFtra := nFtot := nFadm := 0
+nCnor := nCafa := nCdem := nCfer := nCexc := nCtra := nCtot := nCadm := 0
+nCinss := nFinss := nEinss := 0
+
+
+
+
+nFuncs 		:= 0
+aFuncsBSE	:=	{}
+If nOrdem # 4
+	dbSelectArea( "SRA" )
+Else
+	If nRelat ==4 .or.  If(cPaisLoc $ "URU|ARG|PAR",nRelat==3, .F. )
+		dbselectArea("SRI")
+	Else
+		dbSelectArea( "SRC" )
+	EndIf
+Endif
+
+While !EOF() .And.  &cInicio <= cFim
+
+
+
+	If lGeraSRZ
+		IncProc()
+	Else
+		IncRegua()
+	EndIf
+
+	If lEnd
+		PrintOut(_PROW()+1,0,cCancel,,)
+		Exit
+	Endif
+
+	If nOrdem == 4
+		dbSelectArea( "SRA" )
+		dbSetOrder(1)
+		If nrelat ==4.or. If(cPaisLoc $ "URU|ARG|PAR",nRelat==3, .F. )
+			dbSeek(SRI->RI_FILIAL + SRI->RI_MAT)
+			cCcto :=  SRI->RI_CC
+		else
+			dbSeek( SRC->RC_FILIAL + SRC->RC_MAT )
+			cCcto := SRC->RC_CC
+		endif
+
+
+		If Eof()
+			cCcto := " "
+			If nRelat == 4 .or.  If(cPaisLoc $ "URU|ARG|PAR",nRelat==3, .F. )
+				dbSelectArea("SRI")
+			Else
+				dbSelectArea("SRC")
+			EndIf
+			dbSkip()
+
+			fTestaTotal()
+			Loop
+		Endif
+
+	Else
+		cCcto := SRA->RA_CC
+	Endif
+
+
+
+
+	If SRA->RA_FILIAL # cFilAnterior
+		If cPaisloc == "BRA"
+
+
+
+			fGPSVal(SRA->RA_FILIAL,If(nRelat == 4,Left(cAnoMesRef,4)+"13",cAnoMesRef),@aGPSVal,cTpC)
+
+
+
+
+			fGPSVal(SRA->RA_FILIAL,"999999",@aGPSPer,cTpC)
+		Endif
+		If cFilAnterior # "  " .And.  nOrdem == 4
+			fImpFil()
+		Endif
+		If !FP_CODFOL(@aCodFol,Sra->Ra_Filial) .Or.  !fInfo(@aInfo,Sra->ra_Filial)
+			Exit
+		Endif
+		If cFilAnterior # "  " .And.  nOrdem # 4
+			fImpFil()
+		Endif
+		cFilAnterior := SRA->RA_FILIAL
+
+		If cPaisLoc == "BRA" .And.  !fInssEmp(SRA->RA_FILIAL,@aInssEmp)
+			Exit
+		Endif
+
+		cContribuicao := aCodFol[013,1]+"x"+aCodFol[014,1]+"x"+aCodFol[19,1]+"x"+aCodFol[20,1]+"x"+aCodFol[338,1]+"x"+aCodFol[399,1]
+		cContrProAuto := aCodFol[217,1]+"x"+aCodFol[218,1]+"x"+aCodFol[349,1]+"x"+aCodFol[352,1]
+
+	Endif
+
+
+
+
+
+	If ( SRA->RA_NOME < cNomDe ) .Or.  ( SRA->RA_NOME > cNomAte ) .Or.  ( SRA->RA_MAT < cMatDe ) .Or.  ( SRA->RA_MAT > cMatAte )
+		If nOrdem = 4
+			If nRelat == 4 .or.  If(cPaisLoc $ "URU|ARG|PAR",nRelat==3, .F. )
+				dbSelectArea("SRI")
+			Else
+				dbSelectArea("SRC")
+			EndIf
+			dbSkip()
+		Endif
+		fTestaTotal()
+		Loop
+	Endif
+
+
+
+	If (nOrdem # 4 .And.  ((SRA->RA_CC < cCcDe) .Or.  (SRA->RA_CC > cCcAte))) .Or.  (nOrdem == 4 .And.  nRelat  # 4 .And.  ((SRC->RC_CC < cCcDe) .Or.  (SRC->RC_CC > cCcAte))) .Or.  (nOrdem == 4 .And.  nRelat == 4 .And.  ((SRI->RI_CC < cCcDe) .Or.  (SRI->RI_CC > cCcAte)))
+		If nOrdem == 4
+			If nRelat == 4 .or.  If(cPaisLoc $ "URU|ARG|PAR",nRelat==3, .F. )
+				dbSelectArea("SRI")
+			Else
+				dbSelectArea("SRC")
+			EndIf
+			dbSkip()
+		Endif
+		fTestaTotal()
+		Loop
+	Endif
+
+
+
+
+	cTipAfas := " "
+	dDtAfas  := dDtRet := ctod("")
+	dDtPesqAf:= CTOD("01/" + Right(cAnoMesRef,2) + "/" + Left(cAnoMesRef,4),"DDMMYY")
+	fChkAfas(SRA->RA_FILIAL,SRA->RA_MAT,dDtPesqAf,@dDtAfas,@dDtRet,@cTipAfas)
+
+	If cTipAfas $"HIJKLMNSU234" .Or.  (!Empty(SRA->RA_DEMISSA) .And.  MesAno(SRA->RA_DEMISSA)<= MesAno(dDtPesqAf))
+		cTipAfas := "D"
+	Elseif cTipAfas $"OPQRXYV8W1"
+		cTipAfas := "A"
+	ElseIf cTipAfas == "F"
+		cTipAfas := "F"
+	Else
+		cTipAfas := " "
+	EndIf
+	If MesAno(dDtAfas) > MesAno(dDtPesqAf)
+		cTipAfas := " "
+	EndIf
+
+
+
+
+	If	!(cTipAfas $ cSit) .Or.  !(SRA->RA_CATFUNC $ cCat) .Or.  !(SRA->RA_TPCONTR$ cTpC1 )
+		If nOrdem == 4
+			If nrelat == 4 .or.  If(cPaisLoc $ "URU|ARG|PAR",nRelat==3, .F. )
+				dbSelectArea("SRI")
+			Else
+				dbSelectArea( "SRC" )
+			EndIf
+			dbSkip()
+		Endif
+		fTestaTotal()
+		Loop
+	Endif
+
+
+
+
+	If !(SRA->RA_FILIAL $ fValidFil()) .Or.  !Eval(cAcessaSRA)
+		If nOrdem == 4
+			If nrelat == 4 .or.  If(cPaisLoc $ "URU|ARG|PAR",nRelat==3, .F. )
+				dbSelectArea("SRI")
+			Else
+				dbSelectArea( "SRC" )
+			EndIf
+			dbSkip()
+		Endif
+		fTestaTotal()
+		Loop
+	EndIf
+
+
+
+
+	If nRelat == 1 .Or.  nRelat == 2 .Or.  If(!(cPaisLoc $ "URU|ARG|PAR"),nRelat == 3, .F. )
+		lInssFun := .F. 
+		lCotFun := .F. 
+		dbSelectArea( "SRC" )
+		If cCalcInf == "S"
+
+
+
+			If ! dbSeek(SRA->RA_FILIAL + SRA->RA_MAT + aCodFol[64,1] ) .And.  ! dbSeek(SRA->RA_FILIAL + SRA->RA_MAT + acodFol[65,1] ) .And.  ! dbSeek(SRA->RA_FILIAL + SRA->RA_MAT + acodFol[70,1] ) .And.  ! dbSeek(SRA->RA_FILIAL + SRA->RA_MAT + acodFol[125,1] )
+				fTestaTotal()
+				Loop
+			Else
+				dbSelectArea("SRC")
+				dbSeek( SRA->RA_FILIAL + SRA->RA_MAT )
+			Endif
+		ElseIf nOrdem # 4
+			dbSeek(SRA->RA_FILIAL + SRA->RA_MAT )
+		Endif
+
+
+
+
+		If nRelat == 3
+			fBusCadBenef(@aCodBenef, "131", {aCodfol[172,1]})
+		EndIf
+
+
+		While !Eof() .And.  (nOrdem # 4 .And.  SRC->RC_FILIAL+SRC->RC_MAT == SRA->RA_FILIAL+SRA->RA_MAT) .Or.  (nOrdem = 4 .And.  SRC->RC_FILIAL+SRC->RC_CC+SRC->RC_MAT == SRA->RA_FILIAL+cCCto+SRA->RA_MAT)
+			If	SRC->RC_SEMANA # Semana .And.  Semana # "99"
+				dbSkip()
+				Loop
+			Endif
+
+			If !Eval(cAcessaSRC)
+				dbSkip()
+				Loop
+			EndIf
+
+
+
+
+
+			If	(nRelat == 1) .And.  (SRC->RC_PD == aCodFol[7,1] .Or.  SRC->RC_PD == aCodFol[8,1])
+				cCodInv := If(SRC->RC_PD == aCodFol[7,1],aCodfol[6,1],aCodFol[8,1])
+				fSoma(@aFunP,"C",cCodInv)
+				fSoma(@aCcP ,"C",cCodInv)
+				fSoma(@aFilP,"C",cCodInv)
+				fSoma(@aEmpP,"C",cCodInv)
+
+
+
+			ElseIf (nRelat == 1) .And.  (SRC->RC_PD == aCodFol[12,1])
+				cCodInv := aCodFol[9,1]
+				fSoma(@aFunD,"C",cCodInv)
+				fSoma(@aCcD ,"C",cCodInv)
+				fSoma(@aFilD,"C",cCodInv)
+				fSoma(@aEmpD,"C",cCodInv)
+			ElseIf PosSrv(SRC->RC_PD,SRA->RA_FILIAL,"RV_TIPOCOD") == "1"
+				If nRelat == 2 .Or.  (nRelat == 1 .And.  PosSrv(SRC->RC_PD,SRA->RA_FILIAL,"RV_ADIANTA") == "S")
+					fSoma(@aFunP,"C")
+					fSoma(@aCcP ,"C")
+					fSoma(@aFilP,"C")
+					fSoma(@aEmpP,"C")
+				Endif
+				If (nRelat == 3) .And.  (SRC->RC_PD == aCodFol[022,1])
+					fSoma(@aFunP,"C")
+					fSoma(@aCcP ,"C")
+					fSoma(@aFilP,"C")
+					fSoma(@aEmpP,"C")
+				Endif
+			ElseIf PosSrv(SRC->RC_PD,SRA->RA_FILIAL,"RV_TIPOCOD") == "2"
+				If	nRelat == 2 .Or.  (nRelat == 1 .And.  PosSrv(SRC->RC_PD,SRA->RA_FILIAL,"RV_ADIANTA") == "S")
+					fSoma(@aFunD,"C")
+					fSoma(@aCcD ,"C")
+					fSoma(@aFilD,"C")
+					fSoma(@aEmpD,"C")
+
+
+					If SRC->RC_PD$ aCodFol[064,1]+"*"+aCodFol[065,1]+"*"+ aCodFol[351,1]+"*"+aCodFol[354,1]
+						lInssFun := .T. 
+					Endif
+					If cPaisLoc == "URU" .And.  SRC->RC_PD$ aCodFol[309,1]
+						lCotFun := .T. 
+					Endif
+				Endif
+				If	nRelat == 3 .And.  Ascan(aCodBenef, { |x| x[1] == SRC->RC_PD }) > 0
+					fSoma(@aFunD,"C")
+					fSoma(@aCcD ,"C")
+					fSoma(@aFilD,"C")
+					fSoma(@aEmpD,"C")
+				Endif
+			ElseIf PosSrv(SRC->RC_PD,SRA->RA_FILIAL,"RV_TIPOCOD") == "3"
+				If	nRelat == 2 .Or.  (nRelat == 1 .And.  PosSrv(SRC->RC_PD,SRA->RA_FILIAL,"RV_ADIANTA") == "S")
+					fSoma(@aFunB,"C")
+					fSoma(@aCcB ,"C")
+					fSoma(@aFilB,"C")
+					fSoma(@aEmpB,"C")
+				Endif
+				If	nRelat == 3 .And.  ( SRC->RC_PD == aCodFol[108,1] .Or.  SRC->RC_PD == aCodFol[109,1] .Or.  SRC->RC_PD == aCodFol[173,1] )
+					fSoma(@aFunB,"C")
+					fSoma(@aCcB ,"C")
+					fSoma(@aFilB,"C")
+					fSoma(@aEmpB,"C")
+				Endif
+			Endif
+			dbSkip()
+		Enddo
+
+
+
+	Elseif nRelat == 4 .or.  If(cPaisLoc $ "URU|ARG|PAR",nRelat==3, .F. )
+		lInssFun := .F. 
+		dbSelectArea( "SRI" )
+
+
+
+
+		If nOrdem == 4
+			cBuscaSRA := SRI->RI_FILIAL + SRI->RI_CC + SRI->RI_MAT
+			cBuscaSRI := "SRI->RI_FILIAL + SRI->RI_CC + SRI->RI_MAT"
+		Else
+			cBuscaSRA := SRA->RA_FILIAL + SRA->RA_MAT
+			cBuscaSRI := "SRI->RI_FILIAL + SRI->RI_MAT"
+			dbSeek(cBuscaSRA)
+		EndIf
+		While !Eof() .And.  (&cBuscaSRI == cBuscaSRA)
+			If !Eval(cAcessaSRI)
+				dbSkip()
+				Loop
+			EndIf
+			If PosSrv(SRI->RI_PD,SRI->RI_FILIAL,"RV_TIPOCOD") == "1"
+				fSoma(@aFunP,"I")
+				fSoma(@aCcP ,"I")
+				fSoma(@aFilP,"I")
+				fSoma(@aEmpP,"I")
+			ElseIf PosSrv(SRI->RI_PD,SRI->RI_FILIAL,"RV_TIPOCOD") == "2"
+				fSoma(@aFunD,"I")
+				fSoma(@aCcD ,"I")
+				fSoma(@aFilD,"I")
+				fSoma(@aEmpD,"I")
+
+				If SRI->RI_PD$ aCodFol[070,1]
+					lInssFun := .T. 
+				Endif
+			ElseIf PosSrv(SRI->RI_PD,SRI->RI_FILIAL,"RV_TIPOCOD") == "3"
+				fSoma(@aFunB,"I")
+				fSoma(@aCcB ,"I")
+				fSoma(@aFilB,"I")
+				fSoma(@aEmpB,"I")
+			Endif
+			dbSkip()
+		Enddo
+	Endif
+
+
+
+
+
+	If MesAno(SRA->RA_ADMISSA) <= MesAno(dDtPesqAf) .and.  (Empty(SRA->RA_DEMISSA) .or.  MesAno(SRA->RA_DEMISSA) >= MesAno(dDtPesqAf))
+
+
+
+
+		If SRA->RA_CC = cCcto
+			If lInssFun
+				nEinss ++ ; nFinss++ ; nCinss ++
+			Endif
+         If cPaisLoc == "URU"
+				If lCotFun
+	         	nFuncs++
+				Endif
+
+
+
+
+				If aScan(aFunP,{|x| x[1] $ aCodFol[31,1]+"*"+aCodFol[32,1]+"*"+aCodFol[72,1]}) > 0
+					If CTT->(FieldPos("CTT_POLIZA")) > 0
+						CTT->(DbSetOrder(1))
+						If CTT->(MsSeek(xFilial()+SRA->RA_CC)) .And.  !Empty(CTT->CTT_POLIZA)
+							If (nPosBSE	:=	AScan(aFuncsBSE,{|x| x[1] == CTT->CTT_POLIZA})) == 0
+								AAdd(aFuncsBSE,{CTT->CTT_POLIZA,1})
+							Else
+								aFuncsBSE[nPosBSE][2] ++
+							Endif
+						Endif
+	   			Endif
+	         Endif
+			Endif
+            If mesano(SRA->RA_ADMISSA) = MesAno(dDtPesqAf)
+				nEadm ++ ; nFadm ++ ; nCadm ++
+
+            Endif
+ 			If cTipAfas == " "
+				nEnor ++ ; nFnor ++ ; nCnor ++
+				nEtot ++ ; nFtot ++ ; nCtot ++
+
+			Elseif cTipAfas == "A"
+				nEafa ++ ; nFafa ++ ; nCafa ++
+				nEtot ++ ; nFtot ++ ; nCtot ++
+
+			Elseif cTipAfas == "D"
+				If Len(aFunP) > 0 .Or.  Len(aFunD) > 0 .Or.  Len(aFunB) > 0
+					nEdem ++ ; nFdem ++ ; nCdem ++
+					nEtot ++ ; nFtot ++ ; nCtot ++
+				Endif
+
+			Elseif cTipAfas == "F"
+
+
+
+				dbSelectArea( "SRH" )
+				If dbSeek( SRA->RA_FILIAL + SRA->RA_MAT )
+					While !Eof() .And.  SRA->RA_FILIAL + SRA->RA_MAT == SRH->RH_FILIAL + SRH->RH_MAT
+						dbSkip()
+					Enddo
+					dbSkip(-1)
+
+
+
+
+					If MesAno(SRH->RH_DATAINI) > cAnoMesRef
+						nEnor ++ ; nFnor ++ ; nCnor ++
+					Else
+						nEfer ++ ; nFfer ++ ; nCfer ++
+					Endif
+					nEtot ++ ; nFtot ++ ; nCtot ++
+				Endif
+				dbSelectArea( "SRA" )
+
+			Elseif cTipAfas == "T"
+				nEtra ++ ; nFtra ++ ; nCtra ++
+				nEtot ++ ; nFtot ++ ; nCtot ++
+			Endif
+		Else
+			If lInssFun
+				nCinss ++
+			Endif
+			nEexc ++ ; nFexc ++ ; nCexc ++
+			nEtot ++ ; nFtot ++ ; nCtot ++
+		Endif
+
+
+
+
+		If	Len(aFunP) == 0 .And.  Len(aFunD) == 0 .And.  Len(aFunB) == 0
+			fTestaTotal()
+			Loop
+		Endif
+	EndIf
+
+
+
+	fImpFun(@aFunP,@aFunD,@aFunB)
+	fTestaTotal()
+Enddo
+
+Return Nil
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+static function fCalcCompl(cTipo,cCCusto,lFilial,nOrdem)
+Local nX := 1
+Local nValor
+Local lSoma := .F. 
+
+For nX := 1 to len(aGpsVal)
+    if lFilial
+
+    	If ( StrZero(nOrdem,1) $ "1/4/5" .And.  empty(alltrim(aGpsVal[nX,1])) ) .Or.  StrZero(nOrdem,1) $ "2/3"
+	       lSoma := .T. 
+	    Endif
+    ElseIF StrZero(nOrdem,1) $ "1/4/5" .And.  alltrim(aGpsVal[nX,1]) ==alltrim(cCCusto)
+    	lSoma := .T. 
+    Endif
+    If lSoma
+		nValor := If(aGpsVal[nx,5] <> 0,aGpsVal[nx,5],round(aGpsVal[nx,3]*aGpsVal[nx,4]/100,2))
+		if nValor <> 0
+			fSomaInss(cTipo,aGpsVal[nx,2],nValor)
+		Endif
+	EndIF
+    lSoma := .F. 
+Next
+return

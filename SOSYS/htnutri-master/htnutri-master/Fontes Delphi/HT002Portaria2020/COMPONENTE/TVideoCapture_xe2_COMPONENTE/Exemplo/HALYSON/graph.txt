@@ -1,0 +1,49 @@
+
+
+--------------------------------------
+ Filter : Video Renderer
+
+Video Renderer.Input     <--	MyBitmapGrabber.Output
+
+--------------------------------------
+ Filter : File Writer
+
+File Writer.in           <--	Mux.AVI Out
+
+--------------------------------------
+ Filter : MyBitmapGrabber
+
+MyBitmapGrabber.Input    <--	Color Space Converter.XForm Out
+MyBitmapGrabber.Output   -->	Video Renderer.Input
+
+--------------------------------------
+ Filter : Mux
+
+Mux.AVI Out              -->	File Writer.in
+Mux.Input 01             <--	MyVideoCompressor.Output
+Mux.Input 02             <--	
+Mux.Input 03             <--	
+
+--------------------------------------
+ Filter : Color Space Converter
+
+Color Space Converter.Input<--	MySmartTee.Preview
+Color Space Converter.XForm Out-->	MyBitmapGrabber.Input
+
+--------------------------------------
+ Filter : MyVideoCompressor
+
+MyVideoCompressor.Input  <--	MySmartTee.Capture
+MyVideoCompressor.Output -->	Mux.Input 01
+
+--------------------------------------
+ Filter : MySmartTee
+
+MySmartTee.Input         <--	0001.Capturar
+MySmartTee.Capture       -->	MyVideoCompressor.Input
+MySmartTee.Preview       -->	Color Space Converter.Input
+
+--------------------------------------
+ Filter : 0001
+
+0001.Capturar            -->	MySmartTee.Input

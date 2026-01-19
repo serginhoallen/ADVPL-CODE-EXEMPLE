@@ -1,0 +1,144 @@
+#include "rwmake.ch"        // incluido pelo assistente de conversao do AP5 IDE em 24/01/01
+
+User Function Giactb1()        // incluido pelo assistente de conversao do AP5 IDE em 24/01/01
+
+Local j,i
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Declaracao de variaveis utilizadas no programa atraves da funcao    ³
+//³ SetPrvt, que criara somente as variaveis definidas pelo usuario,    ³
+//³ identificando as variaveis publicas do sistema utilizadas no codigo ³
+//³ Incluido pelo assistente de conversao do AP5 IDE                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+SetPrvt("CPERG20,AREGISTROS,I,J,C020CRC,C020NOME")
+SetPrvt("C020DDD,C020TEL,C020MAIL,CSVTELA,ACRA,NOPCB")
+SetPrvt("ARESP,_P,")
+
+/*SIGAVILLE
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³ Cliente     ³ TODOS DA SIGAVILLE                                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Programa     ³ GIACTB.PRX       ³ Responsavel ³ CLOVIS KNOPP           ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o    ³ PREENCHER DADOS DO CONTABILISTA                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Data        ³ 23/06/2000       ³ Implantacao ³                        ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Programador ³ BETO                                                    ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Objetivos   ³ DADOS DO CONTABILISTA                                   ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Arquivos    ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Indices     ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Parametros  ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Observacoes ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Cuidados na ³                                                         ³±±
+±±³ Atualizacao ³                                                         ³±±
+±±³ de versao   ³                                                         ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Digitacao dos dados do contabilista                          ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+cPerg20 := "GIACTB"
+aRegistros := {}
+
+Aadd(aRegistros,{cPerg20,"01","CRC               ?","","","mv_ch1","C",11,0,0,"G","","mv_par01","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+Aadd(aRegistros,{cPerg20,"02","Nome              ?","","","mv_ch2","C",46,0,0,"G","","mv_par02","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+Aadd(aRegistros,{cPerg20,"03","DDD               ?","","","mv_ch3","C",04,0,0,"G","","mv_par03","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+Aadd(aRegistros,{cPerg20,"04","Telefone          ?","","","mv_ch4","C",14,0,0,"G","","mv_par04","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+Aadd(aRegistros,{cPerg20,"05","E-Mail            ?","","","mv_ch5","C",50,0,0,"G","","mv_par05","","","","","","","","","","","","","","","","","","","","","","","","","","",""})
+
+dbSelectArea("SX1")
+dbSeek(cPerg20)
+If !Found()
+   dbSeek(cPerg20)
+   While SX1->X1_GRUPO==cPerg20.and.!Eof()
+         Reclock("SX1",.f.)
+         dbDelete()
+         MsUnlock("SX1")
+         dbSkip()
+   End
+   For i:=1 to Len(aRegistros)
+       RecLock("SX1",.T.)
+       For j:=1 to FCount()
+           FieldPut(j,aRegistros[i,j])     
+       Next
+       MsUnlock("SX1")
+   Next    
+Endif
+
+Pergunte(cPerg20,.f.)
+c020CRC :=mv_par01
+c020NOME:=mv_par02
+c020DDD :=mv_par03
+c020TEL :=mv_par04
+c020MAIL:=mv_par05
+
+
+       @ 165,115 TO 400,580 DIALOG oContab TITLE "Identificacao do Contabilista"
+       @  08, 10 SAY "CRC"       Size 30,08
+       @  23, 10 SAY "Nome"      Size 30,08
+       @  38, 10 SAY "DDD"       Size 30,08
+       @  53, 10 SAY "Telefone"  Size 30,08
+       @  68, 10 SAY "E-Mail"    Size 30,08
+
+       @  08, 45 GET c020CRC  PICTURE "@K!"            VALID NAOVAZIO() Size 090,08
+       @  23, 45 GET c020NOME PICTURE "@K!"            VALID NAOVAZIO() Size 130,08
+       @  38, 45 GET c020DDD  PICTURE "9999"           VALID NAOVAZIO() Size 030,08
+       @  53, 45 GET c020TEL  PICTURE "99999999999999" VALID NAOVAZIO() Size 050,08
+       @  68, 45 GET c020MAIL PICTURE "@K"             VALID NAOVAZIO() Size 130,08
+
+       @  98,152 BMPBUTTON TYPE 1 ACTION GrvPar20()// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==>        @  98,152 BMPBUTTON TYPE 1 ACTION Execute(GrvPar20)
+       @  98,182 BMPBUTTON TYPE 2 ACTION Close(oContab)
+
+       ACTIVATE DIALOG oContab CENTERED
+       dlgRefresh(oDlg)
+Return
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Grava as perguntas do contabilista                           ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+// Substituido pelo assistente de conversao do AP5 IDE em 24/01/01 ==> FUNCTION GRVPAR20
+Static FUNCTION GRVPAR20()
+*****************
+Local _p
+aResp    := array(05)
+aResp[01]:= c020CRC
+aResp[02]:= c020NOME
+aResp[03]:= c020DDD
+aResp[04]:= c020TEL
+aResp[05]:= c020MAIL
+dbSelectArea("SX1")
+dbSeek(cPerg20)
+For _p:=1 to len(aResp)
+       recLock("SX1",.f.)
+       Do Case
+          Case _p == 3
+               // DDD  
+               SX1->X1_cnt01 := aResp[_p]
+          Case _p == 4
+               // Telefone 
+               SX1->X1_cnt01 := aResp[_p]
+          Case _p == 5
+               SX1->X1_cnt01 := Lower(aResp[_p])
+          OtherWise
+               SX1->X1_cnt01 := aResp[_p]
+       End
+       msUnlock("SX1")
+       sele sx1
+       dbskip()
+Next
+
+Close(oContab)
+
+Return

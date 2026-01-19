@@ -1,0 +1,24 @@
+#INCLUDE "TOTVS.CH"
+
+/*/{Protheus.doc} AMFATA01
+Regra para bloqueio do campo C6_TES
+Executado no campo C6_TES do SX3, coluna X3_WHEN 
+
+@type		function
+@author		Eurai Rapelli
+@since 		2021.10.14
+
+@obs		Atualização 2021.10.14. Eurai Rapelli - #73868 - bloquear campo C6_TES para um determinado grupo
+/*/
+User Function AMFATA01()
+Local lRet          := .T. as logical
+Local lIsBlind	    := IsBlind() .OR. Type('__LocalDriver') == 'U' as logical
+Local cZZC6_TES     := GetMV('ZZ_C6_TES',.F.,'') as character
+Local aGrupo        := {} as array
+
+If !lIsBlind
+    aGrupo          := UsrRetGRP()
+    lRet            := If( aScan( aGrupo, { |UD| At(UD, cZZC6_TES ) > 0 } ) > 0,.F.,.T.)
+Endif
+
+Return( lRet )

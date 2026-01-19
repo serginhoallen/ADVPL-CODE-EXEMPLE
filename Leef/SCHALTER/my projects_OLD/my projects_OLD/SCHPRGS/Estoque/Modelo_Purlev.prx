@@ -1,0 +1,198 @@
+#include "rwmake.ch"
+
+User Function Purlev()
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Declaracao de variaveis utilizadas no programa atraves da funcao    ³
+//³ SetPrvt, que criara somente as variaveis definidas pelo usuario,    ³
+//³ identificando as variaveis publicas do sistema utilizadas no codigo ³
+//³ Incluido pelo assistente de conversao do AP5 IDE                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+SetPrvt("CSTRING,CDESC1,CDESC2,CDESC3,TAMANHO,ARETURN")
+SetPrvt("NOMEPROG,NLASTKEY,TITULO,CABEC1,CABEC2,CCANCEL")
+SetPrvt("ADRIVER,CPERG,LI,NESTRU,AESTRUT,CSAVSCR1")
+SetPrvt("CSAVCURS,CSAVROW1,CSAVCOL1,CSAVCOR1,CBTXT,CBCONT")
+SetPrvt("M_PAG,WNREL,I,DATA_PAD,COTM2,COTM3")
+SetPrvt("COTM4,COTM5,NPRC_UNI,TP_MOE,NPRCUNI,")
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³PU-RLEV   ³Relatorio ³ Autor ³ Josue Valente         ³ Data ³ 25/10/00 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o ³Relatorio de Estruturas com ultimo preco por Ranking        ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/  
+
+cString  := "SX5"
+cDesc1   := OemToAnsi("Este programa imprime a Estrutura do Produto, valorizada conforme")
+cDesc2   := OemToAnsi("o custo de compra em sua respectiva moeda cotada na Data Ref.    ")
+cDesc3   := OemToAnsi("Customizacao para URANO Ltda.                                    ")
+tamanho  := "M"
+aReturn  := { "Zebrado", 1,"Administracao", 1, 2, 1, "",1 }
+nomeprog := "PU-RLEV"
+nLastKey := 0
+titulo   := "Estrutura Valorizada - (por Preco de Compra)"
+cabec1   := "     PRODUTO      DESCRICAO                                               QTD      PRECO        VALOR      TP    VALOR      DATA/ULT"
+cabec2   := "NIVEL      COMPONENTE    DESCRICAO                                   UM   ESTR.    UNITARIO     TOTAL      $$    PADRAO     REF /COM"
+//                      2.31.111.111  01234567890123456789012345678901234567890
+cCancel  := "***** CANCELADO PELO OPERADOR *****"
+aDriver  := ReadDriver()
+cPerg    := "MTR870"
+Li       := 0
+nEstru   := 0
+aEstrut  := {}
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Variaveis utilizadas para Impressao do Cabecalho e Rodape    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+cbtxt    := SPACE(10)
+cbcont   := 0
+m_pag    := 1
+
+wnrel    := "PU-RLEV"
+
+wnrel    := SetPrint(cString,wnrel,cPerg,@titulo,cDesc1,cDesc2,cDesc3,.F.,"",,tamanho)
+
+PERGUNTE(cPerg,.F.)
+
+If nLastKey == 27
+    Return
+Endif
+
+SetDefault(aReturn,cString)
+
+If nLastKey == 27
+    Return
+Endif
+
+#IFDEF WINDOWS
+	RptStatus({|| RptDetail()})
+	RETURN
+	Static Function RptDetail()
+#ENDIF
+
+aEstrut  := Estrut(mv_par01)
+
+FOR i := 1 TO LEN(aEstrut)   // alimenta descricao
+    SB1->( DBSEEK( XFILIAL('SB1')+ALLTRIM(aEstrut[i,3]) ) )
+        aEstrut[i][6]  := ALLTRIM(SB1->B1_DESC) //descricao
+NEXT
+
+FOR i := 1 TO LEN(aEstrut)   // verifica se e pai
+    If SG1->( DBSEEK( XFILIAL('SG1')+ALLTRIM(aEstrut[i,3]) ) )
+        aEstrut[i][7] := "S"
+    Else
+        aEstrut[i][7] := "N"
+    Endif
+NEXT
+
+SetRegua(Len(aEstrut)) //Ajusta numero de elementos da regua de relatorios
+
+Cabec(titulo,cabec1,cabec2,nomeprog,tamanho)
+
+//SB1->( DBSEEK( XFILIAL('SB1')+ALLTRIM(aEstrut[1,2]) ) )
+
+SB1->( DBSEEK( XFILIAL('SB1') + mv_par01 )) //ALLTRIM(aEstrut[1,2]) ) )
+
+data_pad := SB1->B1_DATAPAD
+
+dbselectArea("SM2")
+dbsetOrder(1)
+dbSeek(data_pad)
+
+cotM2 := SM2->M2_MOEDA2
+cotM3 := SM2->M2_MOEDA3
+cotM4 := SM2->M2_MOEDA4
+cotM5 := SM2->M2_MOEDA5
+
+@LI,009 PSAY  "Cotacao: "
+@LI,027 PSAY  "U$: "
+@LI,031 PSAY  cotM2 Picture"999,999.9999"
+@LI,053 PSAY  "Uf: "
+@LI,057 PSAY  cotM3 Picture"999,999.9999"
+@LI,079 PSAY  "Y$: "
+@LI,083 PSAY  cotM4 Picture"999,999.9999"
+@LI,105 PSAY  "M$: "
+@LI,110 PSAY  cotM5 Picture"999,999.9999"
+
+Li := Li + 2
+
+@ Li,005  PSAY  mv_par01 //aEstrut[1,2]
+@ Li,018  PSAY  ALLTRIM(SB1->B1_DESC) 
+@ Li,093 PSAY  SB1->B1_VLRPAD Picture"@E 99,999.99999"
+
+Li := Li + 2
+nPrc_uni := 0
+
+For i := 1 to Len(aEstrut)
+
+       SB1->( DBSEEK( XFILIAL('SB1')+ALLTRIM(aEstrut[i,3]) ) )
+       IF li > 58
+          Cabec(titulo,cabec1,cabec2,nomeprog,tamanho)
+       EndIF
+
+       @ Li,aEstrut[i,1] PSAY  STRZERO(aEstrut[i,1]+1,2)    //nivel
+       @ Li,11 PSAY  aEstrut[i,3]                           //componente
+       @ Li,25 PSAY  aEstrut[i,6]                           //descricao
+       @ Li,69 PSAY  SB1->B1_UM                             //unid. medida
+       @ Li,71 PSAY  aEstrut[i,4]  Picture"@E 9,999.99"     //quantidade
+       data_pad := SB1->B1_DATAPAD
+       If SB1->B1_MOEPAD == "  "
+           nPrc_uni := SB1->B1_VLRPAD
+           tp_moe   := "Cj"
+       Else
+           If SB1->B1_MOEPAD == "01"
+               nPrc_uni := SB1->B1_UPRC
+               tp_moe   := "R$"
+               data_pad := SB1->B1_UCOM
+           Else
+               If SB1->B1_MOEPAD == "02"
+                   nPrc_uni := (SB1->B1_VLRPAD * cotM2)
+                   tp_moe   := "U$"
+               Else
+                   If SB1->B1_MOEPAD == "03"
+                       nPrc_uni := (SB1->B1_VLRPAD * cotM3)
+                       tp_moe   := "Uf"
+                   Else
+                       If SB1->B1_MOEPAD == "04"
+                           nPrc_uni := (SB1->B1_VLRPAD * cotM4)
+                           tp_moe   := "Y$"
+                       Else
+                           If SB1->B1_MOEPAD == "05"
+                               nPrc_uni := (SB1->B1_VLRPAD * cotM5)
+                               tp_moe   := "M$"
+                           Endif
+                       Endif
+                   Endif
+               Endif
+           Endif
+       Endif
+       @ Li,079 PSAY  nPrc_uni                Picture"@E 99,999.99999"
+       @ Li,093 PSAY  aEstrut[i,4] * nPrc_uni Picture"@E 99,999.99999"
+       @ Li,107 PSAY  tp_moe
+       If tp_moe <> "R$"
+           @ Li,111 PSAY  SB1->B1_VLRPAD      Picture"@E 99,999.99999"
+       Endif
+       @ Li,124 PSAY  data_pad
+
+       IncRegua() //Incrementa a posicao da regua do relatorio
+       Li := Li + 1
+       nPrcuni := 0
+Next
+
+Roda(0,"","M")
+
+If aReturn[5] == 1
+	Set Printer TO 
+	dbCommitAll()
+	ourspool(wnrel)
+Endif
+
+MS_FLUSH()
+
+Return

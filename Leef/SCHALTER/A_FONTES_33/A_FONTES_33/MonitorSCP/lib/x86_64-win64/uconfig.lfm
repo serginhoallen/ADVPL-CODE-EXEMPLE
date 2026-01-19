@@ -1,0 +1,125 @@
+object frmConfig: TfrmConfig
+  Left = 456
+  Height = 390
+  Top = 259
+  Width = 807
+  BorderIcons = [biSystemMenu]
+  BorderStyle = bsSingle
+  Caption = 'Configuração de Conexão'
+  ClientHeight = 390
+  ClientWidth = 807
+  OnShow = FormShow
+  LCLVersion = '2.0.6.0'
+  object Label1: TLabel
+    Left = 16
+    Height = 15
+    Top = 8
+    Width = 95
+    Caption = 'Servidor de Dados'
+    ParentColor = False
+  end
+  object Label2: TLabel
+    Left = 16
+    Height = 15
+    Top = 40
+    Width = 85
+    Caption = 'Banco de Dados'
+    ParentColor = False
+  end
+  object Label3: TLabel
+    Left = 16
+    Height = 15
+    Top = 72
+    Width = 40
+    Caption = 'Usuário'
+    ParentColor = False
+  end
+  object Label4: TLabel
+    Left = 16
+    Height = 15
+    Top = 104
+    Width = 32
+    Caption = 'Senha'
+    ParentColor = False
+  end
+  object Label5: TLabel
+    Left = 16
+    Height = 15
+    Top = 136
+    Width = 95
+    Caption = 'Sufixo das Tabelas'
+    ParentColor = False
+  end
+  object edtDataSource: TEdit
+    Left = 144
+    Height = 23
+    Top = 8
+    Width = 304
+    TabOrder = 0
+    Text = 'WIN7_TESTE\SQLEXPRESS'
+  end
+  object edtInitialCatalog: TEdit
+    Left = 144
+    Height = 23
+    Top = 40
+    Width = 304
+    TabOrder = 1
+    Text = 'totvs'
+  end
+  object edtUser: TEdit
+    Left = 144
+    Height = 23
+    Top = 72
+    Width = 200
+    TabOrder = 2
+    Text = 'sa'
+  end
+  object edtPassword: TEdit
+    Left = 144
+    Height = 23
+    Top = 104
+    Width = 200
+    EchoMode = emPassword
+    PasswordChar = '*'
+    TabOrder = 3
+    Text = 'sa'
+  end
+  object edtSufixo: TEdit
+    Left = 144
+    Height = 23
+    Top = 136
+    Width = 32
+    MaxLength = 3
+    TabOrder = 4
+    Text = '990'
+  end
+  object btnTestaCon: TButton
+    Left = 19
+    Height = 25
+    Top = 175
+    Width = 75
+    Caption = 'Testa'
+    OnClick = btnTestaConClick
+    TabOrder = 5
+  end
+  object btnFecha: TButton
+    Left = 145
+    Height = 25
+    Top = 176
+    Width = 75
+    Caption = 'Fecha'
+    TabOrder = 6
+  end
+  object ZConnection1: TZConnection
+    ControlsCodePage = cCP_UTF8
+    AutoEncodeStrings = True
+    Port = 0
+    left = 376
+    top = 8
+  end
+  object ZQuery1: TZQuery
+    Params = <>
+    left = 380
+    top = 73
+  end
+end

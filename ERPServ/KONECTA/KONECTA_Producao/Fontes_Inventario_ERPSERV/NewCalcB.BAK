@@ -1,0 +1,917 @@
+#include "rwmake.ch"     
+#include "topconn.ch"
+
+User Function CALBNEW()
+
+Local aSays:={ }, aButtons:= { } //<== arrays locais de preferencia
+Local nOpca := 0
+Private cComp		:= ""                                                                          
+Private cPerg   	:= PADR("02CALCBNEW",LEN(SX1->X1_GRUPO))  
+Private aRegs		:= {} 
+Private lFez		:= .F.
+Private cMsg		:= ""
+
+cCadastro := OemToAnsi("Calculo de Beneficios - VR") 
+
+aAdd(aRegs,{cPerg,'01','Data Referencia        ?','','','mv_ch1','D',08,0,0,'G','NaoVazio   ','mv_par01','               ','','','','','             ','','','','','             ','','','','','              ','','','','','               ','','','','   ',''})
+aAdd(aRegs,{cPerg,'02','Filial De              ?','','','mv_ch3','C',02,0,0,'G','           ','mv_par02','               ','','','','','             ','','','','','             ','','','','','              ','','','','','               ','','','','XM0',''})
+aAdd(aRegs,{cPerg,'03','Filial Ate             ?','','','mv_ch4','C',02,0,0,'G','NaoVazio   ','mv_par03','               ','','','','','             ','','','','','             ','','','','','              ','','','','','               ','','','','XM0',''})
+aAdd(aRegs,{cPerg,'04','Matricula De           ?','','','mv_ch5','C',06,0,0,'G','           ','mv_par04','               ','','','','','             ','','','','','             ','','','','','              ','','','','','               ','','','','SRA',''})
+aAdd(aRegs,{cPerg,'05','Matricula Ate          ?','','','mv_ch6','C',06,0,0,'G','NaoVazio   ','mv_par05','               ','','','','','             ','','','','','             ','','','','','              ','','','','','               ','','','','SRA',''})
+aAdd(aRegs,{cPerg,'06','Centro de Custo De     ?','','','mv_ch7','C',09,0,0,'G','           ','mv_par06','               ','','','','','             ','','','','','             ','','','','','              ','','','','','               ','','','','CTT',''})
+aAdd(aRegs,{cPerg,'07','Centro de Custo Ate    ?','','','mv_ch8','C',09,0,0,'G','NaoVazio   ','mv_par07','               ','','','','','             ','','','','','             ','','','','','              ','','','','','               ','','','','CTT',''})
+aAdd(aRegs,{cPerg,'08','Utilizacao De          ?','','','mv_chc','D',08,0,0,'C','           ','mv_par08','               ','','','','','','','','','','','','','','','              ','','','','','               ','','','','   ','','',''})
+aAdd(aRegs,{cPerg,'09','Utilizacao Ate         ?','','','mv_che','D',08,0,0,'C','           ','mv_par09','','','','','','','','','','','','','','','','              ','','','','','               ','','','','','','',''})
+aAdd(aRegs,{cPerg,'10','Dta SRH De             ?','','','mv_chf','D',08,0,0,'C','           ','mv_par10','               ','','','','','','','','','','','','','','','              ','','','','','               ','','','','   ','','',''})
+aAdd(aRegs,{cPerg,'11','Dta SRH Ate            ?','','','mv_chg','D',08,0,0,'C','           ','mv_par11','','','','','','','','','','','','','','','','              ','','','','','               ','','','','','','',''})
+aAdd(aRegs,{cPerg,'12','Dias Complementares    ?','','','mv_chy','N',02,0,0,'G','           ','mv_par12','               ','','','','','             ','','','','','             ','','','','','              ','','','','','               ','','','','',''})
+aAdd(aRegs,{cPerg,'13','Tipo Calculo           ?','','','mv_chh','C',01,0,0,'C','           ','mv_par13','1 - Oficial    ','','','','','2 - Simulado   ','','','','','            ','','','','','              ','','','','','               ','','','','   ','','',''})
+
+AjustaSx1(aRegs)
+Pergunte(cPerg,.F.)   
+	   
+AADD(aSays,OemToAnsi("Calculo de Beneficios - VR") ) 
+		
+AADD(aButtons, { 5,.T.,{|| Pergunte(cPerg,.T. ) } } )
+AADD(aButtons, { 1,.T.,{|o| nOpca := 1,FechaBatch() }} )
+AADD(aButtons, { 2,.T.,{|o| FechaBatch() }} )
+		
+			
+FormBatch( cCadastro, aSays, aButtons )
+			
+If nOpca == 1
+	Processa({|lEnd| RunCont(),"Calculando ..."}) 
+Endif	
+
+Return
+
+Static Function RunCont()   
+
+Private aFunc__		:= {}
+Private aRegra__	:= {}     
+Private aAfast__	:= {}    
+Private aHomOf__	:= {}    
+Private aBH5__		:= {}  
+Private aCalc__		:= {} 
+Private _aFeriado 	:= {}   
+Private aFerias__	:= {}
+Private _aAdt 		:= {}
+Private dDtRef   	:= mv_par01
+Private cFilDe   	:= mv_par02
+Private cFilAte  	:= mv_par03
+Private cMatDe   	:= mv_par04
+Private cMatAte  	:= mv_par05
+Private cCcDe    	:= mv_par06
+Private cCcAte   	:= mv_par07
+Private dDtIni		:= mv_par08
+Private dDtAte   	:= mv_par09
+Private dDtSRHDe	:= mv_par10
+Private dDtSRHAte   := mv_par11     
+Private nDCmpl		:= mv_par12
+Private cTpCalc     := AllTrim(Str(mv_par13)) //1 - FOCIAL    2 - SIMULADO   
+
+If (MesAno(dDtIni) <> MesAno(dDtAte)) .Or.MesAno(dDtIni) = ""
+	MsgALert("Periodo Invalido !")
+	RETURN
+EndIf
+ 
+MsAguarde({|lEnd| _fFilFer(@lEnd)},"Carregando...","Carregando Feriados ...",.T.)
+
+MsAguarde({|lEnd| _fFilFunc(@lEnd)},"Filtrando...","Selecionando Funcionarios...",.T.)
+
+MsAguarde({|lEnd| _fFilAfa(@lEnd)},"Carregando...","Selecionando Afastamentos...",.T.)
+
+MsAguarde({|lEnd| _fFilHO(@lEnd)},"Carregando...","Selecionando Home Office...",.T.)
+
+MsAguarde({|lEnd| _fCalcB(@lEnd)},"Calculando...","Calculando Dias de Beneficios...",.T.)
+
+MsAguarde({|lEnd| _fGrvSz4(@lEnd)},"Gravando...","Gravando informacoes na tabela SZ4...",.T.) 
+
+//MsAguarde({|lEnd| _fGerLog(@lEnd)},"Gerando LOG...","Gerando planilha de Conferencia...",.T.)   
+	
+
+If lFez	
+	cMsg := "Calculo realizado com sucesso !"
+	Aviso( "Atencao", cMsg, { "OK" } ) 
+Else
+	MsgALert("Calculo nao realizado !")
+EndIf
+
+
+Return
+
+*----------------------*
+//CARREGANDO FERIADOS //                                                                              
+*----------------------*                                        
+Static Function _fFilFer(lEnd)
+
+Local _dPerIni	:= Substr(DtoS(dDtRef),1,6) + "01"
+Local _dPerFim	:= Substr(DtoS(dDtRef),1,6) + AllTrim(StrZero(f_UltDia(StoD(_dPerIni)),2))
+Local dDataFer	:= ""
+
+_dPerIni := Stod(_dPerIni)
+_dPerFim := Stod(_dPerFim)
+
+DbSelectArea("SP3")
+DbGotop()
+While !EOF()
+   
+   dDataFer := If ( SP3->P3_FIXO = "S",CTOD(STRZERO(DAY(SP3->P3_DATA),2)+"/"+STRZERO(MONTH(SP3->P3_DATA),2)+"/"+STRZERO(YEAR(_dPerFim),4)),SP3->P3_DATA)
+   If dDataFer < _dPerIni .or. dDataFer > _dPerFim
+      DbSkip()
+      Loop
+   EndIf
+   aAdd(_aFeriado,{SP3->P3_FILIAL,dDataFer})
+   DbSkip()
+
+EndDo
+
+Return() 
+
+*--------------------------*
+//FILTRANDO FUNCIOANRIOS  //                                                                              
+*--------------------------*                                        
+Static Function _fFilFunc(lEnd)
+
+Local cQry_ 	:= ""
+Local cTipBen   := ""
+
+cQry_ := ""
+cQry_ += " SELECT * FROM " + RETSQLNAME("SRA") + " A, " + RETSQLNAME("SR6") + " C "
+cQry_ += " WHERE 1=1 " 
+cQry_ += " AND A.RA_FILIAL >= '" + cFilDe + "' AND A.RA_FILIAL <= '" + cFilAte + "' "
+cQry_ += " AND A.RA_MAT >= '" + cMatDe + "' AND A.RA_MAT <= '" + cMatAte + "' "
+cQry_ += " AND A.RA_CC >= '" + cCcDe + "' AND A.RA_CC <= '" + cCcAte + "' "
+cQry_ += " AND A.RA_DEMISSA = ''  "
+cQry_ += " AND A.RA_TNOTRAB = C.R6_TURNO "
+cQry_ += " AND A.D_E_L_E_T_ <> '*' "
+cQry_ += " AND C.D_E_L_E_T_ <> '*' "
+cQry_ += " ORDER BY  RA_FILIAL, RA_MAT "
+cQry_ := CHANGEQUERY(cQry_)                  
+	                                   
+If Select("XFUNC") > 0
+	dbSelectArea("XFUNC")
+    dbCloseArea()
+EndIf
+	
+TCQUERY cQry_ NEW ALIAS "XFUNC" 
+	                                                                   
+DBSelectArea("XFUNC") 
+dbGoTop()          
+While !XFUNC->(EOF()) 
+		
+		//01 - FILIAL
+		//02 - MATRICULA
+		//03 - MOME  
+		//04 - DATA DE ADMISSAO 
+		//05 - CATEGORIA          
+		//06 - CODIGO DO VALE REFEICAO
+		//07 - DESCRICAO DO VALE REFEICAO
+		//08 - VALOR UNITARIO
+		//09 - COD CC
+		//10 - TIPO DE ESCALA
+		
+		aADd(aFunc__,{XFUNC->RA_FILIAL, XFUNC->RA_MAT, XFUNC->RA_NOME, XFUNC->RA_ADMISSA, XFUNC->RA_CATFUNC,XFUNC->R6_TURNO,XFUNC->R6_DESC,XFUNC->R6_VLRVR,XFUNC->RA_CC,XFUNC->RA_XCDESCA})
+		
+	XFUNC->(dbSkip()) 
+EndDo
+			
+If Select("XFUNC") > 0 
+	dbSelectArea("XFUNC")
+    dbCloseArea()
+EndIf  
+
+Return    
+
+*-----------------------------------------*
+//CARREGANDO INFORMACOES DE AFASTAMENTO //
+*-----------------------------------------*
+Static Function _fFilAfa(lEnd)    
+
+Local cQry0 	:= ""    
+Local dDta1__	
+Local dDta2__	     
+Local dPerIni	:= Substr(DtoS(dDtRef),1,6) + "01"
+Local dPerFim	:= Substr(DtoS(dDtRef),1,6) + AllTrim(StrZero(f_UltDia(StoD(dPerIni)),2))
+
+cQry0 := "SELECT * FROM " + RETSQLNAME("SR8") + " SR8 "
+cQry0 += "WHERE SR8.R8_FILIAL >= '" + cFilDe + "' AND SR8.R8_FILIAL <= '" + cFilAte + "' "
+cQry0 += "AND SR8.R8_TIPOAFA <> '019' " //SUSPENSAO
+cQry0 += "AND SR8.R8_MAT >= '" + cMatDe + "' AND SR8.R8_MAT <= '" + cMatAte + "' "
+cQry0 += "AND ((SR8.R8_DATAINI >= '" + dPerIni + "' AND SR8.R8_DATAINI <= '" + dPerFim + "') "
+cQry0 += "OR (SR8.R8_DATAFIM >= '" + dPerIni + "' AND SR8.R8_DATAFIM <= '" + dPerFim + "') "   
+cQry0 += "OR (SR8.R8_DATAINI <= '" + dPerIni +"' AND SR8.R8_DATAFIM >= '" +dPerFim + "') "
+cQry0 += "OR (SR8.R8_DATAFIM = '')) "
+cQry0 += "AND SR8.D_E_L_E_T_ <> '*' "
+cQry0 := CHANGEQUERY(cQry0)                  
+		                                   
+	If Select("VRB_0") > 0
+		dbSelectArea("VRB_0")
+	    dbCloseArea()
+	EndIf
+		
+	TCQUERY cQry0 NEW ALIAS "VRB_0" 
+   
+	//AJUSTANDO O TIPO DAS VARIAVEIS		 
+	dPerIni		:= Stod(dPerIni)
+	dPerFim		:= Stod(dPerFim) 
+		 		                                                                   
+	DBSelectArea("VRB_0") 
+	dbGoTop()          
+	While !VRB_0->(EOF()) 
+	
+		cDescAfa    := ""      
+		dDta1__ 	:= STOD(VRB_0->R8_DATAINI)
+		dDta2__ 	:= STOD(VRB_0->R8_DATAFIM)
+		
+		If dDta1__ < dPerIni
+			dDta1__ := dPerIni
+		EndIf
+		
+		If dDta2__ > dPerFim
+			dDta2__ := dPerFim
+		EndIf		
+
+		cDescAfa := ALLTRIM(UPPER(getAdvFVal("RCM","RCM_DESCRI",xFilial("RCM")+VRB_0->R8_TIPOAFA,1,"AFASTAMENTO NAO ENCONTRADO")))
+		 		
+		//1 - FILIAL
+		//2 - MATRICULA
+		//3 - INICIO AFASTAMENTO
+		//4 - TERMINO AFASTAMENTO
+		//5 - TIPO AFASTAMENTO
+		//6 - DESCRICAO AFASTAMENTO
+		aADd(aAfast__,{VRB_0->R8_FILIAL, VRB_0->R8_MAT,dDta1__,dDta2__,VRB_0->R8_TIPOAFA,cDescAfa  })
+		
+		VRB_0->(dbSkip())
+	EndDo
+	
+	If Select("VRB_0") > 0
+		dbSelectArea("VRB_0")
+	    dbCloseArea()
+	EndIf
+
+Return 
+
+*-----------------------------------------*
+//CARREGANDO INFORMACOES DE HOME OFFICE //
+*-----------------------------------------*
+Static Function _fFilHO(lEnd)    
+
+Local cQry0 	:= ""    
+Local dDta1__	
+Local dDta2__	     
+Local dPerIni	:= Substr(DtoS(dDtRef),1,6) + "01"
+Local dPerFim	:= Substr(DtoS(dDtRef),1,6) + AllTrim(StrZero(f_UltDia(StoD(dPerIni)),2))
+
+cQry0 := "SELECT * FROM " + RETSQLNAME("SZB") + " SZB "
+cQry0 += "WHERE SZB.ZB_FILIAL >= '" + cFilDe + "' AND SZB.ZB_FILIAL <= '" + cFilAte + "' "
+cQry0 += "AND SZB.ZB_MAT >= '" + cMatDe + "' AND SZB.ZB_MAT <= '" + cMatAte + "' "
+cQry0 += "AND ((SZB.ZB_DATAINI >= '" + dPerIni + "' AND SZB.ZB_DATAINI <= '" + dPerFim + "') "
+cQry0 += "OR (SZB.ZB_DATAFIM >= '" + dPerIni + "' AND SZB.ZB_DATAFIM <= '" + dPerFim + "') "   
+cQry0 += "OR (SZB.ZB_DATAINI <= '" + dPerIni +"' AND SZB.ZB_DATAFIM >= '" +dPerFim + "') "
+cQry0 += "OR (SZB.ZB_DATAFIM = '')) "
+cQry0 += "AND SZB.D_E_L_E_T_ <> '*' "
+cQry0 := CHANGEQUERY(cQry0)                  
+		                                   
+	If Select("VRB_0") > 0
+		dbSelectArea("VRB_0")
+	    dbCloseArea()
+	EndIf
+		
+	TCQUERY cQry0 NEW ALIAS "VRB_0" 
+   
+	//AJUSTANDO O TIPO DAS VARIAVEIS		 
+	dPerIni		:= Stod(dPerIni)
+	dPerFim		:= Stod(dPerFim) 
+		 		                                                                   
+	DBSelectArea("VRB_0") 
+	dbGoTop()          
+	While !VRB_0->(EOF()) 
+	
+		dDta1__ 	:= STOD(VRB_0->ZB_DATAINI)
+		dDta2__ 	:= STOD(VRB_0->ZB_DATAFIM)
+		
+		If dDta1__ < dPerIni
+			dDta1__ := dPerIni
+		EndIf
+		
+		If dDta2__ > dPerFim
+			dDta2__ := dPerFim
+		EndIf		
+
+		cDescAfa := "HOME OFFICE
+		 		
+		//1 - FILIAL
+		//2 - MATRICULA
+		//3 - INICIO AFASTAMENTO
+		//4 - TERMINO AFASTAMENTO
+		//5 - TIPO AFASTAMENTO
+		//6 - DESCRICAO AFASTAMENTO
+		aADd(aAfast__,{VRB_0->ZB_FILIAL, VRB_0->ZB_MAT,dDta1__,dDta2__,"000",cDescAfa  })
+		
+		VRB_0->(dbSkip())
+	EndDo
+	
+	If Select("VRB_0") > 0
+		dbSelectArea("VRB_0")
+	    dbCloseArea()
+	EndIf
+
+Return 
+
+
+*---------------------------------*
+//CALCULANDO DIAS DE BENEFICIOS //
+*---------------------------------*
+
+Static Function _fCalcB(lEnd)   
+
+Local dDataIni	:= dDtIni
+Local dDataFim	:= dDtAte
+Local nxn		:= 0 
+Local n			:= 0 
+Local nQtRef_	:= 0   
+Local nPos1		:= 0 
+Local nQtdAfa	:= 0 
+Local nDSRH     := 0
+Local nDSldF	:= 0 
+Local cMat__	:= ""   
+Local cTpAfa_	:= ""
+Local cCodVr	:= ""
+Local cDias___	:= ""
+Local dDtaI_	:= CTOD("//")
+Local dDtaF_	:= CTOD("//") 
+Local cDescAfa_	:= ""
+Local lFeriado	:= .F.
+
+For nxn := 1 To Len(aFunc__)
+    
+	//REINICIANDO AS VARIAVEIS A CADA NOVO FUNCIONARIO
+	n			:= 0  
+	nQtRef_		:= 0  
+	nPos1		:= 0   
+	nQtdAfa		:= 0
+	nQtdFer		:= 0  
+	nDSldF		:= 0 
+	nDSRH     	:= 0
+	
+	cFil__		:= aFunc__[nxn,1]
+	cMat__		:= aFunc__[nxn,2]
+	cCodVr		:= aFunc__[nxn,6]
+	cTpAfa_		:= ""   
+	cDescAfa_	:= ""
+	cDias___	:= ""
+	dDtaI_		:= CTOD("//")
+	dDtaF_		:= CTOD("//")
+	dDataIni	:= dDtIni
+	dDataFim	:= dDtAte
+	lFeriado	:= .F.
+
+	//TRATANDO A ESCALA ATUAL DO FUNCIOANRIO
+	If aFunc__[nxn,10] == "3" //(7 x 1) De Segunda a Sabado
+		cDias___	:= "234567"	
+	ElseIf aFunc__[nxn,10] == "2" //(6 x 2) De Segunda a Sabado
+		cDias___	:= "234567"	
+	Else
+		//De Segunda a Sexta Feira
+		cDias___	:= "23456"	
+	EndIf
+
+	//TRATANDO CASOS DE ADMISSAO DENTRO DO PERIODO SOLICITADO
+	If StoD(aFunc__[nxn,4]) > dDataIni
+		dDataIni := StoD(aFunc__[nxn,4])
+	EndIf                
+	
+	For n := dDataIni to dDataFim
+	   
+	   lFeriado	:= .F. 
+	                                                  
+	   If Str(Dow(dDataIni),1) $ cDias___
+	       
+	  		If !( Ascan(_aFeriado,{ |x| x[1] = cFil__ .AND. x[2] = dDataIni } ) = 0 )
+	  	   		lFeriado	:= .T. 
+	  	   		nQtdFer++
+	  		EndIf
+	        
+	    	//DIA DE FERIADO NAO SERA ADICIONADO 
+	  		If !lFeriado
+	  	
+				nPos1 := ascan(aAfast__,{|x| x[1]+x[2] == cFil__ + cMat__ .and. dDataIni >= x[3] .and. dDataIni <= x[4]}  )
+				If nPos1 == 0
+					nPos1  := ascan(aAfast__,{|x| x[1]+x[2] == cFil__ + cMat__ .and. Empty(x[4]) .And. !Empty(x[3]) })
+				Endif 
+				
+				If nPos1 == 0
+					nPos1  := ascan(aAfast__,{|x| x[1]+x[2] == cFil__ + cMat__ .and.  x[4] > dDataFim .And. !Empty(x[3]) })
+				Endif 
+			   
+				If  nPos1 <= 0 
+				    nQtRef_ ++ 
+				ElseIf nPos1 > 0
+					nQtdAfa++    
+					cTpAfa_		:= aAfast__[nPos1,5]
+					cDescAfa_	:= aAfast__[nPos1,6]
+					dDtaI_		:= aAfast__[nPos1,3]
+					dDtaF_		:= aAfast__[nPos1,4]
+				Endif 
+	
+			EndIf
+			
+	   EndIf
+	  
+	   dDataIni ++
+	
+	Next  
+	
+	If nQtRef_ > 0 .Or. nQtdAfa > 0    
+       
+		//01 - FILIAL
+		//02 - MATRICULA
+		//03 - QUANTIDADE DE DIAS UTEIS
+		//04 - QUANTIDADE DE DIAS AFASTADOS NO PERIODO
+		//05 - QUANTIDADE DE DIAS FERIADO NO PERIODO
+		//06 - TIPO AFASTAMENTO
+		//07 - DESCRICAO AFASTAMENTO
+		//08 - INICIO AFASTAMENTO
+		//09 - TERMINO AFASTAMENTO  
+		//10 - CATEGORIA (MENSALISTA/ESTAGIARIO) 
+		//11 - VALOR FACIAL DO BENEFICIO
+		//12 - VALOR TOTAL DO BENEFICIO         
+		//13 - NOME FUNCIONARIO  
+		//14 - PERIODO INICIAL
+		//15 - PERIODO FINAL
+		//16 - QTD FALTA
+		//17 - CC
+		//18 - CODIGO VR
+		//19 - DESCRICAO VR
+		//20 - VALOR UNITARIO
+		//21 - QTD SRH
+		
+		//Pesquisando dias de SRH
+		DiasVRSRH(cFil__,cMat__,cCodVr,@nDSRH)
+
+		//Pesquisando Saldo de Dias de Falta
+		nSldFlt("1",cFil__,cMat__,@nDSldF)
+
+		aADd(aCalc__,{cFil__,cMat__,nQtRef_,nQtdAfa,nQtdFer,cTpAfa_,cDescAfa_,dDtaI_,dDtaF_,aFunc__[nxn,5],0,0,aFunc__[nxn,3],dDtIni,dDtAte,nDSldF,aFunc__[nxn,9],aFunc__[nxn,6],aFunc__[nxn,7],aFunc__[nxn,8],nDSRH,nDCmpl })
+		
+	EndIf
+
+Next
+
+Return
+
+*-------------------------------------*
+//GRAVANDO INFORMACOES NA TABELA SZ4//
+*-------------------------------------*                                        
+Static Function _fGrvSZ4(lEnd)    
+
+Local wxw 		:= 0 
+Local cFil__    := ""
+Local cMat__	:= "" 
+Local cMesAno_	:= ""
+Local nQtd__	:= 0 
+Local nVal__	:= 0
+Local nQtdAdt   := 0
+Local nVlrAdt   := 0
+Local nSldFal	:= 0 
+
+dbSelectArea( "SZ4" )
+dbSetOrder(2) //Z4_FILIAL+Z4_MAT+Z4_MESANO+Z4_TIPO
+dbGoTop()
+
+For wxw := 1 To Len(aCalc__)
+
+	nQtd__		:= 0 
+	nVal__		:= 0
+	nQtdAdt   	:= 0 
+	nVlrAdt		:= 0
+	nSldFal		:= 0 
+	cFil__ 		:= ""       
+	cMat__		:= ""
+	cMesAno_	:= ""
+	lFez		:= .T.
+	cFil__ 		:= aCalc__[wxw,1]
+	cMat__		:= aCalc__[wxw,2]
+	cMesAno_	:= Substr(DtoS(aCalc__[wxw,14]),5,2) + Substr(DtoS(aCalc__[wxw,14]),1,4)
+	nSldFal		:= aCalc__[wxw,16]
+
+	//QUANTIDADE//
+	nQtd__ := aCalc__[wxw,03] //DIAS DE DIREITO
+	nQtd__ := (nQtd__ + aCalc__[wxw,21]) //DIAS DE SRH
+	nQtd__ := (nQtd__ + aCalc__[wxw,22]) //DIAS COMPLEMENTARES
+
+	//SOMENTE SERA EXECUTADO PARA FUNCIOANRIOS QUE TENHAM DIAS DE DIRETIRO DE BENEFICIO
+	If nQtd__ > 0 
+
+		//ABATENDO A QUANTIDADE DE SALDO DE FALTAS//
+		If nSldFal >= nQtd__
+			nQtd__  := 0
+			nSldFal := (nSldFal - nQtd__) //Atualizando Saldo de Faltas
+		ElseIf nQtd__ > nSldFal 
+			nQtd__ := (nQtd__ - nSldFal)
+			nSldFal := 0 //Atualizando Saldo de Faltas
+		EndIf
+
+		//EXECUTANDO AJUSTE DO SALDO DAS FALTAS
+		nSldFlt("2",cFil__,cMat__,@nSldFal)
+
+		//VALOR SEM CONSIDERAR ADIANTAMENTOS//
+		nVal__ := Round((nQtd__ * aCalc__[wxw,20]),2)
+
+		//CALCULA O VALOR COM O ABATIMENTO/ACRESCIMO REFERENTE AO ADIANTAMENTO DE VR//
+		fDescVR(cFil__,cMat__)
+		fCalAbtVr(@nQtd__,@nVal__,@nQtdAdt,@nVlrAdt)
+
+		//REAJUSTANDO O VALOR COM A NOVA QUANTIDADE - DEVIDO AOS ADIANTAMENTOS
+		If nVlrAdt = 0 
+			nVal__ := Round((nQtd__ * aCalc__[wxw,20]),2)
+		EndIf
+
+		If SZ4->(!dbSeek(AllTrim(cFil__) + Alltrim(cMat__) + AllTrim(cMesAno_) + AllTrim(cTpCalc)))
+			RecLock("SZ4",.T.)
+		Else
+			RecLock("SZ4",.F.)
+		EndIf                 
+		
+			SZ4->Z4_FILIAL 		:= cFil__
+			SZ4->Z4_MAT    		:= cMat__
+			SZ4->Z4_CC     		:= aCalc__[wxw,17]
+			SZ4->Z4_COD    		:= aCalc__[wxw,18]
+			SZ4->Z4_DESC   		:= aCalc__[wxw,19]
+			SZ4->Z4_QTD    		:= nQtd__
+			SZ4->Z4_VALUNIT		:= aCalc__[wxw,20]
+			SZ4->Z4_VALTOT 		:= nVal__
+			SZ4->Z4_DATARQ 		:= dDataBase
+			SZ4->Z4_MESANO 		:= cMesAno_
+			SZ4->Z4_TIPO   		:= cTpCalc
+			SZ4->Z4_UTILDE 		:= aCalc__[wxw,14]
+			SZ4->Z4_UTILATE		:= aCalc__[wxw,15]
+			SZ4->Z4_QTDF   		:= aCalc__[wxw,16]
+			SZ4->Z4_QTDSRH 		:= aCalc__[wxw,21]
+			SZ4->Z4_QTDCMPL		:= aCalc__[wxw,22]
+			SZ4->Z4_QTDADT 		:= nQtdAdt
+			SZ4->Z4_VALADT 		:= nVlrAdt
+			
+		SZ4->(MsUnlock())	
+	
+	EndIf
+
+Next
+
+Return  
+
+*-----------------------------*
+// PESQUISANDO DIAS DE FALTA //
+*-----------------------------*
+Static Function nSldFlt(cTpx, cFil__,cMat__,nDSldF)
+
+Local cQuery_ := ""     
+Local cQry_A  := ""
+
+If cTpx == "1"
+
+	cQuery_ := "SELECT * FROM " + RETSQLNAME("SZC") + " A "
+	cQuery_ += " WHERE A.ZC_FILIAL = '" + cFil__ + "'"
+	cQuery_ += " AND A.ZC_MAT = '" + cMat__ + "'"
+	cQuery_ += " AND A.D_E_L_E_T_ = ' ' " 
+	cQuery_ := CHANGEQUERY(cQuery_)     
+
+	If Select("SZCNEW") > 0
+		DbSelectArea("SZCNEW")
+		DbClosearea()
+	EndIf
+
+	TcQuery cQuery_ New alias "SZCNEW"
+
+	While SZCNEW->(!eof()) 	                   
+
+		nDSldF += SZCNEW->ZC_QTDVR
+		
+		SZCNEW->(dbSkip())
+	EndDo 
+
+	If Select("SZCNEW") > 0
+		DbSelectArea("SZCNEW")
+		DbClosearea()
+	EndIf 
+
+ElseIf cTpx == "2"
+
+	cQry_A := " UPDATE " + RETSQLNAME("SZC")
+	cQry_A += " SET ZC_QTDVR = " + AllTrim(Str(nDSldF))
+	cQry_A += " WHERE ZC_FILIAL = '" + cFil__ + "'"
+	cQry_A += " AND ZC_MAT = '" + cMat__ + "'"
+	cQry_A += " AND D_E_L_E_T_ <> '*' "  
+	If cTpCalc == "1" //CALCULO OFICIAL 
+		TcSqlExec( cQry_A )
+	EndIf
+
+EndIf
+
+Return
+
+*--------------------------*
+//PESQUISANDO DIAS DE SRH //
+*--------------------------*
+Static Function DiasVRSRH(cFil__,cMat__,cCodVr,nDSRH)
+
+Local cQuery_ := ""     
+Local cQry_A  := ""
+
+nDSRH		:= 0 // Zerando a Variavel 
+
+cQuery_ := "SELECT SUM(Z7_QTD) VLTOTAL FROM " + RETSQLNAME("SZ7") + " A "
+cQuery_ += " WHERE A.Z7_FILIAL = '" + cFil__ + "'"
+cQuery_ += " AND A.Z7_MAT = '" + cMat__ + "'"
+cQuery_ += " AND A.Z7_COD = '" + cCodVr + "'"
+cQuery_ += " AND A.Z7_DTAPGTO >= '" + DtoS(dDtSRHDe) + "' AND A.Z7_DTAPGTO <= '" + DtoS(dDtSRHAte) + "'"  
+cQuery_ += " AND A.Z7_FLAG = 'N' " 
+cQuery_ += " AND A.Z7_TIPO = '2' " 
+cQuery_ += " AND A.D_E_L_E_T_ = ' ' " 
+cQuery_ += " GROUP BY A.Z7_FILIAL, A.Z7_MAT,A.Z7_COD,A.Z7_MESANO "
+cQuery_ := CHANGEQUERY(cQuery_)     
+
+If Select("SZ7NEW") > 0
+   DbSelectArea("SZ7NEW")
+   DbClosearea()
+EndIf
+
+TcQuery cQuery_ New alias "SZ7NEW"
+
+While SZ7NEW->(!eof()) 	                   
+
+   	nDSRH += SZ7NEW->VLTOTAL
+	
+	SZ7NEW->(dbSkip())
+EndDo 
+
+If Select("SZ7NEW") > 0
+   DbSelectArea("SZ7NEW")
+   DbClosearea()
+EndIf 
+
+cQry_A := " UPDATE " + RETSQLNAME("SZ7")
+cQry_A += " SET Z7_FLAG = 'S' "
+cQry_A += " WHERE Z7_FILIAL = '" + cFil__ + "'"
+cQry_A += " AND Z7_MAT = '" + cMat__ + "'"
+cQry_A += " AND Z7_COD = '" + cCodVr + "'"
+cQry_A += " AND Z7_DTAPGTO >= '" + DtoS(dDtSRHDe) + "' AND Z7_DTAPGTO <= '" + DtoS(dDtSRHAte) + "'"  
+cQry_A += " AND Z7_FLAG = 'N' "   
+cQry_A += " AND Z7_TIPO = '2' " 
+cQry_A += " AND D_E_L_E_T_ = ' ' "  
+If cTpCalc == "1" //CALCULO OFICIAL 
+	TcSqlExec( cQry_A )
+EndIf
+
+Return
+
+*------------------------------------------------------------*
+//FUNCAO PARA REALIZAR O DESCONTO DE ADIANTAMENTO REALIZADO //
+*------------------------------------------------------------*
+Static Function fDescVR(cFil__,cMat__)
+
+Local _xQtdN:= 0
+Local _xQtdP:= 0      
+Local _xVlrP:= 0
+Local _xVlrN:= 0
+Local _xTpQ := ""
+Local _xTpV := ""
+Local _xVlr:= 0
+Local _xQtd:= 0 
+
+_aAdt := {}
+
+cQRY_X := " SELECT * FROM " + RetSqlName("SZ8")
+cQRY_X += " WHERE Z8_FILIAL = '" + cFil__ + "'"
+cQRY_X += " AND Z8_MAT = '" + cMat__ + "'"  
+cQRY_X += " AND Z8_DATA >= '" + DtoS(dDtIni) + "' AND Z8_DATA <= '" + DtoS(dDtAte) + "'"
+cQRY_X += " AND Z8_FLAG = '0' "                       
+cQRY_X += " AND D_E_L_E_T_ <> '*' " 
+
+TcQuery cQRY_X New Alias "SZ8NEW"
+
+DbSelectArea("SZ8NEW")
+DbGotop()
+While !SZ8NEW->(Eof())
+
+	If SZ8NEW->Z8_TIPO == "0" .And. SZ8NEW->Z8_REF == "1" 		//Subtrai e Quantidade 
+		_xQtdN += SZ8NEW->Z8_QUANT  
+	ElseIf SZ8NEW->Z8_TIPO == "1" .And. SZ8NEW->Z8_REF == "1" 	//Soma e Quantidade		
+		_xQtdP += SZ8NEW->Z8_QUANT 
+	EndIf
+	
+	If SZ8NEW->Z8_TIPO == "0" .And. SZ8NEW->Z8_REF == "0" 		//Subtrai e Valor
+		_xVlrN += SZ8NEW->Z8_VLR  
+	ElseIf SZ8NEW->Z8_TIPO == "1" .And. SZ8NEW->Z8_REF == "0" 	//Soma e Valor		
+		_xVlrP += SZ8NEW->Z8_VLR 
+	EndIf
+	 
+
+SZ8NEW->(dbSkip())
+EndDo   
+
+If (_xVlrP > 0)  .Or. (_xVlrN > 0) 
+	If _xVlrP > _xVlrN
+		_xVlr := (_xVlrP - _xVlrN)  
+		_xTpV  := "1" //SOMA
+	ElseIf _xVlrP < _xVlrN
+		_xVlr := (_xVlrN - _xVlrP)  
+		_xTpV  := "0" //SUBTRAI
+	EndIf
+EndIf
+
+
+If (_xQtdN > 0)  .Or. (_xQtdP > 0) 
+	If _xQtdP > _xQtdN
+		_xQtd  := (_xQtdP - _xQtdN)  
+		_xTpQ  := "1"  //SOMA
+	ElseIf _xQtdP < _xQtdN
+		_xQtd  := (_xQtdN - _xQtdP)  
+		_xTpQ  := "0" //SUBTRAI
+	EndIf
+EndIf
+
+If (_xQtd > 0) .Or. (_xVlr > 0) 
+	aAdD(_aAdt,{_xTpQ,_xQtd,_xTpV,_xVlr})
+EndIf
+   
+SZ8NEW->(DBCLOSEAREA())      
+
+cQRY_XY := "UPDATE " + RetSqlName("SZ8")
+cQRY_XY += " SET Z8_FLAG = '1', Z8_DTAPED = '" + DTOS(DATE()) + "' "  
+cQRY_XY += " WHERE Z8_FILIAL = '" + cFil__ + "'"
+cQRY_XY += " AND Z8_MAT = '" + cMat__ + "'"  
+cQRY_XY += " AND Z8_DATA >= '" + DtoS(dDtIni) + "' AND Z8_DATA <= '" + DtoS(dDtAte) + "'"
+cQRY_XY += " AND Z8_FLAG = '0' "                       
+cQRY_XY += " AND D_E_L_E_T_ <> '*' "   
+If cTpCalc == "1" //CALCULO OFICIAL 
+	tcSqlExec(cQRY_XY)
+EndIf
+
+Return()
+
+//CALCULA O VALOR COM O ABATIMENTO REFERENTE AO ADIANTAMENTO DE VR//
+Static Function fCalAbtVr(nQtd__,nVal__,nQtdAdt,nVlrAdt)
+
+ 	If Len(_aAdt) > 0 
+				
+		For xxwx := 1 To Len(_aAdt)
+		    
+			If _aAdt[xxwx,2] > 0 // Quantidade
+
+				nQtdAdt := _aAdt[xxwx,2] 
+
+				If _aAdt[xxwx,1] ==  "0" // Desconta
+						
+					nQtd__ := (nQtd__ - _aAdt[xxwx,2]) 	
+					   	    	   	    				   	    
+					If nQtd__ < 0 
+						nQtd__ := 0
+					EndIf
+						
+				ElseIf _aAdt[xxwx,1] ==  "1" // Soma
+						
+				    nQtd__ := (nQtd__ + _aAdt[xxwx,2]) 		   	    
+						
+				EndIf 					
+						
+			EndIf   				   	    
+					   	
+			If _aAdt[xxwx,4] > 0 // Valor   					   			   	
+
+				nVlrAdt := _aAdt[xxwx,4]
+
+				If _aAdt[xxwx,3] ==  "0" // Desconta								   				   	    
+						
+			   	    nVal__ := Round((nVal__ - _aAdt[xxwx,4]),2)
+						
+			   	    If nVal__ < 0 			   	
+			    		nVal__ := 0			   	
+			    	EndIf
+		
+			   	ElseIf _aAdt[xxwx,3] ==  "1" // Soma
+		
+				   	nVal__ := Round((nVal__ + _aAdt[xxwx,4]),2)
+		
+			   	EndIf			   		
+		
+			EndIf	   	       
+				   	
+		Next                                  	   	    		   	    		   	    
+					   	
+	EndIf	
+
+Return
+
+*----------------*
+//GERANDO LOG  //                                                                              
+*----------------*                                        
+Static Function _fGerLog(lEnd)   
+
+Local oExcel 		:= FWMSEXCEL():NEW()   
+Local cArq__		:= ""	
+Local cTip__		:= ""   
+Local cCateg		:= ""
+Local yxy			:= 0 
+
+cArq__	:= "C:\TEMP\CONFERENCIA_BENEFICIO_" + DTOS(DATE()) + "_" + StrTran(TIME(),":","")  + ".XML"
+fErase(cArq__)
+
+oExcel:ADDWORKSHEET	("CONFERENCIA_VRVA") 
+oExcel:ADDTABLE 	("CONFERENCIA_VRVA", "Analítico")
+oExcel:ADDCOLUMN	("CONFERENCIA_VRVA", "Analítico",'Tipo' 				,1,1)
+oExcel:ADDCOLUMN	("CONFERENCIA_VRVA", "Analítico",'Filial' 				,1,1)
+oExcel:ADDCOLUMN	("CONFERENCIA_VRVA", "Analítico",'Matricula' 			,1,1)
+oExcel:ADDCOLUMN	("CONFERENCIA_VRVA", "Analítico",'Nome'		 			,1,1)
+oExcel:ADDCOLUMN	("CONFERENCIA_VRVA", "Analítico",'Categoria'	 		,1,1)
+oExcel:ADDCOLUMN	("CONFERENCIA_VRVA", "Analítico",'Dias Uteis' 			,1,1)
+oExcel:ADDCOLUMN	("CONFERENCIA_VRVA", "Analítico",'Dias Afastados' 		,1,1)
+oExcel:ADDCOLUMN	("CONFERENCIA_VRVA", "Analítico",'Dias Feriado' 		,1,1)
+oExcel:ADDCOLUMN	("CONFERENCIA_VRVA", "Analítico",'Dias BH5'		 		,1,1)
+oExcel:ADDCOLUMN	("CONFERENCIA_VRVA", "Analítico",'Tipo Afastamento'		,1,1)
+oExcel:ADDCOLUMN	("CONFERENCIA_VRVA", "Analítico",'Desc Afastamento'		,1,1)
+oExcel:ADDCOLUMN	("CONFERENCIA_VRVA", "Analítico",'Inicio Afastamento'	,1,1)
+oExcel:ADDCOLUMN	("CONFERENCIA_VRVA", "Analítico",'Fim Afastamento' 		,1,1)
+oExcel:ADDCOLUMN	("CONFERENCIA_VRVA", "Analítico",'Dias Minimo'	 		,1,1) 
+oExcel:ADDCOLUMN	("CONFERENCIA_VRVA", "Analítico",'Vlr Ferias'	 		,1,1)
+oExcel:ADDCOLUMN	("CONFERENCIA_VRVA", "Analítico",'Vlr Diario'	 		,1,1)
+oExcel:ADDCOLUMN	("CONFERENCIA_VRVA", "Analítico",'Vlr Total'	 		,1,1)
+
+
+For yxy := 1 To Len(aCalc__)
+
+	If  aCalc__[yxy,1] == "1"
+		cTip__ := "VA"
+	Else
+		cTip__ := "VR"
+	EndIf 
+	
+	If  aCalc__[yxy,12] == "M"
+		cCateg := "MENSALISTA"
+	Else
+		cCateg := "ESTAGIARIO"
+	EndIf
+	
+	oExcel:ADDROW		("CONFERENCIA_VRVA", "Analítico",{ 	cTip__,; 
+															aCalc__[yxy,02],; 
+															aCalc__[yxy,03],;
+															aCalc__[yxy,16],;
+															cCateg,;
+															aCalc__[yxy,04],;																																																			
+															aCalc__[yxy,05],;
+															aCalc__[yxy,06],;
+															aCalc__[yxy,07],;
+															aCalc__[yxy,08],;																																													
+															aCalc__[yxy,09],;
+															aCalc__[yxy,10],;
+															aCalc__[yxy,11],;
+															aCalc__[yxy,15],;
+															aCalc__[yxy,17],;
+															aCalc__[yxy,13],;
+															aCalc__[yxy,14]})																																																																																										
+Next
+
+
+oExcel:ACTIVATE()
+oExcel:GETXMLFILE( cArq__ )
+oExcel := FreeObj(oExcel)
+
+Return
+
+*--------------------------*
+//CADASTRO - HOME OFFICE //
+*--------------------------*
+User Function CadHO()
+
+AxCadastro("SZB","Cadastro Home Office")
+
+Return(.T.)
+
+*---------------------------------*
+//AJUSTANDO ARQUIVO DE PERGUNTAS //
+*---------------------------------*
+Static FUNCTION AjustaSx1(_aPerg)
+
+Local _n,_aCampos,_nLimite,_x
+
+DbSelectArea("SX1")
+DbSetOrder(1)
+
+_aCampos := DbStruct()
+
+_nLimite := Iif(Len(_aPerg[1])<Len(_aCampos), Len(_aPerg[1]), Len(_aCampos))
+
+FOR _n:=1 TO Len(_aPerg)
+
+	IF !DbSeek(_aPerg[_n, 1] + _aPerg[_n, 2], .f.)
+		RecLock("SX1", .T.)
+			FOR _x:=1 TO _nLimite
+				FieldPut(FieldPos(_aCampos[_x, 1]), _aPerg[_n, _x])
+			NEXT
+		MsUnlock()
+	ENDIF
+	
+NEXT
+
+RETURN

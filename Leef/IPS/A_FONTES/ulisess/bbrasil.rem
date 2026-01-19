@@ -1,0 +1,26 @@
+Codigo Registro001001 "A"                                                         
+Codigo Remessa 002002 "1"                                                         
+Num conv       003007 "21524"                                                     
+Brancos        008022                                                             
+Nome da Empresa023042 "ARTMED PANAMERICANA"                                       
+Codigo do Banco043045 "001"                                                       
+Nome do Banco  046065 "BANCO DO BRASIL S.A."                                      
+Data Gravacao  066073 DTOS(dDataBase,.F.)                                         
+Num seq        074079 SEE->EE_ULTDSK                                              
+Versao         080081 "04"                                                        
+Ident Serv     082098 "DEBITO AUTOMATICO"                                         
+Vago           099150                                                             
+Codigo Registro001001 "E"                                                         
+Ident do client002026 "0000000000000000"+SE1->E1_NUM+SE1->E1_PARCELA+SE1->E1_TIPO 
+Cod da Ag      027030 SA1->A1_AGDEB                                               
+Num conta corre031044 "0000000"+SA1->A1_CONTAC                                    
+Data vencimento045052 DTOS(SE1->E1_VENCTO)                                        
+Valor do debito053067 ExecBlock("ARTFIN46",.F.)                                   
+Cod Moeda      068069 "03"                                                        
+Uso emp        070129 SE1->E1_PREFIXO+SE1->E1_NUM+SE1->E1_PARCELA+SE1->E1_TIPO    
+Vago           130149                                                             
+Cod movimento  150150 IF(EMPTY(SE1->E1_INSTR1),"0","1")                           
+Codigo Registro001001 "Z"                                                         
+Quant reg      002007 Incremental()                                               
+Somatorio Valor008024 SomaValor()                                                 
+Seq reg        25 150                                                             

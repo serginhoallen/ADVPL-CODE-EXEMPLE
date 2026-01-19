@@ -1,0 +1,423 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FIVEWIN.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Dialog.ch"
+#line 28 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Font.ch"
+#line 29 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PTMenu.ch"
+#line 31 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Print.ch"
+#line 33 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Colors.ch"
+#line 35 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Folder.ch"
+#line 37 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\msobject.ch"
+#line 38 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\VKey.ch"
+#line 42 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\WinApi.ch"
+#line 44 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCommand.ch"
+#line 47 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCSS.CH"
+#line 50 "PROTHEUS.CH"
+#line 3 "FIVEWIN.CH"
+#line 29 "e:\protheus12\rdmake\vendas\ma415but.prw"
+Function U_MA415BUT
+
+Local _aMyBtn := {}
+
+
+
+
+
+
+Aadd(_aMyBtn, { "BUDGET" , { ||U_PLANPROP() }, OemToAnsi( "Planilha Financeira para Prospects" ) } )
+
+
+
+Return( _aMyBtn )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Function U_PLANPROP(nOpc)
+
+Local aArea		:= GetArea()
+Local aAreaSA1	:= SA1->(GetArea())
+Local aAreaSUS	:= SUS->(GetArea())
+Local aAreaTMP1 := TMP1->(GetArea())
+Local aTitles   := {"Nota Fiscal","Duplicatas","Rentabilidade"}
+Local aDupl     := {}
+Local aFlHead   := {"Vencimento","Valor"}
+Local aVencto   := {}
+Local aRFHead   := { RetTitle("C6_PRODUTO"),RetTitle("C6_VALOR"),"C.M.V","Vlr.Presente","Lucro Bruto","Margem de Contribuição(%)"}
+Local aRentab   := {}
+Local nX        := 0
+Local nAcerto   := 0
+Local nPrcLista := 0
+Local nValMerc  := 0
+Local nDesconto := 0
+Local nAcresFin := 0
+Local nQtdPeso  := 0
+Local nItem     := 0
+Local cParc     := ""
+Local dDataCnd  := M->CJ_EMISSAO
+Local lCondVenda := .F. 
+Local oDlg
+Local oDupl
+Local oFolder
+Local oRentab
+
+
+
+dbSelectArea("SA1")
+dbSetOrder(1)
+MsSeek(xFilial("SA1")+If(!Empty(M->CJ_CLIENT),M->CJ_CLIENT,M->CJ_CLIENTE)+M->CJ_LOJAENT)
+
+dbSelectArea("SUS")
+dbSetOrder(1)
+MsSeek(xFilial("SUS")+If(!Empty(M->CJ_PROSPE),M->CJ_PROSPE,M->CJ_PROSPE)+M->CJ_LOJPRO)
+
+dbSelectArea("SE4")
+dbSetOrder(1)
+MsSeek(xFilial("SE4")+M->CJ_CONDPAG)
+
+
+
+
+MaFisSave()
+MaFisEnd()
+
+
+
+
+
+
+
+
+
+MaFisIni(Iif(Empty(M->CJ_PROSPE),M->CJ_CLIENTE,M->CJ_PROSPE),	Iif(Empty(M->CJ_PROSPE),M->CJ_LOJA,M->CJ_LOJPRO),	"C",	"N",	Iif(Empty(M->CJ_PROSPE),SA1->A1_TIPO,SUS->US_TIPO),	Nil, Nil, Nil, Nil, "MATA461")
+
+
+If cPaisLoc == "ARG"
+	MaFisAlt("NF_SERIENF",LocXTipSer("SA1",MVNOTAFIS))
+Endif
+
+
+
+
+dbSelectArea("TMP1")
+dbGotop()
+While ( !Eof() )
+
+
+
+	If ( !TMP1->CK_FLAG .And.  !Empty(TMP1->CK_PRODUTO) )
+
+
+
+		SB1->(dbSetOrder(1))
+		If SB1->(MsSeek(xFilial("SB1")+TMP1->CK_PRODUTO))
+			nQtdPeso := TMP1->CK_QTDVEN*SB1->B1_PESO
+		EndIf
+	    SB2->(dbSetOrder(1))
+	    SB2->(MsSeek(xFilial("SB2")+TMP1->CK_PRODUTO+TMP1->CK_LOCAL))
+	    SF4->(dbSetOrder(1))
+	    SF4->(MsSeek(xFilial("SF4")+TMP1->CK_TES))
+
+
+
+		nValMerc  := TMP1->CK_VALOR
+		nPrcLista := TMP1->CK_PRUNIT
+		nQtdPeso  := 0
+		nItem++
+		If ( nPrcLista == 0 )
+			nPrcLista := A410Arred(nValMerc/TMP1->CK_QTDVEN,"CK_PRCVEN")
+		EndIf
+		nAcresFin := A410Arred(TMP1->CK_PRCVEN*SE4->E4_ACRSFIN/100,"D2_PRCVEN")
+		nValMerc  += A410Arred(nAcresFin*TMP1->CK_QTDVEN,"D2_TOTAL")
+		nDesconto := A410Arred(nPrcLista*TMP1->CK_QTDVEN,"D2_DESCON")-nValMerc
+		nDesconto := IIf(nDesconto==0,TMP1->CK_VALDESC,nDesconto)
+		nDesconto := Max(0,nDesconto)
+		nPrcLista += nAcresFin
+		nValMerc  += nDesconto
+
+
+
+		If ( TMP1->(FieldPos("CK_ENTREG"))>0 )
+			If ( dDataCnd > TMP1->CK_ENTREG .And.  !Empty(TMP1->CK_ENTREG) )
+				dDataCnd := TMP1->CK_ENTREG
+			EndIf
+		Else
+			dDataCnd  := M->CJ_EMISSAO
+		EndIf
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		MaFisAdd(TMP1->CK_PRODUTO,			TMP1->CK_TES,			TMP1->CK_QTDVEN,			nPrcLista,			nDesconto,			"",			"",			0,			0,			0,			0,			0,			nValMerc,			0)
+
+		SB1->(dbSetOrder(1))
+		If SB1->(MsSeek(xFilial("SB1")+TMP1->CK_PRODUTO))
+			nQtdPeso := TMP1->CK_QTDVEN*SB1->B1_PESO
+		Endif
+
+
+
+		MaFisAlt("IT_PESO",nQtdPeso,nItem)
+		MaFisAlt("IT_PRCUNI",nPrcLista,nItem)
+		MaFisAlt("IT_VALMERC",nValMerc,nItem)
+
+
+
+
+		If SF4->F4_DUPLIC=="S"
+			nY := aScan(aRentab,{|x| x[1] == TMP1->CK_PRODUTO})
+			If nY == 0
+				aadd(aRenTab,{TMP1->CK_PRODUTO,0,0,0,0,0})
+				nY := Len(aRenTab)
+			EndIf
+			aRentab[nY][2] += (nValMerc - nDesconto)
+			aRentab[nY][3] += TMP1->CK_QTDVEN*SB2->B2_CM1
+		EndIf
+	EndIf
+	dbSelectArea("TMP1")
+	dbSkip()
+EndDo
+
+
+
+MaFisAlt("NF_FRETE",M->CJ_FRETE)
+MaFisAlt("NF_SEGURO",M->CJ_SEGURO)
+MaFisAlt("NF_AUTONOMO",M->CJ_FRETAUT)
+MaFisAlt("NF_DESPESA",M->CJ_DESPESA)
+MaFisAlt("NF_DESCONTO",MaFisRet(,"NF_DESCONTO")+MaFisRet(,"NF_VALMERC")*M->CJ_PDESCAB/100)
+MaFisAlt("NF_DESCONTO",MaFisRet(,"NF_DESCONTO")+SCJ->CJ_DESCONT)
+MaFisWrite(1)
+
+
+
+
+
+
+If ExistTemplate("GMCondPagto")
+	lCondVenda := ExecTemplate("GMCondPagto", .F. , .F. ,{M->CJ_CONDPAG,} )
+	If ValType("lCondVenda") # "L"
+		lCondVenda := .f. 
+	EndIf
+EndIf
+
+
+
+dbSelectarea("SE4")
+dbSetOrder(1)
+MsSeek(xFilial("SE4")+M->CJ_CONDPAG)
+If ((SE4->E4_TIPO=="9" .AND. !(INCLUI .OR. ALTERA)) .OR. SE4->E4_TIPO<>"9")
+	If SE4->E4_TIPO=="9"
+		cParc := "1"
+		For nX := 1 To SuperGetMv("MV_NUMPARC")
+			If SCJ->(FieldPos("CJ_DATA"+cParc))<> 0 .And.  SCJ->(FieldPos("CJ_PARC"+cParc))<> 0 .And.  !Empty(SCJ->(FieldGet(FieldPos("CJ_PARC"+cParc))))
+				aadd(aDupl,{SCJ->(FieldGet(FieldPos("CJ_DATA"+cParc))),SCJ->(FieldGet(FieldPos("CJ_PARC"+cParc)))})
+			EndIf
+			cParc := Soma1(cParc)
+		next
+	Else
+		aDupl := Condicao(MaFisRet(,"NF_BASEDUP"),M->CJ_CONDPAG,MaFisRet(,"NF_VALIPI"),dDataCnd,MaFisRet(,"NF_VALSOL"),,,nAcresFin)
+	EndIf
+	If Empty(aDupl)
+		aDupl := {{Ctod(""),0}}
+	EndIf
+	If ! lCondVenda
+		For nX := 1 To Len(aDupl)
+			nAcerto += aDupl[nX][2]
+		next
+		aDupl[Len(aDupl)][2] += MaFisRet(,"NF_BASEDUP") - nAcerto
+	EndIf
+	aVencto := aClone(aDupl)
+	For nX := 1 To Len(aDupl)
+		aDupl[nX][2] := TransForm(aDupl[nX][2],PesqPict("SE1","E1_VALOR"))
+	next
+Else
+	aDupl   := {{Ctod(""),TransForm(MaFisRet(,"NF_BASEDUP"),PesqPict("SE1","E1_VALOR"))}}
+	aVencto := {{dDataBase,MaFisRet(,"NF_BASEDUP")}}
+EndIf
+
+
+
+
+
+If lCondVenda .AND.  ExistTemplate("GMMA415Dupl")
+	aVencto := ExecTemplate("GMMA415Dupl", .F. , .F. ,{M->CJ_NUM ,M->CJ_CONDPAG,dDataCnd,,MaFisRet(,"NF_BASEDUP") ,aVencto})
+	aDupl := {}
+	aEval(aVencto ,{|aTitulo| aAdd( aDupl ,{transform(aTitulo[1],x3Picture("E1_VENCTO")) ,transform(aTitulo[2],x3Picture("E1_VALOR"))}) })
+	If Len(aDupl) == 0
+		aDupl := {{Ctod(""),TransForm(MaFisRet(,"NF_BASEDUP"),PesqPict("SE1","E1_VALOR"))}}
+		aVencto := {{dDataBase,MaFisRet(,"NF_BASEDUP")}}
+	EndIf
+EndIf
+
+
+
+
+U_a415RentVP( @aRenTab ,@aVencto )
+
+
+
+
+oDlg = MsDialog():New( 09, 00, 28, 80, OemToAnsi("Planilha Financeira"),,,.F.,,,,,,.F.,, ,.F. )
+oFolder := TFolder():New(001,001,aTitles,{"HEADER"},oDlg,,,, .T. , .F. ,315,140)
+
+
+
+MaFisRodape(1,oFolder:aDialogs[1],,{005,001,310,60},Nil, .T. )
+ TSay():New( 070, 005,{||  RetTitle("F2_FRETE")},oFolder:aDialogs[1],,,.F.,.F.,.F.,.T.,,, 40, 10,.F.,.F.,.F.,.F.,.F.,.F. )
+ TSay():New( 070, 105,{||  RetTitle("F2_SEGURO")},oFolder:aDialogs[1],,,.F.,.F.,.F.,.T.,,, 40, 10,.F.,.F.,.F.,.F.,.F.,.F. )
+ TSay():New( 070, 205,{||  RetTitle("F2_DESCONT")},oFolder:aDialogs[1],,,.F.,.F.,.F.,.T.,,, 40, 10,.F.,.F.,.F.,.F.,.F.,.F. )
+ TSay():New( 085, 005,{||  RetTitle("F2_FRETAUT")},oFolder:aDialogs[1],,,.F.,.F.,.F.,.T.,,, 40, 10,.F.,.F.,.F.,.F.,.F.,.F. )
+ TSay():New( 085, 105,{||  RetTitle("F2_DESPESA")},oFolder:aDialogs[1],,,.F.,.F.,.F.,.T.,,, 40, 10,.F.,.F.,.F.,.F.,.F.,.F. )
+ TSay():New( 085, 205,{||  RetTitle("F2_VALFAT")},oFolder:aDialogs[1],,,.F.,.F.,.F.,.T.,,, 40, 10,.F.,.F.,.F.,.F.,.F.,.F. )
+ TGet():New( 070, 050, { | u | If( PCount() == 0, MaFisRet(,"NF_FRETE"), MaFisRet(,"NF_FRETE") := u ) },oFolder:aDialogs[1], 50, 07, PesqPict("SF2","F2_FRETE",16,2),,,,,.F.,,.T.,,.F.,{||  .F. },.F.,.F.,,.F.,.F. ,,'MaFisRet(,"NF_FRETE")',,,, )
+ TGet():New( 070, 150, { | u | If( PCount() == 0, MaFisRet(,"NF_SEGURO"), MaFisRet(,"NF_SEGURO") := u ) },oFolder:aDialogs[1], 50, 07, PesqPict("SF2","F2_SEGURO",16,2),,,,,.F.,,.T.,,.F.,{||  .F. },.F.,.F.,,.F.,.F. ,,'MaFisRet(,"NF_SEGURO")',,,, )
+ TGet():New( 070, 250, { | u | If( PCount() == 0, MaFisRet(,"NF_DESCONTO"), MaFisRet(,"NF_DESCONTO") := u ) },oFolder:aDialogs[1], 50, 07, PesqPict("SF2","F2_DESCONTO",16,2),,,,,.F.,,.T.,,.F.,{||  .F. },.F.,.F.,,.F.,.F. ,,'MaFisRet(,"NF_DESCONTO")',,,, )
+ TGet():New( 085, 050, { | u | If( PCount() == 0, MaFisRet(,"NF_AUTONOMO"), MaFisRet(,"NF_AUTONOMO") := u ) },oFolder:aDialogs[1], 50, 07, PesqPict("SF2","F2_FRETAUT",16,2),,,,,.F.,,.T.,,.F.,{||  .F. },.F.,.F.,,.F.,.F. ,,'MaFisRet(,"NF_AUTONOMO")',,,, )
+ TGet():New( 085, 150, { | u | If( PCount() == 0, MaFisRet(,"NF_DESPESA"), MaFisRet(,"NF_DESPESA") := u ) },oFolder:aDialogs[1], 50, 07, PesqPict("SF2","F2_DESPESA",16,2),,,,,.F.,,.T.,,.F.,{||  .F. },.F.,.F.,,.F.,.F. ,,'MaFisRet(,"NF_DESPESA")',,,, )
+ TGet():New( 085, 250, { | u | If( PCount() == 0, MaFisRet(,"NF_BASEDUP"), MaFisRet(,"NF_BASEDUP") := u ) },oFolder:aDialogs[1], 50, 07, PesqPict("SF2","F2_VALFAT",16,2),,,,,.F.,,.T.,,.F.,{||  .F. },.F.,.F.,,.F.,.F. ,,'MaFisRet(,"NF_BASEDUP")',,,, )
+ TGroup():New( 105, 005, 106, 310,, oFolder:aDialogs[1],,,.T., )
+ TSay():New( 110, 005,{||  OemToAnsi("Total da Nota")},oFolder:aDialogs[1],,,.F.,.F.,.F.,.T.,,, 40, 10,.F.,.F.,.F.,.F.,.F.,.F. )
+ TGet():New( 110, 050, { | u | If( PCount() == 0, MaFisRet(,"NF_TOTAL"), MaFisRet(,"NF_TOTAL") := u ) },oFolder:aDialogs[1], 50, 07, PesqPict("SF2","F2_VALBRUT",16,2),,,,,.F.,,.T.,,.F.,{||  .F. },.F.,.F.,,.F.,.F. ,,'MaFisRet(,"NF_TOTAL")',,,, )
+ TButton():New( 110, 270, OemToAnsi("Sair"), oFolder:aDialogs[1],{||  oDlg:End()}, 040, 11,, oFolder:aDialogs[1]:oFont,.F.,.T.,.F.,,.F.,,,.F. )
+
+
+
+
+ oDupl := TWBrowse():New( 005, 001, 310, 095,,{ aFlHead[1],aFlHead[2]},, oFolder:aDialogs[2], ,,,,,,,,,,,.F.,,.T.,,.F.,,, )
+oDupl:SetArray(aDupl)
+oDupl:bLine := {|| aDupl[oDupl:nAt] }
+ TGroup():New( 105, 005, 106, 310,, oFolder:aDialogs[2],,,.T., )
+If cPaisLoc == "BRA"
+	 TSay():New( 110, 005,{||  RetTitle("F2_VALFAT")},oFolder:aDialogs[2],,,.F.,.F.,.F.,.T.,,, 40, 10,.F.,.F.,.F.,.F.,.F.,.F. )
+Else
+	 TSay():New( 110, 005,{||  OemToAnsi("STR0051")},oFolder:aDialogs[2],,,.F.,.F.,.F.,.T.,,, 40, 10,.F.,.F.,.F.,.F.,.F.,.F. )
+Endif
+ TGet():New( 110, 050, { | u | If( PCount() == 0, MaFisRet(,"NF_BASEDUP"), MaFisRet(,"NF_BASEDUP") := u ) },oFolder:aDialogs[2], 50, 07, PesqPict("SF2","F2_VALFAT",16,2),,,,,.F.,,.T.,,.F.,{||  .F. },.F.,.F.,,.F.,.F. ,,'MaFisRet(,"NF_BASEDUP")',,,, )
+ TButton():New( 110, 270, OemToAnsi("Sair"), oFolder:aDialogs[2],{||  oDlg:End()}, 040, 11,, oFolder:aDialogs[1]:oFont,.F.,.T.,.F.,,.F.,,,.F. )
+
+
+
+ oRentab := TWBrowse():New( 005, 001, 310, 095,,{ aRFHead[1],aRFHead[2],aRFHead[3],aRFHead[4],aRFHead[5],aRFHead[6]},, oFolder:aDialogs[3], ,,,,,,,,,,,.F.,,.T.,,.F.,,, )
+ TButton():New( 110, 270, OemToAnsi("Sair"), oFolder:aDialogs[3],{||  oDlg:End()}, 040, 11,, oFolder:aDialogs[3]:oFont,.F.,.T.,.F.,,.F.,,,.F. )
+If Empty(aRentab)
+	aRentab   := {{"",0,0,0,0,0}}
+EndIf
+oRentab:SetArray(aRentab)
+oRentab:bLine := {|| aRentab[oRentab:nAt] }
+
+
+
+
+
+If ExistTemplate("GMMA415CVND",, .T. ) .AND.  HasTemplate("LOT")
+	If ExistTemplate("GMMA415Dupl")
+
+
+
+
+
+
+
+		 TButton():New( 110, 170, OemToAnsi("Cond. de Venda"), oFolder:aDialogs[2],{||  (ExecTemplate("GMMA415CVND", .F. , .F. ,{nOpc,M->CJ_NUM,M->CJ_CONDPAG,dDataCnd,MaFisRet(,"NF_BASEDUP")}),aVencto:=ExecTemplate("GMMA415Dupl", .F. , .F. ,{M->CJ_NUM,M->CJ_CONDPAG,dDataCnd,,MaFisRet(,"NF_BASEDUP"),aVencto}),(aDupl:={},aEval(aVencto,{|aTitulo|aAdd(aDupl,{transform(aTitulo[1],x3Picture("E1_VENCTO")),transform(aTitulo[2],x3Picture("E1_VALOR"))})}),a415RentVP(@aRenTab,@aVencto)),(oDupl:SetArray(aDupl),oDupl:bLine:={||aDupl[oDupl:nAt]}),(oRentab:SetArray(aRenTab),oRentab:bLine:={||aRenTab[oRenTab:nAt]}))}, 050, 11,, oFolder:aDialogs[1]:oFont,.F.,.T.,.F.,,.F.,,,.F. )
+	EndIf
+EndIf
+ TButton():New( 110, 270, OemToAnsi("Sair"), oFolder:aDialogs[2],{||  oDlg:End()}, 040, 11,, oFolder:aDialogs[1]:oFont,.F.,.T.,.F.,,.F.,,,.F. )
+
+oDlg:Activate( oDlg:bLClicked, oDlg:bMoved, oDlg:bPainted,.T.,,,, oDlg:bRClicked, )
+MaFisEnd()
+MaFisRestore()
+
+RestArea(aAreaTMP1)
+RestArea(aAreaSA1)
+RestArea(aArea)
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Function U_PRONEFET
+
+Local aArea		:= GetArea()
+Local aAreaSCJ	:= SCJ->(GetArea())
+Local aAreaSCK	:= SCK->(GetArea())
+
+
+	If SCJ->CJ_STATUS = "E"
+		If Iif(FindFunction("APMsgYesNo"), APMsgYesNo(oemtoansi("Tem certeza que deseja mudar o status dessa proposta para não-efetivada?"),), (cMsgYesNo:="MsgYesNo", &cMsgYesNo.(oemtoansi("Tem certeza que deseja mudar o status dessa proposta para não-efetivada?"),)))
+			If RecLock("SCJ", .F. )
+				SCJ->CJ_STATUS := "C"
+				MsUnlock()
+			Endif
+		Endif
+	Endif
+
+
+
+
+RestArea(aArea)
+RestArea(aAreaSCJ)
+RestArea(aAreaSCK)
+
+Return nil

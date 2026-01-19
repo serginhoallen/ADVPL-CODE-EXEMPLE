@@ -1,0 +1,1334 @@
+#INCLUDE "RWMAKE.CH"
+#include "TbiConn.ch"
+#include "TbiCode.ch"
+#INCLUDE "AP5MAIL.CH"
+#INCLUDE "PROTHEUS.CH"
+#INCLUDE "FONT.CH"
+#include "topconn.ch"
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³ REL_SZP2 º Autor ³ Cesar Chena        º Data ³ 02/08/2010  º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDescricao ³Programa de Impressao do Relatorio Jornal de Novos Projetos º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³Resinar                                                     º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+User Function REL_SZP2()
+
+LOCAL   oDlg     := NIL
+LOCAL   cString	 := "SZP"
+PRIVATE nLastKey := 0
+PRIVATE cPerg	 := "REL_SZP"
+PRIVATE nomeProg := FunName()
+Private nTotal	 := 0
+Private nSubTot	 := 0
+PRIVATE cQUERY   := ""
+PRIVATE cALIASTOP:= ""
+PRIVATE Linha    := 0
+PRIVATE MaxLinha := 3400
+PRIVATE Espaco   := 0
+PRIVATE Pag      := 1
+PRIVATE aExcecao := {0,0,0," "," "," ","N",0,"N"}
+
+//AjustaSx1()
+//If !Pergunte(cPerg,.T.)
+//	Return
+//Endif
+MV_PAR01 := SZP->ZP_NUM
+MV_PAR02 := SZP->ZP_NUM
+
+wnrel := FunName()            //Nome Default do relatorio em Disco
+
+PRIVATE cTitulo := "RELACAO DE NOVOS PROJETOS"
+PRIVATE oPrn    := NIL
+PRIVATE oFont1  := NIL
+PRIVATE oFont2  := NIL
+PRIVATE oFont3  := NIL
+PRIVATE oFont4  := NIL
+PRIVATE oFont5  := NIL
+PRIVATE oFont6  := NIL
+Private nLastKey := 0
+Private _aEmp   := {}
+Private _aCli   := {}
+Private _aTexto := {}
+
+DEFINE FONT oFont1 NAME "Arial" SIZE 0,20 BOLD  OF oPrn
+DEFINE FONT oFont2 NAME "Arial" SIZE 0,14 BOLD OF oPrn
+DEFINE FONT oFont3 NAME "Arial" SIZE 0,14 OF oPrn
+DEFINE FONT oFont4 NAME "Arial" SIZE 0,14 ITALIC OF oPrn
+DEFINE FONT oFont5 NAME "Arial" SIZE 0,14 OF oPrn
+DEFINE FONT oFont6 NAME "Arial" SIZE 0,16 BOLD
+
+msgstop("Em Desenvolvimento...")
+
+Return
+
+
+oFont06	 := TFont():New("Arial",06,06,,.F.,,,,.T.,.F.)
+oFont06N := TFont():New("Arial",06,06,,.T.,,,,.T.,.F.)
+oFont08	 := TFont():New("Arial",08,08,,.F.,,,,.T.,.F.)
+oFont08N := TFont():New("Arial",08,08,,.T.,,,,.T.,.F.)
+oFont10	 := TFont():New("Arial",10,10,,.F.,,,,.T.,.F.)
+oFont10N := TFont():New("Arial",10,10,,.T.,,,,.T.,.F.)
+oFont11  := TFont():New("Arial",11,11,,.F.,,,,.T.,.F.)
+oFont11N := TFont():New("Arial",11,11,,.T.,,,,.T.,.F.)
+oFont12  := TFont():New("Arial",12,12,,.F.,,,,.T.,.F.)
+oFont12N := TFont():New("Arial",12,12,,.T.,,,,.T.,.F.)
+oFont14	 := TFont():New("Arial",14,14,,.F.,,,,.T.,.F.)
+oFont12F := TFont():New("Courier",08,08,,.T.,,,,.T.,.F.)
+oFont14F := TFont():New("Courier New",12,12,,.T.,,,,.T.,.F.)
+oFont14N := TFont():New("Arial",14,14,,.T.,,,,.T.,.F.)
+oFont12I := TFont():New("Monotype Corsiva",12,12,,.T.,,,,.T.,.F.)
+oFont14I := TFont():New("Monotype Corsiva",14,14,,.T.,,,,.T.,.F.)
+oFont16	 := TFont():New("Arial",16,16,,.F.,,,,.T.,.F.)
+oFont16N := TFont():New("Arial",16,16,,.T.,,,,.T.,.F.)
+oFont18N := TFont():New("Arial",18,18,,.T.,,,,.T.,.F.)
+
+aAdd(_aEmp, SM0->M0_NOMECOM) // Nome da Empresa
+aAdd(_aEmp, rtrim(SM0->M0_ENDCOB)+" - "+ rtrim(SM0->M0_BAIRCOB)) // Rua e Bairro
+aAdd(_aEmp, "CEP " + Transform(SM0->M0_CEPCOB, "@R 99999-999") + " - " + rtrim(SM0->M0_CIDCOB) + " - " + SM0->M0_ESTCOB + " - Brasil") // CEP, Cidade, Estado e Pais
+aAdd(_aEmp, "E-mail: vendas@resinar.com.br") // E-mail
+aAdd(_aEmp, "Fone: 55-11-4070-5155 / Fax: 55-11-4070-5161") //Telefone e Fax
+//aAdd(_aEmp, "Fone: 55 " + SUBSTR(SM0->M0_TEL,3,2)+" "+SUBSTR(SM0->M0_TEL,5,4)+"-"+SUBSTR(SM0->M0_TEL,9,4)+" / Fax: 55 "+ SUBSTR(SM0->M0_FAX,3,2)+" "+SUBSTR(SM0->M0_FAX,5,4)+"-"+SUBSTR(SM0->M0_FAX,9,4)) //Telefone e Fax
+//aAdd(_aEmp, "CNPJ : " + Transform(SM0->M0_CGC, "@R 99.999.999/9999-99")) //CGC
+//aAdd(_aEmp, "I.E.: " + Transform(SM0->M0_INSC, "@R 999.999.999.999")) // IE
+
+nLastKey  := IIf(LastKey() == 27,27,nLastKey)
+
+If nLastKey == 27
+	Return
+Endif
+
+oPrn := TMSPrinter():New(cTitulo)
+oPrn:Setup()
+oPrn:SetPortrait()    // SetPortrait = Retrato //SetLandscape = Paisagem
+oPrn:SETPAPERSIZE(9)
+oPrn:StartPage()
+
+Print01()
+
+oPrn:EndPage()
+oPrn:End()
+
+DEFINE MSDIALOG oDlg FROM 264,182 TO 441,613 TITLE cTitulo OF oDlg PIXEL
+@ 004,010 TO 082,157 LABEL "" OF oDlg PIXEL
+
+@ 015,017 SAY "Esta rotina tem por objetivo imprimir"	OF oDlg PIXEL Size 150,010 FONT oFont6 COLOR CLR_HBLUE
+@ 030,017 SAY oemtoansi("Relação de Novos Projetos")	OF oDlg PIXEL Size 150,010 FONT oFont6 COLOR CLR_HBLUE
+@ 045,017 SAY "            " 				OF oDlg PIXEL Size 150,010 FONT oFont6 COLOR CLR_HBLUE
+
+@ 06,167 BUTTON "&Imprime" 		SIZE 036,012 ACTION oPrn:Print()	OF oDlg PIXEL
+@ 28,167 BUTTON "Pre&view" 		SIZE 036,012 ACTION oPrn:Preview() 	OF oDlg PIXEL
+@ 49,167 BUTTON "Sai&r"    		SIZE 036,012 ACTION oDlg:End()     	OF oDlg PIXEL
+
+ACTIVATE MSDIALOG oDlg CENTERED
+
+oPrn:End()
+
+Return
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³ REL_SZP  º Autor ³ Cesar Chena        º Data ³ 02/12/2009  º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDescricao ³Programa de Impressao da Relacao de Novos Projetos          º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³FUNCAO DE IMPRESSAO - Resinar                               º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+STATIC FUNCTION Print01()
+
+lMVSOLBRUT := GetMV("MV_SOLBRUT")
+cDia := SubStr(DtoS(dDataBase),7,2)
+cMes := SubStr(DtoS(dDataBase),5,2)
+cAno := SubStr(DtoS(dDataBase),1,4)
+cMesExt := MesExtenso(Month(dDataBase))
+cDataImpressao := cDia+" de "+cMesExt+" de "+cAno
+
+cAliasTop1 := "cqry" //GetNextAlias()
+
+cQuery1 := "SELECT CJ_NUM,CJ_EMISSAO,CJ_CLIENTE,CJ_LOJA,CJ_PROSPE,CJ_LOJPRO,CJ_TPFRETE,CJ_CONDPAG,CJ_FRETE,CJ_VALIDA,CJ_MOEDA,CK_PRODUTO,CK_ITEM,CK_DESCRI,CK_UM,CK_QTDVEN,CK_PRCVEN,CK_TIPEMB,"
+cQuery1 += "CK_VALOR,CK_TES,CK_PEDCLI,CK_ENTREG,CJ_VEND,CJ_ADVCOML,CJ_TRANSP,CJ_TABPRC,CJ_PRAZENT,CJ_TIPVEND "
+cQuery1 += "FROM "+retsqlname("SCJ")+", "+retsqlname("SCK")+" "
+cQuery1 += "WHERE "+retsqlname("SCJ")+".D_E_L_E_T_ <> '*' AND "+retsqlname("SCK")+".D_E_L_E_T_ <> '*' "
+cQuery1 += "AND CJ_FILIAL=CK_FILIAL AND CJ_NUM=CK_NUM "
+cQuery1 += "AND CJ_NUM >= '"+(MV_PAR01)+"' AND CJ_NUM <= '" +(MV_PAR02)+ "' "
+cQuery1 += "ORDER BY CJ_FILIAL,CJ_NUM,CK_ITEM"
+
+/*
+SELECT CJ_NUM,CJ_EMISSAO,CJ_CLIENTE,CJ_LOJA,CJ_CONDPAG,CJ_FRETE,CJ_VALIDA,CK_PRODUTO,CK_ITEM,CK_DESCRI,CK_UM,CK_QTDVEN,CK_PRCVEN,CK_VALOR,CK_TES,CK_PEDCLI,CK_ENTREG
+FROM SCJ020 SCJ, SCK020 SCK
+WHERE SCJ.D_E_L_E_T_!='*' AND SCK.D_E_L_E_T_!='*' AND CJ_FILIAL=CK_FILIAL AND CJ_NUM=CK_NUM
+ORDER BY CJ_FILIAL,CJ_NUM,CK_ITEM
+*/
+
+memowrite("RELSZP.sql",cQuery1)
+dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQuery1),cAliasTop1,.T.,.T.)
+
+If SM0->M0_CODIGO = "01"
+	cBitMap := "\\SRV-SP04\SMARTCLIENT\LOGO_RUST.BMP"
+ElseIf SM0->M0_CODIGO = "02"
+	cBitMap := "\\SRV-SP04\SMARTCLIENT\LOGO_RESINAR_N.BMP"
+EndIf
+cBitMapISO := "\\SRV-SP04\SMARTCLIENT\ISO_RESINAR.JPG"
+
+dbSelectArea(cAliasTop1)
+DBGOTOP()
+
+cNumOrc  := (cALIASTOP1)->CJ_NUM
+nTotalST := 0
+
+while !eof()
+	
+	IF  Linha < 300
+
+		oPrn:StartPage()
+		oPrn:SayBitmap(0035,0035,cBitMap,0320,0280)// Imprime logo da Empresa: 1- Posicao  2 - Comprimento X Altura
+
+		Linha  := 050
+		Espaco := 55
+		Coluna := 450		
+		//oPrn:Box(0030,0220,01420,1000)
+		oPrn:Say(Linha,Coluna,_aEmp[1],oFont14N)
+		Linha := Linha + Espaco 
+		oPrn:Say(Linha,Coluna,_aEmp[2],oFont12N)
+		Linha := Linha + Espaco
+		oPrn:Say(Linha,Coluna,_aEmp[3],oFont12N)
+		Linha := Linha + Espaco
+		oPrn:Say(Linha,Coluna,_aEmp[4],oFont12N)
+		Linha := Linha + Espaco
+		oPrn:Say(Linha,Coluna,_aEmp[5],oFont12N)
+
+		Linha  := 050
+		Espaco := 55         
+		Coluna := 1650		
+		//oPrn:Box(0030,1450,2420,1000)
+		oPrn:Say(Linha,Coluna,oemtoansi("Proposta: ")+(cALIASTOP1)->CJ_NUM,oFont16N)
+		Linha := Linha + Espaco + 20
+		oPrn:Say(Linha,Coluna,oemtoansi("Data: ")+SubStr((cALIASTOP1)->CJ_EMISSAO,7,2) + "/" + SubStr((cALIASTOP1)->CJ_EMISSAO,5,2) + "/" + SubStr((cALIASTOP1)->CJ_EMISSAO,1,4),oFont12)
+		Linha := Linha + Espaco
+		oPrn:Say(Linha,Coluna,oemtoansi("Gerente: ")+POSICIONE("SA3",1,XFILIAL("SA3")+(cALIASTOP1)->CJ_VEND,"A3_NREDUZ"),oFont12)
+		Linha := Linha + Espaco
+//		oPrn:Say(Linha,Coluna,"Controle Sistema:",oFont12N)
+
+		_aCli := {}
+
+		If EMPTY((cALIASTOP1)->CJ_PROSPE)
+
+			DbSelectArea("SA1")
+			DbSetOrder(1)
+			If DBSEEK(XFILIAL("SA1")+(cALIASTOP1)->CJ_CLIENTE+(cALIASTOP1)->CJ_LOJA)
+				aAdd(_aCli, "Cliente: "+SA1->A1_COD+"/"+SA1->A1_LOJA+" - "+SA1->A1_NOME)//Nome da Empresa
+				aAdd(_aCli, "Cidade: "+AllTrim(SA1->A1_MUN))//Cidade
+				aAdd(_aCli, "Estado: "+SA1->A1_EST)//Estado
+				aAdd(_aCli, "Contato: "+SA1->A1_CONTATO)// Contato
+				aAdd(_aCli, "Depto.: "+SA1->A1_DEPTO1) // Depto
+				aAdd(_aCli, "Telefone: "+SA1->A1_DDD1+" "+SA1->A1_TEL1)//DDD1+TEL1 
+				aAdd(_aCli, "Fax: "+SA1->A1_FAX1)//FAX1 
+				aAdd(_aCli, "Celular: "+SA1->A1_DDD1+" "+SA1->A1_CEL1)//DDD1+CEL1
+				aAdd(_aCli, "E-mail: "+SA1->A1_EMAIL1)//EMAIL1 
+				aAdd(_aCli, "Segmento: "+Tabela("T3",SA1->A1_SATIV1,.F.))//SEGMENTO 
+				//	aAdd(_aCli, "Endereço:" + SA1->A1_END)//Rua
+				//	aAdd(_aCli, "Bairro: " + AllTrim(SA1->A1_BAIRRO))//Bairro
+				//	aAdd(_aCli, "Cep: " + Transform(SA1->A1_CEP, "@R 99999-999")) //CEP
+				//	aAdd(_aCli, "CNPJ : " + Transform(SA1->A1_CGC, "@R 99.999.999/9999-99")) //CGC
+				//	aAdd(_aCli, "I.E.: " + Transform(SA1->A1_INSCR, "@R 999.999.999.999")) // IE
+				cTipocli := SA1->A1_TIPO // tipo do cliente - usado na funcao de calculo dos impostos
+				cContrib := SA1->A1_CONTRIB // se cliente contribuinte do icms ou nao
+				cGrptrib := SA1->A1_GRPTRIB // grupo de tributacao
+    	    Endif
+		
+		Else
+		
+			DbSelectArea("SUS")
+			DbSetOrder(1)
+			If DBSEEK(XFILIAL("SUS")+(cALIASTOP1)->CJ_PROSPE+(cALIASTOP1)->CJ_LOJPRO)
+				aAdd(_aCli, "Cliente: "+SUS->US_COD+"/"+SUS->US_LOJA+" - "+SUS->US_NOME)       // Nome da Empresa
+				aAdd(_aCli, "Cidade: "+AllTrim(SUS->US_MUN))           // Cidade
+				aAdd(_aCli, "Estado: "+SUS->US_EST)                    // Estado
+				aAdd(_aCli, "Contato: "+SUS->US_CONTATO)               // Contato
+				aAdd(_aCli, "Depto.: "+SUS->US_DEPTO)                // Depto
+				aAdd(_aCli, "Telefone: "+SUS->US_DDD+" "+SUS->US_TEL) // DDD+TEL 
+				aAdd(_aCli, "Fax: "+SUS->US_FAX)                        // FAX 
+				aAdd(_aCli, "Celular: "+SUS->US_DDDCEL+" "+SUS->US_CEL) // CELULAR
+				aAdd(_aCli, "E-mail: "+SUS->US_EMAIL)                  // EMAIL 
+				aAdd(_aCli, "Segmento: "+Tabela("T3",SUS->US_SATIV,.F.)) // SEGMENTO 
+				//	aAdd(_aCli, "Endereço:" + SUS->US_END)//Rua
+				//	aAdd(_aCli, "Bairro: " + AllTrim(SUS->US_BAIRRO))//Bairro
+				//	aAdd(_aCli, "Cep: " + Transform(SUS->US_CEP, "@R 99999-999")) //CEP
+				//	aAdd(_aCli, "CNPJ : " + Transform(SUS->US_CGC, "@R 99.999.999/9999-99")) //CGC
+				//	aAdd(_aCli, "I.E.: " + Transform(SUS->US_INSCR, "@R 999.999.999.999")) // IE
+				cTipocli := SUS->US_TIPO // tipo do prospect - usado na funcao de calculo dos impostos
+				cContrib := SUS->US_CONTRIB // se prospect contribuinte do icms ou nao
+				cGrptrib := SUS->US_GRPTRIB // grupo de tributacao 
+    	    Endif
+		    	    
+		Endif	
+		
+		dbSelectArea(cAliasTop1)
+
+		Linha  := 400
+		Coluna := 045		
+		//oPrn:Box(0500,0030,1700,1300)
+		oPrn:Say(Linha,Coluna,_aCli[1],oFont12N)
+		Linha := Linha + Espaco
+		oPrn:Say(Linha,Coluna,_aCli[2],oFont12N)
+		oPrn:Say(Linha,Coluna+1200,_aCli[3],oFont12N)
+		Linha := Linha + Espaco
+		oPrn:Say(Linha,Coluna,_aCli[4],oFont12N)
+		oPrn:Say(Linha,Coluna+1200,_aCli[5],oFont12N)
+		Linha := Linha + Espaco
+		oPrn:Say(Linha,Coluna,_aCli[6],oFont12N)
+		oPrn:Say(Linha,Coluna+1200,_aCli[7],oFont12N)
+		Linha := Linha + Espaco
+		oPrn:Say(Linha,Coluna,_aCli[8],oFont12N)
+		oPrn:Say(Linha,Coluna+1200,_aCli[9],oFont12N)
+		Linha := Linha + Espaco
+		oPrn:Say(Linha,Coluna,_aCli[10],oFont12N)
+
+		Pag ++
+	
+	   	Linha := 800   // <<===== LINHA INICIAL PARA TUDO APOS OS DADOS DO CLIENTE	
+
+	ENDIF
+
+	oPrn:Box(Linha-5,010,Linha+65,2300)
+	oPrn:Say(Linha,0045,oemtoansi("Referência: "),oFont12N)
+	oPrn:Say(Linha,0300,SCJ->CJ_REFER,oFont12N)
+	/*
+	_cRefer := MSMM(SCJ->CJ_NUM)    
+	For _ni := 1 to MlCount(_cRefer)
+		_cLine := Memoline(_cRefer,130,_ni)
+		oPrn:Say(Linha,0100,_cLine,oFont12N)
+		Linha := Linha + 35 
+	Next _ni
+    */
+
+	Linha := Linha + 100
+	oPrn:Say(Linha,0045,"Seguem abaixo as quantidades e os preços de materiais, conforme vossa solicitação:",oFont12N)
+
+	Linha := Linha + 100
+
+	//oPrn:Box(1800,0050,1950,2000)
+	
+    oBrush1 := TBrush():New( , CLR_GRAY )
+    oPrn:fillRect( { Linha, 010, Linha+130, 2300 }, oBrush1 )
+    oBrush1:End()
+
+	oPrn:Say(Linha,0020,oemtoansi("Item  Código          Produto                           Unid.  Quant.    Embalagem                        P.Unit.          Total        IPI           IPI           Total"),oFont10N)
+	Linha := Linha + 50
+	oPrn:Say(Linha,0055,space(130)+oemtoansi("(R$/un.c/ICMS)      (R$)        (%)          (R$)           (R$)"),oFont10N)
+
+	DbSelectArea("SCK")
+
+	nIPI   := 0
+	nTotal := 0
+	nValIPI:= 0
+	nTotGer:= 0
+
+	Linha := Linha + 100
+	
+	// salva variaveis antes que os registros terminem na impressao dos itens abaixo...
+	
+	_frete   := iif((cALIASTOP1)->CJ_TPFRETE="F","FOB - Diadema - SP",iif((cALIASTOP1)->CJ_TPFRETE="C","CIF",""))
+	_transp  := iif(!empty((cALIASTOP1)->CJ_TRANSP),POSICIONE("SA4",1,XFILIAL("SA4")+(cALIASTOP1)->CJ_TRANSP,"A4_NOME"),iif(_frete="FOB","Informar transportadora",""))
+	_tabprc  := (cALIASTOP1)->CJ_TABPRC	
+	_prazent := (cALIASTOP1)->CJ_PRAZENT    
+	_condpag := (cALIASTOP1)->CJ_CONDPAG
+	_valprop := (cALIASTOP1)->CJ_VALIDA
+	_codvend := (cALIASTOP1)->CJ_VEND
+	_cVisto1 := "\\SRV-SP04\SMARTCLIENT\"+alltrim(_codvend)+".JPG"
+	_codadv  := (cALIASTOP1)->CJ_ADVCOML
+	_cVisto2 := "\\SRV-SP04\SMARTCLIENT\"+alltrim(_codadv)+".JPG"
+	Do case
+	case (cALIASTOP1)->CJ_TIPVEND == "U"
+		_tipvend := "F"
+	case (cALIASTOP1)->CJ_TIPVEND == "R"
+		_tipvend := "R"
+	case (cALIASTOP1)->CJ_TIPVEND == "I"
+		_tipvend := "I"
+	Endcase
+	
+	While cNumOrc = (cALIASTOP1)->CJ_NUM
+
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³  Posiciona o arquivo de Produto 		  -- SB1   	 ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		dbSelectArea("SB1")
+		dbSetOrder(1)
+		dbSeek(xFilial()+(cALIASTOP1)->CK_PRODUTO)
+
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³  Posiciona o arquivo de TES  		      -- SF4   	 ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		dbSelectArea("SF4")
+		dbSetOrder(1)
+		dbSeek(xFilial()+(cALIASTOP1)->CK_TES)
+
+	    oBrush1 := TBrush():New( , CLR_HGRAY )
+	    oPrn:fillRect( { Linha-20, 010, Linha+60, 2300 }, oBrush1 )
+	    oBrush1:End()
+
+		oPrn:Say(Linha,0030,(cALIASTOP1)->CK_ITEM,oFont12F)                  // item
+		oPrn:Say(Linha,0100,(cALIASTOP1)->CK_PRODUTO,oFont12F)               // codigo produto
+		oPrn:Say(Linha,0330,SUBSTR((cALIASTOP1)->CK_DESCRI,1,25),oFont12F)  // descr.produto	    
+		
+		oPrn:Say(Linha,0780,(cALIASTOP1)->CK_UM,oFont12F)                    //  unid.medida
+		
+		oPrn:Say(Linha,0790,Transform((cALIASTOP1)->CK_QTDVEN,"@E 99999999.99"),oFont12F)     // qtde
+		
+//		oPrn:Say(Linha,1000,substr(tabela("ZU",(cALIASTOP1)->CK_UM),18,25),oFont12F)
+		If !empty(((cALIASTOP1)->CK_TIPEMB))
+			oPrn:Say(Linha,1000,substr(tabela("ZN",(cALIASTOP1)->CK_TIPEMB),1,25),oFont12F)   // embalagem
+		Endif	
+		oPrn:Say(Linha,1325,Transform((cALIASTOP1)->CK_PRCVEN,"@E 99,999,999.99"),oFont12F)    // preco unitario
+		oPrn:Say(Linha,1565,Transform((cALIASTOP1)->CK_VALOR,"@E 99,999,999.99"),oFont12F)     // total item
+		If SF4->F4_IPI="S"
+			nIPI := POSICIONE("SB1",1,XFILIAL("SB1")+(cALIASTOP1)->CK_PRODUTO,"B1_IPI")
+		Else
+			nIPI := 0
+		Endif
+		oPrn:Say(Linha,1805,Transform(nIPI,"@E 99")+"%",oFont12F)           // % ipi
+		nValIPI := (cALIASTOP1)->CK_VALOR * ( nIPI / 100 )                                              
+		oPrn:Say(Linha,1875,Transform(nValIPI,"@E 999,999.99"),oFont12F)    // valor ipi
+		nTotal := (cALIASTOP1)->CK_VALOR + nValIPI
+		oPrn:Say(Linha,2065,Transform(nTotal,"@E 99,999,999.99"),oFont12F)  // total geral
+		nTotGer := nTotGer + nTotal
+		//oPrn:Line(Linha+10,0050,Linha+10,2000)
+		Linha := Linha + 50 
+		
+/*
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³	* * * *	CALCULO DO ICMS SOLIDARIO	 * * * * * *	 ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+//³					 FORMA DE CALCULO 					 ³
+//³  ICM   e' igual a ICM normal do produto              ³
+//³  ICMS  e' igual a ICM Solidario Calculado do Produto ³
+//³														 ³
+//³  nExpr			   == Valor Mercadoria (com ou sem   ³
+//³							  IPI)						 ³
+//³  Base do Solidario == nExpr * (1 + margem lucro/100))³
+//³  ICMS			   == Base Solidario * Aliq.interna  ³
+//³							  do Estado (17 ou 18%) 	 ³
+//³  RETIDO 		   == ICMS - ICM					 ³
+//³  Somar o RETIDO ao Valor Total da Nota Fiscal		 ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+nQuant       := (cALIASTOP1)->CK_QTDVEN
+nItemBrut    := (cALIASTOP1)->CK_PRCVEN * nQuant
+nItemValTot  := (cALIASTOP1)->CK_VALOR
+nItemIPI     := nValIPI                   
+nDescZFranca := 0
+l460Solid    := .t.  
+aSolid       := {}
+nRetDesc     := 0
+nTotIcmRet   := 0              
+nBTotIcmRet  := 0     
+nBaseItem    := (cALIASTOP1)->CK_PRCVEN + nValIPI
+nPerIcm      := AliqIcms("N",'S',_tipvend)
+nItemICM     := nBaseItem * (nPerIcm/100)
+
+If  (cALIASTOP1)->CJ_MOEDA > 1
+	nItemBrut:= xMoeda(nItemBrut,(cALIASTOP1)->CJ_MOEDA,1,dDataBase)
+Endif
+
+If lMVSOLBRUT
+	If ( nItemBrut > 0 )
+		nItemBrut := nItemBrut + nItemIPI 
+		If ( GetNewPar("MV_DSZFSOL",.F.) ) //Desconto Zona Franca no Icms Retido
+			nItemBrut -= nDescZFranca
+		EndIf
+	Else
+		nItemBrut := nItemValTot+nItemIPI
+		If (!GetNewPar("MV_DSZFSOL",.F.) ) //Desconto Zona Franca no Icms Retido
+			nItemBrut += nDescZFranca
+		EndIf
+	EndIf
+Else
+	nItemBrut := (nItemValTot+nItemIpi)
+	If (!GetNewPar("MV_DSZFSOL",.F.) ) //Desconto Zona Franca no Icms Retido
+		nItemBrut += nDescZFranca
+	Endif
+Endif
+                                                                         
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³  Posiciona o arquivo de Produto 		  -- SB1   	 ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+dbSelectArea("SB1")
+dbSetOrder(1)
+dbSeek(xFilial()+(cALIASTOP1)->CK_PRODUTO)
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³  Posiciona o arquivo de TES  		      -- SF4   	 ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+dbSelectArea("SF4")
+dbSetOrder(1)
+dbSeek(xFilial()+(cALIASTOP1)->CK_TES)
+
+aExcecao:=ExcecFis(SB1->B1_GRTRIB,cGrpTrib)
+                  
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Soma o Frete e o IPI do Frete						 ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+nFreBrutIpi  := (cALIASTOP1)->CJ_FRETE
+nFreteIcm    := (cALIASTOP1)->CJ_FRETE
+nFreteIpi    := 0
+nItemBrut	 += (nFreBrutIpi + nFreteIpi)
+nMargemLucro := IF(aExcecao[3]>0,aExcecao[3],SB1->B1_PICMRET)
+nBsIcmsRet   := 0
+nIcmsRet     := 0                        
+nDifBsRet    := 0                     
+nDifIcmRet   := 0
+
+If ( _tipvend == "F" )
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Tratamento para pedidos com produtos solidario e nao solidario.  ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	IF l460Solid
+		ICMSITEM 	:= (nItemIcm+nFreteIcm)     // variavel para ponto de entrada
+		QUANTITEM	:= nQuant					 // variavel para ponto de entrada
+		BASEICMRET	:= nItemBrut				 // criado apenas para o ponto de entrada
+		MARGEMLUCR	:= nMargemLucro  
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³ Pontos de Entrada 								     ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+		If (ExistTemplate("M460SOLI"))
+			aSolid := ExecTemplate("M460SOLI",.f.,.f.)
+		Endif
+		If (ExistBlock("M460SOLI"))
+			aSolid := ExecBlock("M460SOLI",.f.,.f.)
+		Endif
+		IF ValType(aSolid) == "A"
+			IF Len(aSolid) == 2
+				nBsIcmsRet := NoRound(aSolid[1])
+				nIcmsRet   := NoRound(aSolid[2])
+			Else
+				aSolid := {}
+			Endif
+		Else
+			aSolid := {}
+		Endif
+	Endif
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Tratamento SOMENTE para pedido com cliente tipo 'S'  ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If nMargemLucro > 0.00 .And. Len(aSolid) != 2 .and. (_tipvend == "F" .or. _tipvend == "R")
+		nBsIcmsRet:=NoRound(nItemBrut*(1+nMargemLucro/100),2,@nDifBsRet,16)
+		If Abs(nDifBsRet)>=Round(10^(-2),2)
+			nBsIcmsRet+=NoRound(nDifBsRet)
+			nDifBsRet-=NoRound(nDifBsRet)
+		Endif
+		If SF4->F4_BASEICM>0.00 .And. cMVBASERET =="S"
+			nBsIcmsRet:=nBsIcmsRet*(SF4->F4_BASEICM/100)
+		Endif
+		nAliqSolid:=AliqIcms("N","S",_tipvend,"S")/100
+		nIcmsRet:=NoRound((nBsIcmsRet*nAliqSolid)-(If(nDescZFranca>0,nDescZFranca,nItemIcm+nFreteIcm)),2,@nDifIcmRet,16)
+		If Abs(nDifIcmRet)>=Round(10^(-2),2)
+			nIcmsRet+=NoRound(nDifIcmRet)
+			nDifIcmRet-=NoRound(nDifIcmRet)
+		Endif
+		nIcmsRet:=IIF(nIcmsRet<0,0,nIcmsRet)
+		nBsIcmsRet:=NoRound(nBsIcmsRet)
+	Endif
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Acumula valores de ICMS retido que nao entram no	 ³
+	//³ valor total da Nota Fiscal.                     	 ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If SF4->F4_INCSOL=="N"
+		nRetDesc+=nIcmsRet
+	Endif
+	nTotIcmRet+=nIcmsRet
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Caso o TES nao gere duplicata e o Solidario nao entre³
+	//³ com pagamento do cliente,deve-se desconsiderar o reti³
+	//³ do na base do titulo.                                ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	If SF4->F4_DUPLIC != "S" .and. nIcmsRet > 0 .and. SF4->F4_INCSOL == "N"
+		nAbatIcmRet += nIcmsRet
+	Endif
+	nBTotIcmRet+=nBsIcmsRet
+Endif
+    
+	nTotalST += nTotIcmRet
+
+_nValTot := (cALIASTOP1)->CK_VALOR
+_nBase1 := (_nValTot*1.3500) // 35 % é a margem de contibuição
+_nValor1 := (_nBase1*0.17) // 17 % é imposto
+_nBase2 := (_nValTot) 
+_nValor2 := (_nBase2*0.07) // 7 % é imposto
+_nValor3 := ABS(_nValor1-_nValor2)
+AADD(_aSolid,_nBase1)
+AADD(_aSolid,_nValor3)                                                        
+*/
+
+
+
+		// Calculo alternativo da ST Substituicao Tributaria ===========================================================================================
+
+		
+
+
+		If SB1->B1_PICMRET > 0 .and. ALLTRIM(SB1->B1_GRTRIB) == "001" .and. cContrib = "1" .and. SF4->F4_SITTRIB = "10"
+
+		    If _tipvend == "F"
+
+				aExcecao     := U_xExcecFis(SB1->B1_GRTRIB,cGrpTrib)
+				nMargemLucro := IF(aExcecao[3]>0,aExcecao[3],SB1->B1_PICMRET)
+				nMargemLucro := Round(1 + (nMargemLucro/100),2)             
+				nPerIcmDest  := U_xAliqIcms("N","S",_tipvend)
+				nPerIcmInt   := Val(Substr(cGrpTrib,2,2))  //0.17
+				// MSGSTOP(nMargemLucro)
+			
+				_nValTot := (cALIASTOP1)->CK_VALOR + nValIPI
+				_nBase1  := _nValTot  
+				_nValor1 := Round((_nBase1*nPerIcmInt)/100,2) // icm interno
+				_nBase2  := _nValTot 
+				_nValor2 := Round((_nBase2*nPerIcmDest)/100,2) // icm destino
+				_nValor3 := Round(ABS(_nValor1-_nValor2),2)
+				nTotalST += _nValor3
+				//msgstop(nTotalST)
+	
+			Elseif _tipvend == "R"
+	
+				aExcecao     := U_xExcecFis(SB1->B1_GRTRIB,cGrpTrib)
+				nMargemLucro := IF(aExcecao[3]>0,aExcecao[3],SB1->B1_PICMRET)
+				nMargemLucro := (nMargemLucro/100)             
+				nPerIcmDest  := U_xAliqIcms("N","S",_tipvend)
+				nPerIcmInt   := Val(Substr(cGrpTrib,2,2))  //0.17
+			
+				// MSGSTOP(nMargemLucro)
+			                                          
+				_nValTot := (cALIASTOP1)->CK_VALOR + nValIPI
+				_nBase1  := (_nValTot - nValIPI)  
+				_nValor1 := Round((_nBase1*nPerIcmDest)/100,2) 
+				_nBase2  := (_nValTot * nMargemLucro) + _nValTot
+				_nValor2 := Round((_nBase2*nPerIcmInt)/100,2) 
+				_nValor3 := Round(ABS(_nValor1-_nValor2),2)
+				nTotalST += _nValor3
+				//msgstop(nMargemLucro)
+          
+	        Endif
+	
+		Endif
+
+		// Fim do calculo alternativo da ST ====================================================================================================================
+
+
+		IF Linha >= MaxLinha
+			oPrn:EndPage()
+			Linha := 100
+		EndIf
+	
+		dbSelectArea(cAliasTop1)		
+		DbSkip()
+	
+	End
+	
+	// Substituicao Tributaria
+	If nTotalST > 0
+		Linha := Linha + 050
+		oPrn:Say(Linha,1220,oemtoansi("Total dos Produtos ....:   "),oFont14F)
+		oPrn:Say(Linha,1870,"R$ "+Transform(nTotGer,"@E 99,999,999.99"),oFont14F)
+		Linha := Linha + 050
+		oPrn:Say(Linha,1220,oemtoansi("Substituição Tributária:   "),oFont14F)
+		oPrn:Say(Linha,1870,"R$ "+Transform(nTotalST,"@E 99,999,999.99"),oFont14F)
+		nTotGer := nTotGer + nTotalST
+	Endif
+	
+	Linha := Linha + 050
+	If Linha >= MaxLinha
+		oPrn:EndPage()
+		Linha := 100
+	EndIf
+	// Total da Proposta
+	oPrn:Say(Linha,1220,"Total da Proposta .....:   ",oFont14F)
+	oPrn:Say(Linha,1870,"R$ "+Transform(nTotGer,"@E 99,999,999.99"),oFont14F)
+
+	Linha := Linha + 100 
+	If Linha >= MaxLinha
+		oPrn:EndPage()
+		Linha := 100
+	EndIf
+	//oPrn:Box(Linha,0050,Linha+500,2000)
+	oPrn:Say(Linha,0055,oemtoansi("Observações: "),oFont12N)
+	Linha := Linha + 50 
+	If Linha >= MaxLinha
+		oPrn:EndPage()
+		Linha := 100
+	EndIf
+                        
+//	oPrn:Say(Linha,0045,SCJ->CJ_OBSERV,oFont14)
+  
+	_cObserv  := SCJ->CJ_OBSERV     //MSMM(SCJ->CJ_OBSERV,,,,3)    // Observacao
+	For _ni := 1 to MlCount(_cObserv,130)
+		_cLine := Memoline(_cObserv,130,_ni,,.T.)
+		oPrn:Say(Linha,0055,_cLine,oFont10)
+		Linha := Linha + 40 
+	Next _ni
+
+	Linha := Linha + 40 
+	If Linha >= MaxLinha
+		oPrn:EndPage()
+		Linha := 100
+	EndIf
+	oPrn:Box(Linha-2,008,Linha+72,2302)
+    oBrush1 := TBrush():New( , CLR_HGRAY )
+    oPrn:fillRect( { Linha, 010, Linha+70, 2300 }, oBrush1 )
+    oBrush1:End()
+
+	oPrn:Say(Linha+5,0955,oemtoansi("Condições Comerciais"),oFont14N)
+
+	Linha := Linha + 90 
+	If Linha >= MaxLinha
+		oPrn:EndPage()
+		Linha := 100
+	EndIf
+	oPrn:Say(Linha,0055,"Frete: "+_frete,oFont12)
+	oPrn:Say(Linha,1150,oemtoansi("Transportadora: ")+_transp,oFont12)
+
+	Linha := Linha + 60
+	If Linha >= MaxLinha
+		oPrn:EndPage()
+		Linha := 100
+	EndIf
+
+	Do Case
+	Case _tabprc="1"
+		cImposto := "ICMS 18% incluso nos preços"
+	Case _tabprc="2"
+		cImposto := "ICMS 12% incluso nos preços"
+	Case _tabprc="3"
+		cImposto := "ICMS 7% incluso nos preços"
+	Case _tabprc="4"
+		cImposto := "Exportação"
+	Otherwise
+		cImposto := ""
+	Endcase 
+	
+	oPrn:Say(Linha,0055,oemtoansi("Impostos: ")+oemtoansi(cImposto),oFont12)
+	oPrn:Say(Linha,1150,"Prazo de entrega: "+ALLTRIM(_prazent)+oemtoansi(" dias úteis"),oFont12)
+	Linha := Linha + 60 
+	If Linha >= MaxLinha
+		oPrn:EndPage()
+		Linha := 100
+	EndIf
+	oPrn:Say(Linha,0055,oemtoansi("Condição de Pagamento: ")+POSICIONE("SE4",1,XFILIAL("SE4")+_condpag,"E4_DESCRI"),oFont12)
+	oPrn:Say(Linha,1150,"Validade da Proposta: "+SubStr(_valprop,7,2) + "/" + SubStr(_valprop,5,2) + "/" + SubStr(_valprop,1,4),oFont12)
+	Linha := Linha + 80
+	If Linha >= MaxLinha
+		oPrn:EndPage()
+		Linha := 100
+	EndIf
+	Do case
+	Case _tipvend == "F"
+		_ctipvend := "Uso e Consumo"
+	Case _tipvend == "R"
+		_ctipvend := "Revenda"
+	Case _tipvend == "I"
+		_ctipvend := "Industrialização"
+	Endcase
+	oPrn:Say(Linha,0055,oemtoansi("Importante: Tipo de aplicação dos produtos: ")+oemtoansi(_ctipvend),oFont12N)
+
+	Linha := Linha + 100 
+	If Linha >= MaxLinha
+		oPrn:EndPage()
+		Linha := 100
+	EndIf
+	oPrn:Say(Linha,0045,oemtoansi("Na confirmação do pedido, indicar o endereço de Faturamento, Entrega e Cobrança."),oFont12N)
+  	Linha := Linha + 60 
+	If Linha >= MaxLinha
+		oPrn:EndPage()
+		Linha := 100
+	EndIf
+	oPrn:Say(Linha,0045,oemtoansi("Favor informar o e-mail para remessa do arquivo da NF-e (Nota Fiscal Eletrônica)."),oFont12N)
+	Linha := Linha + 60 
+	If Linha >= MaxLinha
+		oPrn:EndPage()
+		Linha := 100
+	EndIf
+	oPrn:Say(Linha,0045,oemtoansi("A transportadora indicada deverá ter licença para transporte de cargas perigosas (tintas e outros)."),oFont12N)
+	Linha := Linha + 100 
+	If Linha >= MaxLinha
+		oPrn:EndPage()
+		Linha := 100
+	EndIf
+	oPrn:Say(Linha,0045,oemtoansi("Atenciosamente,"),oFont12)
+
+	Linha := Linha + 55
+	If Linha+400 >= MaxLinha
+		oPrn:EndPage()
+		Linha := 100
+	EndIf
+	
+	// imprime visto do Gerente de Contas
+	oPrn:SayBitmap(Linha,0100,_cVisto1,0350,0350) // 1 - Posicao  2 - Comprimento X Altura
+	
+	// imprime visto da ADV Comercial
+	If !empty(_codadv)
+		oPrn:SayBitmap(Linha,1100,_cVisto2,0350,0350) // 1 - Posicao  2 - Comprimento X Altura
+	Endif
+
+	Linha := Linha + 350
+	If Linha >= MaxLinha
+		oPrn:EndPage()
+		Linha := 100
+	EndIf
+	oPrn:Say(Linha,0045,POSICIONE("SA3",1,XFILIAL("SA3")+_codvend,"A3_NOME"),oFont12I)
+	If !empty(_codadv)
+		oPrn:Say(Linha,1100,POSICIONE("SA3",1,XFILIAL("SA3")+_codadv,"A3_NOME"),oFont12I)
+	Endif
+	
+	Linha := Linha + 55 
+	If Linha >= MaxLinha
+		oPrn:EndPage()
+		Linha := 100
+	EndIf
+	oPrn:Say(Linha,0045,"Depto. Comercial",oFont12)
+	If !empty(_codadv)
+		oPrn:Say(Linha,1100,"Depto. Comercial",oFont12)
+	Endif    
+
+	Linha := Linha + 55 
+	If Linha >= MaxLinha
+		oPrn:EndPage()
+		Linha := 100
+	EndIf
+	oPrn:Say(Linha,0045,"E-mail: " + POSICIONE("SA3",1,XFILIAL("SA3")+_codvend,"A3_EMAIL"),oFont12)
+	If !empty(_codadv)
+		oPrn:Say(Linha,1100,"E-mail: " + POSICIONE("SA3",1,XFILIAL("SA3")+_codadv,"A3_EMAIL"),oFont12)
+	Endif
+	
+	Linha := Linha + 55 
+	If Linha >= MaxLinha
+		oPrn:EndPage()
+		Linha := 100
+	EndIf
+	oPrn:Say(Linha,0045,"Skype: " + POSICIONE("SA3",1,XFILIAL("SA3")+_codvend,"A3_HPAGE"),oFont12)
+	If !empty(_codadv)
+		oPrn:Say(Linha,1100,"Skype: " + POSICIONE("SA3",1,XFILIAL("SA3")+_codadv,"A3_HPAGE"),oFont12)
+	Endif
+
+	Linha := Linha + 55 
+	If Linha >= MaxLinha
+		oPrn:EndPage()
+		Linha := 100
+	EndIf
+	oPrn:Say(Linha,0045,"Fone: " + POSICIONE("SA3",1,XFILIAL("SA3")+_codvend,"A3_TEL"),oFont12)
+	If !empty(_codadv)
+		oPrn:Say(Linha,1100,"Fone: " + POSICIONE("SA3",1,XFILIAL("SA3")+_codadv,"A3_TEL"),oFont12)
+	Endif
+
+	Linha := Linha + 35 
+	If Linha >= MaxLinha
+		oPrn:EndPage()
+		Linha := 100
+	EndIf
+	
+	// Imprime logo ISO
+	oPrn:SayBitmap(3150,1750,cBitMapISO,0500,0200)       // 1- Posicao  2 - Comprimento X Altura
+	
+	dbSelectArea(cAliasTop1)
+	dbSkip()
+
+End
+		
+DbCloseArea(cALIASTOP1)
+
+Return
+	
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄ-¿±±
+±±³Fun‡…o    ³ AjustaSX1    ³Autor ³  J.Marcelino Correa  ³    03.06.2005 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄ-´±±
+±±³Descri‡…o ³ Ajusta perguntas do SX1                                    ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function AjustaSX1()
+
+Local aArea := GetArea()
+
+PutSx1(cPerg,"01","De Orcamento  " ," "," ","mv_ch1","C",06,0,0,"G","naovazio()","","","","mv_par01","","","","","","","","","","","","","","","","","","","","")
+PutSx1(cPerg,"02","Ate Orcamento " ," "," ","mv_ch2","C",06,0,0,"G","naovazio()","","","","mv_par02","","","","","","","","","","","","","","","","","","","","")
+			
+RestArea(aArea)
+	
+Return		
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Program   ³ C730Imp  ³ Autor ³ Eduardo J. Zanardo    ³ Data ³26.12.2001³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Controle de Fluxo do Relatorio.                             ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³Nenhum                                                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³Nenhum                                                      ³±±
+±±³          ³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³   DATA   ³ Programador   ³Manutencao efetuada                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³          ³               ³                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function C730Imp(lEnd,wnrel,cString,nomeprog,Titulo)
+
+Local aPedCli    := {}
+Local aStruSC5   := {}
+Local aStruSC6   := {}
+Local aC5Rodape  := {}
+Local aRelImp    := MaFisRelImp("MT100",{"SCJ","SCK"})
+Local aFisGet    := Nil
+Local aFisGetSCJ := Nil
+
+Local li         := 100 // Contador de Linhas
+Local lImp       := .F. // Indica se algo foi impresso
+Local lRodape    := .F.
+
+Local cbCont     := 0   // Numero de Registros Processados
+Local cbText     := ""  // Mensagem do Rodape
+Local cKey 	     := ""
+Local cFilter    := ""
+Local cAliasSCJ  := "SCJ"
+Local cAliasSCK  := "SCK"
+Local cIndex     := CriaTrab(nil,.f.)
+Local cQuery     := ""
+Local cQryAd     := ""
+Local cName      := ""
+Local cPedido    := ""
+Local cCliEnt	 := ""
+Local cNfOri     := Nil
+Local cSeriOri   := Nil
+
+Local nItem      := 0
+Local nTotQtd    := 0
+Local nTotVal    := 0
+Local nDesconto  := 0
+Local nPesLiq    := 0
+Local nSCJ       := 0
+Local nSCK       := 0
+Local nX         := 0
+Local nRecnoSD1  := Nil
+Local nG		 := 0
+Local nFrete	 := 0
+Local nSeguro	 := 0
+Local nFretAut	 := 0
+Local nDespesa	 := 0
+Local nDescCab	 := 0
+Local nPDesCab	 := 0
+Local nY         := 0
+Local nValMerc   := 0
+Local nPrcLista  := 0
+Local nAcresFin  := 0
+
+Private aItemPed := {}
+Private aCabPed	 := {}
+
+FisGetInit(@aFisGet,@aFisGetSCJ)
+
+#IFDEF TOP
+	If TcSrvType() <> "AS/400"
+		cAliasSCJ:= "C730Imp"
+		cAliasSCK:= "C730Imp"
+		lQuery    := .T.
+		aStruSCJ  := SCJ->(dbStruct())		
+		aStruSCK  := SCK->(dbStruct())		
+		cQuery := "SELECT SCJ.R_E_C_N_O_ SCJREC,SCK.R_E_C_N_O_ SCKREC,"
+		cQuery += "SCJ.CJ_FILIAL,SCJ.CJ_NUM,SCJ.CJ_CLIENTE,SCJ.CJ_LOJA,"
+		cQuery += "SCJ.CJ_TRANSP,SCJ.CJ_PBRUTO,SCJ.CJ_PESOL,SCJ.CJ_DESC1,"
+		cQuery += "SCJ.CJ_DESC2,SCJ.CJ_DESC3,SCJ.CJ_DESC4,SCJ.CJ_MENNOTA,SCJ.CJ_EMISSAO,"
+		cQuery += "SCJ.CJ_CONDPAG,SCJ.CJ_FRETE,SCJ.CJ_DESPESA,SCJ.CJ_FRETAUT,SCJ.CJ_TPFRETE,SCJ.CJ_SEGURO,SCJ.CJ_TABELA,"
+		cQuery += "SCJ.CJ_VOLUME1,SCJ.CJ_ESPECI1,SCJ.CJ_MOEDA,SCJ.CJ_REAJUST,SCJ.CJ_BANCO,"
+		cQuery += "SCJ.CJ_ACRSFIN,SCJ.CJ_VEND1,SCJ.CJ_VEND2,SCJ.CJ_VEND3,SCJ.CJ_VEND4,SCJ.CJ_VEND5,"
+		cQuery += "SCJ.CJ_COMIS1,SCJ.CJ_COMIS2,SCJ.CJ_COMIS3,SCJ.CJ_COMIS4,SCJ.CJ_COMIS5,SCJ.CJ_PDESCAB,SCJ.CJ_DESCONT,CJ_INCISS,"
+		If SCJ->(FieldPos("CJ_CLIENT"))>0
+			cQuery += "SCJ.CJ_CLIENT,"			
+		Endif
+		//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+		//³Esta rotina foi escrita para adicionar no select os campos         ³
+		//³usados no filtro do usuario quando houver, a rotina acrecenta      ³
+		//³somente os campos que forem adicionados ao filtro testando         ³
+		//³se os mesmo já existem no select ou se forem definidos novamente   ³
+		//³pelo o usuario no filtro                                           ³
+		//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ	
+		If !Empty(aReturn[7])
+			For nX := 1 To SCJ->(FCount())
+				cName := SCJ->(FieldName(nX))
+				If AllTrim( cName ) $ aReturn[7]
+					If aStruSCJ[nX,2] <> "M"
+						If !cName $ cQuery .And. !cName $ cQryAd
+							cQryAd += cName +","
+						Endif 	
+					EndIf
+				EndIf 			       	
+			Next nX
+		Endif
+		For nY := 1 To Len(aFisGet)
+			cQryAd += aFisGet[nY][2]+","
+		Next nY
+		For nY := 1 To Len(aFisGetSCJ)
+			cQryAd += aFisGetSCJ[nY][2]+","
+		Next nY		
+		cQuery += cQryAd
+		cQuery += "SCK.CK_FILIAL,SCK.CK_NUM,SCK.CK_PEDCLI,SCK.CK_PRODUTO,"
+		cQuery += "SCK.CK_TES,SCK.CK_CF,SCK.CK_QTDVEN,SCK.CK_PRUNIT,SCK.CK_VALDESC,"
+		cQuery += "SCK.CK_VALOR,SCK.CK_ITEM,SCK.CK_DESCRI,SCK.CK_UM, "
+		cQuery += "SCK.CK_PRCVEN,SCK.CK_NOTA,SCK.CK_SERIE,SCK.CK_CLI,"
+		cQuery += "SCK.CK_LOJA,SCK.CK_ENTREG,SCK.CK_DESCONT,SCK.CK_LOCAL,"
+		cQuery += "SCK.CK_QTDEMP,SCK.CK_QTDLIB,SCK.CK_QTDENT,SCK.CK_NFORI,SCK.CK_SERIORI,SCK.CK_ITEMORI, SCK.CK_QTDCLI, SCK.CK_EMBL, SCK.CK_EMBL2, CK_CERTIF " //ROGERIO, INCLUIDO PARA APARECER A EMBALAGEM NO PEDIDO
+		cQuery += "FROM "
+		cQuery += RetSqlName("SCJ") + " SCJ ,"
+		cQuery += RetSqlName("SCK") + " SCK "		
+		cQuery += "WHERE "
+		cQuery += "SCJ.CJ_FILIAL = '"+xFilial("SCJ")+"' AND "		
+		cQuery += "SCJ.CJ_NUM >= '"+mv_par01+"' AND "
+		cQuery += "SCJ.CJ_NUM <= '"+mv_par02+"' AND "
+		cQuery += "SCJ.D_E_L_E_T_ = ' ' AND "
+		cQuery += "SCK.CK_FILIAL = '"+xFilial("SCK")+"' AND "		
+		cQuery += "SCK.CK_NUM   = SCJ.CJ_NUM AND "
+		cQuery += "SCK.D_E_L_E_T_ = ' ' "
+		cQuery += "ORDER BY SCJ.CJ_NUM"
+
+		cQuery := ChangeQuery(cQuery)
+
+		dbUseArea(.T.,"TOPCONN",TcGenQry(,,cQuery),cAliasSCJ,.T.,.T.)
+
+		For nSCJ := 1 To Len(aStruSCJ)
+			If aStruSCJ[nSCJ][2] <> "C" .and.  FieldPos(aStruSCJ[nSCJ][1]) > 0
+				TcSetField(cAliasSCJ,aStruSCJ[nSCJ][1],aStruSCJ[nSCJ][2],aStruSCJ[nSCJ][3],aStruSCJ[nSCJ][4])
+			EndIf
+		Next nSCJ
+		For nSCK := 1 To Len(aStruSCK)
+			If aStruSCK[nSCK][2] <> "C" .and. FieldPos(aStruSCK[nSCK][1]) > 0
+				TcSetField(cAliasSCK,aStruSCK[nSCK][1],aStruSCK[nSCK][2],aStruSCK[nSCK][3],aStruSCK[nSCK][4])
+			EndIf
+		Next nSCK		    	
+	Else
+#ENDIF	
+	cAliasSCJ := cString
+	dbSelectArea(cAliasSCJ)
+	cKey := IndexKey()	
+	cFilter := dbFilter()
+	cFilter += If( Empty( cFilter ),""," .And. " )
+	cFilter += 'CJ_FILIAL == "'+xFilial("SCJ")+'" .And. (CJ_NUM >= "'+mv_par01+'" .And. CJ_NUM <= "'+mv_par02+'")'
+	IndRegua(cAliasSCJ,cIndex,cKey,,cFilter,"Selecionando Registros...")		
+	#IFNDEF TOP
+		DbSetIndex(cIndex+OrdBagExt())
+	#ENDIF
+	SetRegua(RecCount())		// Total de Elementos da regua
+	DbGoTop()
+	#IFDEF TOP
+	Endif
+	#ENDIF	
+
+While !((cAliasSCJ)->(Eof())) .and. xFilial("SCJ")==(cAliasSCJ)->CJ_FILIAL
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Executa a validacao dos filtros do usuario           	     ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	dbSelectArea(cAliasSCJ)
+	lFiltro := IIf((!Empty(aReturn[7]).And.!&(aReturn[7])),.F.,.T.)
+
+	If lFiltro
+
+		cCliEnt   := IIf(!Empty((cAliasSCJ)->(FieldGet(FieldPos("CJ_CLIENT")))),(cAliasSCJ)->CJ_CLIENT,(cAliasSCJ)->CJ_CLIENTE)
+
+		aCabPed := {}
+
+		MaFisIni(cCliEnt,;							// 1-Codigo Cliente/Fornecedor
+			(cAliasSCJ)->CJ_LOJA,;			// 2-Loja do Cliente/Fornecedor
+			"C",;	                         // 3-C:Cliente , F:Fornecedor
+			"N",;				// 4-Tipo da NF
+			_tipvend,;			// 5-Tipo do Cliente/Fornecedor
+			aRelImp,;							// 6-Relacao de Impostos que suportados no arquivo
+			,;						   			// 7-Tipo de complemento
+			,;									// 8-Permite Incluir Impostos no Rodape .T./.F.
+			"SB1",;							// 9-Alias do Cadastro de Produtos - ("SBI" P/ Front Loja)
+			"MATA461")							// 10-Nome da rotina que esta utilizando a funcao
+		//Na argentina o calculo de impostos depende da serie.
+		If cPaisLoc == 'ARG'
+			SA1->(DbSetOrder(1))
+			SA1->(MsSeek(xFilial()+(cAliasSCJ)->CJ_CLIENTE+(cAliasSCJ)->CJ_LOJA))
+			MaFisAlt('NF_SERIENF',LocXTipSer('SA1',MVNOTAFIS))
+		Endif
+
+		nFrete		:= (cAliasSCJ)->CJ_FRETE
+		nSeguro		:= (cAliasSCJ)->CJ_SEGURO
+		nFretAut	:= (cAliasSCJ)->CJ_FRETAUT
+		nDespesa	:= (cAliasSCJ)->CJ_DESPESA
+		nDescCab	:= (cAliasSCJ)->CJ_DESCONT
+		nPDesCab	:= (cAliasSCJ)->CJ_PDESCAB
+
+		aItemPed:= {}
+		aCabPed := {	(cAliasSCJ)->CJ_TIPO,;
+			(cAliasSCJ)->CJ_CLIENTE,;
+			(cAliasSCJ)->CJ_LOJA,;
+			(cAliasSCJ)->CJ_TRANSP,;
+			(cAliasSCJ)->CJ_CONDPAG,;
+			(cAliasSCJ)->CJ_EMISSAO,;
+			(cAliasSCJ)->CJ_NUM,;
+			(cAliasSCJ)->CJ_VEND1,;
+			(cAliasSCJ)->CJ_VEND2,;
+			(cAliasSCJ)->CJ_VEND3,;
+			(cAliasSCJ)->CJ_VEND4,;
+			(cAliasSCJ)->CJ_VEND5,;
+			(cAliasSCJ)->CJ_COMIS1,;
+			(cAliasSCJ)->CJ_COMIS2,;
+			(cAliasSCJ)->CJ_COMIS3,;
+			(cAliasSCJ)->CJ_COMIS4,;
+			(cAliasSCJ)->CJ_COMIS5,;
+			(cAliasSCJ)->CJ_FRETE,;
+			(cAliasSCJ)->CJ_TPFRETE,;
+			(cAliasSCJ)->CJ_SEGURO,;
+			(cAliasSCJ)->CJ_TABELA,;
+			(cAliasSCJ)->CJ_VOLUME1,;
+			(cAliasSCJ)->CJ_ESPECI1,;
+			(cAliasSCJ)->CJ_MOEDA,;
+			(cAliasSCJ)->CJ_REAJUST,;
+			(cAliasSCJ)->CJ_BANCO,;
+			(cAliasSCJ)->CJ_ACRSFIN;
+			}
+		nTotQtd:=0
+		nTotVal:=0
+		nPesBru:=0
+		nPesLiq:=0
+		aPedCli:= {}
+		If !lQuery
+			dbSelectArea(cAliasSCK)
+			dbSetOrder(1)
+			dbSeek(xFilial("SCK")+(cAliasSCJ)->CJ_NUM)
+		EndIf
+		cPedido    := (cAliasSCJ)->CJ_NUM
+		aC5Rodape  := {}
+		aadd(aC5Rodape,{(cAliasSCJ)->CJ_PBRUTO,(cAliasSCJ)->CJ_PESOL,(cAliasSCJ)->CJ_DESC1,(cAliasSCJ)->CJ_DESC2,;
+			(cAliasSCJ)->CJ_DESC3,(cAliasSCJ)->CJ_DESC4,(cAliasSCJ)->CJ_MENNOTA})
+
+		aPedCli := Mtr730Cli(cPedido)
+
+		dbSelectArea(cAliasSCJ)
+		For nY := 1 to Len(aFisGetSCJ)
+			If !Empty(&(aFisGetSCJ[ny][2]))
+				If aFisGetSCJ[ny][1] == "NF_SUFRAMA"
+					MaFisAlt(aFisGetSCJ[ny][1],Iif(&(aFisGetSCJ[ny][2]) == "1",.T.,.F.),Len(aItemPed),.T.)		
+				Else
+					MaFisAlt(aFisGetSCJ[ny][1],&(aFisGetSCJ[ny][2]),Len(aItemPed),.T.)
+				Endif	
+			EndIf
+		Next nY
+
+
+		While !((cAliasSCK)->(Eof())) .And. xFilial("SCK")==(cAliasSCK)->CK_FILIAL .And.;
+				(cAliasSCK)->CK_NUM == cPedido
+
+			cNfOri     := Nil
+			cSeriOri   := Nil
+			nRecnoSD1  := Nil
+			nDesconto  := 0
+
+			If !Empty((cAliasSCK)->CK_NFORI)
+				dbSelectArea("SD1")
+				dbSetOrder(1)
+				dbSeek(xFilial("SCK")+(cAliasSCK)->CK_NFORI+(cAliasSCK)->CK_SERIORI+(cAliasSCK)->CK_CLI+(cAliasSCK)->CK_LOJA+;
+					(cAliasSCK)->CK_PRODUTO+(cAliasSCK)->CK_ITEMORI)
+				cNfOri     := (cAliasSCK)->CK_NFORI
+				cSeriOri   := (cAliasSCK)->CK_SERIORI
+				nRecnoSD1  := SD1->(RECNO())
+			EndIf
+
+			dbSelectArea(cAliasSCK)
+
+			If lEnd
+				@ Prow()+1,001 PSAY "CANCELADO PELO OPERADOR"
+				Exit
+			EndIf
+
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³Calcula o preco de lista                     ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			nValMerc  := (cAliasSCK)->CK_VALOR
+			nPrcLista := (cAliasSCK)->CK_PRUNIT
+			If ( nPrcLista == 0 )
+				nPrcLista := NoRound(nValMerc/(cAliasSCK)->CK_QTDVEN,TamSX3("CK_PRCVEN")[2])
+			EndIf
+			nAcresFin := A410Arred((cAliasSCK)->CK_PRCVEN*(cAliasSCJ)->CJ_ACRSFIN/100,"D2_PRCVEN")
+			nValMerc  += A410Arred((cAliasSCK)->CK_QTDVEN*nAcresFin,"D2_TOTAL")		
+			nDesconto := a410Arred(nPrcLista*(cAliasSCK)->CK_QTDVEN,"D2_DESCON")-nValMerc
+			nDesconto := IIf(nDesconto==0,(cAliasSCK)->CK_VALDESC,nDesconto)
+			nDesconto := Max(0,nDesconto)
+			nPrcLista += nAcresFin
+			If cPaisLoc=="BRA"
+				nValMerc  += nDesconto
+			EndIf			
+						
+			MaFisAdd((cAliasSCK)->CK_PRODUTO,; 	  // 1-Codigo do Produto ( Obrigatorio )
+				(cAliasSCK)->CK_TES,;			  // 2-Codigo do TES ( Opcional )
+				(cAliasSCK)->CK_QTDVEN,;		  // 3-Quantidade ( Obrigatorio )
+				nPrcLista,;		  // 4-Preco Unitario ( Obrigatorio )
+				nDesconto,;       // 5-Valor do Desconto ( Opcional )
+				cNfOri,;		                  // 6-Numero da NF Original ( Devolucao/Benef )
+				cSeriOri,;		                  // 7-Serie da NF Original ( Devolucao/Benef )
+				nRecnoSD1,;			          // 8-RecNo da NF Original no arq SD1/SD2
+				0,;							  // 9-Valor do Frete do Item ( Opcional )
+				0,;							  // 10-Valor da Despesa do item ( Opcional )
+				0,;            				  // 11-Valor do Seguro do item ( Opcional )
+				0,;							  // 12-Valor do Frete Autonomo ( Opcional )
+				nValMerc,;// 13-Valor da Mercadoria ( Obrigatorio )
+				0,;							  // 14-Valor da Embalagem ( Opiconal )
+				0,;		     				  // 15-RecNo do SB1
+				0) 							  // 16-RecNo do SF4
+
+			aadd(aItemPed,	{	(cAliasSCK)->CK_ITEM,;
+				(cAliasSCK)->CK_PRODUTO,;
+				(cAliasSCK)->CK_DESCRI,;
+				(cAliasSCK)->CK_TES,;
+				(cAliasSCK)->CK_CF,;
+				(cAliasSCK)->CK_UM,;
+				(cAliasSCK)->CK_QTDVEN,;
+				(cAliasSCK)->CK_PRCVEN,;
+				(cAliasSCK)->CK_NOTA,;
+				(cAliasSCK)->CK_SERIE,;
+				(cAliasSCK)->CK_CLI,;
+				(cAliasSCK)->CK_LOJA,;
+				(cAliasSCK)->CK_VALOR,;
+				(cAliasSCK)->CK_ENTREG,;
+				(cAliasSCK)->CK_DESCONT,;
+				(cAliasSCK)->CK_LOCAL,;
+				(cAliasSCK)->CK_QTDEMP,;
+				(cAliasSCK)->CK_QTDLIB,;
+				(cAliasSCK)->CK_QTDENT,;
+				(cAliasSCK)->CK_QTDCLI,;
+				(cAliasSCK)->CK_EMBL,;
+				(cAliasSCK)->CK_EMBL2,; 
+				(cAliasSCK)->CK_CERTIF,; 
+				})							
+				
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³Forca os valores de impostos que foram informados no SCK.              ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			dbSelectArea(cAliasSCK)
+			For nY := 1 to Len(aFisGet)
+				If !Empty(&(aFisGet[ny][2]))
+					MaFisAlt(aFisGet[ny][1],&(aFisGet[ny][2]),Len(aItemPed))
+				EndIf
+			Next nY
+
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³Calculo do ISS                               ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			SF4->(dbSetOrder(1))
+			SF4->(MsSeek(xFilial("SF4")+(cAliasSCK)->CK_TES))
+			If ( (cAliasSCJ)->CJ_INCISS == "N" .And. (cAliasSCJ)->CJ_TIPO == "N")
+				If ( SF4->F4_ISS=="S" )
+					nPrcLista := a410Arred(nPrcLista/(1-(MaAliqISS(Len(aItemPed))/100)),"D2_PRCVEN")
+					nValMerc  := a410Arred(nValMerc/(1-(MaAliqISS(Len(aItemPed))/100)),"D2_PRCVEN")
+					MaFisAlt("IT_PRCUNI",nPrcLista,Len(aItemPed))
+					MaFisAlt("IT_VALMERC",nValMerc,Len(aItemPed))
+				EndIf
+			EndIf	
+			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+			//³Altera peso para calcular frete              ³
+			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+			SB1->(dbSetOrder(1))
+			SB1->(MsSeek(xFilial("SB1")+(cAliasSCK)->CK_PRODUTO))			
+			MaFisAlt("IT_PESO",(cAliasSCK)->CK_QTDVEN*SB1->B1_PESO,Len(aItemPed))
+			MaFisAlt("IT_PRCUNI",nPrcLista,Len(aItemPed))
+			MaFisAlt("IT_VALMERC",nValMerc,Len(aItemPed))
+			
+			If !lQuery
+				dbSelectArea(cAliasSCK)
+			EndIf
+
+			(cAliasSCK)->(dbSkip())
+		EndDo
+		MaFisAlt("NF_FRETE"   ,nFrete)
+		MaFisAlt("NF_SEGURO"  ,nSeguro)
+		MaFisAlt("NF_AUTONOMO",nFretAut)
+		MaFisAlt("NF_DESPESA" ,nDespesa)
+
+		If nDescCab > 0
+			MaFisAlt("NF_DESCONTO",Min(MaFisRet(,"NF_VALMERC")-0.01,nDescCab+MaFisRet(,"NF_DESCONTO")))
+		EndIf
+		If nPDesCab > 0
+			MaFisAlt("NF_DESCONTO",A410Arred(MaFisRet(,"NF_VALMERC")*nPDesCab/100,"CK_VALOR")+MaFisRet(,"NF_DESCONTO"))
+		EndIf
+
+		nItem := 0
+		For nG := 1 To Len(aItemPed)
+			nItem += 1
+			IF li > 45
+				IF lRodape
+					ImpRodape(nPesLiq,nTotQtd,nTotVal,@li,nPesBru,aC5Rodape,cAliasSCJ,,cAliasSCK)
+				Endif
+				li := 0
+				lRodape := ImpCabec(@li,aPedCli,cAliasSCJ)
+			Endif
+			ImpItem(nItem,@nPesLiq,@li,@nTotQtd,@nTotVal,@nPesBru,cAliasSCK,cAliasSCJ)
+			li++
+		Next
+
+		IF lRodape
+			ImpRodape(nPesLiq,nTotQtd,nTotVal,@li,nPesBru,aC5Rodape,cAliasSCJ,.T.,cAliasSCK)
+			lRodape:=.F.
+		Endif
+
+		MaFisEnd()
+
+		If !lQuery
+			IncRegua()
+			dbSelectArea(cAliasSCJ)
+			dbSkip()
+		Endif
+
+	Else
+		dbSelectArea(cAliasSCJ)
+		dbSkip()
+	EndIf
+
+EndDo
+
+If lQuery
+	dbSelectArea(cAliasSCJ)
+	dbCloseArea()
+Endif	
+
+Set Device To Screen
+Set Printer To
+
+RetIndex("SCJ")
+dbSelectArea("SCJ")
+dbClearFilter()
+
+Ferase(cIndex+OrdBagExt())
+
+dbSelectArea("SCK")
+dbClearFilter()
+dbSetOrder(1)
+dbGotop()
+
+If ( aReturn[5] = 1 )
+	dbCommitAll()
+	OurSpool(wnrel)
+Endif
+
+MS_FLUSH()
+
+Return(.T.)
+

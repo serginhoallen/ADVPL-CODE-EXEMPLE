@@ -1,0 +1,754 @@
+0001  #INCLUDE "FINA300.CH"
+0002  #INCLUDE "FIVEWIN.CH"
+0003  /*/
+0004  ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+0005  ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+0006  ±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+0007  ±±³Fun‡„o    ³ Fina300  ³ Autor ³ Pilar S Albaladejo    ³ Data ³ 26/07/95 ³±±
+0008  ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+0009  ±±³Descri‡„o ³ Retorno do arquivo SISPAG                                  ³±±
+0010  ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+0011  ±±³Sintaxe   ³ Fina300()                                                  ³±±
+0012  ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+0013  ±±³ Uso      ³ Generico                                                   ³±±
+0014  ±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+0015  ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+0016  ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+0017  /*/
+0018  Function Fina300()
+0019  
+0020  PRIVATE aRotina := { { OemToAnsi(STR0001),"fa300par", 0 , 1} ,;  //"Parƒmetros"
+0021  	{ OemToAnsi(STR0002),"AxVisual", 0 , 2} ,;  //"Visualiza"
+0022  	{ OemToAnsi(STR0003), "fA300Ret", 0 , 2}  } //"Recebe Arquivo"
+0023  
+0024  PRIVATE dDataLanc := dDataBase,cPadrao := "530",cBordero := CriaVar("E2_NUMBOR")
+0025  PRIVATE cBcoDe    := CriaVar("E2_PORTADO"),cBcoAte := CriaVar("E2_PORTADO")
+0026  PRIVATE dVencIni  := dDataBase,dVencFim := dDataBase,dBaixa := dDataBase,nJuros := 0
+0027  PRIVATE nCorrecao := 0
+0028  PRIVATE cCtBaixa  := GetMv("MV_CTBAIXA")
+0029  PRIVATE cMarca    := GetMark( )
+0030  
+0031  //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0032  //³ Define o cabe‡alho da tela de baixas                         ³
+0033  //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0034  PRIVATE cCadastro := OemToAnsi(STR0004)  //"Retorno Sispag - Baixa de Titulos"
+0035  
+0036  //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0037  //³ Verifica o n£mero do Lote                                    ³
+0038  //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0039  Private cLote
+0040  LoteCont( "FIN" )
+0041  
+0042  pergunte("AFI300",.T.)
+0043  
+0044  //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0045  //³      ** Carrega Fun‡„o Pergunte **        ³
+0046  //³ mv_par01 - Mostra lan‡amentos cont beis   ³
+0047  //³ mv_par02 - Aglutina lan‡amentos           ³
+0048  //³ mv_par03 - Atualiza moedas por            ³
+0049  //³ mv_par04 - Arquivo de entrada             ³
+0050  //³ mv_par05 - Arquivo de config              ³
+0051  //³ mv_par06 - C¢digo do banco                ³
+0052  //³ mv_par07 - C¢digo da agencia              ³
+0053  //³ mv_par08 - C¢digo da conta                ³
+0054  //³ mv_par09 - Sub-conta                      ³
+0055  //³ mv_par10 - Abate desconto da comiss„o     ³
+0056  //³ mv_par11 - Contabiliza On-Line            ³
+0057  //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0058  SetKey (VK_F12,{|a,b| AcessaPerg("AFI300",.T.)})
+0059  pergunte("AFI300",.F.)
+0060  
+0061  lDigita:=IIF(mv_par01 == 1,.T.,.F.)
+0062  lAglut :=IIF(mv_par02 == 1,.T.,.F.)
+0063  lContabiliza:= Iif(mv_par11 == 1,.T.,.F.)
+0064  
+0065  //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0066  //³ Endere‡a a Fun‡„o de BROWSE                                  ³
+0067  //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0068  mBrowse( 6, 1,22,75,"SE2",,"!E2_SALDO")
+0069  
+0070  /*/
+0071  ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+0072  ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+0073  ±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+0074  ±±³Fun‡„o    ³fA300Par  ³ Autor ³ Pilar S Albaladejo    ³ Data ³ 26/07/95 ³±±
+0075  ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+0076  ±±³Descri‡„o ³Ativa Parƒmetros do Programa                                ³±±
+0077  ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+0078  ±±³Sintaxe   ³                                                            ³±±
+0079  ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+0080  ±±³ Uso      ³ Generico                                                   ³±±
+0081  ±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+0082  ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+0083  ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+0084  /*/
+0085  Function fA300Par()
+0086  pergunte("AFI300",.T.)
+0087  Return .T.
+0088  
+0089  /*/
+0090  ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+0091  ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+0092  ±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+0093  ±±³Fun‡„o    ³ fA300Ret ³ Autor ³ Pilar S Albaladejo    ³ Data ³ 26/07/95 ³±±
+0094  ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+0095  ±±³Descri‡„o ³ Comunica‡„o Banc ria - Retorno SisPag                      ³±±
+0096  ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+0097  ±±³Sintaxe   ³ fA300Ret()                                                 ³±±
+0098  ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+0099  ±±³ Uso      ³ FinA200                                                    ³±±
+0100  ±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+0101  ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+0102  ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+0103  /*/
+0104  Function fA300Ret(cAlias)
+0105  
+0106  LOCAL lRet := .F.
+0107  lRet :=MsgYesNo(OemToAnsi(STR0006),OemToAnsi(STR0007))  //"Confirma recep‡„o ?"###"Comunica‡„o Banc ria ? "
+0108  IF lRet
+0109  	Processa({|lEnd| Fa300Processa()})
+0110  EndIF
+0111  Return
+0112  
+0113  /*/
+0114  ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+0115  ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+0116  ±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+0117  ±±³Fun‡„o    ³Fa300Proce³ Autor ³                       ³ Data ³ 26/07/95 ³±±
+0118  ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+0119  ±±³Descri‡„o ³ Comunica‡„o Banc ria - Retorno SisPag                      ³±±
+0120  ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+0121  ±±³Sintaxe   ³Fa300Processa()                                             ³±±
+0122  ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+0123  ±±³ Uso      ³ FinA200                                                    ³±±
+0124  ±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+0125  ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+0126  ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+0127  /*/
+0128  Function fA300Processa()
+0129  
+0130  Local cPadrao := "" , nC := 0 , lCabec := .f.
+0131  Local cNumTit    := ""
+0132  Local lUmHelp := .F.
+0133  Local nRegistro := 0
+0134  
+0135  Local aHeadA := {}
+0136  Local aHead1 := {}
+0137  Local aHead2 := {}
+0138  Local aDetA  := {}
+0139  Local aDetB  := {}
+0140  Local aDetJ  := {}
+0141  Local aDetN  := {}
+0142  Local aDetO  := {}
+0143  Local aTrai1 := {}
+0144  Local aTrai2 := {}
+0145  Local aTraiA := {}
+0146  Local nBytes := 0
+0147  Local nTamArq := 0 , nLidos := 0
+0148  Local cArqConf := "" , cArqEnt := ""
+0149  Local nHdlConf := 0 , nBcoHdl := 0
+0150  Local nTotal := 0
+0151  LOCAL lF300SE5 := ExistBlock("F300SE5" )
+0152  LOCAL nValorTotal := 0
+0153  Local lFa300Oco := ExistBlock("FA300OCO")
+0154  Local lFa300Ren := ExistBlock("FA300Ren")
+0155  Local aTipoSeq := {}
+0156  Local nSequencia := 0
+0157  
+0158  VALOR := 0
+0159  
+0160  Private cBanco
+0161  Private cAgencia
+0162  Private cConta
+0163  Private lAut := .f.,nTotAbat := 0
+0164  Private cArquivo
+0165  
+0166  //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0167  //³ Posiciona no Banco indicado                                  ³
+0168  //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0169  cBanco  := mv_par06
+0170  cAgencia:= mv_par07
+0171  cConta  := mv_par08
+0172  cSubCta := mv_par09
+0173  
+0174  SA6->( dbSeek(cFilial+cBanco+cAgencia+cConta) )
+0175  
+0176  SEE->( dbSeek(cFilial+cBanco+cAgencia+cConta+cSubCta) )
+0177  If !SEE->( found() )
+0178  	Help(" ",1,"PAR150")
+0179  	Return .F.
+0180  Endif
+0181  
+0182  cTabela := Iif( Empty(SEE->EE_TABELA), "17" , SEE->EE_TABELA )
+0183  //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0184  //³ Verifica se a tabela existe           ³
+0185  //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0186  If !SX5->( dbSeek( cFilial + cTabela ) )
+0187  	Help(" ",1,"PAR150")
+0188  	Return .F.
+0189  Endif
+0190  
+0191  //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0192  //³ Verifica o numero do Lote                                    ³
+0193  //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0194  PRIVATE cLote
+0195  SX5->( dbSeek(cFilial+"09FIN") )
+0196  cLote := Substr(X5Descri(),1,4)
+0197  
+0198  //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0199  //³ Abre arquivo de configura‡„o ³
+0200  //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0201  cArqConf := mv_par05
+0202  IF !FILE(cArqConf)
+0203  	Help(" ",1,"NOARQPAR")
+0204  	Return .F.
+0205  Else
+0206  	nHdlConf := FOPEN(cArqConf,0)
+0207  EndIF
+0208  
+0209  nTamArq := FSEEK(nHdlConf,0,2)
+0210  FSEEK(nHdlConf,0,0)
+0211  //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0212  //³ Preenche os arrays de acordo com a Identificador             ³
+0213  //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0214  While nBytes < nTamArq
+0215  	xBuffer := Space(85)
+0216  	FREAD(nHdlConf,@xBuffer,85)
+0217  	IF SubStr(xBuffer,1,1) == "A" .or. SubStr(xBuffer,1,1) == Chr(1)
+0218  		AADD(aHeadA,{  SubStr(xBuffer,02,15) ,SubStr(xBuffer,17,03),;
+0219  			SubStr(xBuffer,20,03) ,SubStr(xBuffer,23,01),;
+0220  			SubStr(xBuffer,24,60 ) } )
+0221  	ElseIf SubStr(xBuffer,1,1) == "B" .or. SubStr(xBuffer,1,1) == Chr(2)
+0222  		AADD(aHead1,{  SubStr(xBuffer,02,15) ,SubStr(xBuffer,17,03),;
+0223  			SubStr(xBuffer,20,03) ,SubStr(xBuffer,23,01),;
+0224  			SubStr(xBuffer,24,60 ) } )
+0225  	ElseIf SubStr(xBuffer,1,1) == "C" .or. SubStr(xBuffer,1,1) == Chr(3)
+0226  		AADD(aHead2,{  SubStr(xBuffer,02,15) ,SubStr(xBuffer,17,03),;
+0227  			SubStr(xBuffer,20,03) ,SubStr(xBuffer,23,01),;
+0228  			SubStr(xBuffer,24,60 ) } )
+0229  	Elseif SubStr(xBuffer,1,1) == "D" .or. SubStr(xBuffer,1,1) == Chr(4)
+0230  		AADD(aTrai1,{  SubStr(xBuffer,02,15) ,SubStr(xBuffer,17,03),;
+0231  			SubStr(xBuffer,20,03) ,SubStr(xBuffer,23,01),;
+0232  			SubStr(xBuffer,24,60) } )
+0233  	Elseif SubStr(xBuffer,1,1) == "E" .or. SubStr(xBuffer,1,1) == Chr(5)
+0234  		AADD(aTrai2,{  SubStr(xBuffer,02,15) ,SubStr(xBuffer,17,03),;
+0235  			SubStr(xBuffer,20,03) ,SubStr(xBuffer,23,01),;
+0236  			SubStr(xBuffer,24,60) } )
+0237  	Elseif SubStr(xBuffer,1,1) == "F" .or. SubStr(xBuffer,1,1) == Chr(6)
+0238  		AADD(aTraiA,{  SubStr(xBuffer,02,15) ,SubStr(xBuffer,17,03),;
+0239  			SubStr(xBuffer,20,03) ,SubStr(xBuffer,23,01),;
+0240  			SubStr(xBuffer,24,60) } )
+0241  	Elseif SubStr(xBuffer,1,1) == "G" .or. SubStr(xBuffer,1,1) == Chr(7)
+0242  		AADD(aDetA,{   SubStr(xBuffer,02,15) ,SubStr(xBuffer,17,03),;
+0243  			SubStr(xBuffer,20,03) ,SubStr(xBuffer,23,01),;
+0244  			SubStr(xBuffer,24,60) } )
+0245  	Elseif SubStr(xBuffer,1,1) == "H" .or. SubStr(xBuffer,1,1) == Chr(8)
+0246  		AADD(aDetB,{   SubStr(xBuffer,02,15) ,SubStr(xBuffer,17,03),;
+0247  			SubStr(xBuffer,20,03) ,SubStr(xBuffer,23,01),;
+0248  			SubStr(xBuffer,24,60) } )
+0249  	Elseif SubStr(xBuffer,1,1) == "J" .or. SubStr(xBuffer,1,1) == Chr(10)
+0250  		AADD(aDetJ,{   SubStr(xBuffer,02,15) ,SubStr(xBuffer,17,03),;
+0251  			SubStr(xBuffer,20,03) ,SubStr(xBuffer,23,01),;
+0252  			SubStr(xBuffer,24,60) } )
+0253  	Elseif SubStr(xBuffer,1,1) == "N" .or. SubStr(xBuffer,1,1) == Chr(16)
+0254  		AADD(aDetN,{   SubStr(xBuffer,02,15) ,SubStr(xBuffer,17,03),;
+0255  			SubStr(xBuffer,20,03) ,SubStr(xBuffer,23,01),;
+0256  			SubStr(xBuffer,24,60) } )
+0257  	Elseif SubStr(xBuffer,1,1) == "O" .or. SubStr(xBuffer,1,1) == Chr(17)
+0258  		AADD(aDetO,{   SubStr(xBuffer,02,15) ,SubStr(xBuffer,17,03),;
+0259  			SubStr(xBuffer,20,03) ,SubStr(xBuffer,23,01),;
+0260  			SubStr(xBuffer,24,60) } )
+0261  	EndIF
+0262  	nBytes += 85
+0263  EndDO
+0264  IF Len(aHeadA) == 0  .And. Len(aHead1) == 0 .And. Len(aHead2) == 0 ;
+0265  		.And. Len(aTrai1) == 0 .And. Len(aTrai2) == 0 ;
+0266  		.And. Len(aDetA)  == 0 .And. Len(aDetB)  == 0 ;
+0267  		.And. Len(aDetJ)  == 0 .And. Len(aDetN)  == 0 ;
+0268  		.And. Len(aDetO)  == 0
+0269  	HELP(" ",1,"AX044BCO")
+0270  	Return
+0271  ENDIF
+0272  
+0273  //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0274  //³ fecha arquivo de configura‡„o ³
+0275  //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0276  fclose(nHdlConf)
+0277  
+0278  //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0279  //³ Abre arquivo enviado pelo banco ³
+0280  //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0281  cArqEnt := mv_par04
+0282  IF !FILE(cArqEnt)
+0283  	Help(" ",1,"NOARQENT")
+0284  	Return .F.
+0285  Else
+0286  	nHdlBco := FOPEN(cArqEnt,0)
+0287  EndIF
+0288  
+0289  //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0290  //³ Lˆ arquivo enviado pelo banco ³
+0291  //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0292  nLidos := 0
+0293  FSEEK(nHdlBco,0,0)
+0294  nTamArq := FSEEK(nHdlBco,0,2)
+0295  FSEEK(nHdlBco,0,0)
+0296  
+0297  cPadrao := "532"
+0298  lPadrao := VerPadrao(cPadrao)
+0299  
+0300  ProcRegua(nTamArq/242,24,06)
+0301  
+0302  While nLidos <= nTamArq
+0303  
+0304  	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0305  	//³ Lˆ linha do arquivo retorno ³
+0306  	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0307  	xBuffer := Space(242)
+0308  	FREAD(nHdlBco,@xBuffer,242)
+0309  	nLidos += 242
+0310  
+0311  	IncProc(24,6)
+0312  
+0313  	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0314  	//³ Registro:ÚÄ0 - Header de Arquivo     ³
+0315  	//³          ³ÚÄÄ1 - Header de Lote      ³
+0316  	//³          ³³    3 - Detalhes Variados ³
+0317  	//³          ³ÀÄÄ5 - Trailler de Lote    ³
+0318  	//³          ÀÄ9 - Trailler de Arquivo   ³
+0319  	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0320  	cRegistro := Subst( xBuffer , Val(aHeada[3,2]) , 1+Val(aHeada[3,3])-Val(aHeada[3,2]))
+0321  	IF cRegistro == "0"
+0322  		Loop
+0323  	Endif
+0324  
+0325  	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0326  	//³ Retornos: 00-Cr‚dito efetuado BD-Pagamento Agendado  TA-Lote n„o aceito ³
+0327  	//³ Retornos: BE-Pagto Agendado c/Forma Alterada p/ OP   RJ-Pagto Rejeitado ³
+0328  	//³ Header de Lote - verificar se houve rejei‡„o                            ³
+0329  	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0330  	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0331  	//³ Codigos de Rejeicao - TABELA=60                                         ³
+0332  	//³                                                                         ³
+0333  	//³ AD - Forma de lancamento invalida (Forma X Segmento)                    ³
+0334  	//³ AH - Numero sequencial do registro no lote invalido                     ³
+0335  	//³ AJ - Tipo de movimento invalido                                         ³
+0336  	//³ AL - Codigo do Banco do favorecido ou depositario invalido              ³
+0337  	//³ AM - Agencia do cedente invalido                                        ³
+0338  	//³ AN - Conta corrente do cedente invalido                                 ³
+0339  	//³ AO - Nome do cedente invalido                                           ³
+0340  	//³ AP - Data de lancamento / pagamento invalida                            ³
+0341  	//³ BC - Nosso numero invalido                                              ³
+0342  	//³ IA - Remetente / Motivo invalido                                        ³
+0343  	//³ IB - Valor do titulo invalido                                           ³
+0344  	//³ IC - Valor do abatimento invalido                                       ³
+0345  	//³ ID - Valor do desconto invalido                                         ³
+0346  	//³ IE - Valor da mora invalido                                             ³
+0347  	//³ IF - Valor da multa invalido                                            ³
+0348  	//³ IG - Valor da deducao invalido                                          ³   //³                                                                         ³
+0349  	//³ IH - Valor do acrescimo invalido                                        ³
+0350  	//³ II - Data de vecnto invalida                                            ³
+0351  	//³ IJ - Sequencia invalida de segmento                                     ³
+0352  	//³ IK - Codigo de instrucao invalida                                       ³   //³                                                                         ³
+0353  	//³ IL - Uso banco invalido para unibanco                                   ³
+0354  	//³ IM - Tipo X Forma nao compativel                                        ³
+0355  	//³ IN - Banco / Agencia nao pertence as pracas de compensacao ITAU         ³
+0356  	//³ IO - Identificacao Tipo de Cheque invalido                              ³
+0357  	//³ IP - Rejeicao do DAC do codigo de barras                                ³
+0358  	//³                                                                         ³
+0359  	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0360  	If cRegistro == "1"
+0361  		cRetorno := Subst( xBuffer , Val(aDeta[Len(aDeta),2]) , 1+Val(aDeta[Len(aDeta),3] )-Val(aDeta[Len(aDeta),2]))
+0362  		Loop
+0363  	Endif
+0364  
+0365  	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0366  	//³ Final do lote e arquivo - Sai da leitura ³
+0367  	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0368  	IF cRegistro $ "9"
+0369  		Exit
+0370  	Endif
+0371  	IF cRegistro # "3"
+0372  		Loop
+0373  	Endif
+0374  
+0375  	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0376  	//³ Segmentos opcionais : B                               ³
+0377  	//³ Obs: Segmentos A e J possuem informa‡”es sobre o      ³
+0378  	//³ retorno.                                              ³
+0379  	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0380  	cSegmento:= Subst( xBuffer , Val(aDeta[5,2]) , 1+Val(aDeta[5,3])-Val(aDeta[5,2]) )
+0381  	nJuros 	:= 0
+0382  	nDescont	:= 0
+0383  	If cSegmento == "A"
+0384  		cRetorno   := Subst( xBuffer, Val(aDeta[Len(aDeta),2]) , 1+Val(aDeta[Len(aDeta),3] )-Val(aDeta[Len(aDeta),2]))
+0385  		cNumTit    := Subst( xBuffer, Val(aDeta[11,2])         , 1+Val(aDeta[11,3] )-Val(aDeta[11,2]))
+0386  		cValPag    := Subst( xBuffer, Val(aDeta[15,2])         , 1+Val(aDeta[15,3] )-Val(aDeta[15,2]))
+0387  	ElseIf cSegmento == "J"
+0388  		cRetorno   := Subst( xBuffer, Val(aDetJ[Len(aDetJ),2]) , 1+Val(aDetJ[Len(aDetJ),3])-Val(aDetJ[Len(aDetJ),2]))
+0389  		cNumTit    := Subst( xBuffer, Val(aDetJ[20,2])         , 1+Val(aDetJ[20,3] )-Val(aDetJ[20,2]))
+0390  		cValPag    := Subst( xBuffer, Val(aDetJ[18,2])         , 1+Val(aDetJ[18,3] )-Val(aDetJ[18,2]))
+0391  		cValJur    := Subst( xBuffer, Val(aDetJ[16,2])         , 1+Val(aDetJ[16,3] )-Val(aDetJ[16,2]))
+0392  		cValDes	  := Subst( xBuffer, Val(aDetJ[15,2])         , 1+Val(aDetJ[15,3] )-Val(aDetJ[15,2]))
+0393  		nJuros	  := Val(cValJur)/100
+0394  		nDescont   := Val(cValDes)/100
+0395  	ElseIf cSegmento == "N"
+0396  		cRetorno   := Subst( xBuffer, Val(aDetN[Len(aDetN),2]) , 1+Val(aDetN[Len(aDetN),3])-Val(aDetN[Len(aDetN),2]))
+0397  		cNumTit    := Subst( xBuffer, Val(aDetN[17,2])         , 1+Val(aDetN[17,3] )-Val(aDetN[17,2]))
+0398  		cValPag    := Subst( xBuffer, Val(aDetN[14,2])         , 1+Val(aDetN[14,3] )-Val(aDetN[14,2]))
+0399  		cValJur    := Subst( xBuffer, Val(aDetN[13,2])         , 1+Val(aDetN[13,3] )-Val(aDetN[13,2]))
+0400  		nJuros	  := Val(cValJur)/100
+0401  	ElseIf cSegmento == "O"
+0402  		cRetorno   := Subst( xBuffer, Val(aDetO[Len(aDetO),2]) , 1+Val(aDetO[Len(aDetO),3])-Val(aDetO[Len(aDetO),2]))
+0403  		cNumTit    := Subst( xBuffer, Val(aDetO[16,2])         , 1+Val(aDetO[16,3] )-Val(aDetO[16,2]))
+0404  		cValPag    := Subst( xBuffer, Val(aDetO[14,2])         , 1+Val(aDetO[14,3] )-Val(aDetO[14,2]))
+0405  	Else
+0406  		Loop
+0407  	Endif
+0408  
+0409  	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0410  	//³ Verifica se existe o titulo no SE2. Caso este titulo n„o seja ³
+0411  	//³ localizado, passa-se para a proxima linha do arquivo retorno. ³
+0412  	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0413  	dbSelectArea("SE2")
+0414  	dbSetOrder( 1 )
+0415  	nRecTit := Recno()
+0416  	If !dbSeek(cFilial+Substr(cNumTit,1,19))
+0417  		Help(" ",1,"NOESPECIE",,cNumTit,5,1)
+0418  		dbGoTo(nRecTit)
+0419  		Loop
+0420  	Endif
+0421  	If SE2->E2_SALDO = 0 .or. SE2->E2_TIPO $ MVPAGANT+"#"+MV_CPNEG
+0422  		dbGoTo(nRecTit)
+0423  		Loop
+0424  	Endif
+0425  
+0426  	nRegistro := SE2->(Recno())
+0427  
+0428  	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0429  	//³ Verifica c¢digo da ocorrˆncia ³
+0430  	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0431  	dbSelectArea("SEB")
+0432  	dbSeek(cFilial+cBanco+Padr(Substr(cRetorno,1,3),3)+"R")
+0433  	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0434  	//³ Reposicionar o SEB para uma chave diferente, que considere³ 
+0435  	//³ tamb‚m, campos espec¡ficos criados no SEB.                ³
+0436  	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0437  	If lFa300Oco
+0438  		ExecBlock("FA300OCO", .F., .F.)
+0439  	Endif
+0440  	dbSelectArea("SE2")
+0441  
+0442  	IF fa300rejei()
+0443  		Loop
+0444  	Endif
+0445  
+0446  	IF !(LEFT(SEB->EB_OCORR,2) $ "06ü07ü08")  //Baixa do Titulo
+0447  		Help(" ",1,"NOCORR",,"Chave="+cNumTit+" Falta ocorrencia SEB de controle do sistema",3,1)
+0448  		Loop
+0449  	ENDIF
+0450  
+0451  	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0452  	//³ Monta Contabiliza‡„o.         ³
+0453  	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0454  	If !lCabec .and. lPadrao .and. lContabiliza
+0455  		nHdlPrv  := HeadProva(cLote,"FINA300",Substr(cUsuario,7,6),@cArquivo)
+0456  		lCabec   := .t.
+0457  	EndIf
+0458  	nValEstrang := SE2->E2_SALDO
+0459  	lDesconto   := Iif(mv_par10==1,.T.,.F.)
+0460  	cHist070    := "Valor Pago s/ Titulo"
+0461  	nSaldo      := SE2->E2_SALDO
+0462  	nSaldoCru   := Moeda(SE2->E2_SALDO,1,"P")
+0463  	cNumero     := SE2->E2_NUM
+0464  	cPrefixo    := SE2->E2_PREFIXO
+0465  	cParcela    := SE2->E2_PARCELA
+0466  	cFornece    := SE2->E2_FORNECE
+0467  	nTotAbat    := 0
+0468  	nMoeda      := 2
+0469  	*ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0470  	*³Soma Titulos Abatimentos                         ³
+0471  	*ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0472  	dbSelectArea( "SE2" )
+0473  	dbSetOrder( 1 )
+0474  	dbSeek( cFilial+cPrefixo+cNumero+cParcela )
+0475  	While !EOF() .And. SE2->E2_FILIAL   == cFilial  .And. ;
+0476  			SE2->E2_PREFIXO  == cPrefixo .And. ;
+0477  			SE2->E2_NUM      == cNumero  .And. ;
+0478  			SE2->E2_PARCELA  == cParcela
+0479  		IF SE2->E2_TIPO$ MVABATIM .And. ;
+0480  				SE2->E2_SALDO > 0 .And. ;
+0480  				SE2->E2_SALDO > 0 .And. ;
+0481  				SE2->E2_FORNECE == cFornece
+0482  
+0483  			nTotAbat += Moeda(SE2->E2_SALDO,1,"P")
+0484  			//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0485  			//³ Atualiza a Baixa do Titulo     ³
+0486  			//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0487  			RecLock("SE2",.F.)
+0488  			Replace E2_BAIXA   With dDataBase
+0489  			Replace E2_SALDO   With 0
+0490  			Replace E2_MOVIMEN With dDataBase
+0491  			Replace E2_BCOPAG  With E2_PORTADO
+0492  			Msunlock( )
+0493  		EndIF
+0494  		dbSkip()
+0495  	Enddo
+0496  	dbSelectArea( "SE2" )
+0497  	dbGoTo( nRegistro )
+0498  
+0499  	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0500  	//³ Atualiza a Baixa do Titulo                 ³
+0501  	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0502  	dbSeek (cFilial+cNumTit,.T.)
+0503  	cBordero := SE2->E2_NUMBOR
+0504  	RecLock("SE2")
+0505  	Replace E2_BAIXA   With dDataBase ,;
+0506  		E2_VALLIQ  With nSaldoCru-nTotAbat+nJuros-nDescont,;
+0507  		E2_SALDO   With 0 ,;
+0508  		E2_MOVIMEN With dDataBase ,;
+0509  		E2_BCOPAG  With E2_PORTADO,;
+0510  		E2_JUROS   With nJuros    ,;
+0511  		E2_DESCONTO With nJuros    ,;
+0512  		E2_CORREC  With nCorrecao
+0513  	MsUnlock( )
+0514  
+0515  	IF !Empty(cBordero)
+0516  		dbSelectArea( "SEA" )
+0517  		dbSetOrder(1)
+0518  		dbSeek( cFilial+cBordero )
+0519  	Endif
+0520  
+0521  	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0522  	//³ Para numerar as sequencias o sistema precisa procurar os	³
+0523  	//³ registros com  tipodoc igual a vl ou ba.							³
+0524  	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0525  	aTipoSeq := { "VL","BA","CP" }
+0526  	dbSelectArea("SE5")
+0527  	SE5->(dbSetOrder(2))
+0528  	For nLaco := 1 to len(aTipoSeq)
+0529  		SE5->(dbSeek(xFilial("SE5") + aTipoSeq[nLaco] + SE2->E2_PREFIXO + SE2->E2_NUM + ;
+0530  			SE2->E2_PARCELA + SE2->E2_TIPO) )
+0531  
+0532  		While !SE5->(Eof()) .And. ;
+0533  				SE5->E5_FILIAL == xFilial("SE5") .And. ;
+0534  				SE5->E5_TIPODOC == aTipoSeq[nLaco] .And. ;
+0535  				SE5->E5_PREFIXO == SE2->E2_PREFIXO .And. ;
+0536  				SE5->E5_NUMERO == SE2->E2_NUM .And. ;
+0537  				SE5->E5_PARCELA == SE2->E2_PARCELA .And. ;
+0538  				SE5->E5_TIPO == SE2->E2_TIPO
+0539  
+0540  			If SE5->E5_CLIFOR <> SE2->E2_FORNECE .or. ;
+0541  					SE5->E5_LOJA <> SE2->E2_LOJA
+0542  				dbskip()
+0543  				Loop
+0544  			EndIf
+0545  			nSequencia := MAX(VAL(SE5->E5_SEQ),nSequencia)
+0546  			SE5->( dbSkip() )
+0547  		Enddo
+0548  	Next
+0549  	nSequencia++
+0550  
+0551  	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0552  	//³ Grava registro referente a movimenta‡„o banc ria ³
+0553  	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0554  	Reclock("SE5",.T.)
+0555  	Replace E5_FILIAL  With cFilial
+0556  	Replace E5_PREFIXO With SE2->E2_PREFIXO
+0557  	Replace E5_NUMERO  With SE2->E2_NUM
+0558  	Replace E5_PARCELA With SE2->E2_PARCELA
+0559  	Replace E5_CLIFOR  With SE2->E2_FORNECE
+0560  	Replace E5_LOJA    With SE2->E2_LOJA
+0561  	Replace E5_BENEF   With SE2->E2_NOMFOR
+0562  	Replace E5_VALOR   With SE2->E2_VALLIQ
+0563  	Replace E5_DATA    With SE2->E2_BAIXA
+0564  	Replace E5_HISTOR  With STR0009  //"Valor pago s /Titulo"
+0565  	Replace E5_NATUREZ With SE2->E2_NATUREZ
+0566  	Replace E5_RECPAG  With "P"
+0567  	Replace E5_TIPO    With SE2->E2_TIPO
+0568  	Replace E5_DOCUMEN With SE2->E2_NUMBOR
+0569  	Replace E5_DTDIGIT With dDataBase
+0570  	Replace E5_TIPODOC With "VL"
+0571  	Replace E5_DTDISPO With dDataBase
+0572  	Replace E5_MOTBX   With "DEB"
+0573  	Replace E5_VLMOED2 With xMoeda(SE2->E2_VALLIQ,1,SE2->E2_MOEDA,SE2->E2_BAIXA)
+0574  	Replace E5_BANCO   With SEA->EA_PORTADO
+0575  	Replace E5_AGENCIA With SEA->EA_AGEDEP
+0576  	Replace E5_CONTA   With SEA->EA_NUMCON
+0577  	Replace E5_SEQ 	 With StrZero(nSequencia,2,0)
+0578  	MsUnlock()
+0579  
+0580  	AtuSalBco( SEA->EA_PORTADO,SEA->EA_AGEDEP,SEA->EA_NUMCON,SE5->E5_DATA,SE5->E5_VALOR,"-")
+0581  
+0582  	nValorTotal += SE5->E5_VALOR
+0583  
+0584  	If lF300SE5
+0585  		ExecBlock("F300SE5",.F.,.F.)
+0586  	Endif
+0587  
+0588  	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0589  	//³ Grava registro referente a movimenta‡„o banc ria ³
+0590  	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0591  	IF nJuros != 0
+0592  		Reclock("SE5",.T.)
+0593  		Replace E5_FILIAL  With cFilial
+0594  		Replace E5_PREFIXO With SE2->E2_PREFIXO
+0595  		Replace E5_NUMERO  With SE2->E2_NUM
+0596  		Replace E5_PARCELA With SE2->E2_PARCELA
+0597  		Replace E5_CLIFOR  With SE2->E2_FORNECE
+0598  		Replace E5_LOJA    With SE2->E2_LOJA
+0599  		Replace E5_BENEF   With SE2->E2_NOMFOR
+0600  		Replace E5_VALOR   With nJuros
+0601  		Replace E5_DATA    With SE2->E2_BAIXA
+0602  		Replace E5_HISTOR  With STR0010		//"Juros pagos s/Titulo"
+0603  		Replace E5_NATUREZ With SE2->E2_NATUREZ
+0604  		Replace E5_RECPAG  With "P"
+0605  		Replace E5_TIPO    With SE2->E2_TIPO
+0606  		Replace E5_DOCUMEN With SE2->E2_NUMBOR
+0607  		Replace E5_DTDIGIT With dDataBase
+0608  		Replace E5_TIPODOC With "JR"
+0609  		Replace E5_DTDISPO With dDataBase
+0610  		Replace E5_MOTBX   With "DEB"
+0611  		Replace E5_VLMOED2 With xMoeda(nJuros,1,SE2->E2_MOEDA,SE2->E2_BAIXA)
+0612  		Replace E5_BANCO   With SEA->EA_PORTADO
+0613  		Replace E5_AGENCIA With SEA->EA_AGEDEP
+0614  		Replace E5_CONTA   With SEA->EA_NUMCON
+0615  		MsUnlock( )
+0616  	Endif
+0617  
+0618  	IF nDescont != 0
+0619  		Reclock("SE5",.T.)
+0620  		Replace E5_FILIAL  With cFilial
+0621  		Replace E5_PREFIXO With SE2->E2_PREFIXO
+0622  		Replace E5_NUMERO  With SE2->E2_NUM
+0623  		Replace E5_PARCELA With SE2->E2_PARCELA
+0624  		Replace E5_CLIFOR  With SE2->E2_FORNECE
+0625  		Replace E5_LOJA    With SE2->E2_LOJA
+0626  		Replace E5_BENEF   With SE2->E2_NOMFOR
+0627  		Replace E5_VALOR   With nDescont
+0628  		Replace E5_DATA    With SE2->E2_BAIXA
+0629  		Replace E5_HISTOR  With STR0011  //"Desconto s/Pgto de Titulo"
+0630  		Replace E5_NATUREZ With SE2->E2_NATUREZ
+0631  		Replace E5_RECPAG  With "P"
+0632  		Replace E5_TIPO    With SE2->E2_TIPO
+0633  		Replace E5_DOCUMEN With SE2->E2_NUMBOR
+0634  		Replace E5_DTDIGIT With dDataBase
+0635  		Replace E5_TIPODOC With "DC"
+0636  		Replace E5_DTDISPO With dDataBase
+0637  		Replace E5_MOTBX   With "DEB"
+0638  		Replace E5_VLMOED2 With xMoeda(nJuros,1,SE2->E2_MOEDA,SE2->E2_BAIXA)
+0639  		Replace E5_BANCO   With SEA->EA_PORTADO
+0640  		Replace E5_AGENCIA With SEA->EA_AGEDEP
+0641  		Replace E5_CONTA   With SEA->EA_NUMCON
+0642  		MsUnlock( )
+0643  	Endif
+0644  
+0645  	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0646  	//³ Atualiza o Cadastro de Fornecedores     ³
+0647  	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0648  	dbSelectArea("SA2")
+0649  	dbSeek(cFilial+SE2->E2_FORNECE+SE2->E2_LOJA)
+0650  	RecLock("SA2")
+0651  	IF nSaldoCru >= SA2->A2_SALDUP
+0652  		nSalDup := 0
+0653  	ELSE
+0654  		nSalDup := SA2->A2_SALDUP - nSaldoCru
+0655  	Endif
+0656  	Replace A2_SALDUP   With nSalDup
+0657  	Replace A2_SALDUPM With A2_SALDUPM - xMoeda(nSaldoCru,SE2->E2_MOEDA,Val(GetMv("MV_MCUSTO")),SE2->E2_VENCREA)
+0658  	MsUnlock( )
+0659  	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0660  	//³ Verifica qual o Lanc Padr„o que ser  utilizado      ³
+0661  	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0662  	dbSelectArea("SE2")
+0663  	nC++
+0664  
+0665  	// Header do cProva
+0666  	IF nC == 1 .And. lPadrao .and. lContabiliza
+0667  		nHdlPrv:=HeadProva(cLote,"FINA300",Substr(cUsuario,7,6),@cArquivo)
+0668  		lCabec := .T.
+0669  	Endif
+0670  
+0671  	IF lPadrao .and. lContabiliza .and. lCabec
+0672  		Reclock("SE5")
+0673  		Replace E5_LA  With "S"+Substr(E5_LA,2,1)
+0674  		nTotal+=DetProva(nHdlPrv,cPadrao,"FINA300",cLote)
+0675  		MsUnlock()
+0676  	Endif
+0677  Enddo
+0678  
+0679  dbSelectArea("SE2")
+0680  dbGoBottom()
+0681  dbSkip()
+0682  dbSelectArea("SE5")
+0683  dbGoBottom()
+0684  dbSkip()
+0685  
+0686  VALOR := nValorTotal
+0687  
+0688  IF lPadrao .and. lContabiliza .and. lCabec
+0689  	nTotal+=DetProva(nHdlPrv,cPadrao,"FINA300",cLote)
+0690  Endif
+0691  
+0692  IF lPadrao .and. lContabiliza .and. lCabec
+0693  	RodaProva(nHdlPrv,nTotal)
+0694  	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0695  	//³ Envia para Lancamento Contabil                      ³
+0696  	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0697  	lDigita:=IIF(mv_par01==1,.T.,.F.)
+0698  	lAglut :=IIF(mv_par02==1,.T.,.F.)
+0699  	cA100Incl(cArquivo,nHdlPrv,2,cLote,lDigita,lAglut)
+0700  Endif
+0701  
+0702  VALOR := 0
+0703  
+0704  dbSelectArea("SE2")
+0705  dbSeek(xFilial())
+0706  
+0707  dbSelectArea("SE5")
+0708  dbSeek(xFilial())
+0709  
+0710  FCLOSE(nHdlBco)
+0711  
+0712  //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0713  //³ Utilizado para renomear o arquivo processado        ³
+0714  //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0715  If lFa300Ren
+0716     ExecBlock("FA300REN", .F., .F.)
+0717  End   
+0718  
+0719  Return
+0720  
+0721  /*/
+0722  ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+0723  ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+0724  ±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+0725  ±±³Fun‡…o    ³fA300Rejei³ Autor ³ Vicente Sementilli    ³ Data ³ 29/11/95 ³±±
+0726  ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+0727  ±±³Descri‡…o ³Trata titulo rejeitado.                                     ³±±
+0728  ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+0729  ±±³Sintaxe   ³fa300Rejei                                                  ³±±
+0730  ±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+0731  ±±³ Uso      ³ Generico                                                   ³±±
+0732  ±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+0733  ±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+0734  ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+0735  /*/
+0736  Function fa300Rejei()
+0737  Local cAlias := Alias( ), lRet := .T.
+0738  
+0739  //ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0740  //³ 00-Cr‚dito efetuado                 			  ³
+0741  //ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0742  If "00" $ cRetorno
+0743  	lRet := .F.
+0744  	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+0745  	//³ BD-Pagamento Agendado 										³
+0746  	//³ BE-Pagto Agendado c/Forma Alterada p/ OP				³
+0747  	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+0748  ElseIf !("BD" $ cRetorno .or. "BE" $ cRetorno .Or. "RJ" $ cRetorno)
+0749  	Reclock( "SE2" )
+0750  	SE2 -> E2_NUMBOR  := Space(Len(SE2->E2_NUMBOR ) )
+0751  	MsUnlock()
+0752  EndIf      
+0753  

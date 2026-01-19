@@ -1,0 +1,738 @@
+#INCLUDE "TOTVS.ch"
+#INCLUDE "TOPCONN.ch"
+#INCLUDE "MSEXCEL.ch"
+
+/*/{Protheus.doc} KLLC010
+Tela para acompanhamento de Carga dos Recursos.
+@type function
+@version 12.1.25
+@author Jorge Alberto - Solutio
+@since 09/04/2021
+/*/
+User Function KLLC010()
+
+    Local oSize
+    Local oDlg
+    Local cRecurso  := Space(6)
+    Local cCodUsr   := RetCodUsr()
+    Local aParamBox := {}
+    Local aRet      := {}
+
+    Private nPrecisao := GETMV("MV_PRECISA")
+    Private nTamDia   := 1440/(60/nPrecisao)
+    Private cTitulo   :=  "Acompanhamento de Carga dos Recursos de " + cValToChar( Year( dDataBase ) )
+    Private aDados    := {}
+    Private aRecPrint := {}
+    
+    oSize := FwDefSize():New( .F. )
+    oSize:aMargins := { 3, 3, 3, 3 }
+	oSize:AddObject( "PRINCIPAL", 100, 80, .T., .T. )
+	oSize:AddObject( "OPCOES", 100, 10, .T., .T. )
+    oSize:lProp := .T.
+	oSize:Process()
+    
+    oDlg := MSDialog():New(oSize:aWindSize[1],oSize:aWindSize[2],oSize:aWindSize[3],oSize:aWindSize[4], cTitulo,,,,nOr(WS_VISIBLE,WS_POPUP),,,,,.T.)
+    
+    TButton():New(  oSize:GetDimension("OPCOES","LININI"),;
+                    oSize:GetDimension("OPCOES","COLINI"),;
+                    "Sair",oDlg,{|| oDlg:End() },;
+                    035,012,,,,.T.,,"",,,,.F. )
+    
+    TButton():New(  oSize:GetDimension("OPCOES","LININI"),;
+                    oSize:GetDimension("OPCOES","COLINI") + 75,;
+                    "Relatório",oDlg,{|u| Relatorio() },;
+                    035,012,,,,.T.,,"",,,,.F. )
+    
+    TButton():New(  oSize:GetDimension("OPCOES","LININI"),;
+                    oSize:GetDimension("OPCOES","COLINI") + 150,;
+                    "Exp. Excel",oDlg,{|u| ExpExcel() },;
+                    035,012,,,,.T.,,"",,,,.F. )
+
+    aAdd(aParamBox,{1,"Recurso", cRecurso ,"","ExistCPO('SH1')","SH1","",50,.T.})
+
+    If !ParamBox( aParamBox, "Filtro", @aRet,,,,,,,"KLLC010"+cCodUsr,.T.,.T. )
+        Return
+    EndIf
+
+    cRecurso  := aRet[1]
+
+    MsgRun( "Consultando os Recursos...  Aguarde...", cTitulo, {|| CarregaDados(@oDlg,oSize,cRecurso)} )
+
+    oDlg:Activate()
+
+Return
+
+
+
+/*/{Protheus.doc} CarregaDados
+Função responsável por executar a consulta e carregar no array
+@type function
+@version 12.1.25
+@author Jorge Alberto - Solutio
+@since 09/04/2021
+/*/
+Static Function CarregaDados(oDlg,oSize,cRecurso)
+
+    Local cQuery    := ""
+    Local cAlias    := ""
+    Local cLin      := ""
+    Local nDurTot   := 0
+    Local nMes      := 0
+    Local nPos      := 0
+    Local nLin      := 0
+    Local nCol      := 0
+    Local nQtdCol   := 0
+    Local nColRec   := 0
+    Local nCRecPlan := 0
+    Local nCRecReal := 0
+    Local nCRecDif  := 0
+    Local aRecursos := {}
+    Local aHeader   := {}
+    Local oFont     := TFont():New('Courier new',,-14)
+    Local oListBox
+
+    dbSelectArea("SH7")
+    DbSetOrder(1)
+
+    cQuery := "SELECT G2_RECURSO, C2_DATPRI, C2_DATPRF, C2_PRIOR, C2_NUM||C2_ITEM||C2_SEQUEN AS OP, C2_PRODUTO, B1_DESC "
+    cQuery +=      ", C2_ROTEIRO, H1_CALEND, G2_OPERAC, G2_DESCRI AS DESCOPER, C2_QUANT, SG2.G2_SETUP, SH8.H8_DTINI, SH8.H8_HRINI, SH8.H8_HRFIM "
+    cQuery +=      ", SC2.R_E_C_N_O_ AS RECSC2, G2_TPOPER, G2_TEMPAD, G2_TEMORI, G2_LOTEPAD, SH6.H6_RECURSO, SH6.H6_DTAPONT, SH6.H6_TEMPO "
+    cQuery += "FROM " + RetSqlName("SC2") + " SC2 "
+    cQuery += "INNER JOIN " + RetSqlName("SB1") + " SB1 ON ( SB1.B1_FILIAL = '" + xFilial("SB1") + "' AND SC2.C2_PRODUTO = SB1.B1_COD AND SB1.D_E_L_E_T_ = ' ' ) "
+    cQuery += "INNER JOIN " + RetSqlName("SG2") + " SG2 ON ( SC2.C2_FILIAL = SG2.G2_FILIAL AND SC2.C2_ROTEIRO = SG2.G2_CODIGO AND SC2.C2_PRODUTO = SG2.G2_PRODUTO AND SG2.G2_RECURSO LIKE '" + AllTrim(cRecurso) + "%' AND SG2.G2_ATIVADO <> '2' AND SG2.D_E_L_E_T_ = ' ' ) "
+    cQuery += "INNER JOIN " + RetSqlName("SH1") + " SH1 ON ( SC2.C2_FILIAL = SH1.H1_FILIAL AND SG2.G2_RECURSO = SH1.H1_CODIGO AND SH1.D_E_L_E_T_ = ' ' ) "
+    cQuery += "LEFT OUTER JOIN " + RetSqlName("SH6") + " SH6 ON ( SH6.H6_FILIAL = '" + xFilial("SH6") + "' AND "
+    cQuery +=                                                     "SH6.H6_OP = SC2.C2_NUM||SC2.C2_ITEM||SC2.C2_SEQUEN AND "
+    cQuery +=                                                     "SH6.H6_PRODUTO = SC2.C2_PRODUTO AND "
+    cQuery +=                                                     "SH6.H6_RECURSO = SG2.G2_RECURSO AND "
+    cQuery +=                                                     "SH6.D_E_L_E_T_ = ' ' ) "
+    cQuery += "LEFT OUTER JOIN " + RetSqlName("SH8") + " SH8 ON ( SH8.H8_FILIAL = '" + xFilial("SH8") + "' AND "
+    cQuery +=                                                     "SH8.H8_OP = SC2.C2_NUM||SC2.C2_ITEM||SC2.C2_SEQUEN||SC2.C2_ITEMGRD AND "
+    cQuery +=                                                     "SH8.H8_OPER = SG2.G2_OPERAC AND "
+    cQuery +=                                                     "SH8.H8_RECURSO = SC2.C2_RECURSO AND "
+    cQuery +=                                                     "SH8.D_E_L_E_T_ = ' ' ) "
+        
+    cQuery += "WHERE SC2.D_E_L_E_T_ = ' ' "
+    cQuery += "AND SC2.C2_FILIAL = '" + xFilial("SC2") + "' "
+    // Pega somente as OP's que tem precisão de inciar no ANO atual.... assim vai usar índice !!
+    cQuery += "AND SC2.C2_DATPRI BETWEEN '"  +cValToChar( Year( dDataBase ) ) + "0101" + "' AND '" + cValToChar( Year( dDataBase ) ) + "1231" + "' "
+    cQuery += "AND SC2.C2_TPOP = 'F' "
+    cQuery += "AND SC2.C2_DATRF = ' ' "
+    cQuery += "ORDER BY G2_RECURSO, C2_DATPRI "
+    
+    //MemoWrit( "c:\temp\KLLC010.sql", cQuery )
+    cAlias := GetNextAlias()
+    dbUseArea( .T.,"TOPCONN", TcGenQry(,,cQuery),cAlias,.F.,.T. )
+    TcSetField((cAlias), "C2_DATPRI" , "D",  8, 0)
+    TcSetField((cAlias), "C2_DATPRF" , "D",  8, 0)
+    TcSetField((cAlias), "H6_DTAPONT", "D",  8, 0)
+    TcSetField((cAlias), "H8_DTINI"  , "D",  8, 0)
+    TcSetField((cAlias), "C2_QUANT"  , "N", 12, 2)
+    TcSetField((cAlias), "G2_SETUP"  , "N",  5, 2)
+    TcSetField((cAlias), "G2_TEMORI" , "N",  7, 4)
+    TcSetField((cAlias), "G2_TEMPAD" , "N",  5, 2)
+    TcSetField((cAlias), "G2_LOTEPAD", "N",  6, 0)
+
+    (cAlias)->( DbGoTop() )
+    While (cAlias)->( !EOF() )
+
+
+        /*
+        If (cAlias)->G2_TPOPER $ " /1"
+
+            nTemp := Round( (cAlias)->C2_QUANT * ( IIF( (cAlias)->G2_TEMPAD == 0, 1, (cAlias)->G2_TEMPAD) / IIF( (cAlias)->G2_LOTEPAD == 0, 1, (cAlias)->G2_LOTEPAD ) ),5 )
+
+        ElseIf (cAlias)->G2_TPOPER $ "2/3"
+
+            nTemp := IIF( (cAlias)->G2_TEMPAD == 0 , 1 , (cAlias)->G2_TEMPAD )
+
+        ElseIf (cAlias)->G2_TPOPER == "4"
+            
+            nQtdAloc := (cAlias)->C2_QUANT % IIF((cAlias)->G2_LOTEPAD == 0, 1, (cAlias)->G2_LOTEPAD)
+
+            nQtdAloc := Int( (cAlias)->C2_QUANT ) + IIF(nQtdAloc > 0,IIF((cAlias)->G2_LOTEPAD == 0, 1, (cAlias)->G2_LOTEPAD) - nQtdAloc, 0 )
+
+            nTemp := Round(nQtdAloc * ( IIF( (cAlias)->G2_TEMPAD == 0, 1, (cAlias)->G2_TEMPAD) / IIF( (cAlias)->G2_LOTEPAD == 0, 1, (cAlias)->G2_LOTEPAD ) ),5)
+
+        Endif
+
+        If SH7->( DbSeek(xFilial("SH7")+ (cAlias)->H1_CALEND ) )
+            cCalend := SH7->H7_ALOC
+        Endif
+
+        nweek := DOW( (cAlias)->C2_DATPRI )
+        nweek := nweek - 1 //O calendário do Protheus começa na segunda e a funçao DOW a semana começa no Domingo.
+
+        For nDias := 1 to 7
+            // carrego somente o dia da OP
+            If  nweek == nDias
+                AADD(aCalend,Substr(cCalend,nInicio,nTamDia)) //separa o calendário em dias da semana
+                Exit
+            Endif
+            nInicio += nTamDia
+        Next
+
+        //hora inicial e final do calendário em número para cálculo.
+        For nDias := 1 To Len(aCalend)
+            If !Empty(aCalend[nDias])
+                nHoraIni := ((60/nPrecisao)/60)*(AT("X",Upper(aCalend[nDias]))-1)
+                nDurTot  := nHoraIni + (cAlias)->G2_SETUP + nTemp
+            Endif
+        Next
+        */
+
+        // ####################################
+        // Adiciona as Horas Planejadas
+        // ####################################
+
+        nDurTot := CalcDuracao( (cAlias)->G2_TPOPER, (cAlias)->C2_QUANT, (cAlias)->G2_TEMPAD, (cAlias)->G2_LOTEPAD, (cAlias)->H1_CALEND, (cAlias)->C2_DATPRI, (cAlias)->G2_SETUP )
+
+        // Adiciona o Recurso no array aDados
+        nPos := AddRecurso( (cAlias)->G2_RECURSO )
+
+        // Adiciona o Mês no array aDados
+        nMes := AddMes( nPos, (cAlias)->C2_DATPRI )
+
+        // Atualiza a quantidade de horas Planejadas
+        aDados[nPos,2,nMes,3] += nDurTot
+
+
+
+        // ####################################
+        // Se tem alguma coisa já planejada
+        // então diminui as horas
+        // ####################################
+
+        If !Empty( (cAlias)->H8_HRINI ) .And. !Empty( (cAlias)->H8_HRFIM )
+
+            nDurTot := 0
+            nDurTot := SubHoras( (cAlias)->H8_HRFIM, (cAlias)->H8_HRINI )
+
+            // Verifica qual o Mês
+            nMes := AddMes( nPos, (cAlias)->H8_DTINI )
+
+            aDados[nPos,2,nMes,3] -= nDurTot
+
+        EndIf
+
+
+
+        // ####################################
+        // Adiciona as Horas Realizadas
+        // ####################################
+
+        If( !Empty( (cAlias)->H6_DTAPONT ) .And. !Empty( (cAlias)->H6_TEMPO ) .And. !Empty( (cAlias)->H6_RECURSO ) )
+
+            // Adiciona o Recurso no array aDados
+            nPos := AddRecurso( (cAlias)->H6_RECURSO )
+
+            // Adiciona o Mês no array aDados
+            nMes := AddMes( nPos, (cAlias)->H6_DTAPONT )
+
+            // Atualiza a quantidade de horas Realizadas
+            aDados[nPos,2,nMes,4] += Min2hrs( Hrs2Min( Replace( (cAlias)->H6_TEMPO, ":", "." ) ) )
+        
+        EndIf
+
+        (cAlias)->( dbSkip() )
+    EndDo
+    (cAlias)->( DbCloseArea() )
+
+    If Len( aDados ) <= 0
+        MsgInfo( "Não existem registros para o Recurso informado" )
+        Return
+    Endif
+    
+    // Loop nos Recursos para completar os Meses que não tiveram nenhuma OP    
+    For nPos := 1 To Len( aDados )
+
+        For nMes := 1 To 12
+            AddMes( nPos, CtoD( '01/' + cValToChar( nMes ) + '/2021' ) )
+        Next
+    Next
+
+
+    // Ordenar o array pelos Meses( número do mes )
+    For nPos := 1 To Len( aDados )
+        aSort( aDados[nPos,2],,, {|x,y| x[1] < y[1] } )
+    Next
+    
+    nColRec := 0
+    nCRecPlan := 2
+    nCRecReal := 3
+    nCRecDif  := 4
+
+    // A quantidade de Linhas do aCols, serão as Colunas da tela, sendo que para cada Recurso serão 3 colunas: Planejado, Realizado e Diferença.
+    nQtdCol := (Len( aDados ) * 3) + 1 // A primeira Coluna são os Meses
+    aRecursos := {}
+    AADD( aRecursos, Array( nQtdCol ) ) // Linha do código dos Recursos... 110.01  110.02  110.03  ...
+    AADD( aRecursos, Array( nQtdCol ) ) // Linha dos títulos... Planejado, Realizado, Diferença
+
+    // vou criar e preencher as linhas dos Meses
+    For nLin := 3 To 14
+        AADD( aRecursos, Array( nQtdCol ) )
+        aRecursos[ nLin, 1 ] := MesExtenso( nLin-2 )
+    Next
+
+    // #####################################################
+    // A Quantidade de Linhas do aRecurso serão sempre 14.
+    // Porém a quantidade de Colunas são tem uma Limitação
+    // pois dependerá da quantidade de Recursos ( aDados ).
+    // #####################################################
+
+    nColRec += 1
+    aRecursos[ 1, nColRec ] := "Meses de " + cValToChar( Year( dDataBase ) )
+    aRecursos[ 2, nColRec ] := ""
+
+    // Vai lendo as Linhas do aDados para carregar o array aRecursos
+    For nLin := 1 To Len( aDados )
+
+        nColRec += 1
+        aRecursos[ 1, nColRec ] := "Recurso"
+        aRecursos[ 2, nColRec ] := "Planejado"
+        
+        nColRec += 1
+        aRecursos[ 1, nColRec ] := aDados[ nLin, 1 ] // Código do Recurso
+        aRecursos[ 2, nColRec ] := "Realizado"
+        
+        nColRec += 1
+        aRecursos[ 1, nColRec ] := Left( Posicione("SH1",1,xFilial("SH1")+aDados[ nLin, 1 ],"H1_DESCRI"), 13 )
+        aRecursos[ 2, nColRec ] := "Diferença"
+
+        For nMes := 1 To Len( aDados[ nLin, 2 ] )
+
+            nPlan := aDados[ nLin, 2, nMes, 3 ]
+            nReal := aDados[ nLin, 2, nMes, 4 ]
+            nDif  := nPlan - nReal
+        
+            // Finalmente carrego as Linhas dos Recursos !!
+            aRecursos[ nMes + 2, nCRecPlan ] := IIF( nPlan <> 0, U_HoraCT(nPlan), "00:00" )
+            aRecursos[ nMes + 2, nCRecReal ] := IIF( nReal <> 0, U_HoraCT(nReal), "00:00" )
+            aRecursos[ nMes + 2, nCRecDif  ] := IIF( nDif <> 0, U_HoraCT(nDif), "00:00" )
+        Next
+        
+        nCRecPlan += 3
+        nCRecReal += 3
+        nCRecDif  += 3
+
+    Next
+
+    cLin := ""
+    aHeader := {}
+    For nCol := 1 To Len( aRecursos[1] )
+        AADD( aHeader, aRecursos[1,nCol] )
+        cLin += "aRecursos[oListBox:nAt," + cValToChar( nCol ) + "],"
+    Next
+
+    // Copio aqui o array pois precisaremos do Código e a Descrição dos recursos
+    aRecPrint := aClone( aRecursos )
+
+    // Retira a primeira linha com o Código e a Descrição dos recursos pois isso estará no cabeçalho das colunas
+    aDel( aRecursos, 1 )
+    aSize( aRecursos, Len(aRecursos)-1 )
+
+    cLin :=  "{||{" + Left( cLin, Len(cLin)-1) + "}}"
+
+    @ oSize:GetDimension("PRINCIPAL","LININI"), oSize:GetDimension("PRINCIPAL","COLINI") LISTBOX oListBox ;
+    Fields HEADER aHeader ;
+    SIZE oSize:GetDimension("PRINCIPAL","XSIZE"), oSize:GetDimension("PRINCIPAL","YSIZE") FONT oFont OF oDlg PIXEL
+
+    oListBox:setArray( aRecursos )
+    oListBox:aHeaders := aClone( aHeader )
+    oListBox:bLine := &cLin
+    oListBox:nFreeze := 1
+    oListBox:nAt := 1
+    oListBox:SetFocus()
+
+Return
+
+
+
+/*/{Protheus.doc} CalcDuracao
+Calcula o tempo de duração 
+@type function
+@version 12.1.25
+@author Jorge Alberto - Solutio
+@since 16/04/2021
+@param cTpOper, character, Tipo de operação
+@param nQuant, numeric, Quantidade da OP
+@param nTemPad, numeric, Tempo padrão da OP
+@param nLotePad, numeric, Lote padrão da OP
+@param cCalend, character, Código do Calendário da OP
+@param dDataMov, date, Data da movimentação
+@param nSetup, numeric, Tempo de Setup
+@return numeric, Tempo de Duração
+/*/
+Static Function CalcDuracao( cTpOper, nQuant, nTemPad, nLotePad, cCalend, dDataMov, nSetup )
+
+    Local nDurTot  := 0
+    Local nHoraIni := 0
+    Local nTmp     := 0
+    Local nweek    := 0
+    Local nInicio  := 1
+    Local nDias    := 0
+    Local aCalend  := {}
+
+
+    If cTpOper $ " /1"
+
+        nTmp := Round( nQuant * ( IIF( nTemPad == 0, 1, nTemPad) / IIF( nLotePad == 0, 1, nLotePad ) ),5 )
+
+    ElseIf cTpOper $ "2/3"
+
+        nTmp := IIF( nTemPad == 0 , 1 , nTemPad )
+
+    ElseIf cTpOper == "4"
+        
+        nQtdAloc := nQuant % IIF(nLotePad == 0, 1, nLotePad)
+
+        nQtdAloc := Int( nQuant ) + IIF(nQtdAloc > 0,IIF(nLotePad == 0, 1, nLotePad) - nQtdAloc, 0 )
+
+        nTmp := Round(nQtdAloc * ( IIF( nTemPad == 0, 1, nTemPad) / IIF( nLotePad == 0, 1, nLotePad ) ),5)
+
+    Endif
+
+    If SH7->( DbSeek(xFilial("SH7")+ cCalend ) )
+        cCalend := SH7->H7_ALOC
+    Endif
+
+    nweek := DOW( dDataMov )
+    nweek := nweek - 1 //O calendário do Protheus começa na segunda e a funçao DOW a semana começa no Domingo.
+
+    For nDias := 1 to 7
+        // carrego somente o dia da OP
+        If  nweek == nDias
+            AADD(aCalend,Substr(cCalend,nInicio,nTamDia)) //separa o calendário em dias da semana
+            Exit
+        Endif
+        nInicio += nTamDia
+    Next
+
+    //hora inicial e final do calendário em número para cálculo.
+    For nDias := 1 To Len(aCalend)
+        If !Empty(aCalend[nDias])
+            nHoraIni := ((60/nPrecisao)/60)*(AT("X",Upper(aCalend[nDias]))-1)
+            nDurTot  := nHoraIni + nSetup + nTmp
+        Endif
+    Next
+
+Return( nDurTot )
+
+
+
+/*/{Protheus.doc} AddRecurso
+Adiciona o Recurso no array aDados
+@type function
+@version 12.1.25
+@author Jorge Alberto - Solutio
+@since 13/04/2021
+@param cRecurso, character, Código do Recurso
+@return numeric, Posição do Recurso no array
+/*/
+Static Function AddRecurso( cRecurso )
+
+    Local nPos := 0
+
+    nPos := aScan( aDados, {|x| x[1] == cRecurso } )
+
+    If nPos <= 0
+        AADD( aDados, Array( 2 ) )
+        nPos := Len( aDados )
+
+        // Primeira posição é o código do Recurso, a Segunda posição será um sub-array com os Meses e as Horas
+        //aDados['300', {}]
+        aDados[nPos,1] := cRecurso
+        aDados[nPos,2] := {}
+    Endif
+
+Return( nPos )
+
+
+
+/*/{Protheus.doc} AddMes
+Adiciona o Mês no array aDados
+@type function
+@version 12.1.25
+@author Jorge Alberto - Solutio
+@since 13/04/2021
+@param nPos, numeric, Posição do recurso no array
+@param dApont, date, Data da operação
+@return numeric, Posição do Mês no array
+/*/
+Static Function AddMes( nPos, dApont )
+
+    Local nPosMes := 0
+    Local nMes := 0
+
+    nMes := Month( dApont )
+
+    nPosMes := aScan( aDados[nPos,2], {|x| x[1] == nMes } )
+
+    If nPosMes <= 0
+        AADD( aDados[nPos,2], Array( 4 ) )
+        nPosMes := Len( aDados[nPos,2] )
+        
+        // Posições: Número do Mes, Nome/Descrição do Mes, Planejado, Realizado
+        aDados[nPos,2,nPosMes,1] := nMes
+        aDados[nPos,2,nPosMes,2] := MesExtenso( nMes )
+        aDados[nPos,2,nPosMes,3] := 0
+        aDados[nPos,2,nPosMes,4] := 0
+    Endif    
+
+Return( nPosMes )
+
+
+
+/*/{Protheus.doc} ExpExcel
+Montar uma tela para que o usuário informe o Diretório onde o arquivo será salvo
+@type function
+@version 12.1.25
+@author Jorge Alberto - Solutio
+@since 09/04/2021
+/*/
+Static Function ExpExcel()
+
+    Local cDir := cGetFile(,"Selecione o Diretório...",1,"C:\Temp\",.F.,nOR( GETF_LOCALHARD, GETF_RETDIRECTORY),.F.)
+    Local cArq := "KLLC010.xls"
+
+    MsgRun( "Gerando e Abrindo arquivo excel...  Aguarde...", cTitulo, {|| GeraXLS( cDir + cArq ) } )
+    
+Return
+
+
+/*/{Protheus.doc} GeraXLS
+Gerar o arquivo XLS no diretório selecionado pelo usuário
+@type function
+@version 12.1.25
+@author Jorge Alberto - Solutio
+@since 09/04/2021
+@param cDirArq, character, Diretório informado pelo usuário para salvar o arquivo.
+/*/
+Static Function GeraXLS( cDirArq )
+
+    Local oXls
+    Local oExcel     := FWMSEXCEL():New()
+    Local nLin       := 0
+    Local nCol       := 0
+    Local nAlign     := 0
+    Local nFormat    := 0
+    Local nLenHeader := 0
+    Local cAba       := ""
+    Local cTabela    := ""
+    Local aLinha  := {}
+
+    cAba := "Recursos "
+    cTabela := "Acompamento de Cargas do " + cAba
+    oExcel:AddworkSheet( cAba )
+    oExcel:AddTable( cAba, cTabela )
+
+    For nLin := 1 To Len( aRecPrint )
+
+        nLenHeader := Len( aRecPrint[ nLin ] )
+
+        If nLin == 1
+            For nCol := 1 To nLenHeader
+
+                If nCol == 1
+                    nAlign  := 1
+                    nFormat := 1
+                Else
+                    nAlign  := 2
+                    nFormat := 1
+                EndIf
+
+                // nAlign -> Alinhamento da coluna ( 1-Left,2-Center,3-Right )
+                // nFormat -> Codigo de formatação ( 1-General,2-Number,3-Monetário,4-DateTime )
+                oExcel:AddColumn( cAba, cTabela, aRecPrint[ nLin, nCol ], nAlign, nFormat )
+            Next
+        Else
+            aLinha := {}
+            aLinha := Array( nLenHeader )
+
+            For nCol := 1 To nLenHeader
+                aLinha[ nCol ] := aRecPrint[ nLin, nCol ]
+            Next
+
+            oExcel:AddRow( cAba, cTabela, aLinha )
+        Endif
+    Next
+    
+    oExcel:SetLineHeight( 20 ) // Tamanho das Linhas
+    oExcel:SetLineVAlign( 2 ) // Alinhamento vertical das linhas será centralizado
+    oExcel:Activate()
+    oExcel:GetXMLFile( cDirArq )
+
+    oXls := MsExcel():New()
+    oXls:WorkBooks:Open( cDirArq  )
+    oXls:SetVisible(.T.)
+    oXls:Destroy()
+Return
+
+
+/*/{Protheus.doc} Relatorio
+Geração do relatório padrão Protheus
+@type function
+@version 12.1.25
+@author Jorge Alberto - Solutio
+@since 09/04/2021
+/*/
+Static Function Relatorio()
+
+    Local Cabec1    := ""
+	Local Cabec2    := ""
+    Private cbTxt	:= ""
+    Private cbCont	:= ""
+    Private nOrdem 	:= 0
+    Private Tamanho	:= "G"
+    Private Limite	:= 80
+    Private cImpri  := ""
+    Private nTotal  := 0
+    Private Titulo  := "Acompanhamento de cargas por Recursos"
+    Private cDesc1  := "Acompanhamento de cargas por Recursos do ano de " + cValToChar( Year( dDataBase ) )
+    Private cDesc2  := ""
+    Private cDesc3  := ""
+    Private aReturn	:= { "Zebrado", 1,"Administração", 2/*Retrato*/, 2, 1,"",1 }
+    Private NomeProg := "KLLC010"
+    Private cPerg	 := ""
+    Private nLastKey := 0 
+	Private CONTFL   := 01
+	Private m_pag    := 01
+    Private nTipo    := 18
+    Private nLinPrt  := 99
+    Private wnrel 	 := "KLLC010"
+    Private cString  := ""
+    Private lAbortPrint := .F.
+
+    wnrel:=SetPrint(cString,wnrel,cPerg,Titulo,cDesc1,cDesc2,cDesc3,.F.,,,,,.F.)
+    If ( nLastKey == 27 .Or. LastKey() == 27 )
+        Return
+    Endif
+
+    SetDefault(aReturn,cString)
+    If ( nLastKey == 27 .Or. LastKey() == 27 )
+        Return
+    Endif
+
+    nTipo := If(aReturn[4]==1,15,18)
+    RptStatus({|| RunReport(Cabec1,Cabec2,Titulo,nLinPrt) },Titulo)
+
+Return
+
+
+/*/{Protheus.doc} RunReport
+Processamento do array aDados para a impressão no relatório
+@type function
+@version 12.1.25
+@author Jorge Alberto - Solutio
+@since 09/04/2021
+@param Cabec1, character, Cabeçalho 1
+@param Cabec2, character, Cabeçalho 2
+@param Titulo, character, Título
+@param nLinPrt, numeric, Linha do relatório
+/*/
+Static Function RunReport(Cabec1,Cabec2,Titulo,nLinPrt)
+
+    Local nLBpos    := 0
+    Local nTotRec   := 0
+    Local nLinRec   := 0
+    Local nLenLinRec:= Len( aRecPrint )
+    Local nCont     := 0
+    Local nCol      := 0
+    Local nColIni   := 0
+    Local nColInter := 15 // Intervalo entre as Colunas impressas
+
+
+    SetRegua( nLenLinRec * 3 )
+    
+
+    Cabec(Titulo,Cabec1,Cabec2,NomeProg,Tamanho,nTipo)
+    nLinPrt := 6
+    nLBpos := 1
+
+
+    // Percorre todas as LINHAS
+    For nLinRec := 1 To nLenLinRec
+
+        // Quantidade total de Recursos ( que estão em Colunas )
+        nTotRec := Len( aRecPrint[ nLinRec ] )
+
+        If nLinRec == 1
+
+            // Linha 1 sempre terá o código e a Descrição
+            // por isso tem que fazer um loop 2 vezes
+            For nCont := 1 To 2
+
+                nCol := 28
+
+                If nCont == 1
+                    nColIni := 3 // Posição dentro do array
+                Else
+                    nColIni := 4 // Posição dentro do array
+                Endif
+                
+                // Percorre todas as COLUNAS
+                For nLBpos := nColIni To nTotRec Step 3
+
+                    @nLinPrt,nCol psay PadL( Left( AllTrim( aRecPrint[ nLinRec, nLBpos ] ), 8 ), 10 )
+                    nCol += nColInter
+
+                Next
+                nLinPrt := nLinPrt + 1
+                
+            Next
+
+        //ElseIf nLinRec == 2 // Planejado ou Realizado ou Diferenca
+        
+        ElseIf nLinRec >= 3 // A partir da 3 linha terão as HORAS( Planejado ou Realizado ou Diferenca, sempre de 3 em 3 colunas )
+
+            @nLinPrt,01 psay aRecPrint[ nLinRec, 1 ] // Mês
+
+            nColIni := 2 // Posição dentro do array
+            
+            For nCont := 1 To 3
+            
+                @nLinPrt,15 psay aRecPrint[ 2, nCont + 1 ] // Planejado ou Realizado ou Diferenca
+                nCol := 28
+
+                // Percorre todas as COLUNAS
+                For nLBpos := nColIni To nTotRec Step 3
+
+                    @nLinPrt,nCol psay PadL( Left( aRecPrint[ nLinRec, nLBpos ], 8 ), 10 )
+                    nCol += nColInter
+
+                Next
+                nColIni += 1
+                nLinPrt := nLinPrt + 1
+            Next
+
+        EndIf
+
+        //          1         2         3         4         5         6         7         8         9
+        //0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890
+        //                             200        200.02      200.03      200.04
+        //                            XXXXXXX    AAAAAAA     BBBBBBB     YYYYYYY
+        // Janeiro      Planejado     9999:99    9999:99     9999:99     9999:99
+        //              Realizado     9999:99    9999:99     9999:99     9999:99
+        //              Diferença     9999:99    9999:99     9999:99     9999:99
+        // Fevereiro    Planejado     9999:99    9999:99     9999:99     9999:99
+        //              Realizado     9999:99    9999:99     9999:99     9999:99
+        //              Diferença     9999:99    9999:99     9999:99     9999:99
+            
+        nLinPrt := nLinPrt + 1
+
+        If lAbortPrint
+            @nLinPrt,00 PSAY "*** CANCELADO PELO OPERADOR ***"
+            Exit
+        Endif
+
+        IncRegua()
+    Next
+
+	SET DEVICE TO SCREEN
+	If aReturn[5]==1
+	   SET PRINTER TO
+	   OurSpool(wnrel)
+	Endif
+	MS_FLUSH()
+
+Return

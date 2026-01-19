@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projectDescription>
+	<name>QUISVI</name>
+	<comment></comment>
+	<projects>
+	</projects>
+	<buildSpec>
+		<buildCommand>
+			<name>org.eclipse.dltk.core.scriptbuilder</name>
+			<arguments>
+			</arguments>
+		</buildCommand>
+	</buildSpec>
+	<natures>
+		<nature>br.com.totvs.tds.TotvsNature</nature>
+	</natures>
+	<linkedResources>
+		<link>
+			<name>COMPRAS/AxCadastro/QTABCOMEX.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/QTABCOMEX.PRW</location>
+		</link>
+		<link>
+			<name>COMPRAS/Ponto de Entrada/SF1100I.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/SF1100I.PRW</location>
+		</link>
+		<link>
+			<name>COMPRAS/Relatorios/RCOMR03.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Compras/Relatorio/RCOMR03.prw</location>
+		</link>
+		<link>
+			<name>Faturamento/Pontos de Entrada/PE_MATA010.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/faturamento/pontos de entrada/PE_MATA010.PRW</location>
+		</link>
+		<link>
+			<name>Faturamento/Pontos de Entrada/PE_MT410ACE.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/faturamento/pontos de entrada/PE_MT410ACE.PRW</location>
+		</link>
+		<link>
+			<name>Faturamento/Programas/ConvPrec.Prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/ConvPrec.Prw</location>
+		</link>
+		<link>
+			<name>Faturamento/Programas/Cus020.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/QUISVI/Cus020.prw</location>
+		</link>
+		<link>
+			<name>Faturamento/Programas/MTASF2.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/MTASF2.PRW</location>
+		</link>
+		<link>
+			<name>Faturamento/Programas/QuisExportCad.Prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/QUISVI/QuisExportCad.Prw</location>
+		</link>
+		<link>
+			<name>Faturamento/Programas/QuisviFis.Prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/QUISVI/QuisviFis.Prw</location>
+		</link>
+		<link>
+			<name>Faturamento/Programas/VldPed.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/Faturamento/Programas/VldPed.prw</location>
+		</link>
+		<link>
+			<name>Financeiro/Boleto BB/F740BROW.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/Financeiro/F740BROW.prw</location>
+		</link>
+		<link>
+			<name>Financeiro/Boleto BB/bolbbras.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/Financeiro/bolbbras.prw</location>
+		</link>
+		<link>
+			<name>GPE/Relatorios/GPEWORD.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/QUISVI/GPEWORD/GPEWORD.PRW</location>
+		</link>
+		<link>
+			<name>GPE/Relatorios/RGPER01.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/QUISVI/RGPER01.PRW</location>
+		</link>
+		<link>
+			<name>GPE/Relatorios/recibo.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/rdmake/QUISVI/rdmake Recibo de Pagamento/recibo.PRW</location>
+		</link>
+		<link>
+			<name>NFE/Rotinas/PE01NFESEFAZ.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/nfe/quisvi/PE01NFESEFAZ.PRW</location>
+		</link>
+		<link>
+			<name>NFE/Rotinas/danfeii.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/nfe/quisvi/danfeii.PRW</location>
+		</link>
+		<link>
+			<name>NFE/Rotinas/danfeiii.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/nfe/quisvi/danfeiii.prw</location>
+		</link>
+		<link>
+			<name>NFE/Rotinas/nfesefaz.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/nfe/quisvi/nfesefaz.prw</location>
+		</link>
+		<link>
+			<name>Qualidade/fontes/GetNum.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/qualidade/GetNum.prw</location>
+		</link>
+		<link>
+			<name>Qualidade/fontes/MediaPQA.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/qualidade/MediaPQA.prw</location>
+		</link>
+		<link>
+			<name>Qualidade/fontes/OBXMOD3.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/qualidade/OBXMOD3.prw</location>
+		</link>
+		<link>
+			<name>Qualidade/fontes/SetGrid.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/qualidade/SetGrid.prw</location>
+		</link>
+		<link>
+			<name>Qualidade/fontes/TMSGraphic.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/qualidade/TMSGraphic.PRW</location>
+		</link>
+		<link>
+			<name>Qualidade/fontes/ValProd.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/qualidade/ValProd.prw</location>
+		</link>
+		<link>
+			<name>Qualidade/fontes/intword.PRW</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/qualidade/intword.PRW</location>
+		</link>
+		<link>
+			<name>Qualidade/fontes/tabparam.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/qualidade/tabparam.prw</location>
+		</link>
+		<link>
+			<name>Qualidade/fontes/tabparxesp.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/qualidade/tabparxesp.prw</location>
+		</link>
+		<link>
+			<name>Qualidade/fontes/tabunit.prw</name>
+			<type>1</type>
+			<location>F:/TOTVS/Protheus12/Protheus/my projects/Sosys/qualidade/tabunit.prw</location>
+		</link>
+	</linkedResources>
+</projectDescription>

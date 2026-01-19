@@ -1,0 +1,943 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 2 "e:\protheus12\rdmake\faturamento\xfatr320.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FATR320.ch"
+#line 14 "e:\protheus12\rdmake\faturamento\xfatr320.prw"
+Function U_XFATR320(aParam)
+
+Local oReport
+
+If FindFunction("TRepInUse") .And.  TRepInUse()
+
+	oReport := ReportDef(aParam)
+	oReport :PrintDialog()
+Else
+	FATR320R3()
+EndIf
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function ReportDef(aParam)
+
+Local oReport
+
+
+	Local cAliasSA3 := cAliasAD7 := GetNextAlias()
+	Local cAliasAD8 := GetNextAlias()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+oReport := TReport():New("FATR320","Workarea","FTR320P9R1", {|oReport| ReportPrint(oReport,cAliasSA3,cAliasAD7,aParam,cAliasAD8)},"Este programa tem como objetivo imprimir relatorio " + " " + "de acordo com os parametros informados pelo usuario.")
+oReport:SetLandscape()
+oReport:SetTotalInLine( .F. )
+
+Pergunte("FTR320P9R1", .F. )
+
+
+
+
+If ( aParam == Nil )
+	Pergunte(oReport:uParam, .F. )
+EndIf
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+oVendedor := TRSection():New(oReport,"Vendedores",{"SA3"},,,)
+oVendedor:SetTotalInLine( .F. )
+TRCell():New(oVendedor,"A3_COD"		,"SA3",,,,,)
+TRCell():New(oVendedor,"A3_NOME"	,"SA3",,,,,)
+
+
+
+
+oAgenda := TRSection():New(oVendedor,"Agenda (CRM)",{"AD7","SUS","SU5"},,,)
+oAgenda:SetTotalInLine( .F. )
+TRCell():New(oAgenda,"AD7_TOPICO"	,"AD7",	,,,,)
+TRCell():New(oAgenda,"AD7_DATA"		,"AD7",	,,,,)
+TRCell():New(oAgenda,"AD7_HORA1"	,"AD7",	,,,,)
+TRCell():New(oAgenda,"AD7_HORA2"	,"AD7",	,,,,)
+TRCell():New(oAgenda,"CMEMO"		,"AD7","Comentario"		,,40			,,{|| MSMM((cAliasAD7)->AD7_CODMEM) })
+TRCell():New(oAgenda,"AD7_NROPOR"	,"AD7",	,,,,)
+TRCell():New(oAgenda,"AD7_CODCLI"	,"AD7",	,,,,)
+TRCell():New(oAgenda,"AD7_LOJA"		,"AD7",	,,,,)
+TRCell():New(oAgenda,"A1_NOME"		,"SA1",	,,,,)
+TRCell():New(oAgenda,"AD7_PROSPE"	,"AD7",	,,,,)
+TRCell():New(oAgenda,"AD7_LOJPRO"	,"AD7",	,,,,)
+TRCell():New(oAgenda,"US_NOME"		,"SUS",	,,,,)
+TRCell():New(oAgenda,"U5_CONTAT"	,"SU5",	,,20         ,,)
+TRCell():New(oAgenda,"AD7_STATUS"	,"AD7",	,,,,)
+
+
+
+
+oReport:Section(1):Section(1):Cell("CMEMO"):SetLineBreak()
+
+
+
+
+oReport:Section(1):Section(1):Cell("AD7_TOPICO"):SetCBox("1=Visita Comercial Rust;2=Visita Tecnica Rust;3=Visita Comercial Resinar;4=Visita Tecnica Resinar")
+oReport:Section(1):Section(1):Cell("AD7_STATUS"):SetCBox("1=Aberta;2=Realizada;3=Remarcada;4=Cancelada")
+
+
+
+
+oTarefa := TRSection():New(oReport,"Tarefas (CRM)",{"AD8","SA1"},,,)
+oTarefa:SetTotalInLine( .F. )
+TRCell():New(oTarefa,"AD8_TOPICO"	,"AD8",	,,	,,)
+TRCell():New(oTarefa,"AD8_DTINI"	,"AD8",	,,	,,)
+TRCell():New(oTarefa,"AD8_DTFIM"	,"AD8",	,,	,,)
+TRCell():New(oTarefa,"AD8_STATUS"	,"AD8",	,,	,,)
+TRCell():New(oTarefa,"AD8_PRIOR"	,"AD8",	,,	,,)
+TRCell():New(oTarefa,"AD8_PERC"		,"AD8",	,,	,,)
+TRCell():New(oTarefa,"CMEMO"		,"AD8","Comentario"		,,40		   		,,{|| MSMM((cAliasAD8)->AD8_CODMEM) })
+TRCell():New(oTarefa,"AD8_CODCLI"	,"AD8",	,,	,,)
+TRCell():New(oTarefa,"AD8_LOJCLI"	,"AD8",	,,	,,)
+TRCell():New(oTarefa,"A1_NOME"		,"SA1",	,,	,,)
+
+
+
+
+oReport:Section(2):Cell("CMEMO"):SetLineBreak()
+
+
+
+
+oReport:Section(2):Cell("AD8_TOPICO"):SetCBox("1=Follow Up;2=Amostra;3=Boletins;4=Folders;5=Lev.Dados;6=Relatorio")
+oReport:Section(2):Cell("AD8_STATUS"):SetCBox("1=Nao Iniciada;2=Em Andamento;3=Completada;4=Suspensa;5=Encerrada")
+oReport:Section(2):Cell("AD8_PRIOR"):SetCBox("1=Baixa;2=Normal;3=Alta")
+
+Return(oReport)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function ReportPrint(oReport,cAliasSA3,cAliasAD7,aParam,cAliasAD8)
+
+Local lQuery    := .F. 
+Local cRepr     := ""
+Local cStatus   := ""
+Local cTopico   := ""
+Local nTipStatus:= 0
+Local dDataIni  := CTOD("  /  /  ")
+Local dDataFim  := CTOD("  /  /  ")
+Local dDtTaskIni:= CTOD("  /  /  ")
+Local dDtTaskFim:= CTOD("  /  /  ")
+Local nListTar  := 0
+Local nSaltaPag := 0
+Local nLoop 	:= 0
+Local lPrint    := .t. 
+
+
+
+
+	Local cOrder    := ""
+
+
+
+
+
+MakeSqlExpr(oReport:uParam)
+
+
+
+
+If ( aParam <> Nil )
+	For nLoop := 1 To Len( aParam )
+		lImpParam:= .F. 
+		cTipo	:= aParam[ nLoop, 1 ]
+		Do Case
+		Case cTipo == "REPRID_FROM"
+			cRepr  := aParam[nLoop,2]
+		Case cTipo == "REPRID_TO"
+			cRepr := aParam[nLoop,2]
+		Case cTipo == "DATE_TO"
+			dDataIni  := aParam[nLoop,2]
+			dDtTaskIni:= aParam[nLoop,2]
+		Case cTipo == "DATE_FROM"
+			dDataFim  := aParam[nLoop,2]
+			dDtTaskFim:= aParam[nLoop,2]
+		Case cTipo == "LIST_TASK"
+			nListTar := aParam[nLoop,2]
+		Case cTipo == "TASK_FROM"
+			nTaskFrom:= aParam[nLoop,2]
+		Case cTipo == "EJECT_PAGE"
+			nSaltaPag := aParam[nLoop,2]
+		EndCase
+	next
+
+	Do Case
+	Case nTaskFrom == 1
+		dDtTaskIni := FirstDay(dDataIni)
+		dDtTaskFim := LastDay(dDataIni)
+	Case nTaskFrom == 2
+		aSemana := LimSemana( dDataIni )
+		dDtTaskIni := aSemana[1]
+		dDtTaskFim := aSemana[2]
+	EndCase
+
+Else
+	cRepr     := MV_PAR01
+	dDataIni  := MV_PAR02
+	dDataFim  := MV_PAR03
+	dDtTaskIni:= MV_PAR02
+	dDtTaskFim:= MV_PAR03
+	nListTar  := MV_PAR04
+	nSaltaPag := MV_PAR05
+	nTipStatus:= MV_PAR06
+EndIf
+
+
+
+
+
+
+	dbSelectArea("AD7")
+	dbSetOrder(1)
+
+
+
+
+	lQuery := .T. 
+	cOrder := "%" + AD7->(IndexKey()) + "%"
+	oReport:Section(1):BeginQuery()
+
+
+
+
+
+
+
+
+
+
+__execSql(cAliasSA3," SELECT * FROM  "+RetSqlName('SA3')+" SA3, "+RetSqlName('AD7')+" AD7 WHERE A3_FILIAL =  '" +xFilial('SA3')+"'  AND SA3.D_E_L_E_T_= ' ' AND AD7_FILIAL =  '" +xFilial('AD7')+"'  AND AD7_DATA >=  "+___SQLGetValue(DTOS(DDATAINI))+" AND AD7_DATA <=  "+___SQLGetValue(DTOS(DDATAFIM))+" AND AD7_VEND = A3_COD AND AD7.D_E_L_E_T_= ' ' ORDER BY  "+___SQLGetValue(SQLORDER(CORDER)),{},.F.)
+	oReport:Section(1):EndQuery({MV_PAR01})
+
+	dbSelectArea(cAliasSA3)
+	dbGoTop()
+
+
+
+
+	oReport:Section(1):Section(1):SetParentQuery()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+If lQuery
+	oReport:Section(1):Section(1):SetParentFilter({|x| (cAliasAD7)->AD7_FILIAL+(cAliasAD7)->AD7_VEND == x}, {||xFilial("AD7")+(cAliasSA3)->A3_COD} )
+EndIf
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TRPosition():New(oReport:Section(1):Section(1),"SA1",1,{|| xFilial("SA1")+(cAliasAD7)->AD7_CODCLI+(cAliasAD7)->AD7_LOJA })
+TRPosition():New(oReport:Section(2),"SA1",1,{|| xFilial("SA1")+(cAliasAD8)->AD8_CODCLI+(cAliasAD8)->AD8_LOJCLI })
+
+TRPosition():New(oReport:Section(1):Section(1),"SU5",1,{|| xFilial("SU5")+(cAliasAD7)->AD7_CONTAT })
+TRPosition():New(oReport:Section(1):Section(1),"SUS",1,{|| xFilial("SUS")+(cAliasAD7)->AD7_PROSPE+(cAliasAD7)->AD7_LOJPRO })
+
+
+
+
+oReport:SetMeter((cAliasSA3)->(LastRec()))
+
+While !oReport:Cancel() .And.  !(cAliasSA3)->(Eof())
+
+	cVendedor := (cAliasSA3)->A3_COD
+	cCodUsr   := (cAliasSA3)->A3_CODUSR
+
+	If !lQuery
+		dbSelectArea(cAliasAD7)
+		dbSetOrder(1)
+		dbSeek(xFilial(cAliasAD7)+(cAliasSA3)->A3_COD)
+	EndIf
+
+
+
+
+	oReport:Section(1):Init()
+	oReport:Section(1):Section(1):Init()
+	oReport:Section(1):PrintLine()
+
+	dbSelectArea(cAliasAD7)
+	While !oReport:Cancel() .And.  !(cAliasAD7)->(Eof()) .And.  (cAliasAD7)->AD7_VEND == cVendedor
+
+		If (nTipStatus=1 .and.  RTRIM((cAliasAD7)->AD7_STATUS)<>"1") .or.  (nTipStatus=2 .and.  RTRIM((cAliasAD7)->AD7_STATUS)<>"2") .or.  (nTipStatus=3 .and.  RTRIM((cAliasAD7)->AD7_STATUS)<>"3") .or.  (nTipStatus=4 .and.  RTRIM((cAliasAD7)->AD7_STATUS)<>"4")
+			lPrint := .f. 
+		Endif
+		If lPrint
+			oReport:section(1):Section(1):PrintLine()
+		Endif
+		dbSelectArea(cAliasAD7)
+		dbSkip()
+		lPrint := .t. 
+	EndDo
+	oReport:Section(1):Section(1):Finish()
+	oReport:Section(1):Finish()
+
+
+
+
+	dbSelectArea("AD8")
+	dbSetOrder(2)
+
+		cOrder := "%" + AD8->(IndexKey()) + "%"
+		cWhere := "%"
+		Do Case
+		Case nListTar == 1
+			cWhere += "AD8_STATUS<>'5' AND AD8_STATUS<>'3' AND "
+		Case nListTar == 2
+			cWhere += "( AD8_STATUS='5' OR AD8_STATUS='3' ) AND "
+		EndCase
+		cWhere += "%"
+
+		oReport:Section(2):BeginQuery()
+
+
+
+
+
+
+
+
+
+
+
+__execSql(cAliasAD8," SELECT * FROM  "+RetSqlName('AD8')+" AD8 WHERE AD8_FILIAL =  '" +xFilial('AD8')+"'  AND AD8_CODUSR =  "+___SQLGetValue(CCODUSR)+" AND AD8_DTINI >=  "+___SQLGetValue(DTOS( DDTTASKINI ))+" AND AD8_DTFIM <=  "+___SQLGetValue(DTOS( DDTTASKFIM ))+" AND  "+___SQLGetValue(CWHERE)+" AD8.D_E_L_E_T_= ' ' ORDER BY  "+___SQLGetValue(SQLORDER(CORDER)),{},.F.)
+		oReport:Section(2):EndQuery()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	oReport:Section(2):Print()
+
+    If nSaltaPag == 1
+    	oReport:Section(1):SetPageBreak()
+    EndIf
+
+	dbSelectArea(cAliasSA3)
+	If !lQuery
+		dbSkip()
+	EndIf
+	oReport:IncMeter()
+EndDo
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function Fatr320R3(aParam)
+
+
+
+
+
+Local cDesc1         := "Este programa tem como objetivo imprimir relatorio "
+Local cDesc2         := "de acordo com os parametros informados pelo usuario."
+Local cDesc3         := "Workarea"
+Local cPict          := ""
+Local cString        := "SA3"
+Local titulo         := "Workarea"
+Local Li             := 80
+Local wnrel          := "FATR320"
+Local imprime        := .T. 
+Local aOrd           := {}
+Local nomeprog       := "FATR320"
+
+Private lEnd         := .F. 
+Private lAbortPrint  := .F. 
+Private limite       := 220
+Private tamanho      := "G"
+
+Private nTipo        := 18
+Private aReturn      := { "Zebrado", 1, "Administracao", 2, 2, 1, "", 1}
+Private nLastKey     := 0
+Private cPerg        := "FTR320"
+Private cbtxt        := Space(10)
+Private cbcont       := 00
+Private CONTFL       := 01
+Private m_pag        := 01
+
+dbSelectArea("SA3")
+dbSetOrder(1)
+
+If ( aParam <> Nil )
+	cPerg := ""
+Else
+	Pergunte(cPerg, .F. )
+EndIf
+
+
+
+
+
+wnrel := SetPrint(cString,NomeProg,cPerg,@titulo,cDesc1,cDesc2,cDesc3, .F. ,aOrd, .F. ,Tamanho,, .T. )
+
+If nLastKey == 27
+	Return
+Endif
+
+SetDefault(aReturn,cString)
+
+If nLastKey == 27
+	Return
+Endif
+
+nTipo := If(aReturn[4]==1,15,18)
+
+
+
+
+
+RptStatus({|| RunReport(wnRel,cString,NomeProg,Titulo,Li,aParam) },Titulo)
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function RunReport(wnRel,cString,NomeProg,Titulo,Li,aParam)
+
+
+
+Local cCabec1 := "AGENDA - REPRESENTANTE NOME"
+Local cCabec2 := "ASSUNTO                        DATA       H.INICIO H.FIM COMENTARIO                               OPORTUNIDADE CLIENTE LOJA NOME                 PROSPECT LOJA NOME                 CONTATO NOME"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Local aStruAD8  := {}
+Local aItStatus := {"Näo Iniciada","Em Andamento","Completada","Suspensa","Encerrada"}
+Local aPrior    := {"Baixa","Normal","Alta"}
+
+
+
+Local cAliasAD8 := "AD8"
+Local cLinha    := 0
+Local cMemo     := ""
+Local cQuebra   := ""
+Local cQuery    := ""
+Local cReprDe   := ""
+Local cReprAte  := ""
+Local dDataIni
+Local dDataFim
+Local dDtTaskIni
+Local dDtTaskFim
+Local nCabec    := 1
+Local nMemCount := 0
+Local nLoop     := 0
+Local nListTar  := 0
+Local nTaskFrom := 3
+Local nSaltaPag := 2
+Local nStru     := 0
+Local lCabec    := .T. 
+Local lImpParam := Nil
+
+If ( aParam <> Nil )
+	For nLoop := 1 To Len( aParam )
+		lImpParam:= .F. 
+		cTipo	:= aParam[ nLoop, 1 ]
+		Do Case
+		Case cTipo == "REPRID_FROM"
+			cReprDe  := aParam[nLoop,2]
+		Case cTipo == "REPRID_TO"
+			cReprAte := aParam[nLoop,2]
+		Case cTipo == "DATE_TO"
+			dDataIni  := aParam[nLoop,2]
+			dDtTaskIni:= aParam[nLoop,2]
+		Case cTipo == "DATE_FROM"
+			dDataFim  := aParam[nLoop,2]
+			dDtTaskFim:= aParam[nLoop,2]
+		Case cTipo == "LIST_TASK"
+			nListTar := aParam[nLoop,2]
+		Case cTipo == "TASK_FROM"
+			nTaskFrom:= aParam[nLoop,2]
+		Case cTipo == "EJECT_PAGE"
+			nSaltaPag := aParam[nLoop,2]
+		EndCase
+	next
+
+	Do Case
+	Case nTaskFrom == 1
+		dDtTaskIni := FirstDay(dDataIni)
+		dDtTaskFim := LastDay(dDataIni)
+	Case nTaskFrom == 2
+		aSemana := LimSemana( dDataIni )
+		dDtTaskIni := aSemana[1]
+		dDtTaskFim := aSemana[2]
+	EndCase
+Else
+	cReprDe   := MV_PAR01
+	cReprAte  := MV_PAR02
+	dDataIni  := MV_PAR03
+	dDataFim  := MV_PAR04
+	dDtTaskIni:= MV_PAR03
+	dDtTaskFim:= MV_PAR04
+	nListTar  := MV_PAR05
+	nSaltaPag := MV_PAR06
+	nTipStatus:= MV_PAR07
+EndIf
+
+dbSelectArea("SA3")
+dbSetOrder(1)
+dbSeek(xFilial("SA3")+cReprDe, .T. )
+
+
+
+
+SetRegua(RecCount())
+
+While ( !Eof() .And.  SA3->A3_COD >= cReprDe .And.  SA3->A3_COD <= cReprAte )
+
+
+
+
+	If lAbortPrint
+		PrintOut(Li,00,"*** CANCELADO PELO OPERADOR ***",)
+		Exit
+	Endif
+
+	dbSelectArea("AD7")
+	dbSetOrder(1)
+	dbSeek(xFilial("AD7")+SA3->A3_COD+Dtos(dDataIni), .T. )
+
+
+
+
+	While ( !Eof() .And.  xFilial("AD7") == AD7->AD7_FILIAL .And.  AD7->AD7_VEND == SA3->A3_COD .And.  AD7->AD7_DATA >= dDataIni .And.  AD7->AD7_DATA <= dDataFim .And.  ((nTipStatus=1 .and.  RTRIM(AD7->AD7_STATUS)="1") .or.  (nTipStatus=2 .and.  RTRIM(AD7->AD7_STATUS)="2") .or.  (nTipStatus=3 .and.  RTRIM(AD7->AD7_STATUS)="3") .or.  (nTipStatus=4 .and.  RTRIM(AD7->AD7_STATUS)="4")))
+
+
+
+
+		If Li > 60 .Or.  ( nSaltaPag == 1 .And.  SA3->A3_COD <> cQuebra )
+			Li := Cabec(Titulo,cCabec1,cCabec2,NomeProg,Tamanho,nTipo,,lImpParam)
+			Li++
+			nCabec := 1
+			lCabec := .T. 
+			cQuebra:= SA3->A3_COD
+		EndIf
+
+		If ( nSaltaPag == 2 .And.  SA3->A3_COD <> cQuebra )
+			lCabec := .T. 
+			cQuebra:= SA3->A3_COD
+		EndIf
+
+		cCabec1        := "AGENDA - REPRESENTANTE NOME"
+		cCabec2        := "ASSUNTO                        DATA       H.INICIO H.FIM COMENTARIO                               OPORTUNIDADE CLIENTE LOJA NOME                 PROSPECT LOJA NOME                 CONTATO NOME"
+		cMemo     := MSMM(AD7_CODMEM)
+		nMemCount := MlCount( cMemo )
+		If Li > 60
+			Li := Cabec(Titulo,cCabec1,cCabec2,NomeProg,Tamanho,nTipo,,lImpParam)
+			Li++
+			nCabec := 1
+			lCabec := .T. 
+		Endif
+		If nCabec == 2
+			PrintOut(li,000,__PrtThinLine(),)
+			Li++
+			PrintOut(li,000,cCabec1,)
+			Li++
+			PrintOut(li,000,cCabec2,)
+			Li++
+			PrintOut(li,000,__PrtThinLine(),)
+			Li++
+			nCabec := 1
+			lCabec := .T. 
+		EndIf
+		If lCabec
+			PrintOut(Li,09,SA3->A3_COD,)
+			PrintOut(Li,23,SA3->A3_NOME,)
+			lCabec := .F. 
+			Li++
+		EndIf
+		Do Case
+		Case AD7_TOPICO="1"
+			cTopico := "Visita Comercial Cliente"
+		Case AD7_TOPICO="2"
+			cTopico := "Visita Tecnica Cliente"
+		Case AD7_TOPICO="3"
+			cTopico := "Visita Comercial Prospect"
+		Case AD7_TOPICO="4"
+			cTopico := "Visita Tecnica Prospect"
+		End
+		PrintOut(Li,00,cTopico,)
+		PrintOut(Li,31,AD7_DATA,)
+		PrintOut(Li,42,AD7_HORA1,)
+		PrintOut(Li,51,AD7_HORA2,)
+		PrintOut(Li,57,If(!Empty(nMemCount),MemoLine(cMemo,40,1),""),)
+		PrintOut(Li,98,AD7_NROPOR,)
+		PrintOut(Li,111,AD7_CODCLI,)
+		PrintOut(Li,119,AD7_LOJA,)
+		SA1->(dbSetOrder(1))
+		If SA1->(dbSeek(xFilial("SA1")+AD7->AD7_CODCLI+AD7->AD7_LOJA))
+			PrintOut(Li,124,PadR(SA1->A1_NOME,20),)
+		EndIf
+		PrintOut(Li,145,AD7_PROSPE,)
+		PrintOut(Li,154,AD7_LOJPRO,)
+		SUS->(dbSetOrder(1))
+		If SUS->(dbSeek(xFilial("SUS")+AD7->AD7_PROSPE+AD7->AD7_LOJPRO))
+			PrintOut(Li,159,PadR(SUS->US_NOME,20),)
+		EndIf
+		PrintOut(Li,180,AD7_CONTAT,)
+		SU5->(dbSetOrder(1))
+		If SU5->(dbSeek(xFilial("SU5")+AD7->AD7_CONTAT))
+			PrintOut(Li,188,PadR(SU5->U5_CONTAT,20),)
+		EndIf
+		Do Case
+		Case RTRIM(AD7_STATUS)="1"
+			cStatus := "Aberta"
+		Case RTRIM(AD7_STATUS)="2"
+			cStatus := "Realizada"
+		Case RTRIM(AD7_STATUS)="3"
+			cStatus := "Remarcada"
+		Case RTRIM(AD7_STATUS)="4"
+			cStatus := "Cancelada"
+		End
+		PrintOut(Li,210,cStatus,)
+
+		nMemCount := MlCount(cMemo,40)
+		If nMemCount > 1
+			For nLoop := 2 To nMemCount
+				cLinha := MemoLine( cMemo, 40, nLoop )
+				Li++
+				PrintOut(Li,57,cLinha,)
+				If Li > 60
+					Li := Cabec(Titulo,cCabec1,cCabec2,NomeProg,Tamanho,nTipo,,lImpParam)
+					Li++
+				Endif
+			next
+		EndIf
+		Li++
+		dbSelectArea("AD7")
+		dbSkip()
+	EndDo
+
+	dbSelectArea("AD8")
+	dbSetOrder(2)
+
+		cAliasAD8 := GetNextAlias()
+
+		aStruAD8 := AD8->(dbStruct())
+
+		cQuery := ""
+		cQuery += "SELECT * FROM " + RetSqlName( "AD8" ) + " "
+		cQuery += "WHERE "
+		cQuery += "AD8_FILIAL='" + xFilial( "AD8" )   + "' AND "
+		cQuery += "AD8_CODUSR='" + SA3->A3_CODUSR     + "' AND "
+		cQuery += "AD8_DTINI>='" + DToS( dDtTaskIni ) + "' AND "
+		cQuery += "AD8_DTINI<='" + DToS( dDtTaskFim ) + "' AND "
+		Do Case
+		Case nListTar == 1
+			cQuery += "AD8_STATUS<>'5' AND AD8_STATUS<>'3' AND "
+		Case nListTar == 2
+			cQuery += "( AD8_STATUS='5' OR AD8_STATUS='3' ) AND "
+		EndCase
+		cQuery += "D_E_L_E_T_<>'*'"
+		cQuery += " ORDER BY "+SqlOrder(AD8->(IndexKey()))
+		cQuery := ChangeQuery( cQuery )
+		dbUseArea( .T. , "TOPCONN", TcGenQry( , , cQuery ), cAliasAD8, .T. , .T.  )
+
+		For nStru := 1 To Len(aStruAD8)
+			If aStruAD8[nStru,2] <> "C" .And.  !Empty( ( cAliasAD8 )->( FieldPos( aStruAD8[nStru,1] ) ) )
+				TcSetField(cAliasAD8,aStruAD8[nStru,1],aStruAD8[nStru,2],aStruAD8[nStru,3],aStruAD8[nStru,4])
+			EndIf
+		next
+
+
+
+
+
+
+
+
+
+
+
+
+
+	While ( !Eof() .And.  xFilial("AD8") == (cAliasAD8)->AD8_FILIAL .And.  (cAliasAD8)->AD8_CODUSR == SA3->A3_CODUSR .And.  (cAliasAD8)->AD8_DTINI >= dDtTaskIni .And.  (cAliasAD8)->AD8_DTINI <= dDtTaskFim )
+
+
+
+
+
+
+			If Li > 60 .Or.  ( nSaltaPag == 1 .And.  SA3->A3_COD <> cQuebra )
+				Li := Cabec(Titulo,cCabec1,cCabec2,NomeProg,Tamanho,nTipo,,lImpParam)
+				Li++
+				nCabec := 1
+				lCabec := .T. 
+				cQuebra:= SA3->A3_COD
+			EndIf
+
+			If ( nSaltaPag == 2 .And.  SA3->A3_COD <> cQuebra )
+				lCabec := .T. 
+				cQuebra:= SA3->A3_COD
+			EndIf
+
+			cCabec1   := "TAREFA - REPRESENTANTE NOME"
+			cCabec2   := "ASSUNTO                        DT.INICIO  DT.TERMINO STATUS       PRIORIDADE %COMPLETO COMENTARIO                               CLIENTE LOJA NOME"
+			cMemo     := MSMM((cAliasAD8)->AD8_CODMEM)
+			nMemCount := MlCount( cMemo )
+			If Li > 60
+				Li := Cabec(Titulo,cCabec1,cCabec2,NomeProg,Tamanho,nTipo,,lImpParam)
+				Li++
+				nCabec := 2
+				lCabec := .T. 
+			Endif
+			If nCabec == 1
+				PrintOut(li,000,__PrtThinLine(),)
+				Li++
+				PrintOut(li,000,cCabec1,)
+				Li++
+				PrintOut(li,000,cCabec2,)
+				Li++
+				PrintOut(li,000,__PrtThinLine(),)
+				Li++
+				nCabec := 2
+				lCabec := .T. 
+			EndIf
+			If lCabec
+				PrintOut(Li,09,SA3->A3_COD,)
+				PrintOut(Li,23,SA3->A3_NOME,)
+				lCabec := .F. 
+				Li++
+			EndIf
+			PrintOut(Li,00,(cAliasAD8)->AD8_TOPICO,)
+			PrintOut(Li,31,(cAliasAD8)->AD8_DTINI,)
+			PrintOut(Li,42,(cAliasAD8)->AD8_DTFIM,)
+			PrintOut(Li,53,aItStatus[Val((cAliasAD8)->AD8_STATUS)],)
+			PrintOut(Li,66,aPrior[Val((cAliasAD8)->AD8_PRIOR)],)
+			PrintOut(Li,77,Transform((cAliasAD8)->AD8_PERC,PesqPict("AD8","AD8_PERC")),)
+			PrintOut(Li,87,If(!Empty(nMemCount),MemoLine(cMemo,40,1),""),)
+			PrintOut(Li,128,(cAliasAD8)->AD8_CODCLI,)
+			PrintOut(Li,136,(cAliasAD8)->AD8_LOJCLI,)
+			SA1->(dbSetOrder(1))
+			If SA1->(dbSeek(xFilial("SA1")+(cAliasAD8)->AD8_CODCLI+(cAliasAD8)->AD8_LOJCLI))
+				PrintOut(Li,141,PadR(SA1->A1_NOME,40),)
+			EndIf
+			nMemCount := MlCount(cMemo,40)
+			If nMemCount > 1
+				For nLoop := 2 To nMemCount
+					cLinha := MemoLine( cMemo, 40, nLoop )
+					Li++
+					PrintOut(Li,87,cLinha,)
+					If Li > 60
+						Li := Cabec(Titulo,cCabec1,cCabec2,NomeProg,Tamanho,nTipo,,lImpParam)
+						Li++
+					Endif
+				next
+			EndIf
+			Li++
+
+
+
+		dbSelectArea(cAliasAD8)
+		dbSkip()
+	EndDo
+
+
+		dbSelectArea(cAliasAD8)
+		dbCloseArea()
+		dbSelectArea("AD8")
+
+
+	dbSelectArea("SA3")
+	dbSkip()
+EndDo
+
+
+
+
+
+Set( 20, "SCREEN" )
+
+
+
+
+If aReturn[5]==1
+	dbCommitAll()
+	Set( 24, "" )
+	OurSpool(wnrel)
+Endif
+
+MS_FLUSH()
+
+Return

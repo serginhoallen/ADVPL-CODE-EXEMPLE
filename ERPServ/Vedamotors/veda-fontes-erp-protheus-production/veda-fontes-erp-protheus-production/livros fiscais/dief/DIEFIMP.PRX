@@ -1,0 +1,669 @@
+#include "rwmake.ch"
+
+User Function Diefimp()
+
+//зддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддд©
+//Ё Declaracao de variaveis utilizadas no programa atraves da funcao    Ё
+//Ё SetPrvt, que criara somente as variaveis definidas pelo usuario,    Ё
+//Ё identificando as variaveis publicas do sistema utilizadas no codigo Ё
+//Ё Incluido pelo assistente de conversao do AP5 IDE                    Ё
+//юддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддды
+
+SetPrvt("CARQINI,NFEZ,AOP,CTITULO,CMSG,NOP")
+SetPrvt("WNREL,CDESC1,CDESC2,CDESC3,CSTRING,TITULO")
+SetPrvt("ARETURN,NOMEPROG,ALINHA,NLASTKEY,CPERG,M_PAG")
+SetPrvt("ATEMP,CNOMEARQ,LI,LCONTINUA,CABEC1,CABEC2")
+SetPrvt("CABEC3,TAMANHO,CBCONT,LIMITE,C010NOME,C010CPF")
+SetPrvt("C010CRC,C010FONE,C012NOME,C012INSC,C012CGC,C012END")
+SetPrvt("C012BAIR,C012CEP,C012MUN,C012FONE,C012ESP,C013NOME")
+SetPrvt("C013CPF,C013FONE,C013CEP,C021EMP,C021DIG,C021EXER")
+SetPrvt("C021BASE,C021SUB,L32U,L32V,L33X,L33Z")
+SetPrvt("CINSC,CINSCX,CUSU,CINSCA,NREG,CVALOR")
+SetPrvt("CDESC,CUF,NPOS,CVALS,")
+
+/*SIGAVILLE
+эээээээээээээээээээээээээээээээээээээээээээээээээээээээээээээээээээээээээээээ
+╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠
+╠╠здддддддддддддбддддддддддддддддддддддддддддддддддддддддддддддддддддддддд©╠╠
+╠╠Ё Cliente     Ё TODOS DA SIGAVILLE                                      Ё╠╠
+╠╠цдддддддддддддеддддддддддддддддддбдддддддддддддбдддддддддддддддддддддддд╢╠╠
+╠╠ЁPrograma     Ё DIEFIMP.PRX      Ё Responsavel Ё CRELE C. DA COSTA      Ё╠╠
+╠╠цдддддддддддддеддддддддддддддддддадддддддддддддадддддддддддддддддддддддд╢╠╠
+╠╠ЁDescri┤└o    Ё IMPRESSAO DA DIEF PARA CONFERENCIA.                     Ё╠╠
+╠╠цдддддддддддддеддддддддддддддддддбдддддддддддддбдддддддддддддддддддддддд╢╠╠
+╠╠Ё Data        Ё 17/04/99         Ё Implantacao Ё                        Ё╠╠
+╠╠цдддддддддддддеддддддддддддддддддадддддддддддддадддддддддддддддддддддддд╢╠╠
+╠╠Ё Programador Ё CRELE C. DA COSTA                                       Ё╠╠
+╠╠цдддддддддддддеддддддддддддддддддддддддддддддддддддддддддддддддддддддддд╢╠╠
+╠╠Ё Objetivos   Ё IMPRIMIR A DIEF PARA CONFERENCIA.                       Ё╠╠
+╠╠цдддддддддддддеддддддддддддддддддддддддддддддддддддддддддддддддддддддддд╢╠╠
+╠╠Ё Arquivos    Ё                                                         Ё╠╠
+╠╠цдддддддддддддеддддддддддддддддддддддддддддддддддддддддддддддддддддддддд╢╠╠
+╠╠Ё Indices     Ё                                                         Ё╠╠
+╠╠цдддддддддддддеддддддддддддддддддддддддддддддддддддддддддддддддддддддддд╢╠╠
+╠╠Ё Parametros  Ё                                                         Ё╠╠
+╠╠цдддддддддддддеддддддддддддддддддддддддддддддддддддддддддддддддддддддддд╢╠╠
+╠╠Ё Observacoes Ё                                                         Ё╠╠
+╠╠цдддддддддддддеддддддддддддддддддддддддддддддддддддддддддддддддддддддддд╢╠╠
+╠╠Ё Cuidados na Ё                                                         Ё╠╠
+╠╠Ё Atualizacao Ё                                                         Ё╠╠
+╠╠Ё de versao   Ё                                                         Ё╠╠
+╠╠юдддддддддддддаддддддддддддддддддддддддддддддддддддддддддддддддддддддддды╠╠
+╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠╠
+ъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъъ
+*/
+cArqIni   := "DIEF"+Strzero(Year(dDataBase),4)+".MTA"
+nFez      := 0
+
+IF !FILE(cArqIni)
+   MsgBox ("O arquivo "+cArqIni+" nao existe!!!","Informa┤фo","INFO")
+   RETURN
+ENDIF
+
+//здддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддд©
+//Ё Ler DIEF<aaaa>.MTA                                           Ё
+//юдддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддды
+Loadini()
+
+
+   //здддддддддддддддддддддддддддддддддддддддддддддддддддддд©
+   //Ё Chama relatorio                                      Ё
+   //юдддддддддддддддддддддддддддддддддддддддддддддддддддддды
+   //здддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддд©
+   //Ё Define Variaveis                                             Ё
+   //юдддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддды
+   wnrel   :=""
+   cDesc1  :="Este programa ira emitir a DIEF para simples conferencia."
+   cDesc2  :=""
+   cDesc3  :=""
+   cString :="TMP"
+
+   titulo  :="DECLARACAO DE INFORMACOES ECONOMICO-FISCAIS - DIEF ANO BASE "+Strzero(Year(dDataBase)-1,4)
+   aReturn := { "Zebrado", 1,"Administracao", 1, 2, 1, "",1 }
+   nomeprog:="DIEFRL"
+   aLinha  := { }
+   nLastKey:= 0
+   cPerg   :=""
+
+   //здддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддд©
+   //Ё Variaveis utiLizadas para Impressao do Cabecalho e Rodape    Ё
+   //юдддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддды
+   m_pag   := 1
+
+   //здддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддд©
+   //Ё Envia controle para a funcao SETPRINT                        Ё
+   //юдддддддддддддддддддддддддддддддддддддддддддддддддддддддддддддды
+   wnrel:="DIEFRL"
+   wnrel:=SetPrint(cString,wnrel,cPerg,titulo,cDesc1,cDesc2,cDesc3,.F.,"")
+
+   If nLastKey == 27
+           Return
+   Endif
+
+   SetDefault(aReturn,cString)
+
+   If nLastKey == 27
+           Return
+   Endif
+
+   RptStatus({||IMPREL()})
+   Return
+
+Static Function LoadIni()
+****************
+aTemp  := array(01,4)
+aTemp[01] := { "TEXTO","C",280,0 }   
+
+If ( Select ( "TMP" ) <> 0 )
+   dbSelectArea ( "TMP" )
+   dbCloseArea ()
+End
+cNomeArq := CriaTrab ( aTemp )
+dbUseArea ( .T.,, cNomeArq, "TMP", NIL, .F. )
+dbSelectArea("TMP")
+If File(cArqIni)
+
+   Append from &cArqIni SDF
+
+Endif
+RETURN
+
+Static FUNCTION IMPREL()
+Li           := 80
+lContinua    := .T.
+cabec1       :=""
+cabec2       :=""
+cabec3       :=""
+tamanho      :="M"
+cbCont       := 0
+Limite       := 132
+
+c010Nome:=""
+c010CPF :=""
+c010CRC :=""
+c010Fone:=""
+c012Nome :=""
+c012Insc :=""
+c012CGC  :=""
+c012End  :=""
+c012Bair :=""
+c012Cep  :=""
+c012Mun  :=""
+c012Fone :=""
+c012Esp  :=""
+c013Nome :=""
+c013CPF  :=""
+c013Fone :=""
+c013Cep  :="" 
+c021Emp :=""
+c021Dig :=""
+c021Exer:=""
+c021Base:=""
+c021Sub :=""
+
+l32u    := .f.
+l32v    := .f.
+l33x    := .f.
+l33z    := .f.
+
+dbSelectArea("TMP")
+Setregua(reccount())
+cInsc := ""
+dbgoto(5)
+cInscX:= subs(TMP->texto,7,9)
+dbgoto(4)
+cUsu  := subs(TMP->texto,40,40)
+@ 0,0 PSAY AvalImp(Limite)
+CAB_DIEF()
+While !eof()
+
+      incregua()
+
+      if subs(TMP->texto,1,1)=="[".and.subs(TMP->texto,18,2)#"01"
+         dbSelectArea("TMP")
+         dbSkip()
+         Loop
+      endif
+
+      cInscA :=iif(subs(TMP->texto,1,1)#"[",subs(TMP->texto,7,9),subs(TMP->texto,2,9))
+      if recno()==5
+         cInscX := subs(TMP->texto,7,9)
+      endif
+
+      if cInscA#cInscX .and. recno()#4  //Se mudou a inscricao
+         nReg  := recno()
+         dbgoto(4)
+         cUsu  := subs(TMP->texto,40,40)
+         dbgoto(nReg)
+         cInscX:= subs(TMP->texto,7,9)
+         @ 0,0 PSAY AvalImp(Limite)
+         CAB_DIEF()
+
+		 l32u    := .f.
+		 l32v    := .f.
+		 l33x    := .f.
+		 l33z    := .f.
+      endif
+
+      if subs(TMP->texto,16,2)=="10"  //Contabilista
+         c010Nome := subs(TMP->texto,40,40)
+         c010CPF  := transf(subs(TMP->texto,18,11),"@R 999.999.999-99")
+         c010CRC  := transf(subs(TMP->texto,29,11),"@R 9 XX-999999/X-99")
+         c010Fone := subs(TMP->texto,080,24)
+      endif
+      if subs(TMP->texto,16,2)=="12"  //Contribuinte
+         c012Nome := subs(TMP->texto,32,46)
+         c012Insc := transf(subs(TMP->texto,07,09),"@R 999.999.999")
+         c012CGC  := transf(subs(TMP->texto,18,14),"@R 99.999.999/9999-99")
+         c012End  := subs(TMP->texto,78,03)+" "+subs(TMP->texto,81,30)
+         c012Bair := subs(TMP->texto,136,20)
+         c012Cep  := subs(TMP->texto,156,08)
+         c012Mun  := subs(TMP->texto,164,05)+" - "+subs(TMP->texto,169,25)+" "+subs(TMP->texto,194,2)
+         c012Fone := subs(TMP->texto,201,25)
+         c012Esp  := subs(TMP->texto,226,1)
+         c012Esp  := iif(c012Esp=="M","MICRO",iif(c012Esp=="N","NORMAL","PP"))
+      endif
+      if subs(TMP->texto,16,2)=="13"  //Responsavel legal
+         c013Nome := subs(TMP->texto,29,40)
+         c013CPF  := transf(subs(TMP->texto,18,11),"@R 999.999.999-99")
+         c013Fone := subs(TMP->texto,164,24)
+         c013Cep  := subs(TMP->texto,154,08)
+      endif
+      if subs(TMP->texto,16,2)=="21"  //Dados iniciais
+         c021Emp  := subs(TMP->texto,27,04)
+         c021Dig  := subs(TMP->texto,31,10)
+         c021Exer := subs(TMP->texto,03,04)
+         c021Base := subs(TMP->texto,18,04)
+         c021Sub  := subs(TMP->texto,22,01)
+         c021Sub  := iif(c021Sub=="S","SIM","NAO")
+
+         @Li,  0 PSAY "CONTRIBUINTE: "+c012Nome+" INSCRICAO: "+c012Insc+"   CGC: "+c012CGC+"        CEP : "+c012Cep
+         LI:=LI+2
+         IF LI>55
+            CAB_DIEF()
+         ENDIF
+         @Li,  0 PSAY "END.: "+c012End+" BAIRRO "+c012Bair+" MUNIC. "+c012Mun
+         LI:=LI+1
+         IF LI>55
+            CAB_DIEF()
+         ENDIF
+         @Li,  0 PSAY "FONE: "+c012Fone+" REGIME FISCAL (NORMAL/MICRO/PP) : "+c012Esp+" Nr. EMPREGADOS: "+c021Emp
+         LI:=LI+1
+         IF LI>55
+            CAB_DIEF()
+         ENDIF
+         @Li,  0 PSAY "CONTADOR: "+c010Nome+" CPF: "+c010CPF+"   CRC: "+c010CRC+"   FONE: "+c010Fone
+         LI:=LI+1
+         IF LI>55
+            CAB_DIEF()
+         ENDIF
+         @Li,  0 PSAY "RESP. LEGAL: "+c013Nome+" CPF: "+c013CPF+"   FONE: "+c013Fone+"   CEP : "+c013Cep
+         LI:=LI+1
+         IF LI>55
+            CAB_DIEF()
+         ENDIF
+         @Li,  0 PSAY "DIGITACAO: "+c021Dig+"   EXERCICIO: "+c021Exer+"  ANO BASE: "+c021Base+"  SUBST(SIM/NAO): "+c021Sub
+         LI:=LI+1
+         IF LI>55
+            CAB_DIEF()
+         ENDIF
+         @Li,  0 PSAY REPLI("-",132)
+         LI:=LI+1
+         IF LI>55
+            CAB_DIEF()
+         ENDIF
+      endif
+
+      if subs(TMP->texto,12,1)=="["
+         cValor := subs(TMP->texto,81,19)
+         V_TROCA()
+         if !empty(val(cValor))
+            if subs(TMP->texto,12,5)=="[008]"
+               LI:=LI+1
+               IF LI>55
+                  CAB_DIEF()
+               ENDIF
+               @LI,  0 PSAY "QUADRO C"
+            endif
+            if subs(TMP->texto,12,5)=="[009]"
+               LI:=LI+1
+               IF LI>55
+                  CAB_DIEF()
+               ENDIF
+               @LI,  0 PSAY "QUADRO E"
+            endif
+            if subs(TMP->texto,12,5)=="[023]"
+               LI:=LI+1
+               IF LI>55
+                  CAB_DIEF()
+               ENDIF
+               @LI,  0 PSAY "QUADRO F"
+            endif
+            if subs(TMP->texto,12,5)=="[037]"
+               LI:=LI+1
+               IF LI>55
+                  CAB_DIEF()
+               ENDIF
+               @LI,  0 PSAY "QUADRO G"
+            endif
+            if subs(TMP->texto,12,5)=="[047]"
+               LI:=LI+1
+               IF LI>55
+                  CAB_DIEF()
+               ENDIF
+               @LI,  0 PSAY "QUADRO H"
+            endif
+            if subs(TMP->texto,12,5)=="[062]"
+               LI:=LI+1
+               IF LI>55
+                  CAB_DIEF()
+               ENDIF
+               @LI,  0 PSAY "QUADRO I"
+            endif
+            if subs(TMP->texto,12,5)=="[078]"
+               LI:=LI+1
+               IF LI>55
+                  CAB_DIEF()
+               ENDIF
+               @LI,  0 PSAY "QUADRO J"
+            endif
+            if subs(TMP->texto,12,5)=="[081]"
+               LI:=LI+1
+               IF LI>55
+                  CAB_DIEF()
+               ENDIF
+               @LI,  0 PSAY "QUADRO M"
+            endif
+            if subs(TMP->texto,12,5)=="[114]"
+               LI:=LI+1
+               IF LI>55
+                  CAB_DIEF()
+               ENDIF
+               @LI,  0 PSAY "QUADRO N"
+            endif
+            if subs(TMP->texto,12,5)=="[145]"
+               LI:=LI+1
+               IF LI>55
+                  CAB_DIEF()
+               ENDIF
+               @LI,  0 PSAY "QUADRO O"
+            endif
+            cDesc := alltrim(subs(TMP->texto,22,59))+repli(".",70-len(alltrim(subs(TMP->texto,22,59))))
+            @LI, 13 PSAY transf(val(subs(TMP->texto,13,3)),"999")
+            @LI, 19 PSAY cDesc
+            @LI,101 PSAY transf(val(cValor),"@E 999,999,999.99")
+            LI:=LI+1
+            IF LI>55
+               CAB_DIEF()
+            ENDIF
+         endif
+      endif
+
+      if subs(TMP->texto,16,3)=="32U"  //Anexo 2 - Entradas
+         if !l32u
+            @Li,  0 PSAY REPLI("-",132)
+            LI:=LI+1
+            IF LI>55
+               CAB_DIEF()
+            ENDIF
+            @LI,  0 PSAY "ANEXO 2 - QUADRO U - ENTRADAS"
+            LI:=LI+1
+            IF LI>55
+               CAB_DIEF()
+            ENDIF
+            @LI,  0 PSAY "UF            VL.CONTABIL        BASE DE CALCULO                 OUTRAS          PETROL/ENERG.            OUTRO PROD."
+            LI:=LI+1
+            IF LI>55
+               CAB_DIEF()
+            ENDIF
+            @Li,  0 PSAY REPLI("-",132)
+            LI:=LI+1
+            IF LI>55
+               CAB_DIEF()
+            ENDIF
+            l32u := .t.
+         endif
+
+//UF            VL.CONTABIL        BASE DE CALCULO                 OUTRAS          PETROL/ENERG.            OUTRO PROD.
+//XX         999,999,999.99         999,999,999.99         999,999,999.99         999,999,999.99         999,999,999.99
+//           11                     34                     57                     80                     103
+
+         cUF := "  "
+         Estado()
+         @LI,  0 PSAY cUF
+
+         cValor := subs(TMP->texto,21,19)
+         V_TROCA()
+         @LI, 11 PSAY transf(val(cValor),"@E 999,999,999.99")
+         cValor := subs(TMP->texto,40,19)
+         V_TROCA()
+         @LI, 34 PSAY transf(val(cValor),"@E 999,999,999.99")
+         cValor := subs(TMP->texto,59,19)
+         V_TROCA()
+         @LI, 57 PSAY transf(val(cValor),"@E 999,999,999.99")
+         cValor := subs(TMP->texto,78,19)
+         V_TROCA()
+         @LI, 80 PSAY transf(val(cValor),"@E 999,999,999.99")
+         cValor := subs(TMP->texto,97,19)
+         V_TROCA()
+         @LI,103 PSAY transf(val(cValor),"@E 999,999,999.99")
+         LI:=LI+1
+         IF LI>55
+            CAB_DIEF()
+         ENDIF
+      endif
+
+      if subs(TMP->texto,16,3)=="32V"  //Anexo 2 - Saidas
+         if !l32v
+            @Li,  0 PSAY REPLI("-",132)
+            LI:=LI+1
+            IF LI>55
+               CAB_DIEF()
+            ENDIF
+            @LI,  0 PSAY "ANEXO 2 - QUADRO V - SAIDAS"
+            LI:=LI+1
+            IF LI>55
+               CAB_DIEF()
+            ENDIF
+            @Li,  0 PSAY REPLI("-",132)
+            LI:=LI+1
+            IF LI>55
+               CAB_DIEF()
+            ENDIF
+            @LI,  0 PSAY "    |                  VALOR CONTABIL           |              BASE DE CALCULO         |                   |     "
+            LI:=LI+1
+            IF LI>55
+               CAB_DIEF()
+            ENDIF
+            @LI,  0 PSAY "UF  |      NAO CONTRIB.         CONTRIBUINTE    |    NAO CONTRIB.      CONTRIBUINTE    |          OUTRAS   |     SUBST. TRIB."
+            LI:=LI+1
+            IF LI>55
+               CAB_DIEF()
+            ENDIF
+            @Li,  0 PSAY REPLI("-",132)
+            l32v := .t.
+            LI:=LI+1
+            IF LI>55
+               CAB_DIEF()
+            ENDIF
+         endif
+
+//    |                  VALOR CONTABIL           |              BASE DE CALCULO         |                   |     
+//UF  |      NAO CONTRIB.         CONTRIBUINTE    |    NAO CONTRIB.      CONTRIBUINTE    |          OUTRAS   |     SUBST. TRIB.
+//XX       999,999,999.99       999,999,999.99       999,999,999.99    999,999,999.99       999,999,999.99       999,999,999.99
+//         09                   30                   51                69                   90                   111
+
+         cUF := "  "
+         Estado()
+         @LI,  0 PSAY cUF
+
+         cValor := subs(TMP->texto,21,19)
+         V_TROCA()
+         @LI, 09 PSAY transf(val(cValor),"@E 999,999,999.99")
+         cValor := subs(TMP->texto,40,19)
+         V_TROCA()
+         @LI, 30 PSAY transf(val(cValor),"@E 999,999,999.99")
+         cValor := subs(TMP->texto,59,19)
+         V_TROCA()
+         @LI, 51 PSAY transf(val(cValor),"@E 999,999,999.99")
+         cValor := subs(TMP->texto,78,19)
+         V_TROCA()
+         @LI, 69 PSAY transf(val(cValor),"@E 999,999,999.99")
+         cValor := subs(TMP->texto,97,19)
+         V_TROCA()
+         @LI, 90 PSAY transf(val(cValor),"@E 999,999,999.99")
+         cValor := subs(TMP->texto,116,19)
+         V_TROCA()
+         @LI,111 PSAY transf(val(cValor),"@E 999,999,999.99")
+         LI:=LI+1
+         IF LI>55
+            CAB_DIEF()
+         ENDIF
+      endif
+
+      if subs(TMP->texto,16,3)=="33X"  //Anexo 3 - Quadro X (Entradas)
+         if !l33x
+            @Li,  0 PSAY REPLI("-",132)
+            LI:=LI+1
+            IF LI>55
+               CAB_DIEF()
+            ENDIF
+            @LI,  0 PSAY "ANEXO 3     COD            VAL.CONTABIL            BASE CALCULO          IMP. CREDITADO          ISENTAS/NAO TRIB.            OUTRAS"
+            LI:=LI+1
+            IF LI>55
+               CAB_DIEF()
+            ENDIF
+            @Li,  0 PSAY REPLI("-",132)
+            LI:=LI+1
+            IF LI>55
+               CAB_DIEF()
+            ENDIF
+            @Li,  0 PSAY "QUADRO : X"
+            LI:=LI+1
+            IF LI>55
+               CAB_DIEF()
+            ENDIF
+            l33x := .t.
+         endif
+
+//ANEXO 3     COD            VAL.CONTABIL            BASE CALCULO          IMP. CREDITADO          ISENTAS/NAO TRIB.            OUTRAS
+//                         999,999,999.99          999,999,999.99          999,999,999.99             999,999,999.99    999,999,999.99
+//                         25                      49                      73                         100               118
+
+         //@LI, 12 PSAY subs(TMP->texto,19,3)
+         @LI, 12 PSAY subs(TMP->texto,19,5)
+
+         cValor := subs(TMP->texto,24,19)
+         V_TROCA()
+         @LI, 25 PSAY transf(val(cValor),"@E 999,999,999.99")
+         cValor := subs(TMP->texto,43,19)
+         V_TROCA()
+         @LI, 49 PSAY transf(val(cValor),"@E 999,999,999.99")
+         cValor := subs(TMP->texto,62,19)
+         V_TROCA()
+         @LI, 73 PSAY transf(val(cValor),"@E 999,999,999.99")
+         cValor := subs(TMP->texto,81,19)
+         V_TROCA()
+         @LI,100 PSAY transf(val(cValor),"@E 999,999,999.99")
+         cValor := subs(TMP->texto,100,19)
+         V_TROCA()
+         @LI,118 PSAY transf(val(cValor),"@E 999,999,999.99")
+         LI:=LI+1
+         IF LI>55
+            CAB_DIEF()
+         ENDIF
+      endif
+
+      if subs(TMP->texto,16,3)=="33Z"  //Anexo 3 - Quadro Z (Saidas)
+         if !l33x
+            @Li,  0 PSAY REPLI("-",132)
+            LI:=LI+1
+            IF LI>55
+               CAB_DIEF()
+            ENDIF
+            @LI,  0 PSAY "ANEXO 3     COD            VAL.CONTABIL            BASE CALCULO          IMP. CREDITADO          ISENTAS/NAO TRIB.            OUTRAS"
+            LI:=LI+1
+            IF LI>55
+               CAB_DIEF()
+            ENDIF
+            @Li,  0 PSAY REPLI("-",132)
+            LI:=LI+1
+            IF LI>55
+               CAB_DIEF()
+            ENDIF
+            @Li,  0 PSAY "QUADRO : Z"
+            LI:=LI+1
+            IF LI>55
+               CAB_DIEF()
+            ENDIF
+            l33x:=l33z:=.t.
+         elseif !l33z
+            @Li,  0 PSAY "QUADRO : Z"
+            LI:=LI+1
+            IF LI>55
+               CAB_DIEF()
+            ENDIF
+            l33z:=.t.
+         endif
+
+//ANEXO 3     COD            VAL.CONTABIL            BASE CALCULO          IMP. CREDITADO          ISENTAS/NAO TRIB.            OUTRAS
+//                         999,999,999.99          999,999,999.99          999,999,999.99             999,999,999.99    999,999,999.99
+//                         25                      49                      73                         100               118
+
+         //@LI, 12 PSAY subs(TMP->texto,19,3)
+         @LI, 12 PSAY subs(TMP->texto,19,5)
+
+         cValor := subs(TMP->texto,24,19)
+         V_TROCA()
+         @LI, 25 PSAY transf(val(cValor),"@E 999,999,999.99")
+         cValor := subs(TMP->texto,43,19)
+         V_TROCA()
+         @LI, 49 PSAY transf(val(cValor),"@E 999,999,999.99")
+         cValor := subs(TMP->texto,62,19)
+         V_TROCA()
+         @LI, 73 PSAY transf(val(cValor),"@E 999,999,999.99")
+         cValor := subs(TMP->texto,81,19)
+         V_TROCA()
+         @LI,100 PSAY transf(val(cValor),"@E 999,999,999.99")
+         cValor := subs(TMP->texto,100,19)
+         V_TROCA()
+         @LI,118 PSAY transf(val(cValor),"@E 999,999,999.99")
+         LI:=LI+1
+         IF LI>55
+            CAB_DIEF()
+         ENDIF
+      endif
+
+      dbSelectArea("TMP")
+      dbSkip()
+End
+@LI,000 PSAY ""
+Set device to Screen
+If aReturn[5] == 1
+	Set Printer TO
+	dbcommitAll()
+	ourspool(wnrel)
+Endif
+
+MS_FLUSH()
+RETURN
+
+Static FUNCTION TROCA()
+nPos   := AT(".",cValor)
+cValS  := subs(cValor,1,nPos-1)+","+subs(cValor,nPos+1,2)
+cValor := cValS
+Return(nil)
+
+Static FUNCTION V_TROCA()
+nPos   := AT(",",cValor)
+cValS  := subs(cValor,1,nPos-1)+"."+subs(cValor,nPos+1,2)
+cValor := cValS
+Return(nil)
+
+Static FUNCTION CAB_DIEF()
+Li := 01
+@Li,0 PSAY 'ESTADO DE SANTA CATARINA                                                                                              DATA: '+DTOC(dDATABASE)
+Li:=Li+1
+@li,0 PSAY 'DECLARACAO DE INFORMACOES ECONOMICO-FISCAIS - DIEF ANO BASE '+Strzero(Year(dDataBase)-1,4)
+@li,118 PSAY 'PAGINA: '+STR(M_PAG,3)
+M_PAG := M_PAG+1
+Li:=Li+2
+@Li,0 PSAY 'USUARIO: '+cUsu
+Li:=Li+2
+@Li,0 PSAY 'EXTRATO DE DIEF PARA SIMPLES CONFERENCIA  -  INSCRICAO '+TRANSF(cINSCX,"@R 999.999.999")+' - Ano Base: '+Strzero(Year(dDataBase)-1,4)
+Li:=Li+1
+@Li,0 PSAY Replicate('-',132)
+Li:=Li+2
+Return(nil)
+
+Static FUNCTION ESTADO()
+if     subs(TMP->texto,19,2) == "01" ; cUF := "AC"
+elseif subs(TMP->texto,19,2) == "02" ; cUF := "AL"
+elseif subs(TMP->texto,19,2) == "03" ; cUF := "AP"
+elseif subs(TMP->texto,19,2) == "04" ; cUF := "AM"
+elseif subs(TMP->texto,19,2) == "05" ; cUF := "BA"
+elseif subs(TMP->texto,19,2) == "06" ; cUF := "CE"
+elseif subs(TMP->texto,19,2) == "07" ; cUF := "DF"
+elseif subs(TMP->texto,19,2) == "08" ; cUF := "ES"
+elseif subs(TMP->texto,19,2) == "10" ; cUF := "GO"
+elseif subs(TMP->texto,19,2) == "12" ; cUF := "MA"
+elseif subs(TMP->texto,19,2) == "13" ; cUF := "MT"
+elseif subs(TMP->texto,19,2) == "28" ; cUF := "MS"
+elseif subs(TMP->texto,19,2) == "14" ; cUF := "MG"
+elseif subs(TMP->texto,19,2) == "15" ; cUF := "PA"
+elseif subs(TMP->texto,19,2) == "16" ; cUF := "PB"
+elseif subs(TMP->texto,19,2) == "17" ; cUF := "PR"
+elseif subs(TMP->texto,19,2) == "18" ; cUF := "PE"
+elseif subs(TMP->texto,19,2) == "19" ; cUF := "PI"
+elseif subs(TMP->texto,19,2) == "20" ; cUF := "RN"
+elseif subs(TMP->texto,19,2) == "21" ; cUF := "RS"
+elseif subs(TMP->texto,19,2) == "22" ; cUF := "RJ"
+elseif subs(TMP->texto,19,2) == "23" ; cUF := "RO"
+elseif subs(TMP->texto,19,2) == "24" ; cUF := "RR"
+elseif subs(TMP->texto,19,2) == "25" ; cUF := "SC"
+elseif subs(TMP->texto,19,2) == "26" ; cUF := "SP"
+elseif subs(TMP->texto,19,2) == "27" ; cUF := "SE"
+elseif subs(TMP->texto,19,2) == "29" ; cUF := "TO"
+elseif subs(TMP->texto,19,2) == "35" ; cUF := "35"
+endif
+Return(nil)

@@ -1,0 +1,426 @@
+unit uAnalise;
+
+interface
+
+uses
+  Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
+  Dialogs, StdCtrls, DB, ADODB, ComCtrls, ExtCtrls, Grids, DBGrids, DBCtrls,
+  Mask, Buttons;
+
+type
+  TfrmAnalise = class(TForm)
+    pgcAnalise: TPageControl;
+    tbsAnalise: TTabSheet;
+    ADOConnection1: TADOConnection;
+    qryPatio: TADOQuery;
+    dtsPatio: TDataSource;
+    qryPatioZBB_TCK: TFloatField;
+    qryPatioZBB_DATAEN: TStringField;
+    qryPatioZBB_PESONF: TFloatField;
+    qryPatioZBB_CDPROD: TStringField;
+    qryPatioZBB_DSPROD: TStringField;
+    qryPatioZBB_DSFORN: TStringField;
+    dbgPatio: TDBGrid;
+    qryPatioZBB_CANCEL: TFloatField;
+    qryPatioZBB_HORAEN: TStringField;
+    btnMedicao: TButton;
+    qryPatioZBB_STATUS: TStringField;
+    dtsSZ9: TDataSource;
+    qrySZ9: TADOQuery;
+    qrySZ9Z9_TITULO: TStringField;
+    qrySZ9Z9_MEDICAO: TFloatField;
+    qrySZ9Z9_INDAPLI: TFloatField;
+    qrySZ9Z9_DESCONT: TFloatField;
+    qrySZ9Z9_RESP: TStringField;
+    dbgCorrecoes: TDBGrid;
+    qryAux: TADOQuery;
+    qryAux2: TADOQuery;
+    qryPatioZBB_FILIAL: TStringField;
+    btnAtualiza: TButton;
+    qryPatioZBB_PESOLQ: TFloatField;
+    edtTck: TEdit;
+    btnInc: TButton;
+    btnExclui: TButton;
+    qryPatioZBB_PLACAV: TStringField;
+    Label1: TLabel;
+    qryPatioDataEn: TStringField;
+    tbsLibera: TTabSheet;
+    dtsAna: TDataSource;
+    dbgLibera: TDBGrid;
+    btnAtualizar: TBitBtn;
+    qryZBM: TADOQuery;
+    qryZBMZBM_FILIAL: TStringField;
+    qryZBMZBM_PLACA: TStringField;
+    qryZBMZBM_DATAEN: TStringField;
+    qryZBMZBM_DATAAN: TStringField;
+    qryZBMZBM_PRODUT: TStringField;
+    qryZBMZBM_STATUS: TStringField;
+    qryZBMD_E_L_E_T_: TStringField;
+    qryZBMR_E_C_N_O_: TIntegerField;
+    qryZBMENTRADA: TStringField;
+    qryZBMSAIDA: TStringField;
+    dtsZBM: TDataSource;
+    qrySZ9aux: TADOQuery;
+    Button2: TButton;
+    procedure completadados;
+    procedure FormCreate(Sender: TObject);
+    procedure qryPatioCalcFields(DataSet: TDataSet);
+    procedure dtsSZ9StateChange(Sender: TObject);
+    procedure qrySZ9BeforePost(DataSet: TDataSet);
+    procedure FormKeyPress(Sender: TObject; var Key: Char);
+    procedure qryPatioAfterScroll(DataSet: TDataSet);
+    procedure dtsPatioStateChange(Sender: TObject);
+    procedure btnMedicaoClick(Sender: TObject);
+    procedure btnAtualizaClick(Sender: TObject);
+    procedure btnIncClick(Sender: TObject);
+    procedure btnExcluiClick(Sender: TObject);
+    procedure FormShow(Sender: TObject);
+    function HtStoC(par: String): string;
+    procedure qryZBMCalcFields(DataSet: TDataSet);
+    procedure btnAtualizarClick(Sender: TObject);
+    procedure dtsZBMStateChange(Sender: TObject);
+    procedure dbgLiberaDrawColumnCell(Sender: TObject; const Rect: TRect;
+      DataCol: Integer; Column: TColumn; State: TGridDrawState);
+    procedure qryZBMAfterScroll(DataSet: TDataSet);
+    procedure qryZBMBeforePost(DataSet: TDataSet);
+    procedure qrySZ9AfterPost(DataSet: TDataSet);
+    procedure Button2Click(Sender: TObject);
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  frmAnalise: TfrmAnalise;
+
+implementation
+
+uses uConsulta, uQrAnalise, uAbout;
+
+{$R *.dfm}
+procedure TfrmAnalise.completadados;
+begin
+
+  if (qryPatio.fieldbyname('ZBB_STATUS').asstring='LABOR') then begin
+    dbgCorrecoes.Enabled:=true;
+    btnMedicao.Enabled:=true;
+    dbgPatio.Columns[3].ReadOnly:=true;
+    qrySZ9.Close;
+    qrySZ9.SQL.Clear;
+    qrySZ9.SQL.Add('SELECT Z9_TITULO, Z9_MEDICAO, Z9_INDAPLI, Z9_DESCONT , Z9_RESP FROM SZ9010 WHERE ');
+    qrySZ9.SQL.Add(' Z9_TCK='+#39+trim(qryPatio.fieldbyname('ZBB_TCK').asstring+#39+ 'AND Z9_TCK<>'+#39+#39));
+    qrySZ9.Open;
+
+    qrySZ9aux.Close;
+    qrySZ9aux.SQL.Clear;
+    qrySZ9aux.SQL.Add('SELECT Z9_TITULO, Z9_MEDICAO, Z9_INDAPLI, Z9_DESCONT , Z9_RESP FROM SZ9010 WHERE ');
+    qrySZ9aux.SQL.Add(' Z9_TCK='+#39+trim(qryPatio.fieldbyname('ZBB_TCK').asstring+#39+ 'AND Z9_TCK<>'+#39+#39));
+    qrySZ9aux.Open;
+    end
+  else begin
+   if (qryPatio.fieldbyname('ZBB_PESOLQ').AsInteger>0) then
+       dbgPatio.Columns[3].ReadOnly:=true
+   else
+      dbgPatio.Columns[3].ReadOnly:=false;
+    dbgCorrecoes.Enabled:=false;
+    btnMedicao.Enabled:=false;
+    qrySZ9.Close;
+    qrySZ9.SQL.Clear;
+    qrySZ9.SQL.Add('SELECT Z9_TITULO, Z9_MEDICAO, Z9_INDAPLI, Z9_DESCONT , Z9_RESP FROM SZ9010 WHERE ');
+    qrySZ9.SQL.Add(' Z9_TCK='+#39+'-1'+#39+ 'AND Z9_TCK<>'+#39+#39);
+    qrySZ9.Open;
+
+    qrySZ9aux.Close;
+    qrySZ9aux.SQL.Clear;
+    qrySZ9aux.SQL.Add('SELECT Z9_TITULO, Z9_MEDICAO, Z9_INDAPLI, Z9_DESCONT , Z9_RESP FROM SZ9010 WHERE ');
+    qrySZ9aux.SQL.Add(' Z9_TCK='+#39+'-1'+#39+ 'AND Z9_TCK<>'+#39+#39);
+    qrySZ9aux.Open;
+  end;
+end;
+
+procedure TfrmAnalise.FormCreate(Sender: TObject);
+begin
+  TOP:=0;
+  LEFT:=0;
+  tbsAnalise.Show;
+  completadados;
+end;
+
+procedure TfrmAnalise.qryPatioCalcFields(DataSet: TDataSet);
+begin
+  qryPatioDataen.AsString:=copy(qryPatioZBB_Dataen.AsString,7,2)+'/'+
+    copy(qryPatioZBB_Dataen.AsString,5,2)+'/'+copy(qryPatioZBB_Dataen.AsString,3,2)+
+    ' '+qryPatioZBB_Horaen.AsString;
+
+end;
+
+procedure TfrmAnalise.dtsSZ9StateChange(Sender: TObject);
+begin
+      if (dtssZ9.State=dsInsert ) then
+        begin
+         qrySZ9.Refresh;
+        end;
+end;
+
+
+
+procedure TfrmAnalise.qrySZ9BeforePost(DataSet: TDataSet);
+var
+  valor:string;
+begin
+  try
+    valor:=Dataset.FieldByName('Z9_MEDICAO').asstring;
+    valor:=StringReplace(valor, '.', ',',[rfReplaceAll, rfIgnoreCase]);
+    if (strtofloatdef(valor,-5)=-5) then begin
+      valor:='0';
+    end;
+    // valor:=StringReplace(valor, ',', '.',[rfReplaceAll, rfIgnoreCase]);
+    Dataset.FieldByName('Z9_MEDICAO').asstring:=valor;
+    Dataset.FieldByName('Z9_RESP').asstring:='LABOR';
+    Except
+      Dataset.FieldByName('Z9_MEDICAO').asstring:='0';
+    end;
+
+   if (trim(Dataset.FieldByName('Z9_TITULO').asSTRING)='ACIDEZ') then begin
+     qrySZ9aux.Locate('Z9_TITULO','GORDURA',[]);
+     Dataset.FieldByName('Z9_DESCONT').asinteger:=(qrySZ9aux.FieldByName('Z9_DESCONT').asinteger*Dataset.FieldByName('Z9_MEDICAO').asinteger) div 100;
+   end
+   else
+    Dataset.FieldByName('Z9_DESCONT').asinteger:=(qryPatio.FieldByName('ZBB_PESOLQ').asinteger*Dataset.FieldByName('Z9_MEDICAO').asinteger) div 100;
+end;
+
+procedure TfrmAnalise.FormKeyPress(Sender: TObject; var Key: Char);
+begin
+if Key in [',','.'] then
+  Key := ',';
+
+if key=#13 then begin
+  key:=#0;
+  if ((dbgCorrecoes.Focused) or (dbgCorrecoes.EditorMode)) then begin
+    if (qrySZ9.Active) then begin
+      qrySZ9.Next;
+      if (qrySZ9.Eof) then Perform (CM_DialogKey, VK_TAB, 0);
+        dbgCorrecoes.SelectedIndex:=1;
+      end;
+    end;
+  end;
+end;
+
+procedure TfrmAnalise.qryPatioAfterScroll(DataSet: TDataSet);
+begin
+  completadados;
+end;
+
+procedure TfrmAnalise.dtsPatioStateChange(Sender: TObject);
+begin
+  if (dtsPatio.State=dsInsert ) then  begin
+    qryPatio.Refresh;
+  end;
+end;
+
+procedure TfrmAnalise.btnMedicaoClick(Sender: TObject);
+var
+  z9_contador:integer;
+begin
+
+if (qrySZ9.RecordCount>0) then begin
+  showmessage('JÁ FOI GERADO ');
+end
+else begin
+  qryAux.SQL.Clear;
+  qryAux.SQL.Add('select MAX(R_E_C_N_O_) AS "VALOR" from SZ9010');
+  qryAux.Open;
+  z9_contador:=qryAux.fieldbyname('VALOR').asinteger;
+  qryAux.Close;
+
+  qryAux2.Close;
+  qryAux2.SQL.Clear;
+  qryAux2.SQL.Add('SELECT * FROM SZ6010 WHERE ');
+  qryAux2.SQL.Add(' Z6_FILIAL='+#39+qryPatio.fieldbyname('ZBB_FILIAL').asstring+#39);
+  qryAux2.SQL.Add(' AND Z6_PRODUTO='+#39+qryPatio.fieldbyname('ZBB_CDPROD').asstring+#39);
+  qryAux2.SQL.Add(' AND Z6_TITULO<>'+#39+#39);
+  qryAux2.SQL.Add(' AND D_E_L_E_T_<>'+#39+'*'+#39);
+  qryAux2.Open;
+  qryAux2.First;
+
+  while (not  qryAux2.Eof) do begin
+    z9_contador:=z9_contador+1;
+    qryAux.Close;
+    qryAux.SQL.Clear;
+    qryAux.SQL.Add('INSERT INTO SZ9010 (Z9_FILIAL,Z9_TCK,Z9_ITEM,R_E_C_N_O_,Z9_TITULO) VALUES');
+    qryAux.SQL.Add(' ('+#39+qryPatio.fieldbyname('ZBB_FILIAL').asstring+#39+',');
+    qryAux.SQL.Add(#39+qryPatio.fieldbyname('ZBB_TCK').asstring+#39+',');
+    qryAux.SQL.Add(#39+qryAux2.fieldbyname('Z6_ITEM').asstring+#39+',');
+    qryAux.SQL.Add(#39+IntToStr(z9_contador)+#39+',');
+    qryAux.SQL.Add(#39+qryAux2.fieldbyname('Z6_TITULO').asstring+#39+')');
+    qryAux.ExecSQL;
+    qryAux.Close;
+    qryAux2.Next;
+  end;
+  completadados;
+end;
+
+
+end;
+
+procedure TfrmAnalise.btnAtualizaClick(Sender: TObject);
+begin
+  qryPatio.Close;
+  qryPatio.Open;
+  COMPLETADADOS;
+end;
+
+procedure TfrmAnalise.btnIncClick(Sender: TObject);
+begin
+   // testa se o ticket já está no grid
+  if (trim(edtTCK.Text)='') then begin
+    showmessage('Digite o número do TICKET !');
+    exit;
+  end;
+
+  qryPatio.First;
+  if qryPatio.Locate('ZBB_TCK',edtTck.Text,[loCaseInsensitive]) then begin
+    showmessage('O ticket já está em análise !');
+    exit;
+  end;
+
+  with qryAux do begin
+    close;
+    sql.Clear;
+    // verifica se o ticket existe e está em situação regular.
+    SQL.Add('SELECT ZBB_TCK, ZBB_DATASA, ZBB_STATUS FROM ZBB010 WHERE D_E_L_E_T_<>');
+    SQL.Add(QUOTEDSTR('*')+' AND ZBB_CANCEL<9');
+    SQL.Add(' AND ZBB_TCK='+QUOTEDSTR(edtTCK.Text));
+    open;
+
+    if qryAux.RecordCount<1 then begin
+      showmessage('O ticket não existe ou não é válido !');
+      qryAux.close;
+      exit;
+    end;
+
+    if (trim(qryAux.FieldByName('ZBB_DATASA').AsString)='') then begin
+       showmessage('O veiculo ainda está no pátio !');
+       qryAux.close;
+       exit;
+    end;
+
+    if (trim(qryAux.FieldByName('ZBB_STATUS').AsString)<>'') then begin
+        showmessage('O ticket já foi classificado. Verifique relatórios.');
+        qryAux.close;
+        exit;
+    end;
+
+    qryAux.close;
+
+    sql.Clear;
+    // Marca o ticket com status do laboratorio (LABOR)
+    sql.Add('UPDATE ZBB010 SET ZBB_STATUS='+quotedstr('LABOR'));
+    sql.add(' WHERE ZBB_TCK='+quotedstr(edtTCK.Text));
+    qryAux.ExecSQL;
+    close;
+  end;  // with
+
+  qryPatio.Close;
+  qryPatio.Open;
+end;
+
+procedure TfrmAnalise.btnExcluiClick(Sender: TObject);
+begin
+   with qryAux do begin
+    qryAux.close;
+    sql.Clear;
+    sql.Add('UPDATE ZBB010 SET ZBB_STATUS='+quotedstr(COPY(qryPatio.fieldbyname('ZBB_STATUS').asstring,1,4)+'*'));
+    sql.add(' WHERE ZBB_TCK='+quotedstr(qryPatio.fieldbyname('ZBB_TCK').asstring));
+    qryAux.ExecSQL;
+    close;
+  end;  // with
+  qryPatio.Close;
+  qryPatio.Open;
+end;
+
+procedure TfrmAnalise.FormShow(Sender: TObject);
+begin
+  tbsAnalise.Show;
+end;
+
+function TfrmAnalise.HtStoC(par: String): string;
+begin
+  Result:=copy(par,7,2)+'/'+copy(par,5,2)+'/'+copy(par,3,2);
+end;
+
+procedure TfrmAnalise.qryZBMCalcFields(DataSet: TDataSet);
+var
+  entrada,saida:string;
+begin
+  entrada:=qryZBM.FieldByName('ZBM_DATAEN').asString;
+  saida:=qryZBM.FieldByName('ZBM_DATAAN').asString;
+  qryZBM.FieldByName('ENTRADA').asString:=copy(entrada,7,2)+'/'+ copy(entrada,5,2)+'/'+copy(entrada,3,2);
+  if (trim(saida)<>'') then
+    qryZBM.FieldByName('SAIDA').asString:=copy(saida,7,2)+'/'+ copy(saida,5,2)+'/'+copy(saida,3,2);
+end;
+
+procedure TfrmAnalise.btnAtualizarClick(Sender: TObject);
+begin
+  btnAtualiza.Enabled:=false;
+  qryZBM.Close;
+  qryZBM.Open;
+  btnAtualiza.Enabled:=true;
+end;
+
+procedure TfrmAnalise.dtsZBMStateChange(Sender: TObject);
+BEGIN
+  if (dtsZBM.State=dsInsert ) then  begin
+    qryZBM.Refresh;
+  end;
+end;
+
+procedure TfrmAnalise.dbgLiberaDrawColumnCell(Sender: TObject;
+  const Rect: TRect; DataCol: Integer; Column: TColumn;
+  State: TGridDrawState);
+begin
+ if (datacol=1) then begin
+  if (qryZBM.fieldbyname('ZBM_STATUS').Asstring='LIBER') then begin
+    dbgLibera.Canvas.Brush.Color:=clGreen;
+    dbgLibera.canvas.FillRect(Rect);
+    dbgLibera.DefaultDrawColumnCell(Rect, DataCol, Column, State);
+  end;
+
+  if (qryZBM.fieldbyname('ZBM_STATUS').Asstring='REJEI') then begin
+    dbgLibera.Canvas.Brush.Color:=clRed;
+    dbgLibera.canvas.FillRect(Rect);
+    dbgLibera.DefaultDrawColumnCell(Rect, DataCol, Column, State);
+  end;
+ end;
+end;
+
+procedure TfrmAnalise.qryZBMAfterScroll(DataSet: TDataSet);
+begin
+  if (qryZBM.fieldbyname('ZBM_STATUS').asstring='LIBER') then
+    dbgLibera.Columns[1].ReadOnly:=true
+  else
+    if (qryZBM.fieldbyname('ZBM_STATUS').asstring='REJEI') then
+      dbgLibera.Columns[1].ReadOnly:=true
+    else
+      dbgLibera.Columns[1].ReadOnly:=false;
+end;
+
+procedure TfrmAnalise.qryZBMBeforePost(DataSet: TDataSet);
+begin
+  qryZBM.FieldByName('ZBM_DATAAN').asString:=(FormatDateTime('yyyymmdd',now));
+end;
+
+procedure TfrmAnalise.qrySZ9AfterPost(DataSet: TDataSet);
+begin
+  qrysz9aux.Close;
+  qrysz9aux.open;
+end;
+
+procedure TfrmAnalise.Button2Click(Sender: TObject);
+begin
+  frmAbout.showmodal;
+end;
+
+end.
+

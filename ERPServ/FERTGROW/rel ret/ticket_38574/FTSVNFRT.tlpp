@@ -1,0 +1,20 @@
+#include "msobject.ch"
+#include "protheus.ch"
+#include 'tlpp-core.th'
+
+User Function FTSVNFRT()
+
+	local lSuccess As logical
+	local oSmartView := totvs.framework.smartview.callSmartView():new("fertgrow.sv.compras.retencao_imposto.notas_fiscais.rep.bra","report")
+	
+	oSmartView:setShowWizard(.T.)
+	lSuccess := oSmartView:executeSmartView(.T.)
+
+	If !lSuccess
+		Conout(oSmartView:getError())
+	EndIf
+
+	oSmartView:destroy()
+
+
+Return

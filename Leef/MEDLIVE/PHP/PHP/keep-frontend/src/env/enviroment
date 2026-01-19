@@ -1,0 +1,6 @@
+const enviroment = {
+    apiUrl: 'http://testes.api.keep.medlive.local/api',
+    mode: 'debug'
+}
+
+export default enviroment

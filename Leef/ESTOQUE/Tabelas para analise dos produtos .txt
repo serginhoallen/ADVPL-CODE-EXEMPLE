@@ -1,0 +1,30 @@
+SB2 = Saldo fisico
+
+SB8 = Saldos por Lote
+
+SBF – Saldos por Endereço
+
+SB9 = saldo inicial / compara com o kardex diario
+
+SC2 = ordem de produção
+
+SD3 = Movimentos internos (verificar o RE0 E PR0, os dois são amarrados, caso um movimento excluido, o saldo
+pode apresentar negatividades e erros)
+
+SB8 – Saldos por Lote
+
+SB2 = Saldo atual
+
+SX6 = PARAMETROS -> MV_ULMES (tem o ultimo mes no qual o estoque foi fechado )
+
+SBK = Saldos Endereço
+
+SBJ = Saldos Lote
+
+SBE = Endereços
+
+SDB = Movimentos de Distribuição
+
+SD5 = Movimento de lote
+
+SD4 = Saldo empenhado

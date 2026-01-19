@@ -1,0 +1,201 @@
+#include 'protheus.ch'
+#include 'parmtype.ch'
+
+/*/{Protheus.doc} xCriaZNA
+Funcao que fará a criacao de Zonas e Sequencia
+- Posicionado na SB1 e SB5 - não alterar esta ordem
+
+@type function
+@author Rafael Scheibler
+@since 23/03/2021
+@version P12.1.25
+
+@return null
+/*/
+User Function xCriaZNA(lMenu)
+
+Local cPulmao := '2'
+Local cWMSEmb := '2'
+
+Local cQueryDCH := ""
+Local cQueryDC3 := ""
+Local i
+
+//Zonas Padrão
+Private cZona10	  := "000001" //Zona Padrão Almox
+Private cZona20   := "000002" //Zona Padrão Producao
+Private cZona40   := "400110" //Zona Padrão Expedicao
+
+//Zonas Extras
+Private cZona10A  := "100100"
+Private cZona20A  := "200100"
+Private cZona40A  := "400100"
+
+Private aZonas    := {cZona10,cZona10A,cZona20,cZona20A,cZona40,cZona40A}
+Private aSeq10    := {cZona10,cZona10A}
+Private aSeq20    := {cZona20,cZona20A}
+Private aSeq40    := {cZona40,cZona40A}
+
+IF SB1->B1_LOCPAD $ "10/20/40" //Somente produtos do Almox, Producao e Expedicao
+
+    if lMenu
+        DBSelectArea("SB5")
+        DBSetOrder(1)
+        if !DBSeek(xFilial("SB5")+SB1->B1_COD)
+            Return
+        endif
+    endif
+
+    Reclock("SB5",.f.)
+        
+        SB5->B5_NPULMAO := cPulmao
+        SB5->B5_WMSEMB  := cWMSEmb
+        SB5->B5_SERVSAI := "907"
+        SB5->B5_ENDSAI  := GETMV("ES_ENDSEP")
+        SB5->B5_COMPEND := '1'
+
+        IF SB1->B1_LOCPAD == "10" .AND. EMPTY(SB5->B5_CODZON)
+            SB5->B5_CODZON := cZona10
+        ELSEIF SB1->B1_LOCPAD == "20" .AND. EMPTY(SB5->B5_CODZON)
+            SB5->B5_CODZON := cZona20
+        ELSEIF SB1->B1_LOCPAD == "40" .AND. EMPTY(SB5->B5_CODZON)
+            SB5->B5_CODZON := cZona40
+        ENDIF
+    MsUnlock()
+
+ELSE
+
+    Return //Para nenhum outro armazém crio automaticamente
+
+ENDIF
+
+//Criacao registro de Produto x Zona - Zonas Alternativas
+cQueryDCH := "SELECT MAX(DCH_ORDEM) ORDEM FROM "+RetSqlName("DCH")+" WHERE DCH_CODPRO = '"+SB1->B1_COD+"' AND D_E_L_E_T_ <> '*' "
+DbUseArea( .T., "TOPCONN", TcGenQry( , , cQueryDCH ), "TMPDCH", .F., .T. )
+
+TMPDCH->(DBGoTOP())
+_ProxOrdem := SOMA1(TMPDCH->ORDEM)
+
+TMPDCH->(DBCloseArea())
+
+For i:=1 to Len(aZonas)
+
+    DBSelectArea("DCH")
+    DBSetOrder(1) //DCH_FILIAL+DCH_CODPRO+DCH_CODZON
+    IF !DBseek(xFilial("DCH")+SB1->B1_COD+aZonas[i])
+
+        //Grava uma nova Zona x Produto
+        Reclock("DCH",.t.)
+            DCH->DCH_FILIAL	:= xFilial("DCH")
+            DCH->DCH_CODPRO := SB1->B1_COD
+            DCH->DCH_CODZON	:= aZonas[i]
+            DCH->DCH_ORDEM	:= _ProxOrdem
+        MsUnlock()
+
+        _ProxOrdem := SOMA1(_ProxOrdem)
+
+    ENDIF
+
+Next i
+
+//Criação Seq. Almoxarifado
+cQueryDC3 := "SELECT MAX(DC3_ORDEM) ORDEM FROM "+RetSqlName("DC3")+" WHERE DC3_CODPRO = '"+SB1->B1_COD+"' AND DC3_LOCAL = '10' AND D_E_L_E_T_ <> '*' "
+DbUseArea( .T., "TOPCONN", TcGenQry( , , cQueryDC3 ), "TMPDC3", .F., .T. )
+TMPDC3->(DBGoTOP())
+    _ProxOrdem := SOMA1(TMPDC3->ORDEM)
+TMPDC3->(DBCloseArea())
+
+For i:=1 to len(aSeq10)
+    DBSelectArea("DC3")
+    DBSetOrder(2) //DC3_FILIAL+DC3_CODPRO+DC3_LOCAL+DC3_TPESTR
+    IF !DbSeek(xFilial("DC3")+SB1->B1_COD+"10"+aSeq10[i])
+
+        cCodNor := IIF(aSeq10[i] == "000001","0000002","000001")
+
+        //Grava uma Seq Abastecimento para o 40
+        RecLock("DC3",.t.)
+            DC3->DC3_FILIAL := xFilial("DC3")
+            DC3->DC3_LOCAL	:= "10"
+            DC3->DC3_CODPRO := SB1->B1_COD
+            DC3->DC3_ORDEM	:= _ProxOrdem
+            DC3->DC3_TPESTR := aSeq10[i]
+            DC3->DC3_CODNOR	:= cCodNor
+            DC3->DC3_TIPEND := "4" //Tipo de Endereço - compartilha com outros produtos
+            DC3->DC3_TIPSEP := "3"
+            DC3->DC3_EMBDES := "1"
+            DC3->DC3_PRIEND := "1"
+        MsUnlock()
+
+        _ProxOrdem := SOMA1(_ProxOrdem)
+
+    ENDIF
+Next i
+
+
+//Criação Seq. Producao
+cQueryDC3 := "SELECT MAX(DC3_ORDEM) ORDEM FROM "+RetSqlName("DC3")+" WHERE DC3_CODPRO = '"+SB1->B1_COD+"' AND DC3_LOCAL = '20' AND D_E_L_E_T_ <> '*' "
+DbUseArea( .T., "TOPCONN", TcGenQry( , , cQueryDC3 ), "TMPDC3", .F., .T. )
+TMPDC3->(DBGoTOP())
+    _ProxOrdem := SOMA1(TMPDC3->ORDEM)
+TMPDC3->(DBCloseArea())
+
+For i:=1 to len(aSeq20)
+    DBSelectArea("DC3")
+    DBSetOrder(2) //DC3_FILIAL+DC3_CODPRO+DC3_LOCAL+DC3_TPESTR
+    IF !DbSeek(xFilial("DC3")+SB1->B1_COD+"20"+aSeq20[i])
+
+        cCodNor := "000001"
+
+        //Grava uma Seq Abastecimento para o 40
+        RecLock("DC3",.t.)
+            DC3->DC3_FILIAL := xFilial("DC3")
+            DC3->DC3_LOCAL	:= "20"
+            DC3->DC3_CODPRO := SB1->B1_COD
+            DC3->DC3_ORDEM	:= _ProxOrdem
+            DC3->DC3_TPESTR := aSeq20[i]
+            DC3->DC3_CODNOR	:= cCodNor
+            DC3->DC3_TIPEND := "4" //Tipo de Endereço - compartilha com outros produtos
+            DC3->DC3_TIPSEP := "3"
+            DC3->DC3_EMBDES := "1"
+            DC3->DC3_PRIEND := "1"
+        MsUnlock()
+
+        _ProxOrdem := SOMA1(_ProxOrdem)
+
+    ENDIF
+Next i
+
+//Criacao Seq. Expedicao
+cQueryDC3 := "SELECT MAX(DC3_ORDEM) ORDEM FROM "+RetSqlName("DC3")+" WHERE DC3_CODPRO = '"+SB1->B1_COD+"' AND DC3_LOCAL = '40' AND D_E_L_E_T_ <> '*' "
+DbUseArea( .T., "TOPCONN", TcGenQry( , , cQueryDC3 ), "TMPDC3", .F., .T. )
+TMPDC3->(DBGoTOP())
+    _ProxOrdem := SOMA1(TMPDC3->ORDEM)
+TMPDC3->(DBCloseArea())
+
+For i:=1 to len(aSeq40)
+    DBSelectArea("DC3")
+    DBSetOrder(2) //DC3_FILIAL+DC3_CODPRO+DC3_LOCAL+DC3_TPESTR
+    IF !DbSeek(xFilial("DC3")+SB1->B1_COD+"40"+aSeq40[i])
+
+        cCodNor := "000001"
+
+        //Grava uma Seq Abastecimento para o 40
+        RecLock("DC3",.t.)
+            DC3->DC3_FILIAL := xFilial("DC3")
+            DC3->DC3_LOCAL	:= "40"
+            DC3->DC3_CODPRO := SB1->B1_COD
+            DC3->DC3_ORDEM	:= _ProxOrdem
+            DC3->DC3_TPESTR := aSeq40[i]
+            DC3->DC3_CODNOR	:= cCodNor
+            DC3->DC3_TIPEND := "4" //Tipo de Endereço - compartilha com outros produtos
+            DC3->DC3_TIPSEP := "3"
+            DC3->DC3_EMBDES := "1"
+            DC3->DC3_PRIEND := "1"
+        MsUnlock()
+
+        _ProxOrdem := SOMA1(_ProxOrdem)
+
+    ENDIF
+Next i
+
+Return

@@ -1,0 +1,353 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Dialog.ch"
+#line 28 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Font.ch"
+#line 29 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PTMenu.ch"
+#line 31 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Print.ch"
+#line 33 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Colors.ch"
+#line 35 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Folder.ch"
+#line 37 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\msobject.ch"
+#line 38 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\VKey.ch"
+#line 42 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\WinApi.ch"
+#line 44 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCommand.ch"
+#line 47 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCSS.CH"
+#line 50 "PROTHEUS.CH"
+#line 2 "e:\protheus12\rdmake\pcp\qier901.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\AVPRINT.CH"
+#line 4 "e:\protheus12\rdmake\pcp\qier901.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\TOPCONN.CH"
+#line 21 "e:\protheus12\rdmake\pcp\qier901.prw"
+Function U_QIER901()
+
+Private oPrn		:= NIL
+Private oFont1		:= NIL
+Private oFont2		:= NIL
+Private oFont3		:= NIL
+Private oFont4		:= NIL
+Private cTitulo 	:= "Certificado de Análises"
+Private cRodape		:= Space(250)
+Private cPerg		:= "QER901"
+Private cQuery		:= ""
+Private cQuery1		:= ""
+Private cTrab		:= ""
+Private cTrab1		:= ""
+Private cCerQua		:= ""
+Private _cNotaFiscal:= ""
+Private cFornec		:= ""
+Private cDescFor	:= ""
+Private cLjForn		:= ""
+Private cProdut		:= ""
+Private cRevi		:= ""
+Private cDescProd	:= ""
+Private cLote		:= ""
+Private cLoteForn   := ""
+Private cDtFabric	:= ""
+Private cDtValida	:= ""
+Private cDtEntr     := ""
+Private cProduto    := ""
+Private aEnsaios	:= {}
+Private aMedicoes	:= {}
+Private cComenta	:= ""
+Private cObserva	:= ""
+Private cDtEmissao	:= ""
+Private cInfArinos	:= ""
+Private nMrg		:= 0080
+Private nEnsaios	:= 0
+Private nAltEns		:= 0570
+Private aArea		:= GetArea()
+Private cLab        := ""
+
+oFont1 := TFont():New( "Arial", 0, 20,.F.,.T.,,,,,,,,,,,oPrn )
+oFont2 := TFont():New( "Arial", 0, 10,.F.,.T.,,,,,,,,,,,oPrn )
+oFont3 := TFont():New( "Arial", 0, 7,.F.,,,,,,,,,,,,oPrn )
+oFont4 := TFont():New( "Tahoma", 0, 8,.F.,,,,,,,,,,,,oPrn )
+
+If SM0->M0_CODIGO = "01"
+	MsgBox("Esta empresa não possui Certificado de Analise !","A T E N C A O","ALERT")
+ELSEIF SM0->M0_CODIGO = "02"
+	AjustaSX1()
+
+	If Upper(AllTrim(FunName())) == "QIER901"
+		oPrn := TMSPrinter():New(cTitulo)
+		oPrn:SetPortrait()
+		U_QIER901E()
+
+	Else
+		oPrn := TMSPrinter():New(cTitulo)
+		oPrn:SetPortrait()
+		U_QIER901E()
+
+	EndIf
+ELSEIF SM0->M0_CODIGO == "03" .OR.  SM0->M0_CODIGO == "04" .OR.  SM0->M0_CODIGO == "05"
+	MsgBox("Este Certificado é especifico para a empresa Resinar !","A T E N C A O","ALERT")
+ENDIF
+
+Return .T. 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Function U_QIER901E
+Private aEnsaios	:= {}
+Private cLie		:= ""
+Private cLse		:= ""
+Private aArea		:= GetArea()
+Private cLab        := ""
+
+Private cFabr 		:= ""
+Private _cObs 		:= ""
+
+Pergunte("QER901")
+
+
+dbselectarea("SZ2")
+dbsetorder(2)
+if !(dbseek(xfilial("SZ2")+mv_par01))
+	Iif(FindFunction("APMsgAlert"), APMsgAlert("Lote Nao Encontrado "+mv_par01,), MsgAlert("Lote Nao Encontrado "+mv_par01,))
+	return
+endif
+
+sc2->(dbsetorder(9))
+sc2->(dbseek(xfilial("SC2")+SZ2->(Z2_NUM+Z2_ITEM+Z2_PRODUTO)))
+
+
+
+
+resultadoparc := 0
+resultado := 3
+descricao := ""
+dbselectarea("SZ1")
+if dbseek(xfilial("SZ1")+sz2->z2_produto)
+	sb1->(dbseek(xfilial("SB1")+sz2->z2_produto))
+	descricao := sb1->b1_desc
+	while sz1->z1_codpro == sz2->z2_produto
+		CpoAtual := "Z2_"+ALLTRIM(Z1_CODMET)
+		dbselectarea("SZ2")
+		sx5->(dbseek(xfilial("SX5")+"ZM"+ALLTRIM(sz1->Z1_CODMET)))
+		if alltrim(sz1->Z1_CODMET) $ "MR007"
+			aAdd(aEnsaios,{sx5->x5_DESCri,"M",(&(CpoAtual)),,ALLTRIM(sz1->Z1_CODMET),sz1->z1_um,,sz1->z1_MI,sz1->z1_MF})
+		else
+
+
+
+
+
+
+
+
+
+
+
+			aAdd(aEnsaios,{sx5->x5_DESCri,"M",str(&(CpoAtual)),,ALLTRIM(sz1->Z1_CODMET),sz1->z1_um,,sz1->z1_MI,sz1->z1_MF})
+		endif
+		dbselectarea("SZ1")
+		dbskip()
+	end
+endif
+
+
+RestArea(aArea)
+Imprime()
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function Imprime()
+
+oPrn:StartPage()
+
+
+oPrn:Line(nMrg,nMrg,nMrg,2300)
+oPrn:Line(nMrg,nMrg,3100,nMrg)
+
+
+oPrn:Line(nMrg,2300,3100,2300)
+
+
+
+oPrn:SayBitmap(0100,0200,"resinar.bmp",0300,0200)
+
+oPrn:Say(0100,0800,"Certificado de Análises"	,oFont1)
+oPrn:Say(0100,1900,"Nº " +substr(sz2->z2_lote,3,6) ,oFont2)
+
+oPrn:Say(0320,0100,"Produto: "+sz2->z2_produto+ " - "+ descricao ,oFont2)
+
+oPrn:Say(0320,1550,"Qtd.: "+ str(sc2->C2_QUJE,10,2) +" "+sb1->b1_um,oFont2)
+oPrn:Say(0320,1950,"Lote: "+ sz2->z2_lote,oFont2)
+
+oPrn:Line(0380,nMrg,0380,2300)
+
+montdata := substr(sz2->z2_lote,13,1)
+montdata += substr(sz2->z2_lote,12,1)
+montdata += "/"
+montdata += substr(sz2->z2_lote,11,1)
+montdata += substr(sz2->z2_lote,10,1)
+montdata += "/"
+montdata += substr(sz2->z2_lote,02,1)
+montdata += substr(sz2->z2_lote,01,1)
+
+oPrn:Say(0400,0100,"Data de Fabricação: "+montdata	,oFont2)
+oPrn:Say(0400,1000,"Prazo de Validade: " +Dtoc(Ctod(montdata)+SB1->B1_PRVALID) 		,oFont2)
+oPrn:Say(0400,1700,"Prazo de Revalidacao: " +Dtoc(SZ2->Z2_XVALID) 	,oFont2)
+
+
+
+oPrn:Line(0460,nMrg,0460,2300)
+oPrn:Line(0470,nMrg,0470,2300)
+
+
+oPrn:Say(0490,0180,"Análises / Unidade"								,oFont2)
+oPrn:Say(0490,1100,"Resultados"										,oFont2)
+
+oPrn:Say(0470,1570,"Especificação"									,oFont2)
+oPrn:Say(0520,1500,"Mín."											,oFont2)
+oPrn:Say(0520,1780,"Máx."											,oFont2)
+
+oPrn:Say(0490,2080,"Método"											,oFont2)
+
+
+oPrn:Line(0470,1000,0570,1000)
+
+oPrn:Line(0470,1400,0570,1400)
+oPrn:Line(0470,2000,0570,2000)
+
+
+oPrn:Line(0520,1400,0520,2000)
+
+
+oPrn:Line(0520,1700,0570,1700)
+
+
+
+oPrn:Line(0570,nMrg,0570,2300)
+
+
+
+nAltEns		:= 0570
+For nEnsaios = 1 to Len(aEnsaios)
+	oPrn:Line(nAltEns,1000,nAltEns+60,1000)
+
+	oPrn:Line(nAltEns,1400,nAltEns+60,1400)
+	oPrn:Line(nAltEns,2000,nAltEns+60,2000)
+
+	If aEnsaios[nEnsaios][2] == "M"
+		oPrn:Line(nAltEns,1700,nAltEns+60,1700)
+
+	EndIf
+
+
+	oPrn:Say(nAltEns+15,0120,rtrim(aEnsaios[nEnsaios][1])+" / "+Posicione("SAH",1,xfilial("SAH")+aEnsaios[nEnsaios][6],"AH_DESCPO"),oFont4)
+
+	oPrn:Say(nAltEns+15,1020,alltrim(aEnsaios[nEnsaios][3])          ,oFont4)
+	oPrn:Say(nAltEns+15,1515,aEnsaios[nEnsaios][8]			,oFont4)
+	oPrn:Say(nAltEns+15,1825,aEnsaios[nEnsaios][9]			,oFont4)
+
+	oPrn:Say(nAltEns+15,2020,aEnsaios[nEnsaios][5]			,oFont4)
+
+	nAltEns	:=	nAltEns + 60
+	oPrn:Line(nAltEns,nMrg,nAltEns,2300)
+Next
+
+
+
+
+
+
+
+
+
+
+
+
+
+oPrn:Say(2500,0100,"Certificado emitido eletronicamente sob responsabilidade do controle de qualidade, dispensa assinatura." ,oFont2)
+
+oPrn:Say(2600,0100,"Tel.:+ 55 11 3140-1515 / Fax: + 55 11 3140-1525" ,oFont2)
+oPrn:Say(2650,0100,"e-mail: resinar@resinar.com.br",oFont2)
+oPrn:Say(2700,0100,"http://www.resinar.com.br",oFont2)
+oPrn:Say(2750,0100,"Rua Bahia, 92 Vila Oriental",oFont2)
+oPrn:Say(2800,0100,"CEP 09941-740 - Diadema - SP - Brasil",oFont2)
+
+
+
+oPrn:Say(2910,0100,"Data de Emissão: " + DTOC(dDataBase),oFont2)
+oPrn:Say(2910,1200,"Quimico Responsavel:",oFont2)
+oPrn:Say(2910,1700,"Edno Bocardo  " ,oFont2)
+oPrn:Say(2960,1700,"CRQ 01103757",oFont2)
+oPrn:Say(3010,1700,"IV Região",oFont2)
+
+
+
+
+
+oPrn:Say(3150,0100,"Este documento nao pode ser usado, copiado"+ " ou cedido sem prévia autorização da matriz"			,oFont3)
+
+
+oPrn:Say(3150,1600,"Rev: "+MesExtenso(Month(dDatabase))+" / "+AllTrim(Str(Year(dDatabase))),oFont3)
+
+
+
+oPrn:Line(2900,nMrg,2900,2300)
+
+oPrn:Line(2900,1110,3100,1110)
+
+oPrn:Line(3100,nMrg,3100,2300)
+
+
+
+
+cInfArinos	:= "Resinar Materiais Compostos " + " - TEL.: - FAX: "+ " e-mail: - Home-Page: "+ ""
+
+
+SetPrc(0,0)
+
+oPrn:EndPage()
+
+oPrn:Preview()
+
+Return
+
+Static Function AjustaSX1()
+
+Local aArea := GetArea()
+
+PutSx1(cPerg,"01","Lote Producao :"    ," "," ","mv_ch1","C",13,0,0,"G","","","","","mv_par01","","","","","","","","","","","","",""," ",	" "," ",{"Informe o Lote"},{""},{""})
+
+RestArea(aArea)
+Return

@@ -1,0 +1,77 @@
+object frmAviso: TfrmAviso
+  Left = 461
+  Height = 353
+  Top = 200
+  Width = 590
+  BorderIcons = [biSystemMenu]
+  BorderStyle = bsSingle
+  Caption = 'Aviso de Evento'
+  ClientHeight = 353
+  ClientWidth = 590
+  Color = clYellow
+  FormStyle = fsStayOnTop
+  Position = poScreenCenter
+  LCLVersion = '2.0.6.0'
+  object Label1: TLabel
+    Left = 48
+    Height = 64
+    Top = 16
+    Width = 494
+    Caption = 'AVISO DE EVENTO'
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -53
+    Font.Name = 'Tahoma'
+    Font.Pitch = fpVariable
+    Font.Quality = fqDraft
+    Font.Style = [fsBold]
+    ParentColor = False
+    ParentFont = False
+  end
+  object Label2: TLabel
+    Left = 48
+    Height = 29
+    Top = 120
+    Width = 280
+    Caption = 'EVENTO COLETADO AS '
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -24
+    Font.Name = 'Tahoma'
+    Font.Pitch = fpVariable
+    Font.Quality = fqDraft
+    Font.Style = [fsBold]
+    ParentColor = False
+    ParentFont = False
+  end
+  object Label3: TLabel
+    Left = 32
+    Height = 29
+    Top = 216
+    Width = 536
+    Caption = 'Nova Solicitação ao Armazém Incluida no Sistema.'
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -24
+    Font.Name = 'Tahoma'
+    Font.Pitch = fpVariable
+    Font.Quality = fqDraft
+    ParentColor = False
+    ParentFont = False
+  end
+  object btnOk: TButton
+    Left = 248
+    Height = 48
+    Top = 280
+    Width = 75
+    Caption = 'OK'
+    OnClick = btnOkClick
+    TabOrder = 0
+  end
+  object Timer1: TTimer
+    Interval = 2000
+    OnTimer = Timer1Timer
+    left = 362
+    top = 116
+  end
+end

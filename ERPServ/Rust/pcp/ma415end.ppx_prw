@@ -1,0 +1,68 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\RWMAKE.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "RWMAKE.CH"
+#line 16 "e:\protheus12\rdmake\vendas\ma415end.prw"
+Function U_MA415END
+
+Local _aArea    := GetArea()
+Local _aAreaSCJ := SCJ->(GetArea())
+Local _aAreaSCK := SCK->(GetArea())
+Local _Confirm   := ParamIXB[1]
+Local _Rotina    := ParamIXB[2]
+
+
+
+
+
+If _Rotina == 1
+
+	If Reclock("SCJ", .f. )
+		SCJ->CJ_STATUS := "D"
+		If SCJ->CJ_STATUS == "R"
+			SCJ->CJ_ENVIADA := "N"
+    	Endif
+	    If SCJ->CJ_DUPLIC == "S"
+			SCJ->CJ_STATUS := "E"
+	    Endif
+		If SCJ->CJ_ENVIADA == "S"
+			SCJ->CJ_STATUS := "A"
+    	Endif
+		MsUnlock()
+    Endif
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ElseIf _Rotina == 2
+
+	If Reclock("SCJ", .f. )
+		If SCJ->CJ_ENVIADA == "S"
+			SCJ->CJ_STATUS := "A"
+		Else
+			SCJ->CJ_STATUS := "D"
+		Endif
+	   	If SCJ->CJ_DUPLIC == "S"
+			SCJ->CJ_STATUS := "E"
+		Endif
+		MsUnlock()
+    Endif
+
+Endif
+
+SCJ->(RestArea(_aAreaSCJ))
+SCK->(RestArea(_aAreaSCK))
+RestArea(_aArea)
+
+
+
+Return( .t. )

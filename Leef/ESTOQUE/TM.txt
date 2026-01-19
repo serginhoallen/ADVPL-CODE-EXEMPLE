@@ -1,0 +1,35 @@
+RE0 - Requisição manual.
+RE1 - Requisição automática.
+RE2 - Requisição automática de material de apropriação indireta.
+RE3 - Transferência em geral.
+
+RE3* - Requisição ao Armazém de Processo (MV_LOCPROC)
+RE4 - Requisição por transferência.
+RE5 - Requisição informando OP na nota fiscal de entrada.         
+RE6 - Requisição valorizada.
+RE7 - Requisição para transferência de um para “N”.
+RE9 - Requisição para OP sem agregar custo.
+
+ 
+
+DE0 - Devolução manual.
+DE1 - Devolução automática - estorno da produção.
+DE2 - Devolução automática de material de apropriação indireta - estorno da produção.
+DE3 - Estorno de transferência para local de apropriação indireta.
+
+DE3* - Devolução do Armazém de Processo (MV_LOCPROC)
+DE4 - Devolução de transferência entre locais.
+DE5 - Devolução de material apropriado em OP – (exclusão de nota fiscal de entrada).
+DE6 - Devolução valorizada.
+DE7 - Devolução de transferência de um para “N”.
+DE9 - Devolução para OP sem agregar custo.
+
+ 
+
+PR0 - Produção manual.
+PR1 - Produção automática.
+
+ 
+
+ER0 -  Estorno de produção manual.
+ER1 -  Estorno de produção automática.

@@ -1,0 +1,10 @@
+#include "rwmake.ch"
+
+
+USER FUNCTION DATAS()
+
+
+aDATA := SUBST(DTOC(DATE()),1,2)+SUBST(DTOC(DATE()),4,2)+"20"+SUBST(DTOC(DATE()),7,2)
+
+
+RETURN(aDATA)

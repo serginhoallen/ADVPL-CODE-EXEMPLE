@@ -1,0 +1,243 @@
+
+#include "msobject.ch"
+#include "protheus.ch"
+#include "totvs.framework.treports.integratedprovider.th"
+#include 'tlpp-core.th'
+
+namespace fertgrow.sv.compras.retencao_imposto.notas_fiscais.rep.bra
+
+@totvsFrameworkTReportsIntegratedProvider(active=.T., team="SIGACOM", tables="SD1", name="Customizados", country="ALL", initialRelease="12.1.2210")
+class SVNotasFiscaisRetencao from totvs.framework.treports.integratedprovider.IntegratedProvider
+	Data nTotalPages as Numeric
+
+	public method new() as object
+	public method getDisplayName() as character
+	public method getDescription() as character
+	public method getData() as object
+	public method getSchema() as object
+
+	private method ExecQry()
+	private method CriaSx1()
+
+
+endclass
+
+method new() class SVNotasFiscaisRetencao
+
+	Local _cPerg := "FTRELRET01"
+
+	_Super:new()
+
+	self:CriaSx1(_cPerg)
+	self:setPageSize(10)
+	self:setPergunte(_cPerg)
+
+	self:appendArea("Customizados")
+	self:setIsCBoxLookup(.T., .T.)
+
+return self
+
+method getDisplayName() as character class SVNotasFiscaisRetencao
+return "Relatório de Retenções Notas Fiscais de Entrada"
+
+method getDescription() as character class SVNotasFiscaisRetencao
+return "Impressão do relatório de Retenções Notas Fiscais de Entrada"
+
+method getData( nPage as numeric, oFilter as object ) as object class SVNotasFiscaisRetencao
+
+	local _cAliasQry 	:= self:ExecQry(oFilter)
+	Local _nImpostos	:= 0
+	Local _nTotal		:= 0
+	Local _cMask		:= "@E 999,999,999.99"
+
+	While !(_cAliasQry)->(Eof())
+
+		_nImpostos 		:= (_cAliasQry)->D1_VALIRR + (_cAliasQry)->D1_VALPIS + (_cAliasQry)->D1_VALCOF + (_cAliasQry)->D1_VALCSL - (_cAliasQry)->D1_VALISS -(_cAliasQry)->D1_VALINS
+		_nTotal			:= (_cAliasQry)->D1_TOTAL + _nImpostos + (_cAliasQry)->F1_FRETE + (_cAliasQry)->F1_DESPESA  - (_cAliasQry)->D1_VALDESC
+
+		self:oData:appendData({;
+			"_DOC"     : AllTrim((_cAliasQry)->D1_DOC) 						,;
+			"_SERIE"   : AllTrim((_cAliasQry)->D1_SERIE)					,;
+			"_ESPECIE"   : AllTrim((_cAliasQry)->F1_ESPECIE)				,; //ADICIONADO
+			"_EMISSAO" : DToC(SToD((_cAliasQry)->D1_EMISSAO))				,;
+			"_DIGIT"   : DToC(SToD((_cAliasQry)->D1_DTDIGIT))				,;
+			"_VENCTO"   : DToC(SToD((_cAliasQry)->E2_VENCTO))				,;
+			"_FORNECE" : AllTrim((_cAliasQry)->D1_FORNECE)					,;
+			"_LOJA"    : AllTrim((_cAliasQry)->D1_LOJA)						,;
+			"_NOME"    : AllTrim((_cAliasQry)->A2_NOME)						,;
+			"_TOTGER"   : AllTrim(Transform((_cAliasQry)->D1_TOTAL,_cMask))	,;
+			"_VALIRR"  : AllTrim(Transform((_cAliasQry)->D1_VALIRR,_cMask))	,;
+			"_VALPIS"  : AllTrim(Transform((_cAliasQry)->D1_VALPIS,_cMask))	,;
+			"_VALCOF"  : AllTrim(Transform((_cAliasQry)->D1_VALCOF,_cMask))	,;
+			"_VALCSL"  : AllTrim(Transform((_cAliasQry)->D1_VALCSL,_cMask))	,;
+			"_VALDESC" : AllTrim(Transform((_cAliasQry)->D1_VALDESC,_cMask)),;
+			"_VALISS"  : AllTrim(Transform((_cAliasQry)->D1_VALISS,_cMask))	,;
+			"_BASISS"  : AllTrim(Transform((_cAliasQry)->D1_BASEISS,_cMask)),; //ADICIONADO
+			"_ALQISS"  : AllTrim(Transform((_cAliasQry)->D1_ALIQISS,_cMask)),; //ADICIONADO
+			"_VALINS"  : AllTrim(Transform((_cAliasQry)->D1_VALINS,_cMask)),;  //ADICIONADO
+			"_BASINS"  : AllTrim(Transform((_cAliasQry)->D1_BASEINS,_cMask)),; //ADICIONADO
+			"_ALQINS"  : AllTrim(Transform((_cAliasQry)->D1_ALIQINS,_cMask)),; //ADICIONADO
+			"_FRETE"  : AllTrim(Transform((_cAliasQry)->F1_FRETE,_cMask))	,;
+			"_DESPESA"  : AllTrim(Transform((_cAliasQry)->F1_DESPESA,_cMask)),;
+			"_TOTAL"   : AllTrim(Transform(_nTotal,_cMask))					})
+
+		(_cAliasQry)->(dbSkip())
+	End
+
+	(_cAliasQry)->(DbCloseArea())
+
+	self:setHasNext( .F. )
+
+return self:oData
+
+method getSchema() as object class SVNotasFiscaisRetencao
+
+	self:oSchema:addProperty("_DOC"		, "Nota"			, "string", "Nota"			, "_DOC")
+	self:oSchema:addProperty("_SERIE"	, "Serie"			, "string", "Serie"			, "_SERIE")
+	self:oSchema:addProperty("_ESPECIE"	, "Especie"			, "string", "Especie"	    , "_ESPECIE") //ADICIONADO
+	self:oSchema:addProperty("_EMISSAO"	, "Emissao"			, "string", "Emissao"		, "_EMISSAO")
+	self:oSchema:addProperty("_DIGIT"	, "Digitacao"		, "string", "Digitacao"		, "_DIGIT")
+	self:oSchema:addProperty("_VENCTO"	, "Vencimento"		, "string", "Vencimento"	, "_VENCTO")
+	self:oSchema:addProperty("_FORNECE"	, "Fornecedor"		, "string", "Fornecedor"	, "_FORNECE")
+	self:oSchema:addProperty("_LOJA"	, "Loja"			, "string", "Loja"			, "_LOJA")
+	self:oSchema:addProperty("_NOME"	, "Razão Social"	, "string", "Razão Social"	, "_NOME")
+	self:oSchema:addProperty("_TOTGER"	, "Tot. Geral"		, "string", "Tot. Geral"	, "_TOTAL")
+	self:oSchema:addProperty("_VALIRR"	, "IR"				, "string", "IR"			, "_VALIRR")
+	self:oSchema:addProperty("_VALPIS"	, "Pis"				, "string", "Pis"			, "_VALPIS")
+	self:oSchema:addProperty("_VALCOF"	, "Cofins"			, "string", "Cofins"		, "_VALCOF")
+	self:oSchema:addProperty("_VALCSL"	, "CSLL"			, "string", "CSLL"			, "_VALCSL")
+	self:oSchema:addProperty("_VALDESC"	, "Desconto"		, "string", "Desconto"		, "_VALDESC")
+	self:oSchema:addProperty("_VALISS"	, "ISS"				, "string", "ISS"			, "_VALISS")
+	self:oSchema:addProperty("_BASISS"	, "B.ISS"			, "string", "B.ISS"			, "_BASISS") //ADICIONADO
+	self:oSchema:addProperty("_ALQISS"	, "Alq.ISS"			, "string", "Alq.ISS"		, "_ALQISS") //ADICIONADO
+	self:oSchema:addProperty("_VALINS"	, "INSS"			, "string", "INSS"			, "_VALINS") //ADICIONADO
+	self:oSchema:addProperty("_BASINS"	, "B.INSS"			, "string", "B.INSS"		, "_BASINS") //ADICIONADO
+	self:oSchema:addProperty("_ALQINS"	, "Alq.INSS"		, "string", "Alq.INSS"		, "_ALQINS") //ADICIONADO
+	self:oSchema:addProperty("_FRETE"	, "Frete"			, "string", "Frete"			, "_FRETE")
+	self:oSchema:addProperty("_DESPESA"	, "Despesa"			, "string", "Despesa"		, "_DESPESA")
+	self:oSchema:addProperty("_TOTAL"	, "Total a pagar"	, "string", "Total a pagar"	, "_TOTAL")
+
+return self:oSchema
+
+
+
+method ExecQry(oFilter as object) class SVNotasFiscaisRetencao
+
+	Local _cAliasQry 	:=  GetNextAlias()
+
+	Local jParams 		:= oFilter:getParameters()
+
+	Local _cFornDe 		:= jParams["MV_PAR01"][1]
+	Local _cLojaDe 		:= jParams["MV_PAR02"][1]
+	Local _cFornAte 	:= jParams["MV_PAR03"][1]
+	Local _cLojaAte 	:= jParams["MV_PAR04"][1]
+	Local _cDocDe 		:= jParams["MV_PAR05"][1]
+	Local _cSerieDe 	:= jParams["MV_PAR06"][1]
+	Local _cDocAte 		:= jParams["MV_PAR07"][1]
+	Local _cSerieAte 	:= jParams["MV_PAR08"][1]
+	Local _cDigDe 		:= strTran(Left(jParams["MV_PAR09"][1],10),"-")
+	Local _cDigAte 		:= strTran(Left(jParams["MV_PAR10"][1],10),"-")
+
+
+	BeginSql Alias _cAliasQry
+		SELECT * 
+		FROM( 
+			SELECT D1_DOC, D1_SERIE, D1_FORNECE, D1_LOJA, D1_EMISSAO, D1_DTDIGIT,
+			SUM(D1_TOTAL) D1_TOTAL, SUM(D1_VALIRR) D1_VALIRR, SUM(D1_VALPIS) D1_VALPIS, SUM(D1_VALCOF) D1_VALCOF,
+			SUM(D1_VALCSL) D1_VALCSL, SUM(D1_VALDESC) D1_VALDESC, SUM(D1_VALISS) D1_VALISS,
+			SUM(D1_BASEISS) D1_BASEISS, SUM(D1_ALIQISS) D1_ALIQISS, SUM(D1_BASEINS) D1_BASEINS, SUM(D1_ALIQINS) D1_ALIQINS, SUM(D1_VALINS) D1_VALINS  // Adicionado 
+			FROM %Table:SD1% 
+			WHERE %NotDel%
+			AND D1_FILIAL = %Exp:xFilial("SD1")%
+			AND D1_FORNECE BETWEEN %Exp:_cFornDe% AND %Exp:_cFornAte% 
+			AND D1_LOJA BETWEEN %Exp:_cLojaDe% AND %Exp:_cLojaAte% 
+			AND D1_DOC BETWEEN %Exp:_cDocDe% AND %Exp:_cDocAte% 
+			AND D1_SERIE BETWEEN %Exp:_cSerieDe% AND %Exp:_cSerieAte% 
+			AND D1_DTDIGIT BETWEEN %Exp:_cDigDe% AND %Exp:_cDigAte% 
+			GROUP BY D1_DOC, D1_SERIE, D1_EMISSAO, D1_DTDIGIT, D1_FORNECE, D1_LOJA
+		)SD1
+
+		INNER JOIN(
+			SELECT F1_DOC, F1_SERIE,F1_ESPECIE, F1_FORNECE, F1_LOJA, F1_FRETE, F1_DESPESA //adicionado F1_ESPECIE
+			FROM %Table:SF1%
+			WHERE %NotDel%
+			AND F1_FILIAL = %Exp:xFilial("SF1")%
+		)SF1
+		ON F1_DOC = D1_DOC
+		AND F1_SERIE = D1_SERIE
+		AND F1_FORNECE = D1_FORNECE
+		AND F1_LOJA = D1_LOJA
+
+		INNER JOIN( 
+			SELECT A2_COD, A2_LOJA, A2_NOME 
+			FROM %Table:SA2%
+			WHERE %NotDel%
+			AND A2_FILIAL = %Exp:xFilial("SA2")%
+		)SA2 
+		ON A2_COD = D1_FORNECE 
+		AND A2_LOJA = D1_LOJA 
+
+		LEFT JOIN(
+			SELECT E2_PREFIXO, E2_NUM, E2_FORNECE, E2_LOJA, E2_VENCTO
+			FROM %Table:SE2%
+			WHERE %NotDel%
+			AND E2_FILIAL = %Exp:xFilial("SE2")%
+			AND E2_TIPO = 'NF'
+		)SE2
+		ON E2_NUM = D1_DOC
+		AND E2_PREFIXO = D1_SERIE
+		AND E2_FORNECE = D1_FORNECE
+		AND E2_LOJA = D1_LOJA
+
+		ORDER BY D1_DOC, D1_SERIE
+
+	EndSql
+
+
+Return (_cAliasQry)
+
+method CriaSX1(_cPerg) class SVNotasFiscaisRetencao
+
+	Local _aArea := GetArea()
+	Local _aPerg := {}
+	Local i
+
+	Aadd(_aPerg, {_cPerg, "01",	"Do Fornecedor:" 				, "MV_CH1",	"C", 06 , 0	, "G"		, "MV_PAR01", "SA2" ,"" ,"" ,""})
+	Aadd(_aPerg, {_cPerg, "02",	"Da Loja:" 						, "MV_CH2",	"C", 02 , 0	, "G"		, "MV_PAR02", "" ,"" ,"" ,""})
+	Aadd(_aPerg, {_cPerg, "03",	"Até Fornecedor:" 				, "MV_CH3",	"C", 06 , 0	, "G"		, "MV_PAR03", "SA2" ,"" ,"" ,""})
+	Aadd(_aPerg, {_cPerg, "04",	"Até Loja:" 					, "MV_CH4",	"C", 02 , 0	, "G"		, "MV_PAR04", "" ,"" ,"" ,""})
+	Aadd(_aPerg, {_cPerg, "05",	"Da Nota Fiscal:" 				, "MV_CH5",	"C", 09 , 0	, "G"		, "MV_PAR05", "SF1"    ,"" ,"" ,""})
+	Aadd(_aPerg, {_cPerg, "06",	"Da Série:" 					, "MV_CH6",	"C", 03 , 0	, "G"		, "MV_PAR06", "" ,"" ,"" ,""})
+	Aadd(_aPerg, {_cPerg, "07",	"Até Nota Fiscal:" 				, "MV_CH7",	"C", 09 , 0	, "G"		, "MV_PAR07", "SF1"    ,"" ,"" ,""})
+	Aadd(_aPerg, {_cPerg, "08",	"Até Série:"					, "MV_CH8",	"C", 03 , 0	, "G"		, "MV_PAR08", "" ,"" ,"" ,""})
+	Aadd(_aPerg, {_cPerg, "09",	"Da Digitação:"   	 			, "MV_CH9",	"D", 08 , 0	, "G"		, "MV_PAR09", "" ,"" ,"" ,""})
+	Aadd(_aPerg, {_cPerg, "10",	"Até Digitação:"    			, "MV_CHA",	"D", 08 , 0	, "G"		, "MV_PAR10", "" ,"" ,"" ,""})
+
+
+	SX1->(dbSetOrder(1))
+	For i := 1 To Len(_aPerg)
+
+		IF  !SX1->(DbSeek(Padr(_aPerg[i,1],len(SX1->X1_GRUPO))+_aPerg[i,2]))
+			RecLock("SX1",.T.)
+			Replace SX1->X1_GRUPO   with _aPerg[i,01]
+			Replace SX1->X1_ORDEM   with _aPerg[i,02]
+			Replace SX1->X1_PERGUNT with _aPerg[i,03]
+			Replace SX1->X1_VARIAVL with _aPerg[i,04]
+			Replace SX1->X1_TIPO	with _aPerg[i,05]
+			Replace SX1->X1_TAMANHO with _aPerg[i,06]
+			Replace SX1->X1_PRESEL  with _aPerg[i,07]
+			Replace SX1->X1_GSC	   	with _aPerg[i,08]
+			Replace SX1->X1_VAR01   with _aPerg[i,09]
+			Replace SX1->X1_F3	   	with _aPerg[i,10]
+			Replace SX1->X1_DEF01   with _aPerg[i,11]
+			Replace SX1->X1_DEF02   with _aPerg[i,12]
+			Replace SX1->X1_DEF03   with _aPerg[i,13]
+			sx1->(MsUnlock())
+		EndIF
+	Next i
+
+	RestArea(_aArea)
+
+Return
+
+

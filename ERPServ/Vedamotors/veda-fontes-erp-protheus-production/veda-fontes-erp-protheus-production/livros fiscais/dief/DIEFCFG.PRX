@@ -1,0 +1,283 @@
+#include "rwmake.ch"
+
+User Function Diefcfg()
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Declaracao de variaveis utilizadas no programa atraves da funcao    ³
+//³ SetPrvt, que criara somente as variaveis definidas pelo usuario,    ³
+//³ identificando as variaveis publicas do sistema utilizadas no codigo ³
+//³ Incluido pelo assistente de conversao do AP5 IDE                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+SetPrvt("CCADASTRO,AROTINA,CARQINI,ACONTEUDO,ASEGCON,NFEZ")
+SetPrvt("ACFG,AARRAY,LDIF,_X,ACPPER,CNOMEARQ")
+SetPrvt("ATEMP,I,CCONTEUDO,CINI,CLINHA,CARQBKP")
+SetPrvt("NHANDLE,AGRAVAR,")
+
+/*SIGAVILLE
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³ Cliente     ³ TODOS DA SIGAVILLE                                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Programa     ³ DIEFCFG.PRX      ³ Responsavel ³ CRELE C. DA COSTA      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡„o    ³ CONFIGURACAO DA DIEF                                    ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Data        ³ 17/04/99         ³ Implantacao ³                        ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Programador ³ CRELE C. DA COSTA                                       ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Objetivos   ³ CONFIGURACAO DA DIEF 99                                 ³±±
+±±³             ³ Criar o arquivo DIEF<ee><ff>.CFG onde,                  ³±±
+±±³             ³ <ee> = Codigo da empresa a ser configurada              ³±±
+±±³             ³ <ff> = Codigo da filial  a ser configurada              ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Arquivos    ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Indices     ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Parametros  ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Observacoes ³                                                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ Cuidados na ³                                                         ³±±
+±±³ Atualizacao ³                                                         ³±±
+±±³ de versao   ³                                                         ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+cCadastro  := OemToAnsi("Configuracao da DIEF")
+
+aRotina    := {{OemToAnsi("Configura"),'ExecBlock("DIEFDIG",.f.,.t.)',0,3}}
+
+cArqIni   := "DIEF"+SM0->M0_CODIGO+SM0->M0_CODFIL+".CFG"
+aConteudo := {}
+aSegCon   := {}
+nFez      := 0
+aCFG      := {}
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Carrega array                                                ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Loadlist()
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Ler DIEF<ee><ff>.CFG                                         ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Loadini()
+
+aSegCon := Aclone(aConteudo)
+
+Processa( {|| CriaDbf() } )
+OkProc()
+
+if nFez #0
+   dbSelectArea("TRB") ; dbSetorder(1)
+
+   aArray := {}
+   aadd(aArray ,{"Cod"       ,"CODIGO","C",03,0,"@k" })
+   aadd(aArray ,{"Descricao" ,"DESCRI","C",40,0,"@k" })
+   aadd(aArray ,{"Contas"    ,"CONTAS","C",50,0,"@k" })
+
+   mBrowse(06, 01, 22, 75, "TRB", aArray,,,,1)
+endif
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Grava arquivo de configuracao                                ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+lDif := .f.
+Processa( {|| GrvCFG()} )
+
+If ( Select ( "TRB" ) <> 0 )
+   dbSelectArea ( "TRB" )
+   dbCloseArea ()
+End
+Return
+
+Static Function OkProc()
+***********************
+Processa( {|| AliArq() } )
+Return
+
+Static Function AliArq()
+***********************
+Local _x
+
+procregua(len(aConteudo))
+
+For _x:=1 to len(aConteudo)
+   Incproc()
+
+   dbSelectarea("TRB")
+   reclock("TRB",.t.)
+   TRB->SEQ     := strzero(_x,2)
+   TRB->CODIGO  := aConteudo[_X][1]
+   TRB->DESCRI  := aConteudo[_X][2]
+   TRB->CONTAS  := aConteudo[_X][3]
+   msunlock("TRB")
+
+   nFez := 1
+Next
+return
+
+Static Function CriaDbf()
+************************
+aCpPer  := array(04,4)
+aCpPer[01] := { "SEQ"   ,"C",02,0 }   
+aCpPer[02] := { "CODIGO","C",03,0 }
+aCpPer[03] := { "DESCRI","C",59,0 }      
+aCpPer[04] := { "CONTAS","C",256,0 }  
+
+If ( Select ( "TRB" ) <> 0 )
+   dbSelectArea ( "TRB" )
+   dbCloseArea ()
+End
+cNomeArq := CriaTrab ( aCpPer )
+dbUseArea ( .T.,, cNomeArq, "TRB", NIL, .F. )
+IndRegua("TRB",cNomeArq,"SEQ",,,"Selecionando Registros...")
+return
+
+Static Function Loadlist()
+*************************
+aadd(aCFG,{space(03),"QUADRO F - INF. BALANCO - ATIVO                            ",space(256)})
+aadd(aCFG,{"024"    ,"Disponibilidades                                           ",space(256)})
+aadd(aCFG,{"025"    ,"Contas a Receber                                           ",space(256)})
+aadd(aCFG,{"026"    ,"Estoque de Mercadorias e Materia Prima                     ",space(256)})
+aadd(aCFG,{"027"    ,"Outros Estoques                                            ",space(256)})
+aadd(aCFG,{"028"    ,"Outras Contas do Ativo Circulante                          ",space(256)})
+aadd(aCFG,{"030"    ,"Contas a Receber - Longo Prazo                             ",space(256)})
+aadd(aCFG,{"031"    ,"Outras Contas do Realizavel                                ",space(256)})
+aadd(aCFG,{"033"    ,"Investimentos                                              ",space(256)})
+aadd(aCFG,{"034"    ,"Imobilizado (Liquido)                                      ",space(256)})
+aadd(aCFG,{"035"    ,"Diferido                                                   ",space(256)})
+aadd(aCFG,{space(03),"QUADRO G - INF. BALANCO - PASSIVO                          ",space(256)})
+aadd(aCFG,{"038"    ,"Fornecedores                                               ",space(256)})
+aadd(aCFG,{"039"    ,"Emprestimos e Financiamentos                               ",space(256)})
+aadd(aCFG,{"040"    ,"Outras Contas do Passivo Circulante                        ",space(256)})
+aadd(aCFG,{"041"    ,"Exigivel a Longo Prazo                                     ",space(256)})
+aadd(aCFG,{"042"    ,"Resultados de Exercicios Futuros                           ",space(256)})
+aadd(aCFG,{"044"    ,"Capital Social                                             ",space(256)})
+aadd(aCFG,{"045"    ,"Outras Contas do Patrimonio Liquido                        ",space(256)})
+aadd(aCFG,{space(03),"QUADRO H - DEMONSTRACAO DE RESULTADO                       ",space(256)})
+aadd(aCFG,{"047"    ,"Receita Bruta Vendas/Servicos                              ",space(256)})
+aadd(aCFG,{"048"    ,"Devolucoes/Abatimentos e Impostos                          ",space(256)})
+aadd(aCFG,{"050"    ,"Custo da Mercadoria Vendida                                ",space(256)})
+aadd(aCFG,{"052"    ,"Despesas Operacionais                                      ",space(256)})
+aadd(aCFG,{"054"    ,"Receitas nao Operacionais                                  ",space(256)})
+aadd(aCFG,{"055"    ,"Despesas nao Operacionais                                  ",space(256)})
+aadd(aCFG,{"056"    ,"Saldo da Conta Correcao Monetaria                          ",space(256)})
+aadd(aCFG,{"058"    ,"Provisao para o Imposto de Renda                           ",space(256)})
+aadd(aCFG,{"060"    ,"Participacoes e Contribuicoes                              ",space(256)})
+aadd(aCFG,{space(03),"QUADRO I - DETALHAMENTO DAS DESPESAS                       ",space(256)})
+aadd(aCFG,{"062"    ,"Pro-Labore                                                 ",space(256)})
+aadd(aCFG,{"063"    ,"Comissoes, Salarios, Ordenados                             ",space(256)})
+aadd(aCFG,{"064"    ,"Combustiveis e Lubrificantes                               ",space(256)})
+aadd(aCFG,{"065"    ,"Encargos Sociais                                           ",space(256)})
+aadd(aCFG,{"066"    ,"Tributos Federais                                          ",space(256)})
+aadd(aCFG,{"067"    ,"Tributos Estaduais                                         ",space(256)})
+aadd(aCFG,{"068"    ,"Tributos Municipais                                        ",space(256)})
+aadd(aCFG,{"069"    ,"Agua e Telefone                                            ",space(256)})
+aadd(aCFG,{"070"    ,"Energia Eletrica                                           ",space(256)})
+aadd(aCFG,{"071"    ,"Alugueis                                                   ",space(256)})
+aadd(aCFG,{"072"    ,"Servicos Profissionais                                     ",space(256)})
+aadd(aCFG,{"073"    ,"Seguros                                                    ",space(256)})
+aadd(aCFG,{"074"    ,"Fretes e Carretos                                          ",space(256)})
+aadd(aCFG,{"075"    ,"Despesas Financeiras                                       ",space(256)})
+aadd(aCFG,{"076"    ,"Outras Despesas                                            ",space(256)})
+aadd(aCFG,{space(03),"QUADRO J - RESUMO LIVRO REG. INVENTARIO                    ",space(256)})
+aadd(aCFG,{"078"    ,"Estoque em 01 de Janeiro                                   ",space(256)})
+aadd(aCFG,{"079"    ,"Estoque em 31 de Dezembro                                  ",space(256)})
+aadd(aCFG,{space(03),"QUADRO N - EXCLUSOES VL.ADICIONADO ENTRADAS                ",space(256)})
+aadd(aCFG,{"114"    ,"Destinadas a uso ou consumo ou a constituicao do ativo fixo",space(256)})
+aadd(aCFG,{"116"    ,"25% das transferencias efetuadas a preco de venda a varejo ",space(256)})
+aadd(aCFG,{"119"    ,"De concerto, reparo ou industrializacao                    ",space(256)})
+aadd(aCFG,{"120"    ,"De demonstracao, consignacao e exposicao                   ",space(256)})
+aadd(aCFG,{space(03),"QUADRO N - EXCLUSOES VL.ADICIONADO SAIDAS                  ",space(256)})
+aadd(aCFG,{"130"    ,"Destinadas a uso ou consumo ou a constituicao do ativo fixo",space(256)})
+aadd(aCFG,{"132"    ,"25% das transferencias efetuadas a preco de venda a varejo ",space(256)})
+aadd(aCFG,{"135"    ,"De concerto, reparo ou industrializacao                    ",space(256)})
+aadd(aCFG,{"136"    ,"De demonstracao, consignacao e exposicao                   ",space(256)})
+aadd(aCFG,{space(03),"ANEXO 1 - COMPRAS DE EXTR,PROD.AGROPECUARIOS E PESCADORES  ",space(256)})
+aadd(aCFG,{"150"    ,"Codigo(s) fiscal(is)                                       ",space(256)})
+Return(nil)
+
+Static Function LoadIni()
+************************
+Local i
+If File(cArqIni)
+
+   aTemp  := array(01,4)
+   aTemp[01] := { "TEXTO","C",256,0 }   
+
+   If ( Select ( "TMP" ) <> 0 )
+      dbSelectArea ( "TMP" )
+      dbCloseArea ()
+   End
+   cNomeArq := CriaTrab ( aTemp )
+   dbUseArea ( .T.,, cNomeArq, "TMP", NIL, .F. )
+   dbSelectArea("TMP")
+   Append from &cArqIni SDF
+
+   For i:=1 to Len(aCFG)
+       cConteudo := space(256)
+       cINI      := aCFG[i][1]
+       If !empty(cINI)
+          Leini()
+       Endif
+       AADD(aConteudo,{aCFG[i][1],aCFG[i][2],cConteudo})
+   Next
+Else
+   For i:=1 to Len(aCFG)
+       AADD(aConteudo,{aCFG[i][1],aCFG[i][2],Space(256)})
+   Next
+Endif
+RETURN
+
+Static Function Leini()
+**********************
+cINI:="["+cINI+"]="
+dbSelectArea("TMP")
+dbgoto(4)
+While !eof()
+      cLinha := Alltrim(subs(TMP->texto,1,280))
+      If cINI$cLinha
+         cConteudo:=Substr(cLinha,7)
+         Exit
+      Endif
+      dbSelectArea("TMP")
+      dbSkip()
+End
+RETURN
+
+Static Function GrvCFG()
+***********************
+Local i
+cArqBkp:=StrTran(cArqIni,".CFG",".#CF")
+Ferase(cArqBkp)
+FRename(cArqIni,cArqBkp)
+nHandle:=MSFCREATE(cArqIni)
+aGravar:={}
+AADD(aGravar,"ÚÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ"+REPLI("Ä",216)+"¿"+Chr(13)+Chr(10))
+AADD(aGravar,"³ Microsiga ³ Arquivo de configura‡„o da DIEF"+REPLI(" ",216)+"³"+Chr(13)+Chr(10))
+AADD(aGravar,"ÀÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ"+REPLI("Ä",216)+"Ù"+Chr(13)+Chr(10))
+dbSelectArea("TRB")
+dbgotop()
+Procregua(reccount())
+While !eof()
+      incproc()
+      if empty(TRB->codigo)
+         dbSelectArea("TRB")
+         dbskip()
+         loop
+      endif
+      AADD(aGravar,"["+TRB->codigo+"]"+CHR(61)+TRB->contas+Chr(13)+Chr(10))
+      dbSelectArea("TRB")
+      dbskip()
+End
+For i:=1 to Len(aGravar)
+    FWrite(nHandle,aGravar[i],Len(aGravar[i]))
+Next
+FClose(nHandle)
+Return(nil)

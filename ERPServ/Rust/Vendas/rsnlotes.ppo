@@ -1,0 +1,552 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Dialog.ch"
+#line 28 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Font.ch"
+#line 29 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PTMenu.ch"
+#line 31 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Print.ch"
+#line 33 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Colors.ch"
+#line 35 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Folder.ch"
+#line 37 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\msobject.ch"
+#line 38 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\VKey.ch"
+#line 42 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\WinApi.ch"
+#line 44 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCommand.ch"
+#line 47 "Protheus.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCSS.CH"
+#line 50 "Protheus.ch"
+#line 13 "e:\protheus12\rdmake\pcp\rsnlotes.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\RwMake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "RwMake.ch"
+#line 14 "e:\protheus12\rdmake\pcp\rsnlotes.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\TopConn.ch"
+#line 16 "e:\protheus12\rdmake\pcp\rsnlotes.prw"
+Function U_RsnLotes()
+
+Local oDlg
+Local nOpc        := 0
+Local lRet        := .F. 
+
+Local aGetArea    := GetArea()
+Local aGetAreaSB1 := SB1->(GetArea())
+
+Private aHeader   := {}
+Private aCols     := {}
+Private oGetDados
+
+
+
+
+
+Private aRotina := { {"Pesquisar",  "AxPesqui", 0, 1}, {"Visualizar", "AxVisual", 0, 2}, {"Incluir",    "AxInclui", 0, 3}, {"Alterar",    "AxAltera", 0, 4}, {"Excluir",    "AxDeleta", 0, 5} }
+
+Begin Sequence
+
+   If !Inclui .and.  !Altera
+      RegToMemory("SC2", Inclui, .T. , !Inclui)
+   EndIf
+
+   If M->C2_QUANT = 0
+      Iif(FindFunction("APMsgAlert"), APMsgAlert("Não existem lotes para esta ordem de produção. Os lotes são gerados automaticamente após informar a qtde. na ordem de produção.", "Atenção"), MsgAlert("Não existem lotes para esta ordem de produção. Os lotes são gerados automaticamente após informar a qtde. na ordem de produção.", "Atenção"))
+      Break
+   EndIf
+
+   SB1->(dbSetOrder(1))
+   SB1->(dbSeek(xFilial()+M->C2_PRODUTO))
+
+   Processa({|| aColsLoad()}, "Aguarde", "Carregando Lotes", .F. )
+
+
+   aHeader := {{"Número",     "Z2_LOTE",    "@!",              13, 00, "", "", "C", "", "" }, {"Quantidade", "Z2_QUANT",   "@E 999999999.99", 12, 02, "", "", "N", "", "" }}
+
+
+   oDlg = MsDialog():New( 00, 00, 335, 320, "Lotes",,,.F.,,,,, oMainWnd,.T.,, ,.F. )
+
+    TGroup():New( 03, 03, 143, 159, "Lotes", oDlg,,,.T., )
+
+   oGetDados := MsNewGetDados():New(009, 006, 140, 156, 1+4+2,,,,, 1, 99,,,, oDlg, aHeader, aCols)
+   oGetDados:lInsert := Inclui .or.  Altera
+   oGetDados:lDelete := Inclui .or.  Altera
+   oGetDados:lUpdate := Inclui .or.  Altera
+   oGetDados:Cargo   := "oGDLotes"
+   oGetDados:oBrowse:bSetGet := {|| LoadChange(oGetDados:nAT)}
+   oGetDados:bLinhaOk := {|| LoadLinhaOk(oGetDados:nAT)}
+
+    Pixel := SButton():New( 152, 05,1,{||  (nOpc:=1,If(VldTudoOk(),oDlg:End(),))}, oDlg,.T., "Confima",)
+    Pixel := SButton():New( 152, 37,2,{||  (nOpc:=0,oDlg:End())}, oDlg,.T., "Cancela",)
+
+   oDlg:Activate( oDlg:bLClicked, oDlg:bMoved, oDlg:bPainted,.T.,,,, oDlg:bRClicked, )
+
+   Do Case
+
+      Case nOpc = 1
+         Processa({|| WorkUpdate()}, "Atenção", "Atualizando Lotes", .F. )
+         lRet := .T. 
+
+   end
+
+end
+
+RestArea(aGetAreaSB1)
+RestArea(aGetArea)
+
+Return(lRet)
+
+
+
+
+
+
+
+
+
+
+
+Static Function aColsLoad()
+
+Begin Sequence
+
+   ProcRegua(WorkSZ2->(RecCount()))
+
+   WorkSZ2->(dbGoTop())
+
+   While WorkSZ2->(!Eof())
+
+      IncProc()
+
+
+
+      aAdd( aCols, { WorkSZ2->Z2_LOTE, WorkSZ2->Z2_QUANT, .F.  } )
+      WorkSZ2->(dbSkip())
+
+   End
+
+end
+
+Return(Nil)
+
+
+
+
+
+
+
+
+
+
+
+
+Function U_GeraLote()
+
+Local aGetArea    := GetArea()
+Local aGetAreaSB1 := SB1->(GetArea())
+Local cLote
+Local nLote       := 0
+Local nLotes      := 0
+
+Begin Sequence
+
+   If SM0->M0_CODIGO <> "02" .and.  SM0->M0_CODIGO <> "04" .AND.  SM0->M0_CODIGO <> "05"
+      Break
+   EndIf
+
+   If M->C2_TPOP <> "F"
+      Break
+   EndIf
+
+   If WorkSZ2->(RecCount()) = 0
+
+      cLote := UltimoLote()
+      SB1->(dbSetOrder(1))
+      SB1->(dbSeek(xFilial()+M->C2_PRODUTO))
+      nLotes := Int(M->C2_QUANT/SB1->B1_LP)
+      For nLote := 1 To nLotes
+         WorkSZ2->(dbAppend())
+
+         cLote := ProximoLote(cLote)
+
+         WorkSZ2->Z2_LOTE  := cLote
+         WorkSZ2->Z2_QUANT := SB1->B1_LP
+      Next
+
+      If M->C2_QUANT%SB1->B1_LP > 0
+
+         WorkSZ2->(dbAppend())
+
+         cLote := ProximoLote(cLote)
+
+         WorkSZ2->Z2_LOTE  := cLote
+         WorkSZ2->Z2_QUANT := (M->C2_QUANT%SB1->B1_LP)
+      EndIf
+
+      If Iif(FindFunction("APMsgYesNo"), APMsgYesNo("Foram gerados "+LTrim(Str(WorkSZ2->(RecCount())))+" lotes para esta produção. Deseja visulizá-los?", "Atenção"), (cMsgYesNo:="MsgYesNo", &cMsgYesNo.("Foram gerados "+LTrim(Str(WorkSZ2->(RecCount())))+" lotes para esta produção. Deseja visulizá-los?", "Atenção")))
+         U_RsnLotes()
+      EndIf
+
+   EndIf
+
+end
+
+RestArea(aGetAreaSB1)
+RestArea(aGetArea)
+
+Return(M->C2_QUANT)
+
+
+
+
+
+
+
+
+
+
+
+
+
+Function U_vld_C2_QUANT()
+
+Local lRet      := .F. 
+Local lOk       := .F. 
+Local nTotQuant := 0
+
+Begin Sequence
+
+   If SM0->M0_CODIGO <> "02" .and.  SM0->M0_CODIGO <> "04" .AND.  SM0->M0_CODIGO <> "05"
+      Break
+   EndIf
+
+   If M->C2_QUANT > 0 .and.  Empty(M->C2_PRODUTO)
+
+      Iif(FindFunction("APMsgStop"), APMsgStop("Código do produto não informado. O código do produto deve ser informado, para "+"que sejam gerados os lotes de acordo com o lote de produção.", "Atenção"), MsgStop("Código do produto não informado. O código do produto deve ser informado, para "+"que sejam gerados os lotes de acordo com o lote de produção.", "Atenção"))
+      Break
+   EndIf
+
+   If WorkSZ2->(RecCount()) > 0
+
+      If M->C2_QUANT = 0
+         If Iif(FindFunction("APMsgYesNo"), APMsgYesNo("Existem lotes criados para esta ordem de produção. Deseja eliminar os lotes existentes?", "Atenção"), (cMsgYesNo:="MsgYesNo", &cMsgYesNo.("Existem lotes criados para esta ordem de produção. Deseja eliminar os lotes existentes?", "Atenção")))
+            WorkSZ2->(__dbZap())
+         Else
+            Break
+         EndIf
+      EndIf
+
+      WorkSZ2->(dbGoTop())
+
+      While WorkSZ2->(!Eof())
+         nTotQuant += WorkSZ2->Z2_QUANT
+         WorkSZ2->(dbSkip())
+      End
+
+      If M->C2_QUANT <> nTotQuant
+
+
+
+
+         If Iif(FindFunction("APMsgYesNo"), APMsgYesNo("Existem lotes criados para esta ordem de produção, onde a quantidade total "+"desses lotes é diferente da quantidade informada para produção. Os lotes "+"devem ser ajustados para que a quantidade total seja igual a quantidade a ser "+"produzida. Deseja ajustar os lotes agora?", "Atenção"), (cMsgYesNo:="MsgYesNo", &cMsgYesNo.("Existem lotes criados para esta ordem de produção, onde a quantidade total "+"desses lotes é diferente da quantidade informada para produção. Os lotes "+"devem ser ajustados para que a quantidade total seja igual a quantidade a ser "+"produzida. Deseja ajustar os lotes agora?", "Atenção")))
+
+            lOk := U_RsnLotes()
+
+            If !lOk
+               Break
+            EndIf
+
+         Else
+
+            Break
+
+         EndIf
+
+      EndIf
+
+   EndIf
+
+   lRet := .T. 
+
+end
+
+Return(lRet)
+
+
+
+
+
+
+
+
+
+
+
+
+
+Function U_vld_C2_TPOP()
+
+Local lRet := .F. 
+
+Begin Sequence
+
+   If SM0->M0_CODIGO <> "02" .and.  SM0->M0_CODIGO <> "04" .AND.  SM0->M0_CODIGO <> "05"
+      Break
+   EndIf
+
+   If M->C2_TPOP == "F"
+      Break
+   EndIf
+
+   If WorkSZ2->(RecCount()) > 0
+
+      If Iif(FindFunction("APMsgYesNo"), APMsgYesNo("Esta OP possui lotes gerados para o tipo da OP como 'Fixo'. Com esta alteração "+"os lotes devem ser eliminados. Deseja eliminar os lotes existentes?", "Atenção"), (cMsgYesNo:="MsgYesNo", &cMsgYesNo.("Esta OP possui lotes gerados para o tipo da OP como 'Fixo'. Com esta alteração "+"os lotes devem ser eliminados. Deseja eliminar os lotes existentes?", "Atenção")))
+         WorkSZ2->(__dbZap())
+      Else
+         Break
+      EndIf
+   EndIf
+
+   lRet := .T. 
+
+end
+
+Return(lRet)
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function LoadChange(nAT)
+
+Local lRet := .F. 
+
+Begin Sequence
+
+   If nAT > Len(oGetDados:aCols)
+      Break
+   EndIf
+
+   If oGetDados:aCols[nAT][2] < 0
+      Iif(FindFunction("APMsgStop"), APMsgStop("Quantida para o lote não pode ser negativa.",), MsgStop("Quantida para o lote não pode ser negativa.",))
+      Break
+   EndIf
+
+   If oGetDados:aCols[nAT][2] > SB1->B1_LP
+
+      Iif(FindFunction("APMsgStop"), APMsgStop("Quantidade para o lote é maior que o lote de produção. Informe uma quantidade menor "+"ou igual ao lote de produção de "+LTrim(Transform(SB1->B1_LP,X3Picture("B1_LP")))+".", "Atenção"), MsgStop("Quantidade para o lote é maior que o lote de produção. Informe uma quantidade menor "+"ou igual ao lote de produção de "+LTrim(Transform(SB1->B1_LP,X3Picture("B1_LP")))+".", "Atenção"))
+      Break
+   EndIf
+
+   lRet := .T. 
+
+end
+
+Return(lRet)
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function LoadLinhaOk(nAT)
+
+Local lRet := .F. 
+
+Begin Sequence
+
+   If Empty(oGetDados:aCols[nAT][1]) .or.  Empty(oGetDados:aCols[nAT][2])
+      Break
+   EndIf
+
+   If oGetDados:aCols[nAT][2] < 0
+      Break
+   EndIf
+
+   If oGetDados:aCols[nAT][2] > SB1->B1_LP
+      Break
+   EndIf
+
+   lRet := .T. 
+
+end
+
+Return(lRet)
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function VldTudoOk()
+
+Local lRet   := .F. 
+Local nPos   := 0
+Local nTotal := 0
+
+Begin Sequence
+
+   For nPos := 1 To Len(oGetDados:aCols)
+      If oGetDados:aCols[nPos][3] = .F. 
+         nTotal += oGetDados:aCols[nPos][2]
+      EndIf
+   Next
+
+   If nTotal > M->C2_QUANT
+
+      Iif(FindFunction("APMsgStop"), APMsgStop("A quantidade total dos lotes é maior que a quantidade a ser produzida. Ajuste os "+"lotes para que o total seja igual a quantidade a ser produzida.", "Atenção"), MsgStop("A quantidade total dos lotes é maior que a quantidade a ser produzida. Ajuste os "+"lotes para que o total seja igual a quantidade a ser produzida.", "Atenção"))
+      Break
+   EndIf
+
+   If nTotal < M->C2_QUANT
+
+      Iif(FindFunction("APMsgStop"), APMsgStop("A quantidade total dos lotes é menor que a quantidade a ser produzida. Ajuste os "+"lotes para que o total seja igual a quantidade a ser produzida.", "Atenção"), MsgStop("A quantidade total dos lotes é menor que a quantidade a ser produzida. Ajuste os "+"lotes para que o total seja igual a quantidade a ser produzida.", "Atenção"))
+      Break
+   EndIf
+
+   lRet := .T. 
+
+end
+
+Return(lRet)
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function UltimoLote()
+
+Local cRet
+Local cSQL
+Local nLote
+
+Begin Sequence
+
+   cSQL := "SELECT "
+   cSQL += "TOP 1 "
+   cSQL += "SZ2.Z2_LOTE  "
+
+   cSQL += "FROM "
+   cSQL += RetSQLName("SZ2") + " AS SZ2 "
+
+   cSQL += "WHERE "
+   cSQL += "SZ2.Z2_FILIAL = '"+xFilial("SZ2")+"' AND "
+   cSQL += "SZ2.D_E_L_E_T_ <> '*' "
+
+   cSQL += "ORDER BY "
+   cSQL += "SUBSTRING(SZ2.Z2_LOTE,4,5) DESC"
+
+   dbUseArea(.T., "TOPCONN", TCGENQRY(,,cSQL), "RecordSet" , .F. , .T. )
+
+   cRet := RecordSet->Z2_LOTE
+
+   RecordSet->(dbCloseArea())
+
+end
+
+Return(cRet)
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function ProximoLote(cLote)
+
+Local nSeq      := 0
+Local sDataBase := DtoS(dDataBase)
+
+Begin Sequence
+
+   nSeq := Val(SubStr(cLote, 4, 5))
+
+
+
+   cRet := SubStr(sDataBase, 4, 1)+SubStr(sDataBase, 3, 1)+ Space(1)+StrZero(nSeq+1, 5)+Space(1)+ SubStr(sDataBase, 6, 1)+SubStr(sDataBase, 5, 1)+SubStr(sDataBase, 8, 1)+SubStr(sDataBase, 7, 1)
+
+end
+
+Return(cRet)
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function WorkUpdate()
+
+Local nPos := 0
+
+Begin Sequence
+
+
+
+
+   WorkSZ2->(__dbZap())
+
+
+
+
+   ProcRegua(Len(oGetDados:aCols))
+
+   For nPos := 1 To Len(oGetDados:aCols)
+
+      If oGetDados:aCols[nPos][3] == .F. 
+
+         IncProc()
+
+         WorkSZ2->(dbAppend())
+         WorkSZ2->Z2_LOTE  		:= oGetDados:aCols[nPos][1]
+         WorkSZ2->Z2_QUANT 		:= oGetDados:aCols[nPos][2]
+
+      EndIf
+
+   Next
+
+end
+
+Return(Nil)

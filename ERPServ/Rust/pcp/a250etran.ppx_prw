@@ -1,0 +1,8 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 19 "e:\protheus12\rdmake\ponto de entrada\a250etran.prw"
+Function U_A250ETRAN()
+
+
+RETURN

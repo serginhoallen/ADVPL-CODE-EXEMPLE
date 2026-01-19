@@ -1,0 +1,80 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 3 "e:\protheus12\rdmake\faturamento\rfatcr1.prx"
+Function U_RFATCR1()
+
+cPerg  := "FATCR1"
+_nOpcA  := 0
+
+ValidPerg()
+Pergunte(cPerg, .F. )
+
+Private x
+
+oDlg := MSDialog():New(90, 62, 282, 530, OemToAnsi(""),,,,,,,,, .t. ,,,)
+ TGroup():New(11,15,52,212,OemToAnsi(),, , , .t. )
+ IW_Say(21,32,"",,,,150,10 )
+ IW_Say(31,32,"",,,,120,10 )
+ SButton():New(65, 29, 5,{|| Pergunte(cPerg)},,)
+
+
+ SButton():New(65, 92, 1,{|| (ChkOpc(),oDlg:End())},,)
+
+oDlg:Activate(,,,.T.,, ,)
+
+
+IF _nOpcA == 1
+   Processa({||Orca()})
+Endif
+
+Static Function ChkOpc()
+
+
+_nOpcA := 1
+
+Return
+
+Static Function Orca()
+
+Private Inicio, Fim, ParProd
+
+Inicio  := MV_PAR02
+Fim     := MV_PAR03
+
+
+ParProd := '"'+Inicio+";"+Fim+'"'
+
+CALLCRYS("orca",ParProd,x)
+
+
+Return
+
+Static Function ValidPerg
+
+aRegs     := {}
+nSX1Order := SX1->(IndexOrd())
+
+SX1->(dbSetOrder(1))
+
+cPerg := Left(cPerg,6)
+
+
+Aadd(aRegs,{cPerg,"02","Orcamento de      ?","Orcamento de      ?","Orcamento de      ?","mv_ch2","C",06,0,0,"G","","mv_par02","","","","","","","","","","","","","","SCJ",""})
+Aadd(aRegs,{cPerg,"03","Orcamento ate     ?","Orcamento ate     ?","Orcamento ate     ?","mv_ch3","C",06,0,0,"G","","mv_par03","","","","","","","","","","","","","","SCJ",""})
+
+For nX := 1 to Len(aRegs)
+ If !SX1->(dbSeek(cPerg+aRegs[nX,2]))
+  RecLock("SX1", .T. )
+  For nY:=1 to FCount()
+   If nY <= Len(aRegs[nX])
+    SX1->(FieldPut(nY,aRegs[nX,nY]))
+   Endif
+  next
+  MsUnlock()
+ Endif
+next
+
+SX1->(dbSetOrder(nSX1Order))
+
+Return

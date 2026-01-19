@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>💰 FinanceMe</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4b4b4b 0%, #000000 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #581212 0%, #d30808 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .income-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .income-section label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #555;
+        }
+
+        .income-section input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 18px;
+            transition: border-color 0.3s;
+        }
+
+        .income-section input:focus {
+            outline: none;
+            border-color: #cc3b21;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h3 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card .value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .card.positive .value {
+            color: #27ae60;
+        }
+
+        .card.negative .value {
+            color: #e74c3c;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+            border-left: 4px solid #667eea;
+            padding-left: 15px;
+        }
+
+        .bills-list {
+            margin-bottom: 30px;
+        }
+
+        .bill-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+
+        .bill-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .bill-item.paid {
+            opacity: 0.6;
+        }
+
+        .bill-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .bill-item .bill-info {
+            flex: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .bill-item .bill-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .bill-item.paid .bill-name,
+        .bill-item.paid .bill-value {
+            text-decoration: line-through;
+        }
+
+        .bill-item .bill-value {
+            font-weight: bold;
+            color: #c21313;
+            font-size: 18px;
+        }
+
+        .bill-item .bill-actions {
+            display: flex;
+            gap: 10px;
+            margin-left: 15px;
+        }
+
+        .bill-item .btn-icon {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+
+        .bill-item .btn-edit {
+            color: #667eea;
+        }
+
+        .bill-item .btn-edit:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .bill-item .btn-delete {
+            color: #e74c3c;
+        }
+
+        .bill-item .btn-delete:hover {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .bill-item .edit-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex: 1;
+        }
+
+        .bill-item .edit-form input {
+            padding: 8px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .bill-item .edit-form input[type="text"] {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .bill-item .edit-form input[type="number"] {
+            width: 120px;
+        }
+
+        .bill-item .edit-form .btn-save {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .bill-item .edit-form .btn-save:hover {
+            background: #229954;
+        }
+
+        .bill-item .edit-form .btn-cancel {
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .bill-item .edit-form .btn-cancel:hover {
+            background: #7f8c8d;
+        }
+
+        .add-bill-form {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #d10c0c 0%, #8f0808 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 0;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .bill-item .bill-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 FinanceMe</h1>
+            <p>Gerenciador de finanças mensais</p>
+        </div>
+
+        <div class="content">
+            <!-- Seção de Receita -->
+            <div class="income-section">
+                <label for="income">Receita do Mês (R$)</label>
+                <input type="number" id="income" placeholder="Digite sua receita mensal" step="0.01" min="0">
+            </div>
+
+            <!-- Dashboard de Totais -->
+            <div class="dashboard">
+                <div class="card">
+                    <h3>A Pagar</h3>
+                    <div class="value" id="totalPending">R$ 0,00</div>
+                </div>
+                <div class="card">
+                    <h3>Pago</h3>
+                    <div class="value" id="totalPaid">R$ 0,00</div>
+                </div>
+                <div class="card" id="balanceCard">
+                    <h3>Saldo</h3>
+                    <div class="value" id="balance">R$ 0,00</div>
+                </div>
+            </div>
+
+            <!-- Lista de Contas -->
+            <h2 class="section-title">Contas do Mês</h2>
+            <div class="bills-list" id="billsList"></div>
+
+            <!-- Formulário para Adicionar Nova Conta -->
+            <h2 class="section-title">Adicionar Nova Conta</h2>
+            <div class="add-bill-form">
+                <div class="form-group">
+                    <label for="billName">Nome da Conta</label>
+                    <input type="text" id="billName" placeholder="Ex: Internet">
+                </div>
+                <div class="form-group">
+                    <label for="billValue">Valor (R$)</label>
+                    <input type="number" id="billValue" placeholder="0.00" step="0.01" min="0">
+                </div>
+                <button class="btn" onclick="addBill()">Adicionar Conta</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados iniciais
+        const initialBills = [
+            { name: 'Luz', value: 312.11, paid: false },
+            { name: 'DAS', value: 82.22, paid: false },
+            { name: 'Parcela', value: 61.88, paid: false },
+            { name: 'Banri', value: 117.87, paid: false },
+            { name: 'Nubank', value: 90.00, paid: false },
+            { name: 'Sogra', value: 700.00, paid: false },
+            { name: 'Santander', value: 555.00, paid: false },
+            { name: 'Sicredi', value: 470.00, paid: false },
+            { name: 'Casa', value: 2200.00, paid: false },
+            { name: 'Contador', value: 150.00, paid: false },
+            { name: 'Terapia', value: 150.00, paid: false }
+        ];
+
+        // Estado da aplicação (em memória)
+        let appData = {
+            bills: [...initialBills],
+            income: 0,
+            lastReset: new Date().toISOString()
+        };
+
+        let editingIndex = null;
+
+        // Função para formatar valores em Real
+        function formatCurrency(value) {
+            return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        // Função para verificar e aplicar reset mensal
+        function checkMonthlyReset() {
+            const today = new Date();
+            const lastReset = new Date(appData.lastReset);
+            
+            // Verifica se é dia 23 ou posterior e se o último reset foi em um mês diferente
+            if (today.getDate() >= 23 && 
+                (today.getMonth() !== lastReset.getMonth() || today.getFullYear() !== lastReset.getFullYear())) {
+                // Reset: desmarcar todas as contas
+                appData.bills.forEach(bill => bill.paid = false);
+                appData.lastReset = today.toISOString();
+                saveData();
+            }
+        }
+
+        // Função para salvar dados (em memória)
+        function saveData() {
+            // Nota: localStorage não funciona em artifacts do Claude.ai
+            // Para uso local, descomente a linha abaixo:
+            localStorage.setItem('financialData', JSON.stringify(appData));
+        }
+
+        // Função para carregar dados (em memória)
+        function loadData() {
+            // Nota: Para uso local com localStorage, descomente as linhas abaixo:
+            const saved = localStorage.getItem('financialData');
+            if (saved) {
+                appData = JSON.parse(saved);
+            }
+            checkMonthlyReset();
+        }
+
+        // Função para renderizar lista de contas
+        function renderBills() {
+            const billsList = document.getElementById('billsList');
+            billsList.innerHTML = '';
+
+            appData.bills.forEach((bill, index) => {
+                const billItem = document.createElement('div');
+                billItem.className = `bill-item ${bill.paid ? 'paid' : ''}`;
+                
+                if (editingIndex === index) {
+                    // Modo de edição
+                    billItem.innerHTML = `
+                        <input type="checkbox" ${bill.paid ? 'checked' : ''} onchange="toggleBill(${index})">
+                        <div class="edit-form">
+                            <input type="text" id="editName${index}" value="${bill.name}">
+                            <input type="number" id="editValue${index}" value="${bill.value}" step="0.01" min="0">
+                            <button class="btn-save" onclick="saveBillEdit(${index})">💾 Salvar</button>
+                            <button class="btn-cancel" onclick="cancelEdit()">❌ Cancelar</button>
+                        </div>
+                    `;
+                } else {
+                    // Modo de visualização
+                    billItem.innerHTML = `
+                        <input type="checkbox" ${bill.paid ? 'checked' : ''} onchange="toggleBill(${index})">
+                        <div class="bill-info">
+                            <span class="bill-name">${bill.name}</span>
+                            <span class="bill-value">${formatCurrency(bill.value)}</span>
+                        </div>
+                        <div class="bill-actions">
+                            <button class="btn-icon btn-edit" onclick="startEdit(${index})" title="Editar">✏️</button>
+                            <button class="btn-icon btn-delete" onclick="deleteBill(${index})" title="Remover">🗑️</button>
+                        </div>
+                    `;
+                }
+                billsList.appendChild(billItem);
+            });
+
+            updateDashboard();
+        }
+
+        // Função para alternar status de pagamento
+        function toggleBill(index) {
+            appData.bills[index].paid = !appData.bills[index].paid;
+            saveData();
+            renderBills();
+        }
+
+        // Função para atualizar dashboard
+        function updateDashboard() {
+            const totalPending = appData.bills
+                .filter(bill => !bill.paid)
+                .reduce((sum, bill) => sum + bill.value, 0);
+
+            const totalPaid = appData.bills
+                .filter(bill => bill.paid)
+                .reduce((sum, bill) => sum + bill.value, 0);
+
+            const balance = appData.income - totalPending;
+
+            document.getElementById('totalPending').textContent = formatCurrency(totalPending);
+            document.getElementById('totalPaid').textContent = formatCurrency(totalPaid);
+            document.getElementById('balance').textContent = formatCurrency(balance);
+
+            const balanceCard = document.getElementById('balanceCard');
+            balanceCard.className = 'card';
+            if (balance > 0) {
+                balanceCard.classList.add('positive');
+            } else if (balance < 0) {
+                balanceCard.classList.add('negative');
+            }
+        }
+
+        // Função para adicionar nova conta
+        function addBill() {
+            const nameInput = document.getElementById('billName');
+            const valueInput = document.getElementById('billValue');
+
+            const name = nameInput.value.trim();
+            const value = parseFloat(valueInput.value);
+
+            if (!name || isNaN(value) || value <= 0) {
+                alert('Por favor, preencha o nome e um valor válido para a conta.');
+                return;
+            }
+
+            appData.bills.push({ name, value, paid: false });
+            saveData();
+            renderBills();
+
+            // Limpar formulário
+            nameInput.value = '';
+            valueInput.value = '';
+        }
+
+        // Função para iniciar edição de conta
+        function startEdit(index) {
+            editingIndex = index;
+            renderBills();
+        }
+
+        // Função para cancelar edição
+        function cancelEdit() {
+            editingIndex = null;
+            renderBills();
+        }
+
+        // Função para salvar edição de conta
+        function saveBillEdit(index) {
+            const nameInput = document.getElementById(`editName${index}`);
+            const valueInput = document.getElementById(`editValue${index}`);
+
+            const name = nameInput.value.trim();
+            const value = parseFloat(valueInput.value);
+
+            if (!name || isNaN(value) || value <= 0) {
+                alert('Por favor, preencha o nome e um valor válido para a conta.');
+                return;
+            }
+
+            appData.bills[index].name = name;
+            appData.bills[index].value = value;
+            editingIndex = null;
+            saveData();
+            renderBills();
+        }
+
+        // Função para deletar conta
+        function deleteBill(index) {
+            const bill = appData.bills[index];
+            if (confirm(`Tem certeza que deseja remover a conta "${bill.name}"?`)) {
+                appData.bills.splice(index, 1);
+                saveData();
+                renderBills();
+            }
+        }
+
+        // Event listener para campo de receita
+        document.getElementById('income').addEventListener('input', (e) => {
+            appData.income = parseFloat(e.target.value) || 0;
+            saveData();
+            updateDashboard();
+        });
+
+        // Event listener para Enter no formulário
+        document.getElementById('billValue').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addBill();
+            }
+        });
+
+        document.getElementById('billName').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('billValue').focus();
+            }
+        });
+
+        // Inicializar aplicação
+        loadData();
+        document.getElementById('income').value = appData.income;
+        renderBills();
+    </script>
+</body>
+</html>

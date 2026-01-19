@@ -1,0 +1,55 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "Rwmake.ch"
+#line 16 "e:\protheus12\rdmake\controle de caixa\rusat05.prw"
+Function U_RUSAT5()
+
+Private cCadastro := "Saldos da Contas"
+Private cDelFunc  := ".t."
+
+
+
+
+
+
+
+
+Private aRotina := { {"Pesquisar" ,"AxPesqui"    ,0,1} , {"Visualizar","AxVisual"     ,0,2} , {"Incluir"   ,"AxInclui"     ,0,3} , {"Alterar"   ,"U_RUSAT5A()" ,0,3} , {"Excluir"   ,"AxDeleta"     ,0,5} }
+
+dbSelectArea("SZE")
+dbSetOrder(1)
+mBrowse( 6,1,22,75,"SZE")
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Function U_RUSAT5A()
+
+Local _nOpca
+Local _aCpoG,_aCpoV
+
+_aCpoV  := {}
+Aadd(_aCpoV, "ZE_GRUPO" )
+Aadd(_aCpoV, "ZE_CONTA" )
+Aadd(_aCpoV, "ZE_SBCONTA" )
+Aadd(_aCpoV, "ZE_DATA" )
+Aadd(_aCpoV, "ZE_SALATU" )
+
+_aCpoG := {}
+
+_nOpca := AxAltera("SZE",Recno(),4,_aCpoV, _aCpoG )
+
+Return

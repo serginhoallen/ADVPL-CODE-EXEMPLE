@@ -1,0 +1,22 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"cwb": "${workspaceRoot}",
+			"name": "p25_postgress_2501",
+			"smartclientBin": "C:\\TOTVS\\TOTVS_25\\BIN\\19-12-16-P12-SMARTCLIENT_BUILD-17.3.0.11_WINDOWS_X64\\smartclient-17.3.0.11-win64-shared\\smartclient.exe",
+			"program": "sigamdi",
+			"programArguments": "",
+			"enableMultiThread": false,
+			"enableProfile": false,
+			"isMultiSession": true,
+			"isAccessibilityMode": false,
+			"doNotShowSplash": false,
+			"language": "",
+			"ignoreFiles": true,
+			"enableTableSync": true
+		},
+	]
+}

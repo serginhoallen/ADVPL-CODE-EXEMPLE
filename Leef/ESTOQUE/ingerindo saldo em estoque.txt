@@ -1,0 +1,3 @@
+saldo incial -> inclui o produto XXX -> armazem 01 -> inic 500 e mes 500
+
+local de estoque -> permitir o usuario 

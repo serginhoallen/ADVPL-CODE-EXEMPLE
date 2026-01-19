@@ -1,0 +1,1082 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\TMATR730.CH"
+#line 2 "e:\protheus12\rdmake\faturamento\tmtr730.prx"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Dialog.ch"
+#line 28 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Font.ch"
+#line 29 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PTMenu.ch"
+#line 31 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Print.ch"
+#line 33 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Colors.ch"
+#line 35 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Folder.ch"
+#line 37 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\msobject.ch"
+#line 38 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\VKey.ch"
+#line 42 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\WinApi.ch"
+#line 44 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCommand.ch"
+#line 47 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCSS.CH"
+#line 50 "PROTHEUS.CH"
+#line 3 "e:\protheus12\rdmake\faturamento\tmtr730.prx"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Function U_TMtr730()
+
+
+
+
+Local Titulo  := OemToAnsi("Emissao da Confirmacao do Pedido")
+Local cDesc1  := OemToAnsi("Emissäo da confirmacäo dos pedidos de venda, de acordo com")
+Local cDesc2  := OemToAnsi("intervalo informado na opçäo Parâmetros.")
+Local cDesc3  := " "
+Local cString := "SC5"
+Local lDic    := .F. 
+Local lComp   := .F. 
+Local lFiltro := .F. 
+Local wnrel   := "MATR730"
+Local nomeprog:= "MATR730"
+Local cPerg   := "MTR730"
+
+Private Tamanho := "G"
+Private Limite  := 220
+Private aOrdem  := {}
+Private aReturn := { "Zebrado", 1,"Administracao", 2, 2, 1, "",0 }
+Public _cEmpresa     := SM0->M0_CODIGO
+
+
+
+
+
+
+
+
+
+
+Private lEnd    := .F. 
+Private m_pag   := 1
+Private nLastKey:= 0
+
+
+
+
+Pergunte(cPerg, .F. )
+
+
+
+
+	lFiltro := .F. 
+
+
+wnrel:=SetPrint(cString,wnrel,cPerg,@titulo,cDesc1,cDesc2,cDesc3,lDic,aOrdem,lComp,Tamanho,lFiltro)
+If ( nLastKey==27 )
+	dbSelectArea(cString)
+	dbSetOrder(1)
+	dbClearFilter()
+	Return
+Endif
+SetDefault(aReturn,cString)
+If ( nLastKey==27 )
+	dbSelectArea(cString)
+	dbSetOrder(1)
+	dbClearFilter()
+	Return
+Endif
+
+RptStatus({|lEnd| C730Imp(@lEnd,wnRel,cString,nomeprog,Titulo)},Titulo)
+
+
+Return( .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function C730Imp(lEnd,wnrel,cString,nomeprog,Titulo)
+
+Local aPedCli    := {}
+Local aStruSC5   := {}
+Local aStruSC6   := {}
+Local aC5Rodape  := {}
+Local aRelImp    := MaFisRelImp("MT100",{"SF2","SD2"})
+Local aFisGet    := Nil
+Local aFisGetSC5 := Nil
+
+Local li         := 100
+Local lImp       := .F. 
+Local lRodape    := .F. 
+
+Local cbCont     := 0
+Local cbText     := ""
+Local cKey 	     := ""
+Local cFilter    := ""
+Local cAliasSC5  := "SC5"
+Local cAliasSC6  := "SC6"
+Local cIndex     := CriaTrab(nil, .f. )
+Local cQuery     := ""
+Local cQryAd     := ""
+Local cName      := ""
+Local cPedido    := ""
+Local cCliEnt	 := ""
+Local cNfOri     := Nil
+Local cSeriOri   := Nil
+
+Local nItem      := 0
+Local nTotQtd    := 0
+Local nTotVal    := 0
+Local nDesconto  := 0
+Local nPesLiq    := 0
+Local nSC5       := 0
+Local nSC6       := 0
+Local nX         := 0
+Local nRecnoSD1  := Nil
+Local nG		 := 0
+Local nFrete	 := 0
+Local nSeguro	 := 0
+Local nFretAut	 := 0
+Local nDespesa	 := 0
+Local nDescCab	 := 0
+Local nPDesCab	 := 0
+Local nY         := 0
+Local nValMerc   := 0
+Local nPrcLista  := 0
+Local nAcresFin  := 0
+
+Private aItemPed := {}
+Private aCabPed	 := {}
+
+FisGetInit(@aFisGet,@aFisGetSC5)
+
+
+	If TcSrvType() <> "AS/400"
+		cAliasSC5:= "C730Imp"
+		cAliasSC6:= "C730Imp"
+		lQuery    := .T. 
+		aStruSC5  := SC5->(dbStruct())
+		aStruSC6  := SC6->(dbStruct())
+		cQuery := "SELECT SC5.R_E_C_N_O_ SC5REC,SC6.R_E_C_N_O_ SC6REC,"
+		cQuery += "SC5.C5_FILIAL,SC5.C5_NUM,SC5.C5_CLIENTE,SC5.C5_LOJACLI,SC5.C5_TIPO,"
+		cQuery += "SC5.C5_TIPOCLI,SC5.C5_TRANSP,SC5.C5_PBRUTO,SC5.C5_PESOL,SC5.C5_DESC1,"
+		cQuery += "SC5.C5_DESC2,SC5.C5_DESC3,SC5.C5_DESC4,SC5.C5_MENNOTA,SC5.C5_EMISSAO,"
+		cQuery += "SC5.C5_CONDPAG,SC5.C5_FRETE,SC5.C5_DESPESA,SC5.C5_FRETAUT,SC5.C5_TPFRETE,SC5.C5_SEGURO,SC5.C5_TABELA,"
+		cQuery += "SC5.C5_VOLUME1,SC5.C5_ESPECI1,SC5.C5_MOEDA,SC5.C5_REAJUST,SC5.C5_BANCO,"
+		cQuery += "SC5.C5_ACRSFIN,SC5.C5_VEND1,SC5.C5_VEND2,SC5.C5_VEND3,SC5.C5_VEND4,SC5.C5_VEND5,"
+		cQuery += "SC5.C5_COMIS1,SC5.C5_COMIS2,SC5.C5_COMIS3,SC5.C5_COMIS4,SC5.C5_COMIS5,SC5.C5_PDESCAB,SC5.C5_DESCONT,C5_INCISS,"
+		If SC5->(FieldPos("C5_CLIENT"))>0
+			cQuery += "SC5.C5_CLIENT,"
+		Endif
+
+
+
+
+
+
+
+		If !Empty(aReturn[7])
+			For nX := 1 To SC5->(FCount())
+				cName := SC5->(FieldName(nX))
+				If AllTrim( cName ) $ aReturn[7]
+					If aStruSC5[nX,2] <> "M"
+						If !cName $ cQuery .And.  !cName $ cQryAd
+							cQryAd += cName +","
+						Endif
+					EndIf
+				EndIf
+			next
+		Endif
+		For nY := 1 To Len(aFisGet)
+			cQryAd += aFisGet[nY][2]+","
+		next
+		For nY := 1 To Len(aFisGetSC5)
+			cQryAd += aFisGetSC5[nY][2]+","
+		next
+		cQuery += cQryAd
+		cQuery += "SC6.C6_FILIAL,SC6.C6_NUM,SC6.C6_PEDCLI,SC6.C6_PRODUTO,"
+		cQuery += "SC6.C6_TES,SC6.C6_CF,SC6.C6_QTDVEN,SC6.C6_PRUNIT,SC6.C6_VALDESC,"
+		cQuery += "SC6.C6_VALOR,SC6.C6_ITEM,SC6.C6_DESCRI,SC6.C6_UM, "
+		cQuery += "SC6.C6_PRCVEN,SC6.C6_NOTA,SC6.C6_SERIE,SC6.C6_CLI,"
+		cQuery += "SC6.C6_LOJA,SC6.C6_ENTREG,SC6.C6_DESCONT,SC6.C6_LOCAL,"
+		cQuery += "SC6.C6_QTDEMP,SC6.C6_QTDLIB,SC6.C6_QTDENT,SC6.C6_NFORI,SC6.C6_SERIORI,SC6.C6_ITEMORI, C6_CERTIF "
+
+        IF _cEmpresa = "02"
+           cQuery += ",SC6.C6_QTDCLI, SC6.C6_EMBL, SC6.C6_EMBL2 "
+		ENDIF
+
+		cQuery += "FROM "
+		cQuery += RetSqlName("SC5") + " SC5 ,"
+		cQuery += RetSqlName("SC6") + " SC6 "
+		cQuery += "WHERE "
+		cQuery += "SC5.C5_FILIAL = '"+xFilial("SC5")+"' AND "
+		cQuery += "SC5.C5_NUM >= '"+mv_par01+"' AND "
+		cQuery += "SC5.C5_NUM <= '"+mv_par02+"' AND "
+		cQuery += "SC5.D_E_L_E_T_ = ' ' AND "
+		cQuery += "SC6.C6_FILIAL = '"+xFilial("SC6")+"' AND "
+		cQuery += "SC6.C6_NUM   = SC5.C5_NUM AND "
+		cQuery += "SC6.D_E_L_E_T_ = ' ' "
+		cQuery += "ORDER BY SC5.C5_NUM"
+
+		cQuery := ChangeQuery(cQuery)
+
+		dbUseArea( .T. ,"TOPCONN",TcGenQry(,,cQuery),cAliasSC5, .T. , .T. )
+
+		For nSC5 := 1 To Len(aStruSC5)
+			If aStruSC5[nSC5][2] <> "C" .and.   FieldPos(aStruSC5[nSC5][1]) > 0
+				TcSetField(cAliasSC5,aStruSC5[nSC5][1],aStruSC5[nSC5][2],aStruSC5[nSC5][3],aStruSC5[nSC5][4])
+			EndIf
+		next
+		For nSC6 := 1 To Len(aStruSC6)
+			If aStruSC6[nSC6][2] <> "C" .and.  FieldPos(aStruSC6[nSC6][1]) > 0
+				TcSetField(cAliasSC6,aStruSC6[nSC6][1],aStruSC6[nSC6][2],aStruSC6[nSC6][3],aStruSC6[nSC6][4])
+			EndIf
+		next
+	Else
+
+	cAliasSC5 := cString
+	dbSelectArea(cAliasSC5)
+	cKey := IndexKey()
+	cFilter := dbFilter()
+	cFilter += If( Empty( cFilter ),""," .And. " )
+	cFilter += 'C5_FILIAL == "'+xFilial("SC5")+'" .And. (C5_NUM >= "'+mv_par01+'" .And. C5_NUM <= "'+mv_par02+'")'
+	IndRegua(cAliasSC5,cIndex,cKey,,cFilter,"Selecionando Registros...")
+
+
+
+	SetRegua(RecCount())
+	DbGoTop()
+
+	Endif
+
+
+While !((cAliasSC5)->(Eof())) .and.  xFilial("SC5")==(cAliasSC5)->C5_FILIAL
+
+
+
+
+	dbSelectArea(cAliasSC5)
+	lFiltro := IIf((!Empty(aReturn[7]) .And. !&(aReturn[7])), .F. , .T. )
+
+	If lFiltro
+
+		cCliEnt   := IIf(!Empty((cAliasSC5)->(FieldGet(FieldPos("C5_CLIENT")))),(cAliasSC5)->C5_CLIENT,(cAliasSC5)->C5_CLIENTE)
+
+		aCabPed := {}
+
+
+
+
+
+
+
+
+
+
+		MaFisIni(cCliEnt,			(cAliasSC5)->C5_LOJACLI,			If(SC5->C5_TIPO$"DB","F","C"),			(cAliasSC5)->C5_TIPO,			(cAliasSC5)->C5_TIPOCLI,			aRelImp,			,			,			"SB1",			"MATA461")
+
+		If cPaisLoc == "ARG"
+			SA1->(DbSetOrder(1))
+			SA1->(MsSeek(xFilial()+(cAliasSC5)->C5_CLIENTE+(cAliasSC5)->C5_LOJACLI))
+			MaFisAlt("NF_SERIENF",LocXTipSer("SA1",MVNOTAFIS))
+		Endif
+
+		nFrete		:= (cAliasSC5)->C5_FRETE
+		nSeguro		:= (cAliasSC5)->C5_SEGURO
+		nFretAut	:= (cAliasSC5)->C5_FRETAUT
+		nDespesa	:= (cAliasSC5)->C5_DESPESA
+		nDescCab	:= (cAliasSC5)->C5_DESCONT
+		nPDesCab	:= (cAliasSC5)->C5_PDESCAB
+
+		aItemPed:= {}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		aCabPed := {	(cAliasSC5)->C5_TIPO, (cAliasSC5)->C5_CLIENTE, (cAliasSC5)->C5_LOJACLI, (cAliasSC5)->C5_TRANSP, (cAliasSC5)->C5_CONDPAG, (cAliasSC5)->C5_EMISSAO, (cAliasSC5)->C5_NUM, (cAliasSC5)->C5_VEND1, (cAliasSC5)->C5_VEND2, (cAliasSC5)->C5_VEND3, (cAliasSC5)->C5_VEND4, (cAliasSC5)->C5_VEND5, (cAliasSC5)->C5_COMIS1, (cAliasSC5)->C5_COMIS2, (cAliasSC5)->C5_COMIS3, (cAliasSC5)->C5_COMIS4, (cAliasSC5)->C5_COMIS5, (cAliasSC5)->C5_FRETE, (cAliasSC5)->C5_TPFRETE, (cAliasSC5)->C5_SEGURO, (cAliasSC5)->C5_TABELA, (cAliasSC5)->C5_VOLUME1, (cAliasSC5)->C5_ESPECI1, (cAliasSC5)->C5_MOEDA, (cAliasSC5)->C5_REAJUST, (cAliasSC5)->C5_BANCO, (cAliasSC5)->C5_ACRSFIN }
+		nTotQtd:=0
+		nTotVal:=0
+		nPesBru:=0
+		nPesLiq:=0
+		aPedCli:= {}
+		If !lQuery
+			dbSelectArea(cAliasSC6)
+			dbSetOrder(1)
+			dbSeek(xFilial("SC6")+(cAliasSC5)->C5_NUM)
+		EndIf
+		cPedido    := (cAliasSC5)->C5_NUM
+		aC5Rodape  := {}
+
+		aadd(aC5Rodape,{(cAliasSC5)->C5_PBRUTO,(cAliasSC5)->C5_PESOL,(cAliasSC5)->C5_DESC1,(cAliasSC5)->C5_DESC2, (cAliasSC5)->C5_DESC3,(cAliasSC5)->C5_DESC4,(cAliasSC5)->C5_MENNOTA})
+
+		aPedCli := Mtr730Cli(cPedido)
+
+		dbSelectArea(cAliasSC5)
+		For nY := 1 to Len(aFisGetSC5)
+			If !Empty(&(aFisGetSC5[ny][2]))
+				If aFisGetSC5[ny][1] == "NF_SUFRAMA"
+					MaFisAlt(aFisGetSC5[ny][1],Iif(&(aFisGetSC5[ny][2]) == "1", .T. , .F. ),Len(aItemPed), .T. )
+				Else
+					MaFisAlt(aFisGetSC5[ny][1],&(aFisGetSC5[ny][2]),Len(aItemPed), .T. )
+				Endif
+			EndIf
+		next
+
+
+
+		While !((cAliasSC6)->(Eof())) .And.  xFilial("SC6")==(cAliasSC6)->C6_FILIAL .And.  (cAliasSC6)->C6_NUM == cPedido
+
+			cNfOri     := Nil
+			cSeriOri   := Nil
+			nRecnoSD1  := Nil
+			nDesconto  := 0
+
+			If !Empty((cAliasSC6)->C6_NFORI)
+				dbSelectArea("SD1")
+				dbSetOrder(1)
+
+				dbSeek(xFilial("SC6")+(cAliasSC6)->C6_NFORI+(cAliasSC6)->C6_SERIORI+(cAliasSC6)->C6_CLI+(cAliasSC6)->C6_LOJA+ (cAliasSC6)->C6_PRODUTO+(cAliasSC6)->C6_ITEMORI)
+				cNfOri     := (cAliasSC6)->C6_NFORI
+				cSeriOri   := (cAliasSC6)->C6_SERIORI
+				nRecnoSD1  := SD1->(RECNO())
+			EndIf
+
+			dbSelectArea(cAliasSC6)
+
+			If lEnd
+				PrintOut(_PROW()+1,001,"CANCELADO PELO OPERADOR",,)
+				Exit
+			EndIf
+
+
+
+
+			nValMerc  := (cAliasSC6)->C6_VALOR
+			nPrcLista := (cAliasSC6)->C6_PRUNIT
+			If ( nPrcLista == 0 )
+				nPrcLista := NoRound(nValMerc/(cAliasSC6)->C6_QTDVEN,TamSX3("C6_PRCVEN")[2])
+			EndIf
+			nAcresFin := A410Arred((cAliasSC6)->C6_PRCVEN*(cAliasSC5)->C5_ACRSFIN/100,"D2_PRCVEN")
+			nValMerc  += A410Arred((cAliasSC6)->C6_QTDVEN*nAcresFin,"D2_TOTAL")
+			nDesconto := a410Arred(nPrcLista*(cAliasSC6)->C6_QTDVEN,"D2_DESCON")-nValMerc
+			nDesconto := IIf(nDesconto==0,(cAliasSC6)->C6_VALDESC,nDesconto)
+			nDesconto := Max(0,nDesconto)
+			nPrcLista += nAcresFin
+			If cPaisLoc=="BRA"
+				nValMerc  += nDesconto
+			EndIf
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+			MaFisAdd((cAliasSC6)->C6_PRODUTO,				(cAliasSC6)->C6_TES,				(cAliasSC6)->C6_QTDVEN,				nPrcLista,				nDesconto,				cNfOri,				cSeriOri,				nRecnoSD1,				0,				0,				0,				0,				nValMerc,				0,				0,				0)
+
+		   	IF _cEmpresa = "02"
+
+
+
+				aadd(aItemPed,{(cAliasSC6)->C6_ITEM,(cAliasSC6)->C6_PRODUTO,(cAliasSC6)->C6_DESCRI,(cAliasSC6)->C6_TES,(cAliasSC6)->C6_CF,(cAliasSC6)->C6_UM, (cAliasSC6)->C6_QTDVEN,(cAliasSC6)->C6_PRCVEN,(cAliasSC6)->C6_NOTA,(cAliasSC6)->C6_SERIE,(cAliasSC6)->C6_CLI,(cAliasSC6)->C6_LOJA, (cAliasSC6)->C6_VALOR,(cAliasSC6)->C6_ENTREG,(cAliasSC6)->C6_DESCONT,(cAliasSC6)->C6_LOCAL,(cAliasSC6)->C6_QTDEMP,(cAliasSC6)->C6_QTDLIB, (cAliasSC6)->C6_QTDENT,(cAliasSC6)->C6_QTDCLI,(cAliasSC6)->C6_EMBL,(cAliasSC6)->C6_EMBL2,(cAliasSC6)->C6_CERTIF,})
+			ELSE
+
+
+
+				aadd(aItemPed,{(cAliasSC6)->C6_ITEM,(cAliasSC6)->C6_PRODUTO,(cAliasSC6)->C6_DESCRI,(cAliasSC6)->C6_TES,(cAliasSC6)->C6_CF,(cAliasSC6)->C6_UM, (cAliasSC6)->C6_QTDVEN,(cAliasSC6)->C6_PRCVEN,(cAliasSC6)->C6_NOTA,(cAliasSC6)->C6_SERIE,(cAliasSC6)->C6_CLI,(cAliasSC6)->C6_LOJA, (cAliasSC6)->C6_VALOR,(cAliasSC6)->C6_ENTREG,(cAliasSC6)->C6_DESCONT,(cAliasSC6)->C6_LOCAL,(cAliasSC6)->C6_QTDEMP,(cAliasSC6)->C6_QTDLIB, (cAliasSC6)->C6_QTDENT,(cAliasSC6)->C6_CERTIF,})
+			ENDIF
+
+
+
+
+			dbSelectArea(cAliasSC6)
+			For nY := 1 to Len(aFisGet)
+				If !Empty(&(aFisGet[ny][2]))
+					MaFisAlt(aFisGet[ny][1],&(aFisGet[ny][2]),Len(aItemPed))
+				EndIf
+			next
+
+
+
+
+			SF4->(dbSetOrder(1))
+			SF4->(MsSeek(xFilial("SF4")+(cAliasSC6)->C6_TES))
+			If ( (cAliasSC5)->C5_INCISS == "N" .And.  (cAliasSC5)->C5_TIPO == "N")
+				If ( SF4->F4_ISS=="S" )
+					nPrcLista := a410Arred(nPrcLista/(1-(MaAliqISS(Len(aItemPed))/100)),"D2_PRCVEN")
+					nValMerc  := a410Arred(nValMerc/(1-(MaAliqISS(Len(aItemPed))/100)),"D2_PRCVEN")
+					MaFisAlt("IT_PRCUNI",nPrcLista,Len(aItemPed))
+					MaFisAlt("IT_VALMERC",nValMerc,Len(aItemPed))
+				EndIf
+			EndIf
+
+
+
+			SB1->(dbSetOrder(1))
+			SB1->(MsSeek(xFilial("SB1")+(cAliasSC6)->C6_PRODUTO))
+			MaFisAlt("IT_PESO",(cAliasSC6)->C6_QTDVEN*SB1->B1_PESO,Len(aItemPed))
+			MaFisAlt("IT_PRCUNI",nPrcLista,Len(aItemPed))
+			MaFisAlt("IT_VALMERC",nValMerc,Len(aItemPed))
+
+			If !lQuery
+				dbSelectArea(cAliasSC6)
+			EndIf
+
+			(cAliasSC6)->(dbSkip())
+		EndDo
+		MaFisAlt("NF_FRETE"   ,nFrete)
+		MaFisAlt("NF_SEGURO"  ,nSeguro)
+		MaFisAlt("NF_AUTONOMO",nFretAut)
+		MaFisAlt("NF_DESPESA" ,nDespesa)
+
+		If nDescCab > 0
+			MaFisAlt("NF_DESCONTO",Min(MaFisRet(,"NF_VALMERC")-0.01,nDescCab+MaFisRet(,"NF_DESCONTO")))
+		EndIf
+		If nPDesCab > 0
+			MaFisAlt("NF_DESCONTO",A410Arred(MaFisRet(,"NF_VALMERC")*nPDesCab/100,"C6_VALOR")+MaFisRet(,"NF_DESCONTO"))
+		EndIf
+
+		nItem := 0
+		For nG := 1 To Len(aItemPed)
+			nItem += 1
+			IF li > 45
+				IF lRodape
+					ImpRodape(nPesLiq,nTotQtd,nTotVal,@li,nPesBru,aC5Rodape,cAliasSC5,,cAliasSC6)
+				Endif
+				li := 0
+				lRodape := ImpCabec(@li,aPedCli,cAliasSC5)
+			Endif
+			ImpItem(nItem,@nPesLiq,@li,@nTotQtd,@nTotVal,@nPesBru,cAliasSC6,cAliasSC5)
+			li++
+		Next
+
+		IF lRodape
+			ImpRodape(nPesLiq,nTotQtd,nTotVal,@li,nPesBru,aC5Rodape,cAliasSC5, .T. ,cAliasSC6)
+			lRodape:= .F. 
+		Endif
+
+		MaFisEnd()
+
+		If !lQuery
+			IncRegua()
+			dbSelectArea(cAliasSC5)
+			dbSkip()
+		Endif
+
+	Else
+		dbSelectArea(cAliasSC5)
+		dbSkip()
+	EndIf
+
+EndDo
+
+If lQuery
+	dbSelectArea(cAliasSC5)
+	dbCloseArea()
+Endif
+
+Set( 20, "SCREEN" )
+Set( 24, "" )
+
+RetIndex("SC5")
+dbSelectArea("SC5")
+dbClearFilter()
+
+Ferase(cIndex+OrdBagExt())
+
+dbSelectArea("SC6")
+dbClearFilter()
+dbSetOrder(1)
+dbGotop()
+
+If ( aReturn[5] = 1 )
+	dbCommitAll()
+	OurSpool(wnrel)
+Endif
+MS_FLUSH()
+Return( .T. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function ImpItem(nItem,nPesLiq,li,nTotQtd,nTotVal,nPesBru,cAliasSC6,cAliasSC5)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Local nUltLib  := 0
+Local cChaveD2 := ""
+Local nDecs	:=	MsDecimais(Max(1,aCabPed[24]))
+Local nValImp	:=0
+dbSelectArea("SB1")
+dbSeek(xFilial("SB1")+aItemPed[nItem][2])
+
+PrintOut(li,000,aItemPed[nItem][01],,)
+PrintOut(li,003,aItemPed[nItem][02],,)
+PrintOut(li,019,SUBS(IIF(Empty(aItemPed[nItem][03]),SB1->B1_DESC,aItemPed[nItem][03]),1,30),,)
+PrintOut(li,050,aItemPed[nItem][04],,)
+PrintOut(li,054,aItemPed[nItem][05],,)
+PrintOut(li,059,aItemPed[nItem][06],,)
+PrintOut(li,061,aItemPed[nItem][07],PesqPict("SC6","C6_QTDVEN",10),)
+PrintOut(li,072,aItemPed[nItem][08],PesqPict("SC6","C6_PRCVEN",12),)
+If cPaisLoc == "BRA"
+	If aCabPed[1] == "P"
+		nValImp := 0
+	Else
+		nValImp	:=	MaFisRet(nItem,"IT_VALIPI")
+	Endif
+	PrintOut(li,085,MaFisRet(nItem,"IT_ALIQIPI"),"@e 99.99",)
+Else
+	nValImp	:=	MaRetIncIV(nItem,"2")
+	PrintOut(li,085,nValImp,Tm(nValImp,10,nDecs),)
+Endif
+
+If ( cPaisLoc=="BRA" )
+	PrintOut(li,091,MaFisRet(nItem,"IT_ALIQICM"),"@e 99.99",)
+	PrintOut(li,097,MaFisRet(nItem,"IT_ALIQISS"),"@e 99.99",)
+EndIf
+
+cChaveD2 := xFilial("SD2")+aItemPed[nItem][09]+aItemPed[nItem][10]+aItemPed[nItem][11]+aItemPed[nItem][12]+aItemPed[nItem][02]
+dbSelectArea("SD2")
+dbSetOrder(3)
+dbSeek(cChaveD2)
+While !Eof() .and.  cChaveD2 = xFilial("SD2")+D2_DOC+D2_SERIE+D2_CLIENTE+D2_LOJA+D2_COD
+	nUltLib := D2_QUANT
+	dbSkip()
+EndDo
+
+PrintOut(li,102,aItemPed[nItem][13]+nValImp,PesqPict("SC6","C6_VALOR",14,nDecs),)
+PrintOut(li,117,aItemPed[nItem][14],,)
+PrintOut(li,127,aItemPed[nItem][15],"99.9",)
+PrintOut(li,133,aItemPed[nItem][16],,)
+PrintOut(li,135,aItemPed[nItem][17],PesqPict("SC6","C6_QTDLIB",10),)
+
+PrintOut(li,145,aItemPed[nItem][07]-aItemPed[nItem][17]+aItemPed[nItem][18]-aItemPed[nItem][19],PesqPict("SC6","C6_QTDLIB",10),)
+PrintOut(li,155,nUltLib,PesqPict("SD2","D2_QUANT",10),)
+
+IF _cEmpresa = "02"
+	PrintOut(li,167,aItemPed[nItem][20],PesqPict("SC6","C6_QTDCLI",10),)
+	PrintOut(li,178,aItemPed[nItem][21],PesqPict("SC6","C6_EMBL",5),)
+	PrintOut(li,187,aItemPed[nItem][22],PesqPict("SC6","C6_EMBL2",5),)
+ENDIF
+
+PrintOut(li,200,IIF(aItemPed[nItem][23]=="1","SIM","NAO"),,)
+
+nTotQtd += aItemPed[nItem][07]
+nTotVal += aItemPed[nItem][13]+nValImp
+nPesLiq	+= SB1->B1_PESO * aItemPed[nItem][07]
+nPesBru += SB1->B1_PESBRU * aItemPed[nItem][07]
+Return (Nil)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function ImpRodape(nPesLiq,nTotQtd,nTotVal,li,nPesBru,aC5Rodape,cAliasSC5,lFinal,cAliasSC6)
+Local aCodImps	:=	{}
+Local I     := 0
+
+lFinal := If( lFinal == nil, .F. , lFinal ) ;
+
+PrintOut(li,000,Replicate("-",limite-15),,)
+li++
+PrintOut(li,000," T O T A I S ",,)
+PrintOut(li,061,nTotQtd,PesqPict("SC6","C6_QTDVEN",10),)
+If ( cPaisLoc=="BRA" )
+	PrintOut(li,099,nTotVal,PesqPict("SC6","C6_VALOR",17),)
+Else
+	PrintOut(li,093,nTotVal,PesqPict("SC6","C6_VALOR",17),)
+EndIf
+
+If lFinal
+	li++
+	PrintOut(li,000,Replicate("-",limite-15),,)
+	If cPaisLoc == "BRA"
+		li++
+		PrintOut(li,000,"I M P O S T O S ==>",,)
+		PrintOut(li,026,"Base Icms",,)
+		PrintOut(li,046,"Valor Icms",,)
+		PrintOut(li,067,"Base Ipi",,)
+		PrintOut(li,087,"Valor Ipi",,)
+		PrintOut(li,107,"Base Retido",,)
+		PrintOut(li,128,"Valor Retido",,)
+		PrintOut(li,149,"Valor Total",,)
+		li++
+		PrintOut(li,022,Transform(MaFisRet(,"NF_BASEICM"),"@E 99,999,999.99"),,)
+		PrintOut(li,042,Transform(MaFisRet(,"NF_VALICM"),"@E 99,999,999.99"),,)
+		PrintOut(li,062,Transform(MaFisRet(,"NF_BASEIPI"),"@E 99,999,999.99"),,)
+		PrintOut(li,083,Transform(MaFisRet(,"NF_VALIPI"),"@E 99,999,999.99"),,)
+		PrintOut(li,105,Transform(MaFisRet(,"NF_BASESOL"),"@E 99,999,999.99"),,)
+		PrintOut(li,127,Transform(MaFisRet(,"NF_VALSOL"),"@E 99,999,999.99"),,)
+		PrintOut(li,147,Transform(MaFisRet(,"NF_TOTAL"),"@E 99,999,999.99"),,)
+		li++
+		PrintOut(li,026,"Base Iss",,)
+		PrintOut(li,046,"Valor Iss",,)
+		li++
+		PrintOut(li,022,Transform(MaFisRet(,"NF_BASEISS"),"@E 99,999,999.99"),,)
+		PrintOut(li,042,Transform(MaFisRet(,"NF_VALISS"),"@E 99,999,999.99"),,)
+	Else
+
+		aCodImps := MaFisRet(,"NF_IMPOSTOS")
+		li++
+		PrintOut(li,000,"I M P O S T O S ==>",,)
+		PrintOut(li,025,"Imposto                                 Base      Aliquota         Valor",,)
+		li++
+		PrintOut(li,025,"------------------------------ ------------- ------------- -------------",,)
+		li++
+		For I:=1 To Len(aCodImps)
+			PrintOut(li,25,aCodImps[I][2],,)
+			PrintOut(li,57,aCodImps[I][3],TM(aCodImps[I][4],12,MsDecimais(1)),)
+			PrintOut(li,71,aCodImps[I][4],TM(aCodImps[I][4],12,MsDecimais(1)),)
+			PrintOut(li,85,aCodImps[I][5],TM(aCodImps[I][4],12,MsDecimais(1)),)
+			li++
+		Next
+
+	Endif
+Endif
+
+PrintOut(51,005,"PESO BRUTO ------>"+STR(If(aC5Rodape[1][1]>0,aC5Rodape[1][1],nPesBru)),,)
+PrintOut(52,005,"PESO LIQUIDO ---->"+STR(If(aC5Rodape[1][2]>0,aC5Rodape[1][2],nPesLiq)),,)
+PrintOut(53,005,"VOLUMES --------->",,)
+PrintOut(54,005,"SEPARADO POR ---->",,)
+PrintOut(55,005,"CONFERIDO POR --->",,)
+PrintOut(56,005,"D A T A --------->",,)
+
+PrintOut(58,000,"DESCONTOS: ",,)
+PrintOut(58,011,aC5Rodape[1][3],"99.99",)
+PrintOut(58,019,aC5Rodape[1][4],"99.99",)
+PrintOut(58,027,aC5Rodape[1][5],"99.99",)
+PrintOut(58,035,aC5Rodape[1][6],"99.99",)
+
+PrintOut(60,000,"MENSAGEM PARA NOTA FISCAL: "+AllTrim(aC5Rodape[1][7]),,)
+PrintOut(61,000,"",,)
+
+li := 80
+
+Return( NIL )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function ImpCabec(li,aPedCli,cAliasSC5)
+
+Local cHeader	:= ""
+Local nPed		:= 0
+Local i         := 0
+Local cMoeda	:= ""
+Local cPedCli   := ""
+Local cPictCgc  := ""
+If cPaisLoc == "BRA"
+	cHeader := "It Codigo          Desc. do Material              TES CF   UM    Quant.  Valor Unit. IPI   ICM    ISS   Vl.Tot.C/IPI Entrega   Desc Loc.Qtd.a Fat     Saldo  Ult.Fat."+"          Embl.A    Embl.B     Em.Certif"
+
+
+
+Else
+	cHeader := "It Codigo          Desc de Material               TES CF   UM     Quant. Valor Unit.   Imp.Inc.          Valor Total Entrega    Desc Loc. Ctd.Ent     Saldo Ult.Entr."
+
+
+
+Endif
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+IF !(aCabPed[1]$"DB")
+	dbSelectArea("SA1")
+	dbSeek(xFilial("SA1")+aCabped[2]+aCabped[3])
+	cPictCgc := PesqPict("SA1","A1_CGC")
+Else
+	dbSelectArea("SA2")
+	dbSeek(xFilial("SA2")+aCabPed[2]+aCabPed[3])
+	cPictCgc := PesqPict("SA2","A2_CGC")
+Endif
+
+dbSelectArea("SA4")
+dbSetOrder(1)
+dbSeek(xFilial("SA4")+aCabPed[4])
+dbSelectArea("SE4")
+dbSetOrder(1)
+dbSeek(xFilial("SE4")+aCabPed[5])
+
+aSort(aPedCli)
+PrintOut(00,000,AvalImp(limite),,)
+PrintOut(01,000,Replicate("-",limite-15),,)
+PrintOut(02,000,SM0->M0_NOME,,)
+IF !(aCabPed[1]$"DB")
+	PrintOut(02,041,"| "+Left(SA1->A1_COD+"/"+SA1->A1_LOJA+" "+SA1->A1_NOME,56),,)
+	PrintOut(02,100,"| CONFIRMACAO DO PEDIDO ",,)
+	PrintOut(03,000,LEFT(SM0->M0_ENDCOB,40),,)
+	PrintOut(03,041,"| "+IF(!Empty(SA1->A1_ENDENT) .And. SA1->A1_ENDENT#SA1->A1_END,SA1->A1_ENDENT,SA1->A1_END),,)
+	PrintOut(03,100,"|",,)
+	PrintOut(04,000,"TEL: "+SM0->M0_TEL,,)
+	PrintOut(04,041,"| ",,)
+	PrintOut(04,043,IF(!Empty(SA1->A1_CEPE) .And. SA1->A1_CEPE#SA1->A1_CEP,SA1->A1_CEPE,SA1->A1_CEP),,)
+	PrintOut(04,053,IF(!Empty(SA1->A1_MUNE) .And. SA1->A1_MUNE#SA1->A1_MUN,SA1->A1_MUNE,SA1->A1_MUN),,)
+	PrintOut(04,077,IF(!Empty(SA1->A1_ESTE) .And. SA1->A1_ESTE#SA1->A1_EST,SA1->A1_ESTE,SA1->A1_EST),,)
+	PrintOut(04,100,"| EMISSAO: ",,)
+	PrintOut(04,111,aCabPed[6],,)
+	PrintOut(05,000,Iif(cPaisLoc=="BRA","CGC: ",Alltrim(Posicione("SX3",2,"A1_CGC","SX3->X3_TITULO"))+":"),,)
+	PrintOut(05,006,SM0->M0_CGC,cPictCGC,)
+	PrintOut(05,025,Subs(SM0->M0_CIDCOB,1,15),,)
+	PrintOut(05,041,"|",,)
+	PrintOut(05,043,subs(transform(SA1->A1_CGC,PicPes(RetPessoa(SA1->A1_CGC))),1,at("%",transform(SA1->A1_CGC,PicPes(RetPessoa(SA1->A1_CGC))))-1),,)
+	If cPaisLoc == "BRA"
+		PrintOut(05,062,"IE: "+SA1->A1_INSCR,,)
+	Endif
+	PrintOut(05,100,"| PEDIDO N. "+aCabPed[7],,)
+Else
+	PrintOut(02,041,"| "+SA2->A2_COD+"/"+SA2->A2_LOJA+" "+SA2->A2_NOME,,)
+	PrintOut(02,100,"| CONFIRMACAO DO PEDIDO ",,)
+	PrintOut(03,000,SM0->M0_ENDCOB,,)
+	PrintOut(03,041,"| "+SA2->A2_END,,)
+	PrintOut(03,100,"|",,)
+	PrintOut(04,000,"TEL: "+SM0->M0_TEL,,)
+	PrintOut(04,041,"| "+SA2->A2_CEP,,)
+	PrintOut(04,053,SA2->A2_MUN,,)
+	PrintOut(04,077,SA2->A2_EST,,)
+	PrintOut(04,100,"| EMISSAO: ",,)
+	PrintOut(04,111,aCabPed[6],,)
+	PrintOut(05,000,Iif(cPaisLoc=="BRA","CGC: ",Alltrim(Posicione("SX3",2,"A1_CGC","SX3->X3_TITULO"))+":"),,)
+	PrintOut(05,006,SM0->M0_CGC,cPictCGC,)
+	PrintOut(05,025,Subs(SM0->M0_CIDCOB,1,15),,)
+	PrintOut(05,041,"|",,)
+	PrintOut(05,043,SA2->A2_CGC,cPictCGC,)
+	If cPaisLoc == "BRA"
+		PrintOut(05,062,"IE: "+SA2->A2_INSCR,,)
+	Endif
+	PrintOut(05,100,"| PEDIDO N. "+aCabPed[7],,)
+Endif
+li:= 6
+If Len(aPedCli) > 0
+	PrintOut(li,000,Replicate("-",limite-15),,)
+	li++
+	PrintOut(li,000,"PEDIDO(S) DO CLIENTE:",,)
+	cPedCli:=""
+	For nPed := 1 To Len(aPedCli)
+		cPedCli += aPedCli[nPed]+Space(02)
+		If Len(cPedCli) > 100 .or.  nPed == Len(aPedCli)
+			PrintOut(li,23,cPedCli,,)
+			cPedCli:=""
+			li++
+		Endif
+	Next
+Endif
+PrintOut(li,000,Replicate("-",limite-15),,)
+li++
+PrintOut(li,000,"TRANSP...: "+aCabPed[4]+" - "+SA4->A4_NOME,,)
+li++
+
+For i := 8 to 12
+	dbSelectArea("SA3")
+	dbSetOrder(1)
+	If dbSeek(xFilial("SA3")+aCabPed[i])
+		If i == 1
+			PrintOut(li,000,"VENDEDOR.: ",,)
+		EndIf
+		PrintOut(li,013,aCabPed[i]+" - "+SA3->A3_NOME,,)
+		If i == 1
+			PrintOut(li,065,"COMISSAO: ",,)
+		EndIf
+		PrintOut(li,075,aCabPed[i+5],"99.99",)
+		li++
+	EndIf
+Next
+
+PrintOut(li,000,"COND.PGTO: "+aCabPed[5]+" - "+SE4->E4_DESCRI,,)
+PrintOut(li,065,"FRETE...: ",,)
+PrintOut(li,075,aCabPed[18],"@EZ 999,999,999.99",)
+If aCabPed[18] > 0
+	PrintOut(li,090,IIF(aCabPed[19]="C","(CIF)","(FOB)"),,)
+Endif
+PrintOut(li,100,"SEGURO: ",,)
+PrintOut(li,108,aCabPed[20],"@EZ 999,999,999.99",)
+li++
+PrintOut(li,000,"TABELA...: "+aCabPed[21],,)
+PrintOut(li,065,"VOLUMES.: ",,)
+PrintOut(li,075,aCabPed[22],"@EZ 999,999",)
+PrintOut(li,100,"ESPECIE: "+aCabPed[23],,)
+li++
+cMoeda:=Strzero(aCabPed[24],1,0)
+PrintOut(li,000,"REAJUSTE.: "+aCabPed[25]+"   Moeda : "+IIF(cMoeda<"2","1",cMoeda),,)
+PrintOut(li,065,"BANCO: "+aCabPed[26],,)
+PrintOut(li,100,"ACRES.FIN.: "+Str(aCabPed[27],6,2),,)
+li++
+PrintOut(li,000,Replicate("-",limite-15),,)
+li++
+PrintOut(li,000,cHeader,,)
+li++
+PrintOut(li,000,Replicate("-",limite-15),,)
+li++
+
+Return( .T.  )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function Mtr730Cli(cPedido)
+
+Local aPedidos := {}
+Local aArea    := GetArea()
+Local aAreaSC6 := SC6->(GetArea())
+
+SC6->(dbSetOrder(1))
+SC6->(MsSeek(xFilial("SC6")+cPedido))
+
+
+While !(SC6->(Eof())) .And.  xFilial("SC6")==SC6->C6_FILIAL .And.  SC6->C6_NUM == cPedido
+
+	If !Empty(SC6->C6_PEDCLI) .and.  Ascan(aPedidos,SC6->C6_PEDCLI) = 0
+		Aadd(aPedidos, SC6->C6_PEDCLI )
+	Endif
+
+	SC6->(dbSkip())
+Enddo
+
+RestArea(aAreaSC6)
+RestArea(aArea)
+
+Return(aPedidos)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function FisGetInit(aFisGet,aFisGetSC5)
+
+Local cValid      := ""
+Local cReferencia := ""
+Local nPosIni     := 0
+Local nLen        := 0
+
+If aFisGet == Nil
+	aFisGet	:= {}
+	dbSelectArea("SX3")
+	dbSetOrder(1)
+	MsSeek("SC6")
+	While !Eof() .And. X3_ARQUIVO=="SC6"
+		cValid := UPPER(X3_VALID+X3_VLDUSER)
+		If 'MAFISGET("'$cValid
+			nPosIni 	:= AT('MAFISGET("',cValid)+10
+			nLen		:= AT('")',Substr(cValid,nPosIni,Len(cValid)-nPosIni))-1
+			cReferencia := Substr(cValid,nPosIni,nLen)
+			aAdd(aFisGet,{cReferencia,X3_CAMPO,MaFisOrdem(cReferencia)})
+		EndIf
+		If 'MAFISREF("'$cValid
+			nPosIni		:= AT('MAFISREF("',cValid) + 10
+			cReferencia	:=Substr(cValid,nPosIni,AT('","MT410",',cValid)-nPosIni)
+			aAdd(aFisGet,{cReferencia,X3_CAMPO,MaFisOrdem(cReferencia)})
+		EndIf
+		dbSkip()
+	EndDo
+	aSort(aFisGet,,,{|x,y| x[3]<y[3]})
+EndIf
+
+If aFisGetSC5 == Nil
+	aFisGetSC5	:= {}
+	dbSelectArea("SX3")
+	dbSetOrder(1)
+	MsSeek("SC5")
+	While !Eof() .And. X3_ARQUIVO=="SC5"
+		cValid := UPPER(X3_VALID+X3_VLDUSER)
+		If 'MAFISGET("'$cValid
+			nPosIni 	:= AT('MAFISGET("',cValid)+10
+			nLen		:= AT('")',Substr(cValid,nPosIni,Len(cValid)-nPosIni))-1
+			cReferencia := Substr(cValid,nPosIni,nLen)
+			aAdd(aFisGetSC5,{cReferencia,X3_CAMPO,MaFisOrdem(cReferencia)})
+		EndIf
+		If 'MAFISREF("'$cValid
+			nPosIni		:= AT('MAFISREF("',cValid) + 10
+			cReferencia	:=Substr(cValid,nPosIni,AT('","MT410",',cValid)-nPosIni)
+			aAdd(aFisGetSC5,{cReferencia,X3_CAMPO,MaFisOrdem(cReferencia)})
+		EndIf
+		dbSkip()
+	EndDo
+	aSort(aFisGetSC5,,,{|x,y| x[3]<y[3]})
+EndIf
+MaFisEnd()
+Return( .T. )

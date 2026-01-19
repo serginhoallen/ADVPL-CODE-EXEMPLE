@@ -1,0 +1,67 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="br.com.accurate.acpr.priceservices" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" targetNamespace="br.com.accurate.acpr.priceservices" name="PriceService">
+  <types>
+    <xsd:schema>
+      <xsd:import namespace="br.com.accurate.acpr.priceservices" schemaLocation="schemas/PriceServices.xsd"/>
+    </xsd:schema>
+    </types>
+  <message name="addPrices">
+    <part name="parameters" element="tns:addPrices"/>
+  </message>
+  <message name="addPricesResponse">
+    <part name="parameters" element="tns:addPricesResponse"/>
+  </message>
+  <message name="EcadPriceServiceException">
+    <part name="fault" element="tns:ecadPriceServiceFault"/>
+  </message>
+  <message name="integrateProductPriceFromSku">
+    <part name="parameters" element="tns:integrateProductPriceFromSku"/>
+  </message>
+  <message name="integrateProductPriceFromSkuResponse">
+    <part name="parameters" element="tns:integrateProductPriceFromSkuResponse"/>
+  </message>
+  <portType name="PriceService">
+    <operation name="addPrices">
+      <input message="tns:addPrices"/>
+      <output message="tns:addPricesResponse"/>
+      <fault message="tns:EcadPriceServiceException" name="EcadPriceServiceException"/>
+    </operation>
+    <operation name="integrateProductPriceFromSku">
+      <input message="tns:integrateProductPriceFromSku"/>
+      <output message="tns:integrateProductPriceFromSkuResponse"/>
+         <fault name="EcadPriceServiceException" message="tns:EcadPriceServiceException"/>
+        </operation>
+  </portType>
+  <binding name="PriceServicePortBinding" type="tns:PriceService">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="document"/>
+    <operation name="addPrices">
+      <soap:operation soapAction=""/>
+      <input>
+        <soap:body use="literal"/>
+      </input>
+      <output>
+        <soap:body use="literal"/>
+      </output>
+      <fault name="EcadPriceServiceException">
+        <soap:fault name="EcadPriceServiceException" use="literal"/>
+      </fault>
+    </operation>
+    <operation name="integrateProductPriceFromSku">
+      <soap:operation soapAction=""/>
+        <input>
+          <soap:body use="literal"/>
+        </input>
+        <output>
+          <soap:body use="literal"/>
+        </output>
+        <fault name="EcadPriceServiceException">
+         <soap:fault name="EcadPriceServiceException" use="literal"/>
+        </fault>
+    </operation>
+  </binding>
+  <service name="PriceService">
+    <port name="PriceServicePort" binding="tns:PriceServicePortBinding">
+      <soap:address location="http://acecad:21410/AdminServicesWeb/PriceService"/>
+    </port>
+  </service>
+</definitions>

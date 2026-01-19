@@ -1,0 +1,316 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\RWMAKE.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "RWMAKE.CH"
+#line 2 "e:\protheus12\rdmake\faturamento\rfat01.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\TbiConn.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Ap5Mail.ch"
+#line 10 "TbiConn.ch"
+#line 3 "e:\protheus12\rdmake\faturamento\rfat01.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\TbiCode.ch"
+#line 5 "e:\protheus12\rdmake\faturamento\rfat01.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Dialog.ch"
+#line 28 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Font.ch"
+#line 29 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\PTMenu.ch"
+#line 31 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Print.ch"
+#line 33 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Colors.ch"
+#line 35 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\Folder.ch"
+#line 37 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\msobject.ch"
+#line 38 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\VKey.ch"
+#line 42 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\WinApi.ch"
+#line 44 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCommand.ch"
+#line 47 "PROTHEUS.CH"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\FWCSS.CH"
+#line 50 "PROTHEUS.CH"
+#line 7 "e:\protheus12\rdmake\faturamento\rfat01.prw"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\topconn.ch"
+#line 26 "e:\protheus12\rdmake\faturamento\rfat01.prw"
+Function U_RFAT01()
+
+
+
+
+LOCAL oDlg       := NIL
+LOCAL cString    := "SF2"
+local c_Transp   := ""
+PRIVATE titulo 	 := "Recibo Para Despacho"
+PRIVATE cQUERY   := ""
+PRIVATE cALIASTOP:= ""
+PRIVATE nLastKey := 0
+PRIVATE cPerg	:= "RFAT01"
+PRIVATE nomeProg:= FunName()
+
+AjustaSx1()
+If ! Pergunte(cPerg, .T. )
+	Return
+Endif
+
+wnrel := FunName()
+
+PRIVATE cTitulo := "Recibo Para Despacho"
+PRIVATE oPrn    := NIL
+PRIVATE oFont1  := NIL
+PRIVATE oFont2  := NIL
+PRIVATE oFont3  := NIL
+PRIVATE oFont4  := NIL
+PRIVATE oFont5  := NIL
+PRIVATE oFont6  := NIL
+Private nLastKey := 0
+
+
+oFont1 := TFont():New( "Times New Roman", 0, 19,.F.,.T.,,,,,,,,,,,oPrn )
+oFont2 := TFont():New( "Times New Roman", 0, 11,.F.,.T.,,,,,,,,,,,oPrn )
+oFont3 := TFont():New( "Times New Roman", 0, 11,.F.,,,,,,,,,,,,oPrn )
+oFont4 := TFont():New( "Times New Roman", 0, 11,.F.,,,,,.T.,,,,,,,oPrn )
+oFont5 := TFont():New( "Times New Roman", 0, 11,.F.,,,,,,,,,,,,oPrn )
+oFont6 := TFont():New( "Courier New",,,.F.,.T.,,,,,,,,,,, )
+
+oFont08	 := TFont():New("Arial",05,05,, .F. ,,,, .T. , .F. )
+oFont08N := TFont():New("Arial",05,05,, .T. ,,,, .T. , .F. )
+oFont10	 := TFont():New("Arial",07,07,, .F. ,,,, .T. , .F. )
+oFont11  := TFont():New("Arial",08,08,, .F. ,,,, .T. , .F. )
+oFont14	 := TFont():New("Arial",11,11,, .F. ,,,, .T. , .F. )
+oFont16	 := TFont():New("Arial",13,13,, .F. ,,,, .T. , .F. )
+oFont10N := TFont():New("Arial",07,07,, .T. ,,,, .T. , .F. )
+oFont12  := TFont():New("Arial",09,07,, .F. ,,,, .T. , .F. )
+oFont12N := TFont():New("Arial",09,07,, .T. ,,,, .T. , .F. )
+oFont16N := TFont():New("Arial",13,13,, .T. ,,,, .T. , .F. )
+oFont14N := TFont():New("Arial",11,11,, .T. ,,,, .T. , .F. )
+oFont06	 := TFont():New("Arial",03,03,, .F. ,,,, .T. , .F. )
+oFont06N := TFont():New("Arial",03,03,, .T. ,,,, .T. , .F. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+nLastKey  := IIf(LastKey() == 27,27,nLastKey)
+
+If nLastKey == 27
+	Return
+Endif
+
+oPrn := TMSPrinter():New(cTitulo)
+oPrn:Setup()
+oPrn:SetPortrait()
+oPrn:StartPage()
+Print01()
+oPrn:EndPage()
+oPrn:End()
+
+oDlg = MsDialog():New( 264, 182, 441, 613, cTitulo,,,.F.,,,,, oDlg,.T.,, ,.F. )
+ TGroup():New( 004, 010, 082, 157, "", oDlg,,,.T., )
+
+ TSay():New( 015, 017,{||  "Esta rotina tem por objetivo imprimir"},oDlg,, oFont6,.F.,.F.,.F.,.T., 16711680,, 150, 010,.F.,.F.,.F.,.F.,.F.,.F. )
+ TSay():New( 030, 017,{||  "      Recibo Para Despacho           "},oDlg,, oFont6,.F.,.F.,.F.,.T., 16711680,, 150, 010,.F.,.F.,.F.,.F.,.F.,.F. )
+
+ TButton():New( 06, 167, "&Imprime", oDlg,{||  oPrn:Print()}, 036, 012,,,.F.,.T.,.F.,,.F.,,,.F. )
+ TButton():New( 28, 167, "Pre&view", oDlg,{||  oPrn:Preview()}, 036, 012,,,.F.,.T.,.F.,,.F.,,,.F. )
+ TButton():New( 49, 167, "Sai&r", oDlg,{||  oDlg:End()}, 036, 012,,,.F.,.T.,.F.,,.F.,,,.F. )
+
+oDlg:Activate( oDlg:bLClicked, oDlg:bMoved, oDlg:bPainted,.T.,,,, oDlg:bRClicked, )
+
+oPrn:End()
+
+Return
+
+STATIC FUNCTION Print01()
+
+cDia := SubStr(DtoS(dDataBase),7,2)
+cMes := SubStr(DtoS(dDataBase),5,2)
+cAno := SubStr(DtoS(dDataBase),1,4)
+cMesExt := MesExtenso(Month(dDataBase))
+cDataImpressao := cDia+" de "+cMesExt+" de "+cAno
+
+cAliasTop1 := GetNextAlias()
+
+If SM0->M0_CODIGO = "01"
+	cBitMap := "Y:\LOGO_RUST.BMP"
+
+	cQuery1 := " SELECT DISTINCT F2_DOC, F2_SERIE,F2_VALBRUT, F2_PBRUTO,F2_PLIQUI, F2_VOLUME1, F2_EMISSAO, F2_TRANSP, A4_COD, A1_COD, A1_NOME, A1_END, A1_BAIRRO, "
+    cQuery1 += " A1_MUN,A1_EST, A4_NOME, A4_END, A4_BAIRRO, A4_MUN, A4_DDD, A4_TEL "
+	cQuery1 += " FROM " +retsqlname("SF2")+ " F2 "
+ 	cQuery1 += " INNER JOIN "+retsqlname("SC6")+" C6 ON F2_DOC = C6_NOTA AND F2_SERIE = C6_SERIE "
+	cQuery1 += " INNER JOIN "+retsqlname("SA1")+" A1 ON C6_CLI = A1_COD AND C6_LOJA = A1_LOJA "
+    cQuery1 += " INNER JOIN "+retsqlname("SA4")+" A4 ON A4_COD = F2_TRANSP AND A4_FILIAL = F2_FILIAL "
+	cQuery1 += " WHERE F2.D_E_L_E_T_ <> '*' AND "
+	cQuery1 += " F2_DOC = '"+(MV_PAR01)+ "' AND F2_SERIE = '"+(MV_PAR02)+"'"
+
+ElseIf SM0->M0_CODIGO = "02"
+	cBitMap := "Y:\LOGRESINAR.BMP"
+    c_Transp := Posicione("SF2",1,xFilial("SF2")+ MV_PAR01+ MV_PAR02,"F2_TRANSP")
+
+	cQuery1 := " SELECT DISTINCT F2_DOC, F2_SERIE,F2_VALBRUT, F2_PBRUTO,F2_PLIQUI, F2_VOLUME1,F2_EMISSAO,F2_TRANSP, A1_COD, A1_NOME, A1_END, "
+	cQuery1 += " A1_BAIRRO, A1_MUN,A1_EST "
+
+	IF !EMPTY(c_Transp)
+
+		cQuery1 += ",A4_COD, A4_NOME, A4_END, A4_BAIRRO, A4_MUN, A4_DDD, A4_TEL "
+    ENDIF
+	cQuery1 += " FROM " +retsqlname("SF2") + " F2 "
+    cQuery1 += " INNER JOIN SC6020 C6 ON F2_DOC = C6_NOTA AND F2_SERIE = C6_SERIE "
+    cQuery1 += " INNER JOIN SA1020 A1 ON C6_CLI = A1_COD AND C6_LOJA = A1_LOJA "
+
+    IF !EMPTY(c_Transp)
+
+    	cQuery1 += " INNER JOIN SA4020 A4 ON F2_TRANSP = A4_COD "
+	ENDIF
+	cQuery1 += " WHERE F2.D_E_L_E_T_ <> '*' AND "
+	cQuery1 += " F2_DOC = '"+(MV_PAR01)+ "' AND F2_SERIE = '" +(MV_PAR02)+ "'"
+
+ElseIf SM0->M0_CODIGO = "04"
+	cBitMap := "Y:\LOGO_ANANSE.BMP"
+	cQuery1 := " SELECT F2_DOC, F2_SERIE,F2_VALBRUT, F2_PBRUTO,F2_PLIQUI, F2_VOLUME1, F2_EMISSAO, F2_TRANSP, A1_COD, A1_NOME, A1_END,"
+	cQuery1 += " A1_BAIRRO, A1_MUN,A1_EST, A4_COD, A4_NOME, A4_END, A4_BAIRRO, A4_MUN, A4_DDD, A4_TEL"
+	cQuery1 += " FROM " +retsqlname("SF2")+ " F2 "
+    cQuery1 += " INNER JOIN SC6040 C6 ON F2_DOC = C6_NOTA AND F2_SERIE = C6_SERIE"
+	cQuery1 += " INNER JOIN SA1040 A1 ON C6_CLI = A1_COD AND C6_LOJA = A1_LOJA "
+	cQuery1 += " INNER JOIN SA4040 A4 ON F2_TRANSP = A4_COD "
+	cQuery1 += " WHERE F2.D_E_L_E_T_ <> '*' AND F2_DOC = '"+(MV_PAR01)+ "' AND F2_SERIE = '" +(MV_PAR02)+ "'"
+ElseIf SM0->M0_CODIGO = "05"
+	cBitMap := "Y:\LOGO_YAN.BMP"
+	cQuery1 := " SELECT F2_DOC, F2_SERIE,F2_VALBRUT, F2_PBRUTO,F2_PLIQUI, F2_VOLUME1, F2_EMISSAO, F2_TRANSP, A1_COD, A1_NOME, A1_END,"
+	cQuery1 += " A1_BAIRRO, A1_MUN,A1_EST, A4_COD, A4_NOME, A4_END, A4_BAIRRO, A4_MUN, A4_DDD, A4_TEL"
+	cQuery1 += " FROM " +retsqlname("SF2")+ " F2 "
+    cQuery1 += " INNER JOIN SC6050 C6 ON F2_DOC = C6_NOTA AND F2_SERIE = C6_SERIE"
+	cQuery1 += " INNER JOIN SA1050 A1 ON C6_CLI = A1_COD AND C6_LOJA = A1_LOJA "
+	cQuery1 += " INNER JOIN SA4050 A4 ON F2_TRANSP = A4_COD "
+	cQuery1 += " WHERE F2.D_E_L_E_T_ <> '*' AND F2_DOC = '"+(MV_PAR01)+ "' AND F2_SERIE = '" +(MV_PAR02)+ "'"
+EndIf
+
+memowrite("c:\RECIBO_DESPACHO.sql",cQuery1)
+dbUseArea( .T. ,"TOPCONN",TcGenQry(,,cQuery1),cAliasTop1, .T. , .T. )
+
+
+oPrn:SayBitmap(0800,0300,cBitMap,1800,1500)
+
+
+
+dbSelectArea(cAliasTop1)
+DBGOTOP()
+
+IF (cALIASTOP1)->F2_TRANSP = "  "
+
+   IW_MsgBox("Você está emitindo sem a Transportadora!","A T E N C A O","ALERT")
+
+ENDIF
+
+
+
+oPrn:Say(0000,0030,replicate("_",105),oFont16N)
+oPrn:Say(0150,0900,"RECIBO PARA DESPACHO",oFont1)
+oPrn:Say(0250,0050,SM0->M0_NOMECOM,oFont16N)
+oPrn:Say(0300,0030,replicate("_",105),oFont16N)
+
+
+oPrn:Box(0400,0030,0500,0510)
+oPrn:Say(0420,0090,"NOTA FISCAL",oFont16N)
+oPrn:Say(0450,0030,replicate("_",105),oFont16N)
+oPrn:Say(0600,0050,"Nota Fiscal:                 " + (cALIASTOP1)->F2_DOC + "                               Serie:   " + (cALIASTOP1)->F2_SERIE + "              Emissão NF.:   " + SUBSTR((cALIASTOP1)->F2_EMISSAO,7,2) + "/" + SUBSTR((cALIASTOP1)->F2_EMISSAO,5,2) + "/" + SUBSTR((cALIASTOP1)->F2_EMISSAO,3,2) + "              Valor:   " + Transform((cALIASTOP1)->F2_VALBRUT,"@E 999,999.99"),oFont14N)
+oPrn:Say(0700,0050,"Peso Bruto:              " + Transform ((cALIASTOP1)->F2_PBRUTO,"@E 999,999.99"),oFont14N)
+oPrn:Say(0800,0050,"Peso Liquido:           " + Transform ((cALIASTOP1)->F2_PLIQUI,"@E 999,999.99"),oFont14N)
+oPrn:Say(0900,0050,"Volume:                      " + Transform ((cALIASTOP1)->F2_VOLUME1,"@E 9999"),oFont14N)
+
+oPrn:Box(1100,0030,1200,0510)
+oPrn:Say(1120,0060,"CLIENTE ENTREGA",oFont16N)
+oPrn:Say(1150,0030,replicate("_",105),oFont16N)
+
+
+
+
+
+
+
+
+
+oPrn:Say(1250,0050,"Codigo:                   " + (cALIASTOP1)->A1_COD,oFont14N)
+oPrn:Say(1350,0050,"Cliente:           " + (cALIASTOP1)->A1_NOME,oFont14N)
+oPrn:Say(1450,0050,"Endereço:               " + (cALIASTOP1)->A1_END,oFont14N)
+oPrn:Say(1550,0050,"Bairro:                    " + (cALIASTOP1)->A1_BAIRRO + "                 Cidade:    " + (cALIASTOP1)->A1_MUN + "                        UF:      " + (cALIASTOP1)->A1_EST,oFont14N)
+
+oPrn:Box(1750,0030,1850,0510)
+oPrn:Say(1770,0040,"TRANSPORTADORA",oFont16N)
+oPrn:Say(1800,0030,replicate("_",105),oFont16N)
+
+IF (cALIASTOP1)->F2_TRANSP = "  "
+	oPrn:Say(1900,0050,"Transportadora:   " )
+	oPrn:Say(2000,0050,"Endereço:            ")
+ELSE
+	oPrn:Say(1900,0050,"Transportadora:   " + (cALIASTOP1)->A4_NOME,oFont14N)
+	oPrn:Say(2000,0050,"Endereço:            " + (cALIASTOP1)->A4_END,oFont14N)
+ENDIF
+
+If MV_PAR03 = " " .AND.  MV_PAR04 = " " .AND.  MV_PAR05 = " "
+	oPrn:Say(2100,0050,"Motorista: ______________________________________________________________",oFont14N)
+	oPrn:Say(2200,0050,"RG: ______________________  MOPP: _______________________________________  ",oFont14N)
+	oPrn:Say(2300,0050,"Placa Veiculo: ___________________",oFont14N)
+ElseIf MV_PAR03 <> " "
+	oPrn:Say(2100,0050,"Motorista:             " + mv_par03 ,oFont14N)
+	oPrn:Say(2200,0050,"RG: " +  mv_par04 + "      MOPP:  " + mv_par05,oFont14N)
+	oPrn:Say(2300,0050,"Placa Veiculo:      " + mv_par06 ,oFont14N)
+EndIf
+
+oPrn:Box(2400,0400,3000,2000)
+oPrn:Say(2450,0500,"Declaro que recebi os documentos relacionados abaixo:",oFont14N)
+oPrn:Say(2500,0500,"  -Nota Fiscal acima relacionada",oFont14N)
+oPrn:Say(2550,0500,"  -Envelope contendo Ficha(s) de Emergência do(s) produtos.",oFont14N)
+oPrn:Say(2650,0500,"Declaro ainda:",oFont14N)
+oPrn:Say(2700,0500,"  -Estar ciente de que estes documentos devem acompanhar",oFont14N)
+oPrn:Say(2750,0500,"  os produtos durante todo o trajeto, até o seu destino final.",oFont14N)
+oPrn:Say(2800,0500,"  -Estar ciente das condições estabelecidas pela legislação vigente",oFont14N)
+oPrn:Say(2850,0500,"  sobre o transporte de produtos químicos/perigosos, tais como: Kit",oFont14N)
+oPrn:Say(2900,0500,"  de emergência, curso MOPP do motorista e placas de sinalização.",oFont14N)
+
+oPrn:Say(3100,0050,"Emitido em:  " + cDataImpressao + "                                                                _______________________________________",oFont14N)
+oPrn:Say(3150,0050,"                                                                                                                                                  Assinatura",oFont14N)
+oPrn:Say(3200,0050,"Retirado em:  ____/____/____",oFont14N)
+Return
+
+
+oPrint:Setup()
+oPrint:Preview()
+oPrint:EndPage()
+MS_FLUSH()
+
+Return
+
+
+
+
+
+
+
+
+
+
+
+
+Static Function AjustaSX1()
+
+Local aArea := GetArea()
+PutSx1(cPerg,"01","Nota Fiscal:  "," "," ","mv_ch1","C",09,0,0,"G","","","","","mv_par01",""      ,"","","",""         ,"","","","","","","","","","","",{""},{""},{""})
+PutSx1(cPerg,"02","Série NF:     "," "," ","mv_ch2","C",03,0,0,"G","","","","","mv_par02",""      ,"","","",""         ,"","","","","","","","","","","",{""},{""},{""})
+PutSx1(cPerg,"03","Motorista:    "," "," ","mv_ch3","C",30,0,0,"G","","","","","mv_par03",""      ,"","","",""         ,"","","","","","","","","","","",{""},{""},{""})
+PutSx1(cPerg,"04","RG:           "," "," ","mv_ch4","C",09,0,0,"G","","","","","mv_par04",""      ,"","","",""         ,"","","","","","","","","","","",{""},{""},{""})
+PutSx1(cPerg,"05","MOPP:         "," "," ","mv_ch5","C",15,0,0,"G","","","","","mv_par05",""      ,"","","",""         ,"","","","","","","","","","","",{""},{""},{""})
+PutSx1(cPerg,"06","Placa Veiculo:"," "," ","mv_ch6","C",07,0,0,"G","","","","","mv_par06",""      ,"","","",""         ,"","","","","","","","","","","",{""},{""},{""})
+
+RestArea(aArea)
+
+Return

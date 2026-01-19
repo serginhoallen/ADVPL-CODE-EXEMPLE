@@ -1,0 +1,43 @@
+package VideoCapture_d6;
+
+{$R *.res}
+{$R 'VCap.dcr'}
+{$ALIGN 8}
+{$ASSERTIONS ON}
+{$BOOLEVAL OFF}
+{$DEBUGINFO ON}
+{$EXTENDEDSYNTAX ON}
+{$IMPORTEDDATA ON}
+{$IOCHECKS ON}
+{$LOCALSYMBOLS ON}
+{$LONGSTRINGS ON}
+{$OPENSTRINGS ON}
+{$OPTIMIZATION OFF}
+{$OVERFLOWCHECKS OFF}
+{$RANGECHECKS OFF}
+{$REFERENCEINFO ON}
+{$SAFEDIVIDE OFF}
+{$STACKFRAMES OFF}
+{$TYPEDADDRESS OFF}
+{$VARSTRINGCHECKS ON}
+{$WRITEABLECONST ON}
+{$MINENUMSIZE 1}
+{$IMAGEBASE $400000}
+{$DESCRIPTION 'TVideoCapture component'}
+{$DESIGNONLY}
+{$IMPLICITBUILD OFF}
+
+requires
+  vcl;
+
+contains
+  VCap in 'VCap.pas',
+  DirectDraw in 'DirectDraw.pas',
+  DirectShow in 'DirectShow.pas',
+  DirectSound in 'DirectSound.pas',
+  DirectXGraphics in 'DirectXGraphics.pas',
+  DXCommon in 'DXCommon.pas',
+  Utils in 'Utils.pas',
+  VCapStrings in 'VCapStrings.pas';
+
+end.

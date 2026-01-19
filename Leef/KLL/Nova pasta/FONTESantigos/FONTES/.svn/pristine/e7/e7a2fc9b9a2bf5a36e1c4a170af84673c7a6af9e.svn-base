@@ -1,0 +1,30 @@
+#include 'protheus.ch'
+#include 'parmtype.ch'
+
+/*/{Protheus.doc} MT410LIOK
+Faz as validações da linha do PV 
+- Validações Mercedes
+
+@type function
+@author Rafael Scheibler
+@since 03/12/2020
+@version P12.1.25
+
+@return lRet
+/*/
+
+user function M410LIOK()
+
+Local lRet := .t.
+Local lCliMB := IIF(ALLTRIM(M->C5_CLIENTE) $ GETMV("ES_CLIMB"),.T.,.F.)
+Local nPosPC := aScan(aHeader,{|x| AllTrim(x[2])=="C6_PEDCLI"})
+
+if lCliMB .and. (INCLUI .OR. ALTERA)
+    //Valida de na linha o pedido cliente está preenchido em linha não deletada
+    IF empty(aCols[n,nPosPC]) .and. !aCols[n,len(aCols[n])]
+        lRet := .f.
+        MsgAlert("Informar no Nro. Pedido Cliente","A T E N Ç Ã O")
+    endif
+endif
+
+Return lRet

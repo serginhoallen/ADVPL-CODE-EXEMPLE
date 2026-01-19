@@ -1,0 +1,28 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"type": "totvs_language_debug",
+			"request": "launch",
+			"name": "TOTVS Language Debug",
+			"program": "SIGAADV",
+			"cwb": "${workspaceFolder}",
+			"smartclientBin": "E:\\ERP_CLIENT\\SmartClient x64 - Producao\\smartclient.exe",
+			"isMultiSession": true,
+			"enableTableSync": true
+		}
+	],
+	"lastPrograms": [
+		{
+			"args": [],
+			"label": "SULA802",
+			"description": ""
+		},
+		{
+			"args": [],
+			"label": "U_SULA802",
+			"description": ""
+		}
+	],
+	"lastProgramExecuted": "U_SULA802"
+}

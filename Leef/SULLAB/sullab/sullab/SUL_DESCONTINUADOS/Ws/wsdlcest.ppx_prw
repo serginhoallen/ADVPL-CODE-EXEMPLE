@@ -1,0 +1,134 @@
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\RWMAKE.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\stdwin.ch"
+#line 14 "RWMAKE.CH"
+#line 2 "a:\totvs\erp\protheus12_producao\protheus12\my projects\sullab\ws\wsdlcest.prw"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Dialog.ch"
+#line 28 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Font.ch"
+#line 29 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\PTMenu.ch"
+#line 31 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Print.ch"
+#line 33 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Colors.ch"
+#line 35 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Folder.ch"
+#line 37 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\msobject.ch"
+#line 38 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\VKey.ch"
+#line 42 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\WinApi.ch"
+#line 44 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\FWCommand.ch"
+#line 47 "PROTHEUS.CH"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\FWCSS.CH"
+#line 50 "PROTHEUS.CH"
+#line 3 "a:\totvs\erp\protheus12_producao\protheus12\my projects\sullab\ws\wsdlcest.prw"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\APWEBSRV.CH"
+#line 4 "a:\totvs\erp\protheus12_producao\protheus12\my projects\sullab\ws\wsdlcest.prw"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\TOPCONN.CH"
+#line 5 "a:\totvs\erp\protheus12_producao\protheus12\my projects\sullab\ws\wsdlcest.prw"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\TbiConn.ch"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\Ap5Mail.ch"
+#line 10 "TbiConn.ch"
+#line 6 "a:\totvs\erp\protheus12_producao\protheus12\my projects\sullab\ws\wsdlcest.prw"
+#line 1 "A:\TOTVS\ERP\PROTHEUS12_PRODUCAO\PROTHEUS12\INCLUDE\TbiCode.ch"
+#line 8 "a:\totvs\erp\protheus12_producao\protheus12\my projects\sullab\ws\wsdlcest.prw"
+
+
+
+
+
+_ObjNewClass( STEstoque , WSSTRUCT )
+    _ObjClassData( cB1COD,opt_String, , )
+    _ObjClassData( cB1PRODUTO,opt_String, , )
+    _ObjClassData( cB1ARM,opt_String, , )
+    _ObjClassData( cB1DISP,opt_String, , )
+    _ObjClassData( cRet,opt_String, , )
+    _ObjClassData( cMessage,opt_String, , )
+_ObjEndClass()
+
+
+_ObjNewClass( STEstoques , WSSTRUCT )
+    _ObjClassData( aRegs,opt_arrayof_STEstoque, , )
+    _ObjClassData( cRet,opt_String, , )
+    _ObjClassData( cMessage,opt_String, , )
+_ObjEndClass()
+
+
+
+
+_ObjNewClass( WSDLCEST , WSSERVICE ); _ObjClassData( DESCRIPTION_WSDLCEST , string, , "Serviço para Consulta Estoque - Assis" )
+
+
+    _ObjClassData( _cEstoqueCod,String, , )
+
+
+    _ObjClassData( _STEstoque,STEstoque, , )
+    _ObjClassData( _STEstoques,STEstoques, , )
+
+
+    _ObjClassMethod( EstoqueCST, , ); _ObjClassData( DESCRIPTION_EstoqueCST , string, , "Consulta Estoques do Protheus" )
+
+_ObjEndClass()
+
+
+
+
+
+
+Function ___WSDLCEST____EstoqueCST( _cEstoqueCod,_STEstoques)
+
+    Local cCodIni   := Self:_cEstoqueCod
+    Local cQuery := ""
+    Local _cAlias		:= GetNextAlias()
+
+    Self:_STEstoques       := WSClassNew("STEstoques")
+    Self:_STEstoques:cRet  := "[T]"
+    Self:_STEstoques:cMessage  := ""
+    Self:_STEstoques:aRegs := {}
+
+
+
+TCCONTYPE("TCPIP")
+_cNomBco := "MSSQL/PROTHEUS_PRODUCAO"
+_cSrvBco := "192.168.0.5"
+_nTcConn := TCLink(_cNomBco,_cSrvBco)
+
+
+
+
+TCSETCONN(_nTcConn)
+
+
+cQuery := "SELECT SB2.B2_COD AS B1_COD, SB2.B2_LOCAL AS B1_ARM, (SB2.B2_QATU - SB2.B2_QEMP) AS B1_DISP, SB1.B1_DESC AS B1_PRODUTO "
+cQuery += " FROM SB2010 AS SB2 INNER JOIN "
+cQuery += " SB1010 AS SB1 ON SB1.B1_COD = SB2.B2_COD "
+cQuery += " WHERE (SB1.D_E_L_E_T_ = ' ') AND (SB2.D_E_L_E_T_ =  ' ') "
+cQuery += " AND (SB1.B1_COD = '" + cCodIni + "') "
+cQuery += " AND (SB2.B2_LOCAL = 'EX')"
+
+dbUseArea(.T., "TOPCONN", TCGENQRY(,,cQuery), (_cAlias) , .F. , .T. )
+DbSelectArea(_cAlias)
+DbGoTop()
+If (_cAlias)->(Eof())
+else
+ While (_cAlias)->(!Eof())
+        oSTEstoque      := WSClassNew("STEstoque")
+        oSTEstoque:cB1COD     := (_cAlias)->B1_COD
+        oSTEstoque:cB1PRODUTO := (_cAlias)->B1_PRODUTO
+        oSTEstoque:cB1ARM     := (_cAlias)->B1_ARM
+        oSTEstoque:cB1DISP   := str((_cAlias)->B1_DISP,4)
+        Aadd(Self:_STEstoques:aRegs, oSTEstoque)
+        (_cAlias)->(DbSkip())
+    End
+endif
+(_cAlias)->(DbCloseArea())
+TCUnLink(_nTcConn)
+    IF Len(Self:_STEstoques:aRegs) == 0
+            Self:_STEstoques:cRet  := "[F]"
+        Self:_STEstoques:cMessage  := "Essa consulta nao teve resultados!"
+    EndIF
+RETURN .T. 

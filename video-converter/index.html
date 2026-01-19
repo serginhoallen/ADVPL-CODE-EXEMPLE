@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Conversor de Vídeo HEVC para MP4</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎥</text></svg>">
+</head>
+
+<body class="bg-gray-900 dark:bg-gray-900 flex items-center justify-center min-h-screen">
+    <div class="bg-gray-800 dark:bg-gray-800 p-8 rounded-lg shadow-md w-96 text-gray-100">
+        <h1 class="text-2xl font-bold mb-6 text-center text-blue-400">Conversor HEVC → MP4</h1>
+
+        <input type="file" id="videoInput" accept=".hevc,.mkv,.mov,.mp4"
+            class="mb-4 w-full p-2 border rounded bg-gray-700 text-gray-100 border-gray-600">
+
+        <div id="fileInfo" class="mb-4 text-gray-400 text-sm hidden">
+            <p>Nome do arquivo: <span id="fileName"></span></p>
+            <p>Tamanho: <span id="fileSize"></span></p>
+        </div>
+
+        <div id="progressContainer" class="mb-4 hidden">
+            <div class="bg-blue-900 h-2 rounded">
+                <div id="progressBar" class="bg-blue-500 h-full rounded" style="width: 0%"></div>
+            </div>
+            <p id="progressText" class="text-center text-sm mt-2 text-gray-300">0.00%</p>
+        </div>
+
+        <button id="convertButton"
+            class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 disabled:opacity-50" disabled>
+            Converter Vídeo
+        </button>
+
+        <div id="resultSection" class="mt-4 hidden">
+            <a id="downloadLink" href="#"
+                class="block w-full text-center bg-green-600 text-white py-2 rounded hover:bg-green-700">
+                Baixar MP4
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const videoInput = document.getElementById('videoInput');
+        const convertButton = document.getElementById('convertButton');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const resultSection = document.getElementById('resultSection');
+        const downloadLink = document.getElementById('downloadLink');
+
+        let currentConversionId = null;
+        let originalFileName = null;
+
+        videoInput.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                fileName.textContent = file.name;
+                fileSize.textContent = `${(file.size / 1024 / 1024).toFixed(2)} MB`;
+
+                // Armazenar o nome do arquivo original
+                originalFileName = file.name;
+
+                fileInfo.classList.remove('hidden');
+                convertButton.disabled = false;
+            }
+        });
+
+        convertButton.addEventListener('click', async () => {
+            const file = videoInput.files[0];
+            const formData = new FormData();
+            formData.append('video', file);
+            formData.append('originalFileName', originalFileName);
+
+            try {
+                // Preparar interface para conversão
+                progressContainer.classList.remove('hidden');
+                convertButton.disabled = true;
+                progressBar.style.width = '0%';
+                progressText.textContent = '0.00%';
+                resultSection.classList.add('hidden');
+
+                // Iniciar conversão
+                const conversionResponse = await fetch('/convert', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const { conversionId } = await conversionResponse.json();
+                currentConversionId = conversionId;
+
+                // Criar canal de evento para monitorar progresso
+                const eventSource = new EventSource(`/progress?id=${conversionId}`);
+
+                eventSource.onmessage = (event) => {
+                    const progress = parseFloat(event.data);
+
+                    // Atualizar barra de progresso
+                    const formattedProgress = progress.toFixed(2);
+                    progressBar.style.width = `${progress}%`;
+                    progressText.textContent = `${formattedProgress}%`;
+
+                    // Verificar conclusão
+                    if (progress >= 100) {
+                        eventSource.close();
+
+                        // Habilitar botão de download quando a conversão estiver completa
+                        downloadLink.href = `/download?id=${conversionId}&originalFileName=${encodeURIComponent(originalFileName)}`;
+                        downloadLink.download = originalFileName.replace(/\.[^/.]+$/, ".mp4");
+                        resultSection.classList.remove('hidden');
+                    }
+                };
+
+                eventSource.onerror = (error) => {
+                    console.error('Erro no progresso:', error);
+                    eventSource.close();
+                    alert('Erro durante a conversão');
+                };
+
+            } catch (error) {
+                console.error('Erro:', error);
+                alert(`Não foi possível converter o vídeo: ${error.message}`);
+                progressContainer.classList.add('hidden');
+                convertButton.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>

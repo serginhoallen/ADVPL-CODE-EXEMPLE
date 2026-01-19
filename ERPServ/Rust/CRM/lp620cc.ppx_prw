@@ -1,0 +1,89 @@
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\rwmake.ch"
+#line 1 "E:\PROTHEUS12_TESTE\INCLUDE\stdwin.ch"
+#line 14 "rwmake.ch"
+#line 14 "e:\protheus12\rdmake\lancamentos\lp620cc.prw"
+Function U_LP620CC()
+
+     _cCC   := ""
+     _cTipo := SB1->B1_TIPO
+     _cSeq  := SI5->I5_SEQUENC
+  do case
+     case SF2->F2_TIPO == "D" .and.  ALLTRIM(SC5->C5_RR_TM) == "Z"
+        do case
+
+           case _cSeq == "01"
+                _cCCC := SC5->C5_RR_CC
+
+           case _cSeq == "05"
+                _cCC := SC5->C5_RR_CC
+           case _cSeq == "06"
+                _cCC := SC5->C5_RR_CC
+        endcase
+     case SF2->F2_TIPO == "D" .and.  ALLTRIM(SC5->C5_RR_TM) == "C"
+        do case
+
+           case _cSeq == "01"
+                _cCC := SC5->C5_RR_CC
+
+        endcase
+     case ALLTRIM(SC5->C5_RR_TM) == "2"
+        do case
+
+           case _cSeq == "01"
+                _cCC := SC5->C5_RR_CC
+
+           case _cSeq == "05"
+                _cCC := SC5->C5_RR_CC
+           case _cSeq == "06"
+                _cCC := SC5->C5_RR_CC
+        endcase
+     case ALLTRIM(SC5->C5_RR_TM) == "V"
+        do case
+
+           case _cSeq == "01"
+                _cCC := SC5->C5_RR_CC
+
+           case _cSeq == "06"
+                _cCC := SC5->C5_RR_CC
+        endcase
+     case ALLTRIM(SC5->C5_RR_TM) == "B"
+        do case
+
+
+
+           case _cSeq == "04"
+                _cCC := SC5->C5_RR_CC
+        endcase
+     case ALLTRIM(SC5->C5_RR_TM) == "7"
+        do case
+
+           case _cSeq == "01"
+                _cCC := SC5->C5_RR_CC
+
+           case _cSeq == "04"
+                _cCC := SC5->C5_RR_CC
+           case _cSeq == "05"
+                _cCC := SC5->C5_RR_CC
+           case _cSeq == "06"
+                _cCC := SC5->C5_RR_CC
+        endcase
+     case ALLTRIM(SC5->C5_RR_TM) == "5"
+        do case
+
+
+
+           case _cSeq == "05"
+                _cCC := SC5->C5_RR_CC
+        endcase
+     case ALLTRIM(SC5->C5_RR_TM) == "F"
+        do case
+
+           case _cSeq == "01"
+                _cCC := SC5->C5_RR_CC
+
+           case _cSeq == "04"
+                _cCC := SC5->C5_RR_CC
+        endcase
+  endcase
+
+Return(_cCC)

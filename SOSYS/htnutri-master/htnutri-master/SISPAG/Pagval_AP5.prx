@@ -1,0 +1,27 @@
+#include "rwmake.ch"        // incluido pelo assistente de conversao do AP5 IDE em 27/09/01
+
+User Function Pagval()        // incluido pelo assistente de conversao do AP5 IDE em 27/09/01
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Declaracao de variaveis utilizadas no programa atraves da funcao    ³
+//³ SetPrvt, que criara somente as variaveis definidas pelo usuario,    ³
+//³ identificando as variaveis publicas do sistema utilizadas no codigo ³
+//³ Incluido pelo assistente de conversao do AP5 IDE                    ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+SetPrvt("_VALOR,")
+
+/// FATOR DE VENCIMENTO + VALOR DO DOCUMENTO  DA LINHA DIGITAVEL DA POSICAO 34 - 47, NO ARQUIVO E
+/// DA POSICAO 190 - 204, QUANDO NAO FOR CODIGO DE BARRA VAI O VALOR DO SE2
+
+_VALOR :=strzero(0,15)
+
+If !empty(se2->e2_codbar)
+	//If se2->e2_tpcod=="L"
+		_VALOR  :=  "0"+SUBSTR(SE2->E2_CODBAR,34,14) //Fator de vencimento + valor do titulo
+	Else
+		_VALOR  :=  STRZERO(SE2->E2_VALOR*100,15)
+	//Endif
+Endif
+
+Return(_VALOR)        // incluido pelo assistente de conversao do AP5 IDE em 27/09/01

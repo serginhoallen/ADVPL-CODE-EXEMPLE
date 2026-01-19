@@ -1,0 +1,78 @@
+#include "rwmake.ch"
+
+User Function RFATCR1()
+
+cPerg  := "FATCR1"
+_nOpcA  := 0
+
+ValidPerg()
+Pergunte(cPerg,.F.)
+
+Private x
+
+@ 90,62 To 282,530 Dialog oDlg Title ""
+@ 11,15 To 52,212
+@ 21,32 Say ""    SIZE 150,10
+@ 31,32 Say ""             SIZE 120,10
+@ 65,29  BMPBUTTON TYPE 5 Action Pergunte(cPerg)
+//@ 65,92  BMPBUTTON TYPE 1 Action ChkOpc()
+//@ 65,153 BMPBUTTON TYPE 2 Action Close(oDlg)
+@ 65,92  BMPBUTTON TYPE 1 Action(ChkOpc(),Close(oDlg))
+
+ACTIVATE DIALOG oDlg CENTERED
+
+
+IF _nOpcA == 1
+   Processa({||Orca()})
+Endif
+
+Static Function ChkOpc()
+
+//Close(oDlg)
+_nOpcA := 1
+
+Return
+
+Static Function Orca()
+
+Private Inicio, Fim, ParProd
+
+Inicio  := MV_PAR02
+Fim     := MV_PAR03
+
+
+ParProd := '"'+Inicio+";"+Fim+'"'
+
+CALLCRYS("orca",ParProd,x)
+
+
+Return
+
+Static Function ValidPerg
+ 
+aRegs     := {}
+nSX1Order := SX1->(IndexOrd())
+ 
+SX1->(dbSetOrder(1))
+ 
+cPerg := Left(cPerg,6)
+
+//          Grupo/Ordem/Pergunta/             Variavel/Tipo/Tamanho/Decimal/Presel/GSC/Valid        /Var01   /Def01/Cnt01/Var02/Def02/Cnt02/Var03/Def03/Cnt03/Var04/Def04/Cnt04/Var05/Def05/Cnt05/X3_F3
+Aadd(aRegs,{cPerg,"02","Orcamento de      ?","Orcamento de      ?","Orcamento de      ?","mv_ch2","C",06,0,0,"G","","mv_par02","","","","","","","","","","","","","","SCJ",""})
+Aadd(aRegs,{cPerg,"03","Orcamento ate     ?","Orcamento ate     ?","Orcamento ate     ?","mv_ch3","C",06,0,0,"G","","mv_par03","","","","","","","","","","","","","","SCJ",""})
+
+For nX := 1 to Len(aRegs)
+ If !SX1->(dbSeek(cPerg+aRegs[nX,2]))
+  RecLock('SX1',.T.)
+  For nY:=1 to FCount()
+   If nY <= Len(aRegs[nX])
+    SX1->(FieldPut(nY,aRegs[nX,nY]))
+   Endif
+  Next nY
+  MsUnlock()
+ Endif
+Next nX
+ 
+SX1->(dbSetOrder(nSX1Order))
+ 
+Return

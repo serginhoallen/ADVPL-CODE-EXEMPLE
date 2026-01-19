@@ -1,0 +1,23 @@
+Function U_ADIFUNCRES(cPdRot)
+    Local M_001 := GetValType("M")
+
+    cVerbaRot := cPdRot
+
+    Begin Sequence
+        If ( AbortProc() )
+            Break
+        EndIf
+
+        IF ( SRA->RA_ADIFUNC="1" )
+
+	M_001:= SRG->RG_DAVISO
+
+	M_002:=(RA_VALADI/30)
+
+            FGERAVERBA("269",M_002*M_001,,,,"V","G",,,, .T. ,,,,,,,,)
+
+        EndIF
+
+
+    end
+Return

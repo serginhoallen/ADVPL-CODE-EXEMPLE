@@ -1,0 +1,147 @@
+15/01/2021 - Harald hans Löschenkohl
+
+Liberação de programas em produção
+--------------------------------------------------------------------------------------------------------------------------
+Cliente: ZENVIA
+--------------------------------------------------------------------------------------------------------------------------
+
+Programa...: GERBORCP.PRW  - Programa que gera borderô dos títulos selecionados
+             ARQCNTPAG.PRW - Programa que gera arquivo de borderô a ser enviado ao Banco
+             F240CAN.PRW   - Ponto de entrada que exclui registros da tabela ZZ2 quando a baixa do título é excluído
+             CRIA_ZZ2.PRW  - Programa que cria a tabela ZZ2 - Tabela de log de Geração de Borderô
+             F050ROT.PRW   - Ponto de Entrada que cria novas chamadas noz menu d programa Funções Contas a pagar.
+
+Descrição..: Programa que permite o usuário selecionar os Títulos a serem considerados em Borderô.
+
+Solicitação: Informado que ao gerar dois borderôs na mesma data, Sistema está "misturando" títulos do
+             primeiro borderô com o segundo Borderô.
+
+Solução....: Foi criado uma tabela para registro de Log dos títulos por Borderô.
+             Quando confirmado a geração do borderô, sistema verifica na tabela de Log (ZZ2) se o título
+             selecionado já se encontra associado a um outro Borderô.
+             Durante a execução do programa, é montada uma string contendo o resultado da associação dos
+             títulos selecionados bem como, a informação dos título já associados.
+             Ao final do processo, é aberta uma janela, onde o usuário poderá visualizar o status de cada
+             título que foi associado ao Borderô.
+             No programa de geração do borderô, o campo ZZ2_ARQU não é preenchido nesse processo.
+             Quando for executado o programa de geração do arquivo de envio do borderô ao banco, nesse momento
+             o programa localiza na tabela ZZ2 o registro correspondente ao título e grava no campo ZZ2_ARQU o
+             nome do arquivo correspondente.
+             Ao final da execução, pe aberta uma janela ao usuário onde será possível verificar o status da geração
+             do arquivo de envio de borderô ao banco.
+      
+    
+             Estrutura da Tabela ZZ2 - Log Geração de Borderô
+             ------------------------------------------------------------- 
+             Campos     Tipo Tamanho Descrição do Campo
+             ---------- ---- ------- -------------------------------------
+             ZZ2_FILIAL C    02      Filial em que foi gerado o borderô
+             ZZ2_DATA   D    08      Data da geração do borderô
+             ZZ2_HORA   C    05      Hora da geração do borderô
+             ZZ2_USUA   C    20      Usuário que gerou o borderô
+             ZZ2_BORD   C    06      Nº do borderô
+             ZZ2_TITU   C    09      Nº do título
+             ZZ2_PREF   C    03      Nº do prefixo do título
+             ZZ2_PARC   C    02      Nº da parcela do título
+             ZZ2_FORN   C    06      Código do Fornecedor
+             ZZ2_LOJA   C    01      Código da loja
+             ZZ2_ARQU   C    250     Nome do arquivo a ser enviado ao banco
+
+             Índice: ZZ2_FILIAL + ZZ2_BORD
+
+             ***** Criar chamada em menu para executar oz programa CRIA_ZZ2.PRW para ser gerada a tabela ZZ2 - Log de Borderô.
+
+-----------------------------------------------------------------------------------------------------------------------------------
+  
+Programa...: BAIXATV.PRW
+
+Descrição..: Realizar movimentações bancárias após a baixa de títulos da Total Voice.
+
+Solicitação: Cliente enviou, via email, os parâmetros a serem utilizados para a geração das movimentações bancárias, sendo:
+
+             Movimentação bancária para Valor Total recebido Boletos
+             -----------------------------------------------------------------------
+             Data do lançamento.: Valor da Coluna A - Data Liquidação
+             Valor..............: Valor total recebido dos registros igual a BOLETOS
+             Natureza...........: 1205
+             Banco..............: 341
+             Agência............: 7444
+             Conta..............: 16856
+             Histórico..........: PJBANK BOLETO      
+             Centro de Custo....: 14002
+             Item Contábil......: 14290490690076
+
+             Movimentação Bancária para Taxa de Boletos
+             -----------------------------------------------------------------------
+             Data do lançamento.: Valor da Coluna A - Data Liquidação
+             Valor..............: Valor total da data referente a Coluna O - Boleto
+             Natureza...........: 4207
+             Banco..............: 341
+             Agência............: 7444
+             Conta..............: 16856
+             Histórico..........: TARIFA BOLETO
+             Centro de Custo....: 14002
+             Item Contábil......: 14290490690076
+
+             Movimentação Bancária para Taxa de Retenções
+             -----------------------------------------------------------------------
+             Data do lançamento.: Valor da Coluna A - Data Liquidação
+             Valor..............: Valor total da data referente a Coluna P - ISSQN
+             Natureza...........: 3305
+             Banco..............: 341
+             Agência............: 7444
+             Conta..............: 16856
+             Histórico..........: DESCONTO DE RETENCAO
+             Centro de Custo....: 14002
+             Item Contábil......: 14290490690076
+
+             Movimentação Bancária para Taxa de Cartão
+             ---------------------------------------------------------------------------
+             Data do lançamento.: Valor da Coluna A - Data Liquidação
+             Valor..............: Valor total da data referente a Coluna Q - TAXA CARTÃO
+             Natureza...........: 4214
+             Banco..............: P02
+             Agência............: P0002
+             Conta..............: P00000002
+             Histórico..........: TAXA PAGAR.ME
+             Centro de Custo....: 14002
+             Item Contábil......: 14290490690076
+
+             Houve alteração na gravação das data de Baixa e Disponibilidade sendo
+    
+             Data de Baixa será atualizada com o conteúdo da Coluna G = Crédito
+             Data Disponibilidade será atualizada com o conteúdo d Coluna A = Liquidação
+
+-----------------------------------------------------------------------------------------------------------------------------------
+
+Programa...: F040ADLE.PRW    - Ponto de Entrada que adiciona nova leganda no Contas a Receber
+             F040URET.PRW    - Ponto de entrada que troca a legenda conforme regra
+             FINALEG.PRW     - Ponto de entrada que troca a legenda conforme regra
+             ACERTAMOTBX.PRW - Programa que corrige as baixas Total Voice de Novembro e Dezzembro com a indentificação DED e
+                               corrige na tabela de movimentação bancária o código do Motivo da Baixa
+
+Descrição..: Criar nova legenda para baixas dedutíveis
+
+Solicitação: Foi criado novo Motivo de Baixa com as seguintes características:
+
+             Sigla.........: DED
+             Descrição.....: WRITE OFF
+             Carteira......: R
+             Mvto.Bancária.: N
+             Comissão......: N
+             Cheque........: N
+             Espécie.......: <em branco>
+
+
+             Quando for realizada uma baixa de título a receber com esse Motivo de Baixa, o campo E1_ZENMTBX da tabela SE1 - Contas a Receber, 
+             será gravado com a identificação DED.
+             Quando esse campo possuir essa descrição, a legenda no contas a receber para esses títulos, serão visualizados com a legenda  de 
+             cor ROSA.
+             Para corrigir os lançamentos realizados no mês de Novembro e Dezembro, foi criado o programa ACERTOMOTBX.PRW.
+             Esse programa tem por finalidade de gravar a descrição DED no campo E1_ZENMTBX da tabela SE1 - Contas a Receber bem como alterar 
+             o código o motivo da baixa na tabela SE5 - movimentações Bancárias referente aos lançamentos do contas a receber para os registros de baixas total Voice realizados em Novembro e Dezembro.
+             Deverá ser criado uma chamada de menu para ser executado esse programa ou executar pelo Lançamento Padrão da Contabilidade
+
+             *** FAZER BACKUP ANTES DAS TABELAS SE1 e SE5 ***
+
+----------------------------------------------------------------------------------------------------------------------------------------

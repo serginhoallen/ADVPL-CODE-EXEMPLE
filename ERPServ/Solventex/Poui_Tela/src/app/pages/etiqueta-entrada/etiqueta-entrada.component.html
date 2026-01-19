@@ -1,0 +1,36 @@
+<div class="po-row">
+    <po-breadcrumb
+    [p-items]="[
+        { label: 'Gerenciador', link: '' },
+        { label: 'Etiqueta Entrada', link: '' }
+    ]"
+    >
+    </po-breadcrumb>
+</div>
+<po-loading-overlay [hidden]="!isLoading"></po-loading-overlay>
+<po-widget>
+    <div class="po-row">
+        <po-input class="po-md-6" name="codigo"    p-clean p-label="Código" [(ngModel)]="etiqueta().codigo" (p-blur)="onInputChange()" [p-upper-case]="true"></po-input>
+        <po-input class="po-md-6" name="descricao" p-clean p-label="Descrição" [(ngModel)]="etiqueta().descricao"></po-input>
+    </div>
+    <div class="po-row">
+        <po-input class="po-md-6" name="numLote" p-clean p-label="Nr Lote" [(ngModel)]="etiqueta().lote"></po-input>
+        <po-datepicker name="validade" p-label="Validade" [(ngModel)]="etiqueta().validade"></po-datepicker>
+    </div>
+    <div class="po-row">
+       <po-decimal class="po-md-6" name="peso"    p-clean p-label="Peso" [(ngModel)]="etiqueta().peso" [p-decimals-length]="0" p-readonly="true"></po-decimal>
+        <po-input class="po-md-6" name="NotaFiscal"    p-clean p-label="Nota Fiscal" [(ngModel)]="etiqueta().notaFiscal" ></po-input>
+    </div>
+    <div class="po-row">
+       <po-combo class="po-md-6" name="centroCusto"    p-label="Centro de Custo" [p-options]="optionsImp" [ngModel]="etiqueta().centroCusto"  (ngModelChange)="etiqueta().centroCusto = $event"> </po-combo>
+    </div>
+    
+   
+    <div class="po-row">
+        <po-button class="po-md-2" p-label="Imprimir" (p-click)="onClick()"> </po-button>
+         <po-button class="po-md-2" p-label="Pegar peso" (p-click)="onPegaPesoBalanca()"> </po-button>
+    </div>
+
+</po-widget>
+
+

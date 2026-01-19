@@ -1,0 +1,644 @@
+#INCLUDE "TECR540.CH"
+#INCLUDE "REPORT.CH"
+#IFNDEF WINDOWS
+	#DEFINE PSAY SAY
+#ENDIF
+#DEFINE CHRCOMP If(aReturn[4]==1,15,18)
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Programa  ³TECR540   ³ Autor ³ Eduardo Riera         ³ Data ³ 30.11.98 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Demonstrativo de Custos por OS.                             ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³Nenhum                                                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³Nenhum                                                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ ATUALIZACOES SOFRIDAS DESDE A CONSTRUCAO INICIAL.                     ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ANALISTA  ³ DATA   ³ BOPS ³MOTIVO DA ALTERACAO                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Thiago H. ³11/07/06³99274 ³Desenvolvimento relatorio personalizavel R4 ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Function TECR540()
+Local oReport				// Objeto para geracao do relatorio
+Local aArea := GetArea()	// Salva a area
+
+If !FindFunction("TRepInUse") .OR. !TRepInUse()
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Executa versao anterior do fonte³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	TECR540R3()
+Else
+	Pergunte("ATR540",.F.)
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Interface de impressao³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	oReport := TCR540RptDef()
+	oReport:PrintDialog()
+EndIf
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Restaura a area³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+RestArea( aArea )
+Return
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Programa  ³TECR540   ³ Autor ³ Eduardo Riera         ³ Data ³ 30.11.98 ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Demonstrativo de Custos por OS.                             ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³Nenhum                                                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³Nenhum                                                      ³±±
+±±³          ³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³   DATA   ³ Programador   ³Manutencao efetuada                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³          ³               ³                                            ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+Function TECR540R3()
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Define Variaveis                                                        ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Local Titulo  := OemToAnsi(STR0001) //"Markup por OS"
+Local cDesc1  := OemToAnsi(STR0002) //"    Este programa emite o demonstrativo de Markup por Ordem de"
+Local cDesc2  := OemToAnsi(STR0003) //"Servico, conforme os parametros solicitados."
+Local cDesc3  := OemToAnsi(STR0004) //""
+
+Local cString := "AB7"  // Alias utilizado na Filtragem
+Local lDic    := .F. // Habilita/Desabilita Dicionario
+Local lComp   := .T. // Habilita/Desabilita o Formato Comprimido/Expandido
+Local lFiltro := .T. // Habilita/Desabilita o Filtro
+Local wnrel   := "TECR540"  // Nome do Arquivo utilizado no Spool
+Local nomeprog:= "TECR540"  // nome do programa
+
+Private Tamanho := "M" // P/M/G
+Private Limite  := 132 // 80/132/220
+Private aOrdem  := {"Ordem de Servico","Cliente","Produto"}
+Private cPerg   := "ATR540"
+Private aReturn := { STR0005, 1,STR0006, 1, 2, 1, "",1 } //"Zebrado"###"Administracao"
+						//[1] Reservado para Formulario
+						//[2] Reservado para N§ de Vias
+						//[3] Destinatario
+						//[4] Formato => 1-Comprimido 2-Normal
+						//[5] Midia   => 1-Disco 2-Impressora
+						//[6] Porta ou Arquivo 1-LPT1... 4-COM1...
+						//[7] Expressao do Filtro
+						//[8] Ordem a ser selecionada
+						//[9]..[10]..[n] Campos a Processar (se houver)
+
+Private lEnd    := .F.// Controle de cancelamento do relatorio
+Private m_pag   := 1  // Contador de Paginas
+Private nLastKey:= 0  // Controla o cancelamento da SetPrint e SetDefault
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³ Funcao utilizada para verificar a ultima versao dos fontes      ³
+//³ SIGACUS.PRW, SIGACUSA.PRX e SIGACUSB.PRX, aplicados no rpo do   |
+//| cliente, assim verificando a necessidade de uma atualizacao     |
+//| nestes fontes. NAO REMOVER !!!							        ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+IF !(FindFunction("SIGACUS_V") .and. SIGACUS_V() >= 20050512)
+    Final("Atualizar SIGACUS.PRW !!!")
+Endif
+IF !(FindFunction("SIGACUSA_V") .and. SIGACUSA_V() >= 20050512)
+    Final("Atualizar SIGACUSA.PRX !!!")
+Endif
+IF !(FindFunction("SIGACUSB_V") .and. SIGACUSB_V() >= 20050512)
+    Final("Atualizar SIGACUSB.PRX !!!")
+Endif
+
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Verifica as Perguntas Seleciondas                                       ³
+//³                                                                        ³
+//³ MV_PAR01 : Nr.Os de       ?                                            ³
+//³ MV_PAR02 : Nr.Os ate      ?                                            ³
+//³ MV_PAR03 : Emissao de     ?                                            ³
+//³ MV_PAR04 : Emissao ate    ?                                            ³
+//³ MV_PAR05 : Cliente de     ?                                            ³
+//³ MV_PAR06 : Cliente ate    ?                                            ³
+//³ MV_PAR07 : Produto de     ?                                            ³
+//³ MV_PAR08 : Produto ate    ?                                            ³
+//³ MV_PAR09 : Considerar Custo? Medio / Standard                          ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+Pergunte(cPerg,.F.)
+//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+//³Envia para a SetPrinter                                                 ³
+//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+wnrel:=SetPrint(cString,wnrel,cPerg,@titulo,cDesc1,cDesc2,cDesc3,lDic,aOrdem,lComp,Tamanho,lFiltro)
+If ( nLastKey==27 )
+	dbSelectArea(cString)
+	dbSetOrder(1)
+	Set Filter to
+	Return
+Endif
+SetDefault(aReturn,cString)
+If ( nLastKey==27 )
+	dbSelectArea(cString)
+	dbSetOrder(1)
+	Set Filter to
+	Return
+Endif
+#IFDEF WINDOWS
+	RptStatus({|lEnd| ImpDet(@lEnd,wnRel,cString,nomeprog,Titulo)},Titulo)
+#ELSE
+	ImpDet(.F.,wnrel,cString,nomeprog,Titulo)
+#ENDIF
+
+Return(.T.)
+
+/*/
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿±±
+±±³Program   ³ ImpDet   ³ Autor ³ Eduardo Riera         ³ Data ³02.07.1998³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Descri‡…o ³Controle de Fluxo do Relatorio.                             ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Retorno   ³Nenhum                                                      ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³Parametros³Nenhum                                                      ³±±
+±±³          ³                                                            ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³   DATA   ³ Programador   ³Manutencao efetuada                         ³±±
+±±ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´±±
+±±³ 01/06/05 ³ Cleber M.     ³BOPS 82512 - Controle de quebra de pagina   ³±±
+±±ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+/*/
+
+Static Function ImpDet(lEnd,wnrel,cString,nomeprog,Titulo)
+
+Local li      := 100 // Contador de Linhas
+Local lImp    := .F. // Indica se algo foi impresso
+Local cbCont  := 0   // Numero de Registros Processados
+Local cbText  := ""  // Mensagem do Rodape
+Local cQuery  := ""
+Local cArqInd := CriaTrab(,.F.)
+Local cChave  := ""
+Local nCusto  := 0
+Local nTotal  := 0
+Local aTotal  := { 0 , 0 , 0, 0 , 0 , 0 }
+//
+//                                      1         2         3         4         5         6         7         8         9        10        11        12        13
+//                            012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901
+Local cCabec1	:= STR0007 	//"NR.OS     CLIENTE   PRODUTO/EQTO    OCORRENCIA/PROBLEMA                 PRODUTO                COBRADO         CUSTOS         MARKUP"
+Local cCabec2	:= STR0008 	//""
+                    			// 999999-99 XXXXXX-XX XXXXXXXXXXXXXXX XXXXXX XXXXXXXXXXXXXXXXXXXXXXXXXXXX XXXXXXXXXXXXXXX 999,999,999.99 999,999,999.99 999,999,999.99
+dbSelectArea(cString)
+Do Case
+	Case aReturn[8] == 1
+		Titulo += STR0009 //" [ ORDEM DE SERVICO ] "
+		cChave := "AB7_FILIAL+AB7_NUMOS+DTOS(AB7_EMISSA)"
+	Case aReturn[8] == 2
+		Titulo += STR0010 //" [ CLIENTE ] "
+		cChave := "AB7_FILIAL+AB7_CODCLI+DTOS(AB7_EMISSA)"
+	Case aReturn[8] == 3
+		Titulo += STR0011 //" [ PRODUTO ] "
+		cChave := "AB7_FILIAL+AB7_CODPRO+DTOS(AB7_EMISSA)"
+EndCase
+
+cQuery := "AB7_FILIAL=='"+xFilial("AB7")+"'.And."
+cQuery += "AB7_NUMOS>='"+MV_PAR01+"'.And."
+cQuery += "AB7_NUMOS<='"+MV_PAR02+"'.And."
+cQuery += "Dtos(AB7_EMISSA)>='"+Dtos(MV_PAR03)+"'.And."
+cQuery += "Dtos(AB7_EMISSA)<='"+Dtos(MV_PAR04)+"'.And."
+cQuery += "AB7_CODCLI>='"+MV_PAR05+"'.And."
+cQuery += "AB7_CODCLI<='"+MV_PAR06+"'.And."
+cQuery += "AB7_CODPRO>='"+MV_PAR07+"'.And."
+cQuery += "AB7_CODPRO<='"+MV_PAR08+"'"
+
+SetRegua(LastRec())
+IndRegua("AB7",cArqInd,cChave,,cQuery)
+dbGotop()
+While ( !Eof() .And. xFilial("AB7")==AB7->AB7_FILIAL )
+	lImp := .T.
+	#IFNDEF WINDOWS
+		If LastKey() = 286
+			lEnd := .T.
+		EndIf
+	#ENDIF
+	If lEnd
+		@ Prow()+1,001 PSAY STR0012 //"CANCELADO PELO OPERADOR"
+		Exit
+	EndIf
+	If ( li > 60 )
+		li := cabec(Titulo,cCabec1,cCabec2,nomeprog,Tamanho,CHRCOMP)
+		li++
+	EndIf
+	Do Case
+		Case aReturn[8] == 2
+			cQuebra := AB7->AB7_CODCLI
+		Case aReturn[8] == 3
+			cQuebra := AB7->AB7_CODPRO
+	EndCase
+	
+	dbSelectArea("AB6")
+	dbSetOrder(1)
+	MsSeek(xFilial("AB6")+AB7->AB7_NUMOS)
+	
+	dbSelectArea("SA1")
+	dbSetOrder(1)
+	MsSeek(xFilial("SA1")+AB7->AB7_CODCLI+AB7->AB7_LOJA)
+	
+	dbSelectArea("AAG")
+	dbSetOrder(1)
+	MsSeek(xFilial("AAG")+AB7->AB7_CODPRB)
+	
+	@ Li,000 PSAY AB7->AB7_NUMOS+"-"+AB7->AB7_ITEM
+	@ Li,010 PSAY AB7->AB7_CODCLI+"-"+AB7->AB7_LOJA
+	@ Li,020 PSAY AB7->AB7_CODPRO
+	@ Li,036 PSAY AB7->AB7_CODPRB
+	@ Li,043 PSAY SubStr(AAG->AAG_DESCRI,1,27)
+	
+	dbSelectArea("AB8")
+	dbSetOrder(1)
+	If !MsSeek(xFilial("AB8")+AB7->AB7_NUMOS+AB7->AB7_ITEM)
+		Li++
+	EndIf
+	While ( !Eof() .And.	xFilial("AB8") == AB8->AB8_FILIAL .And.;
+								AB7->AB7_NUMOS == AB8->AB8_NUMOS .And.;
+								AB7->AB7_ITEM  == AB8->AB8_ITEM )
+		dbSelectArea("SB1")
+		dbSetOrder(1)
+		MsSeek(xFilial("SB1")+AB8->AB8_CODPRO)
+		dbSelectArea("SB2")
+		dbSetOrder(1)
+		MsSeek(xFilial("SB2")+AB8->AB8_CODPRO+RetFldProd(SB1->B1_COD,"B1_LOCPAD"))
+		
+		nCusto := If(MV_PAR09==2,xMoeda(RetFldProd(SB1->B1_COD,"B1_CUSTD"),If(Val(RetFldProd(SB1->B1_COD,"B1_MCUSTD"))==0,1,Val(RetFldProd(SB1->B1_COD,"B1_MCUSTD"))),1),SB2->B2_CM1)
+		nCusto *= AB8->AB8_QUANT
+		nTotal := xMoeda(AB8->AB8_TOTAL,1,AB6->AB6_MOEDA) - nCusto
+
+		@ Li,072 PSAY AB8->AB8_CODPRO
+		@ Li,088 PSAY xMoeda(AB8->AB8_TOTAL,1,AB6->AB6_MOEDA) PICTURE PesqPict("AB8","AB8_TOTAL",14)
+		@ Li,103 PSAY nCusto PICTURE TM(nCusto,14)
+		@ Li,118 PSAY nTotal PICTURE TM(nTotal,14)
+		aTotal[01] += xMoeda(AB8->AB8_TOTAL,1,AB6->AB6_MOEDA)
+		aTotal[02] += xMoeda(AB8->AB8_TOTAL,1,AB6->AB6_MOEDA)
+		aTotal[03] += nCusto
+		aTotal[04] += nCusto
+		aTotal[05] += nTotal
+		aTotal[06] += nTotal
+		Li++	
+		//Controla quebra de pagina
+		If ( li > 60 )
+			li := cabec(Titulo,cCabec1,cCabec2,nomeprog,Tamanho,CHRCOMP)
+			li++
+		EndIf		
+		
+		dbSelectArea("AB8")
+		dbSkip()
+	End
+	dbSelectArea(cString)
+	dbSkip()
+	Do Case
+		Case aReturn[8] == 2 .And. cQuebra <> AB7->AB7_CODCLI
+			Li++
+         @ Li,000 PSAY STR0013+cQuebra+" - "+SA1->A1_NOME //"TOTAL DO CLIENTE: "
+			@ Li,088 PSAY aTotal[01]   PICTURE TM(aTotal[01],14)
+			@ Li,103 PSAY aTotal[03]	PICTURE TM(aTotal[03],14)
+			@ Li,118 PSAY aTotal[05]   PICTURE TM(aTotal[05],14)
+			Li+=2
+			aTotal[01] := 0
+			aTotal[03] := 0
+			aTotal[05] := 0
+		Case aReturn[8] == 3 .And. cQuebra <> AB7->AB7_CODPRO
+			Li++
+			dbSelectArea("SB1")
+			dbSetOrder(1)
+			MsSeek(xFilial("SB1")+cQuebra)
+         @ Li,000 PSAY STR0014+cQuebra+" - "+SB1->B1_DESC //"TOTAL DO PRODUTO: "
+			@ Li,088 PSAY aTotal[01]   PICTURE TM(aTotal[01],14)
+			@ Li,103 PSAY aTotal[03]	PICTURE TM(aTotal[03],14)
+			@ Li,118 PSAY aTotal[05]   PICTURE TM(aTotal[05],14)
+			Li+=2
+			aTotal[01] := 0
+			aTotal[03] := 0
+			aTotal[05] := 0
+	EndCase
+	dbSelectArea(cString)
+	cbCont++
+	IncRegua()
+End
+If ( lImp )
+   @ Li,000 PSAY STR0015	//"TOTAL GERAL: "
+	@ Li,088 PSAY aTotal[02]   PICTURE TM(aTotal[02],14)
+	@ Li,103 PSAY aTotal[04]	PICTURE TM(aTotal[04],14)
+	@ Li,118 PSAY aTotal[06]   PICTURE TM(aTotal[06],14)
+	Roda(cbCont,cbText,Tamanho)
+EndIf
+dbSelectArea(cString)
+dbClearFilter()
+dbSelectArea("AB7")
+dbClearFilter()
+RetIndex("AB7")
+Ferase(cArqInd+OrdBagExt())
+Set Device To Screen
+Set Printer To
+If ( aReturn[5] = 1 )
+	dbCommitAll()
+	OurSpool(wnrel)
+Endif
+MS_FLUSH()
+Return(.T.)
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³TCR540RptDºAutor  ³Thiago Honorato     º Data ³  11/07/06   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³Funcao para informar as celulas que serao utilizadas no relaº±±
+±±º          ³latorio                                                     º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ SIGATEC                                                    º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function TCR540RptDef()
+Local oReport											// Objeto do relatorio
+Local oSection1											// Objeto da secao 1	
+Local oSection2											// Objeto da secao 2	
+Local cAlias1	:= "AB7"								// Pega o proximo Alias Disponivel
+Local aSituacao	:= {STR0006,STR0007} 					//"ENCERRADO"###"EM ABERTO"
+Local aOrigem	:= {STR0008,STR0009,STR0010,STR0011} 	//"CHAMADO"###"REDIRECIONAMENTO"###"REMINDER"###"AGREGA CONHECIMENTO"
+Local nCobrado	:= 0									// Valor cobrado
+Local nCusto    := 0									// Custo da OS
+Local nTotal    := 0									// Total (Markup)
+
+#IFDEF TOP
+	cAlias1		:= GetNextAlias()						// Pega o proximo Alias Disponivel
+#ENDIF	
+
+DEFINE REPORT oReport NAME "TECR540" TITLE STR0001 PARAMETER "ATR540" ;
+	ACTION {|oReport| TCR540PrtRpt(oReport, cAlias1)} ;
+	DESCRIPTION STR0002 + STR0003 ;
+	TOTAL TEXT STR0015 TOTAL IN COLUMN 	//"TOTAL GERAL"
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Definido a sessao PAI                     ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	DEFINE SECTION oSection1 OF oReport TITLE STR0024 TABLES "AB7", "SA1" // "Itens da ordem de serviço"
+		DEFINE CELL NAME "AB7_NUMOS"	OF oSection1 ALIAS "AB7" TITLE STR0020
+		DEFINE CELL NAME "AB7_CODCLI"	OF oSection1 ALIAS "AB7" 
+		DEFINE CELL NAME "AB7_LOJA" 	OF oSection1 ALIAS "AB7"
+		DEFINE CELL NAME "A1_NOME" 		OF oSection1 ALIAS "SA1"
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Definido a sessao FILHA                   ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ	
+	DEFINE SECTION oSection2 OF oSection1 TITLE STR0025 TABLES "AB7","AAG","AB8" // "Sub-itens da ordem de serviço" 	
+		DEFINE CELL NAME "AB7_ITEM" 	OF oSection2 ALIAS "AB7"
+		DEFINE CELL NAME "AB7_CODPRO" 	OF oSection2 ALIAS "AB7"
+		DEFINE CELL NAME "AB7_CODPRB" 	OF oSection2 ALIAS "AB7"
+		DEFINE CELL NAME "AAG_DESCRI" 	OF oSection2 ALIAS "AAG"
+		DEFINE CELL NAME "AB8_CODPRO" 	OF oSection2 ALIAS "AB8" TITLE STR0016  
+		DEFINE CELL NAME "nCobrado" 	OF oSection2 ALIAS "AB8" TITLE STR0017  PICTURE PesqPict("AB8","AB8_TOTAL")		SIZE TamSX3("AB8_TOTAL")[1]		BLOCK {|| TEC540Cobr( (cAlias1)->AB7_NUMOS, (cAlias1)->AB7_ITEM )  } //"COBRADO" 	
+		DEFINE CELL NAME "nCusto" 		OF oSection2 ALIAS "AB8" TITLE STR0018  PICTURE PesqPict("AB8","AB8_TOTAL")		SIZE TamSX3("AB8_TOTAL")[1] 	BLOCK {|| TEC540Custo( (cAlias1)->AB7_NUMOS, (cAlias1)->AB7_ITEM,@nCusto )  } //"CUSTO"
+		DEFINE CELL NAME "nTotal" 		OF oSection2 ALIAS "AB8" TITLE STR0019  PICTURE PesqPict("AB8","AB8_TOTAL")		SIZE TamSX3("AB8_TOTAL")[1] 	BLOCK {|| TEC540Tot( (cAlias1)->AB7_NUMOS, (cAlias1)->AB7_ITEM, nCusto ) } //"MARKUP"
+	
+		DEFINE FUNCTION FROM oSection2:Cell("nCobrado") FUNCTION SUM TITLE STR0021
+		DEFINE FUNCTION FROM oSection2:Cell("nCusto") 	FUNCTION SUM TITLE STR0022
+		DEFINE FUNCTION FROM oSection2:Cell("nTotal") 	FUNCTION SUM TITLE STR0023
+
+		oSection2:SetTotalInLine(.F.)		// Imprime total em linha ou coluna (default .T. - linha )	
+Return oReport 
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³TCR540PrtRptºAutor  ³Thiago Honorato     º Data ³  11/07/06   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³Funcao para impressao do relatorio personalizavel             º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ SIGATEC                                                      º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±º ATUALIZACOES SOFRIDAS DESDE A CONSTRUCAO INICIAL.                       º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºANALISTA  ³ DATA   ³ BOPS ³MOTIVO DA ALTERACAO                           º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºCleber M. ³12/09/06³107210³- Acerto no ORDER BY da query (Release 4).    º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function TCR540PrtRpt(oReport, cAlias1)
+Local oSection1 := oReport:Section(1)					// Define a secao 1 do relatorio
+Local oSection2 := oSection1:Section(1)					// Define que a secao 2 sera filha da secao 1
+Local cFiltro	:= ""						            // Define o filtro para DBF
+Local cOrder	:= ""									// Ordem de impressao do relatorio
+
+#IFDEF TOP
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Query da secao 1³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	DbSelectArea("AB7")
+	DbSetOrder(1)
+	MakeSqlExpr("ATR540")
+
+	cOrder := "% AB7_FILIAL,AB7_CODCLI,AB7_LOJA %"
+	
+	BEGIN REPORT QUERY oSection1
+		BeginSql alias cAlias1
+			SELECT	 AB7_NUMOS ,		AB7_CODCLI ,	AB7_LOJA   ,		A1_NOME,		
+					 AB7_ITEM  ,		AB7_CODPRO,     AB7_CODPRB ,		AAG_DESCRI		
+			FROM %table:AB7% AB7, %table:AB6% AB6, %table:SA1% SA1, %table:AAG% AAG
+			WHERE	AB7_FILIAL	=  	%xfilial:AB7%			AND
+					AB7_NUMOS	>= 	%exp:MV_PAR01%			AND
+					AB7_NUMOS	<= 	%exp:MV_PAR02%			AND
+					AB7_EMISSA 	>= 	%exp:DTOS(MV_PAR03)%	AND
+					AB7_EMISSA	<= 	%exp:DTOS(MV_PAR04)%	AND
+					AB7_CODCLI  >= 	%exp:MV_PAR05%			AND
+					AB7_CODCLI	<= 	%exp:MV_PAR06%			AND
+					AB7_CODPRO 	>= 	%exp:MV_PAR07%			AND
+					AB7_CODPRO 	<= 	%exp:MV_PAR08%			AND					
+					AB6_FILIAL	=  	%xfilial:AB6%			AND
+					AB6_NUMOS	=  	AB7_NUMOS				AND
+					A1_FILIAL   =  	%xfilial:SA1%			AND
+					A1_COD		=  	AB7_CODCLI   			AND
+					A1_LOJA		=  	AB7_LOJA				AND
+					AAG_FILIAL  =  	%xfilial:AAG% 			AND
+					AAG_CODPRB	=  	AB7_CODPRB	 			AND
+					AB7.%notDel%				 			AND				
+					AB6.%notDel%				 			AND				
+					AAG.%notDel%			 				AND
+					SA1.%notDel%			 				
+			ORDER BY %exp:cOrder%
+		EndSql
+	END REPORT QUERY oSection1     
+
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Define que a secao 2 usara a mesma query da secao 1 ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ                                       
+	TRPosition():New(oSection2,"AB8",1,{ || xFilial("AB8") + (cAlias1)->AB7_NUMOS + (cAlias1)->AB7_ITEM } )
+	
+	oSection2:SetParentQuery()
+	oSection2:SetParentFilter({|cParam| (cAlias1)->AB7_NUMOS + (cAlias1)->AB7_CODCLI + (cAlias1)->AB7_LOJA == cParam},{|| (cAlias1)->AB7_NUMOS + (cAlias1)->AB7_CODCLI + (cAlias1)->AB7_LOJA })
+
+	oSection1:SetHeaderSection(.T.)		//Define que o header vai ser apresentado	
+#ELSE									
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³Utilizar a funcao MakeAdvlExpr, somente quando for utilizar o range de parametros³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	MakeAdvplExpr("ATR540")
+    
+	cOrder := "AB7_FILIAL+AB7_CODCLI+AB7_LOJA"
+	
+	DbSelectArea("AB7")
+	DbSetOrder(1)
+	cFiltro	:= "  AB7_FILIAL 			= 	'"+xFilial("AB7")+"'"
+	cFiltro	+= " .AND. AB7_NUMOS  		>=	'"+MV_PAR01+"'"
+	cFiltro	+= " .AND. AB7_NUMOS  		<=	'"+MV_PAR02+"'"
+	cFiltro	+= " .AND. DTOS(AB7_EMISSA) >=  '"+DTOS(MV_PAR03)+"'"
+	cFiltro	+= " .AND. DTOS(AB7_EMISSA)	<=  '"+DTOS(MV_PAR04)+"'"
+	cFiltro	+= " .AND. AB7_CODCLI  		>=	'"+MV_PAR05+"'"
+	cFiltro	+= " .AND. AB7_CODCLI		<=	'"+MV_PAR06+"'"
+
+	oSection1:SetFilter( cFiltro, cOrder )
+	
+	//ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+	//³ Posiciona os itens                                           ³
+	//ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+	TRPosition():New(oSection1,"SA1",1,{ || xFilial("SA1") + AB7->AB7_CODCLI + AB7->AB7_LOJA } )	
+	TRPosition():New(oSection2,"AAG",1,{ || xFilial("AAG") + AB7->AB7_CODPRB } )	
+	TRPosition():New(oSection2,"AB8",1,{ || xFilial("AB8") + AB7->AB7_NUMOS + AB7->AB7_ITEM } )	
+	
+	oSection2:SetParentFilter({|cParam|  AB7_NUMOS + AB7_CODCLI + AB7_LOJA == cParam},{|| AB7_NUMOS + AB7_CODCLI + AB7_LOJA })
+	oSection1:SetHeaderSection(.T.)	
+#ENDIF	
+
+oSection1:Print()
+
+Return
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³TEC540CustoºAutor  ³Thiago Honorato     º Data ³  13/07/06  º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³ Calcula o custo gerado na OS		                          º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ SIGATEC                                                    º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºParametros³ExpC1 - Numero da Ordem de Servico                          º±±
+±±º          ³ExpC2 - Numero do item da Ordem de Servico                  º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºRetorno   ³ExpN1 - Custo Gerado na Ordem de Servico                    º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºAnalista  ³ Data   ³Bops  ³Manutencao Efetuada                      	  º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍØÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±º          ³        ³      ³                                            º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function TEC540Custo( cNumOS, cItem,nCusto )
+nCusto := 0 	// custo gerado na OS
+
+DbSelectArea("AB8")
+DbSetOrder(1)
+MsSeek(xFilial("AB8") + cNumOS + cItem )
+
+DbSelectArea("SB1")
+DbSetOrder(1)
+MsSeek(xFilial("SB1") + AB8->AB8_CODPRO )
+
+DbSelectArea("SB2")
+DbSetOrder(1)
+MsSeek(xFilial("SB2") + AB8->AB8_CODPRO + RetFldProd(SB1->B1_COD,"B1_LOCPAD") )
+
+If(MV_PAR09==2)
+	nCusto := xMoeda(RetFldProd(SB1->B1_COD,"B1_CUSTD"),If(Val(RetFldProd(SB1->B1_COD,"B1_MCUSTD"))==0,1,Val(RetFldProd(SB1->B1_COD,"B1_MCUSTD"))),1)
+Else
+	nCusto := SB2->B2_CM1
+Endif
+
+nCusto *= AB8->AB8_QUANT
+
+Return ( nCusto )
+
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³TEC540Cobr ºAutor  ³Thiago Honorato     º Data ³  13/07/06  º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³ Calcula o valor cobrado na OS	                          º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ SIGATEC                                                    º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºParametros³ExpC1 - Numero da Ordem de Servico                          º±±
+±±º          ³ExpC2 - Numero do item da Ordem de Servico                  º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºRetorno   ³ExpN1 - valor cobrado na Ordem de Servico                   º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºAnalista  ³ Data   ³Bops  ³Manutencao Efetuada                      	  º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍØÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±º          ³        ³      ³                                            º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function TEC540Cobr( cNumOS, cItem )
+
+Local nCobrado := 0		// valor cobrado
+
+DbSelectArea("AB8")
+DbSetOrder(1)
+MsSeek(xFilial("AB8") + cNumOS + cItem )
+
+nCobrado := xMoeda(AB8->AB8_TOTAL,1,AB6->AB6_MOEDA) 
+
+Return ( nCobrado )
+/*
+ÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜÜ
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+±±ÉÍÍÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍËÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍ»±±
+±±ºPrograma  ³TEC540Tot  ºAutor  ³Thiago Honorato     º Data ³  13/07/06  º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÊÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºDesc.     ³ Calcula o valor total na OS	                              º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºUso       ³ SIGATEC                                                    º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºParametros³ExpC1 - Numero da Ordem de Servico                          º±±
+±±º          ³ExpC2 - Numero do item da Ordem de Servico                  º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºRetorno   ³ExpN1 - Valor total na Ordem de Servico                     º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÑÍÍÍÍÍÍÑÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±ºAnalista  ³ Data   ³Bops  ³Manutencao Efetuada                      	  º±±
+±±ÌÍÍÍÍÍÍÍÍÍÍØÍÍÍÍÍÍÍÍØÍÍÍÍÍÍØÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¹±±
+±±º          ³        ³      ³                                            º±±
+±±ÈÍÍÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÏÍÍÍÍÍÍÏÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼±±
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±
+ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+*/
+Static Function TEC540Tot( cNumOS, cItem, nCusto )
+
+Local nTotal := 0		// valor total
+
+DbSelectArea("AB8")
+DbSetOrder(1)
+MsSeek(xFilial("AB8") + cNumOS + cItem )
+
+DbSelectArea("AB6")
+DbSetOrder(1)
+MsSeek(xFilial("AB6") + cNumOS )
+
+nTotal := xMoeda(AB8->AB8_TOTAL,1,AB6->AB6_MOEDA) - nCusto	
+
+Return ( nTotal )
